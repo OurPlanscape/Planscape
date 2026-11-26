@@ -140,13 +140,13 @@ $search-container-height: 79px;
 :host(.sticky-search) {
   .side-search-container {
     position: sticky;
-    top: -16px; // the padding of the container
+    top: var(--sticky-search-top, -16px); // the padding of the container
     z-index: 100;
   }
 
   // as we are making the search bar also sticky, push this down
   .sticky {
-    top: calc($search-container-height - 16px);
+    top: calc($search-container-height + var(--sticky-search-top, -16px));
   }
 }
 
