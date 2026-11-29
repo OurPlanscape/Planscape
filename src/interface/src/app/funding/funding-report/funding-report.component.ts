@@ -153,7 +153,11 @@ export type ReportInteractivity = boolean | 'readonly';
     ScrollSpyDirective,
     AbbreviatedNumberPipe,
   ],
-  providers: [FundingReportToPdfService, FundingReportCaptureService, FundingReportToZipService],
+  providers: [
+    FundingReportToPdfService,
+    FundingReportCaptureService,
+    FundingReportToZipService,
+  ],
   templateUrl: './funding-report.component.html',
   styleUrl: './funding-report.component.scss',
 })
@@ -705,7 +709,7 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-    /** Export the report (map + sections) as a PDF. */
+  /** Export the report (map + sections) as a PDF. */
   async exportZip(): Promise<void> {
     if (this.generatingPdf$.value === true) {
       return;

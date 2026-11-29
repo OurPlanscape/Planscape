@@ -25,7 +25,7 @@ export class FundingReportToPdfService {
 
   constructor(
     private fundingMapConfigState: FundingMapConfigState,
-    private capture: FundingReportCaptureService,
+    private capture: FundingReportCaptureService
   ) {}
 
   async exportPDFReport(
@@ -44,7 +44,9 @@ export class FundingReportToPdfService {
       this.fundingMapConfigState.allProjectAreas$
     );
 
-    const logoDataUrl = await this.loadLogo(FundingReportToPdfService.LOGO_PATH);
+    const logoDataUrl = await this.loadLogo(
+      FundingReportToPdfService.LOGO_PATH
+    );
     const selectedProjectAreas = selectedProjects
       ? this.getSelectedProjectAreas(selectedProjects, allProjectAreas)
       : [];
@@ -57,7 +59,14 @@ export class FundingReportToPdfService {
     let currentY = 20;
 
     if (mapSnapshot) {
-      await this.addMapToPdf(pdf, mapSnapshot, MARGIN_MM, currentY, mapWidth, mapHeight);
+      await this.addMapToPdf(
+        pdf,
+        mapSnapshot,
+        MARGIN_MM,
+        currentY,
+        mapWidth,
+        mapHeight
+      );
     }
 
     currentY += mapHeight + VERTICAL_GAP;
@@ -147,7 +156,14 @@ export class FundingReportToPdfService {
       return { width: 0, height: 0 };
     }
     const targetHeight = (canvas.height / canvas.width) * targetWidth;
-    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, targetWidth, targetHeight);
+    pdf.addImage(
+      canvas.toDataURL('image/png'),
+      'PNG',
+      x,
+      y,
+      targetWidth,
+      targetHeight
+    );
     return { width: targetWidth, height: targetHeight };
   }
 
@@ -173,7 +189,12 @@ export class FundingReportToPdfService {
 
     for (let i = startingCard; i < cards.length; i++) {
       const canvas = await this.capture.captureElement(cards[i]);
-      const layout = this.scaleCardImage(canvas, colWidth, CARD_SCALE_MULTIPLIER, MARGIN_MM);
+      const layout = this.scaleCardImage(
+        canvas,
+        colWidth,
+        CARD_SCALE_MULTIPLIER,
+        MARGIN_MM
+      );
 
       if (currentY + layout.height > PAGE_HEIGHT_MM - MARGIN_MM) {
         const isFirstItemOnPage = currentY === pageStartY;

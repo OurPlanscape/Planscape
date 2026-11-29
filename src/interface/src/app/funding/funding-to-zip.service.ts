@@ -17,7 +17,7 @@ import {
 export class FundingReportToZipService {
   constructor(
     private fundingMapConfigState: FundingMapConfigState,
-    private capture: FundingReportCaptureService,
+    private capture: FundingReportCaptureService
   ) {}
 
   async exportZip(
@@ -45,7 +45,10 @@ export class FundingReportToZipService {
     // Everything below runs serially: captures are memory-heavy and the map
     // spins up a WebGL context.
     if (snapshot) {
-      zip.file('maps/map.png', await canvasToBlob(await this.capture.captureMap(snapshot)));
+      zip.file(
+        'maps/map.png',
+        await canvasToBlob(await this.capture.captureMap(snapshot))
+      );
       tick();
     }
 
@@ -58,7 +61,11 @@ export class FundingReportToZipService {
     zip.file(
       'legends/selection-legend.png',
       await canvasToBlob(
-        await this.capture.captureSelectionLegend(report, selectedProjects, allProjectAreas)
+        await this.capture.captureSelectionLegend(
+          report,
+          selectedProjects,
+          allProjectAreas
+        )
       )
     );
     tick();
@@ -106,7 +113,10 @@ export class FundingReportToZipService {
       ].join('\n')
     );
 
-    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+    });
     this.download(blob, `planscape-funding-report-${report.scenario}.zip`);
   }
 

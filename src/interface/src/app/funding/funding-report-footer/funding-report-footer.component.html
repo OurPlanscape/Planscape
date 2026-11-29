@@ -24,7 +24,12 @@
 <mat-menu #menu="matMenu">
   <button mat-menu-item (click)="handleGeopackageDownload()">Geopackage</button>
   <button mat-menu-item (click)="handleDownloadPdf()">PDF</button>
-  <button mat-menu-item *appFeatureFlag="'ASSETS_ZIP_DOWNLOAD'" (click)="handleDownloadZip()">Assets</button>
+  <button
+    mat-menu-item
+    *appFeatureFlag="'ASSETS_ZIP_DOWNLOAD'"
+    (click)="handleDownloadZip()">
+    Assets
+  </button>
 </mat-menu>
 <button
   sg-button

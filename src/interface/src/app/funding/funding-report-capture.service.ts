@@ -57,8 +57,12 @@ export class FundingReportCaptureService {
     snapshot: MapViewSnapshot,
     opts: MapCaptureOptions = {}
   ): Promise<HTMLCanvasElement> {
-    const { width = 1600, height = 1066, pixelRatio = 1, timeoutMs = 20000 } =
-      opts;
+    const {
+      width = 1600,
+      height = 1066,
+      pixelRatio = 1,
+      timeoutMs = 20000,
+    } = opts;
 
     // Must be attached and sized, or MapLibre falls back to 400x300.
     const container = document.createElement('div');
@@ -98,7 +102,10 @@ export class FundingReportCaptureService {
 
   /** Legend for the currently selected data layer, or null if none is selected. */
   async captureLayerLegend(): Promise<HTMLCanvasElement | null> {
-    const canvas = await this.captureComponent(MapLayerColorLegendComponent, {});
+    const canvas = await this.captureComponent(
+      MapLayerColorLegendComponent,
+      {}
+    );
     return canvas.width && canvas.height ? canvas : null;
   }
 
@@ -199,7 +206,9 @@ export class FundingReportCaptureService {
         timeoutMs
       );
       // Individual tile errors are often non-fatal: log, don't reject.
-      const onError = (e: unknown) => console.warn('Map capture error', e);
+      const onError = (e: unknown) => {
+        // TODO: log this?
+      };
       map.on('error', onError);
       map.once('idle', () => {
         clearTimeout(timer);

@@ -9,7 +9,14 @@ import { FeaturesModule } from '@features/features.module';
 @Component({
   selector: 'app-funding-report-footer',
   standalone: true,
-  imports: [ButtonComponent, FeaturesModule, MatIconModule, MatMenuModule, NgIf, NgClass],
+  imports: [
+    ButtonComponent,
+    FeaturesModule,
+    MatIconModule,
+    MatMenuModule,
+    NgIf,
+    NgClass,
+  ],
   templateUrl: './funding-report-footer.component.html',
   styleUrl: './funding-report-footer.component.scss',
 })
@@ -53,7 +60,7 @@ export class FundingReportFooterComponent {
     this.downloadPdf.emit();
   }
 
- handleDownloadZip() {
+  handleDownloadZip() {
     this.downloadZip.emit();
   }
 

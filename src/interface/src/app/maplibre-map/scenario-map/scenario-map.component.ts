@@ -9,7 +9,13 @@ import {
 } from '@maplibre/ngx-maplibre-gl';
 import { AuthService } from '@services';
 import { ModuleService } from '@app/services/module.service';
-import { LngLat, LngLatBounds, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from 'maplibre-gl';
+import {
+  LngLat,
+  LngLatBounds,
+  Map as MapLibreMap,
+  RequestTransformFunction,
+  StyleSpecification,
+} from 'maplibre-gl';
 import { addRequestHeaders, getBoundsFromGeometry } from '../maplibre.helper';
 import { MapConfigState } from '../map-config.state';
 import { PlanningAreaLayerComponent } from '@maplibre-map/planning-area-layer/planning-area-layer.component';
@@ -298,21 +304,19 @@ export class ScenarioMapComponent implements OnDestroy {
   transformRequest: RequestTransformFunction = (url, resourceType) =>
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
 
-
   getViewSnapshot(): MapViewSnapshot | null {
-      const map = this.mapLibreMap;
-      if (!map) return null;
-  
-      return {
-        style: map.getStyle(),
-        center: map.getBounds().getCenter(),
-        zoom: map.getZoom(),
-        bearing: map.getBearing(),
-        pitch: map.getPitch(),
-        bounds: map.getBounds(),
-      };
-    }
+    const map = this.mapLibreMap;
+    if (!map) return null;
 
+    return {
+      style: map.getStyle(),
+      center: map.getBounds().getCenter(),
+      zoom: map.getZoom(),
+      bearing: map.getBearing(),
+      pitch: map.getPitch(),
+      bounds: map.getBounds(),
+    };
+  }
 
   ngOnDestroy(): void {
     // Unpin the sub-unit layer from the app-wide base layers state,
