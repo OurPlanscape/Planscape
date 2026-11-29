@@ -18,6 +18,11 @@
   </div>
 </mat-menu>
 
+ <button sg-button *appFeatureFlag="'ASSETS_ZIP_DOWNLOAD'" 
+  [class.disabled]="exportingZip"
+   (click)="$event.preventDefault(); handleDownloadZip()">Download Assets Zip</button>
+  
+
 <div class="download-container">
   <mat-spinner diameter="24" *ngIf="downloadingScenario"></mat-spinner>
   <button

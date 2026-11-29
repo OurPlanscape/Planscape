@@ -1,0 +1,144 @@
+import { Injectable } from '@angular/core';
+import JSZip from 'jszip';
+import { Chart } from 'chart.js';
+import { firstValueFrom } from 'rxjs';
+import { FundingReport } from '@app/types';
+import { FundingMapConfigState } from './funding-map-config-state';
+import {
+  canvasToBlob,
+  FundingReportCaptureService,
+} from './funding-report-capture.service';
+
+/**
+ * Bundles the report's visual assets (map, legends, cards, individual charts)
+ * plus raw data into a zip and downloads it.
+ */
+@Injectable()
+export class FundingReportToZipService {
+  constructor(
+    private fundingMapConfigState: FundingMapConfigState,
+    private capture: FundingReportCaptureService,
+  ) {}
+
+  async exportZip(
+    element: HTMLElement,
+    isPreview: boolean,
+    report: FundingReport,
+    selectedProjects?: number[],
+    onProgress?: (done: number, total: number) => void
+  ): Promise<void> {
+    const zip = new JSZip();
+    const snapshot = this.fundingMapConfigState.getViewSnapshot();
+    const allProjectAreas = await firstValueFrom(
+      this.fundingMapConfigState.allProjectAreas$
+    );
+    this.fundingMapConfigState.setFundingLegendVisibility(true);
+
+    const cards = Array.from(
+      element.querySelectorAll<HTMLElement>('.report-section')
+    ).slice(isPreview ? 1 : 0); // mirror the PDF: the preview's first card is the map
+
+    const total = (snapshot ? 1 : 0) + 2 + cards.length;
+    let done = 0;
+    const tick = () => onProgress?.(++done, total);
+
+    // Everything below runs serially: captures are memory-heavy and the map
+    // spins up a WebGL context.
+    if (snapshot) {
+      zip.file('maps/map.png', await canvasToBlob(await this.capture.captureMap(snapshot)));
+      tick();
+    }
+
+    const layerLegend = await this.capture.captureLayerLegend();
+    if (layerLegend) {
+      zip.file('legends/layer-legend.png', await canvasToBlob(layerLegend));
+    }
+    tick();
+
+    zip.file(
+      'legends/selection-legend.png',
+      await canvasToBlob(
+        await this.capture.captureSelectionLegend(report, selectedProjects, allProjectAreas)
+      )
+    );
+    tick();
+
+    await this.capture.withExportMode(async () => {
+      const used = new Set<string>();
+      for (const [i, card] of cards.entries()) {
+        const name = this.uniqueName(this.cardName(card, i), used);
+
+        // Chart.js canvases straight from the instance: crisp and fast.
+        const chartCanvases = Array.from(card.querySelectorAll('canvas'));
+        for (const [j, canvas] of chartCanvases.entries()) {
+          if (Chart.getChart(canvas)) {
+            const suffix = chartCanvases.length > 1 ? `-${j + 1}` : '';
+            zip.file(
+              `charts/${name}${suffix}.png`,
+              await canvasToBlob(this.capture.captureChartCanvas(canvas))
+            );
+          }
+        }
+
+        // Whole card (tables, text, etc.) via html2canvas.
+        zip.file(
+          `sections/${name}.png`,
+          await canvasToBlob(await this.capture.captureElement(card))
+        );
+        tick();
+      }
+    });
+
+    zip.file('data/report.json', JSON.stringify(report.results, null, 2));
+    zip.file(
+      'README.txt',
+      [
+        `Funding report assets (scenario ${report.scenario})`,
+        `Generated ${new Date().toISOString()}`,
+        '',
+        'maps/      map image of the current view',
+        'legends/   map and selection legends',
+        'charts/    individual charts',
+        'sections/  full report sections as shown in the app',
+        'data/      raw report data',
+        '',
+        // Add basemap / data attribution text here if your licenses require it.
+      ].join('\n')
+    );
+
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    this.download(blob, `planscape-funding-report-${report.scenario}.zip`);
+  }
+
+  private cardName(card: HTMLElement, index: number): string {
+    const raw =
+      card.dataset['exportName'] ??
+      card.querySelector('h1, h2, h3, h4')?.textContent?.trim() ??
+      `section-${index + 1}`;
+    const slug = raw
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug || `section-${index + 1}`;
+  }
+
+  private uniqueName(name: string, used: Set<string>): string {
+    let candidate = name;
+    for (let n = 2; used.has(candidate); n++) {
+      candidate = `${name}-${n}`;
+    }
+    used.add(candidate);
+    return candidate;
+  }
+
+  private download(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}

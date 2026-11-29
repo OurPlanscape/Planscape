@@ -46,6 +46,8 @@ export class ScenarioDownloadFooterComponent {
   downloadingScenario = false;
   displayScenarioConfigOverlay$ = this.scenarioState.displayConfigOverlay$;
 
+  exportingZip = false;
+
   buttonLabels = GEO_PACKAGE_LABELS;
 
   handleButton() {
@@ -84,6 +86,10 @@ export class ScenarioDownloadFooterComponent {
         },
       });
     }
+  }
+
+  handleDownloadZip() {
+    /// TODO: initiate the assets collection and Zip creation
   }
 
   displayFailureModal() {

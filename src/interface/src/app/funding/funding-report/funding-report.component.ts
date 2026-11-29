@@ -95,6 +95,8 @@ import { ScenarioState } from '@scenario/scenario.state';
 import { ShareFundingReportDialogComponent } from '../share-funding-report-dialog/share-funding-report-dialog.component';
 import { FundingReportService } from '@app/services/funding-report.service';
 import { FeaturesModule } from '@features/features.module';
+import { FundingReportToZipService } from '../funding-to-zip.service';
+import { FundingReportCaptureService } from '../funding-report-capture.service';
 
 /** Pause after the last keystroke before recalculating water availability. */
 const WATER_DEBOUNCE_MS = 300;
@@ -151,13 +153,14 @@ export type ReportInteractivity = boolean | 'readonly';
     ScrollSpyDirective,
     AbbreviatedNumberPipe,
   ],
-  providers: [FundingReportToPdfService],
+  providers: [FundingReportToPdfService, FundingReportCaptureService, FundingReportToZipService],
   templateUrl: './funding-report.component.html',
   styleUrl: './funding-report.component.scss',
 })
 export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private pdfService: FundingReportToPdfService,
+    private zipService: FundingReportToZipService,
     private fundingMapConfigState: FundingMapConfigState,
     private fundingModuleService: FundingModuleService,
     private fundingReportService: FundingReportService,
@@ -690,6 +693,28 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     try {
       // note: we render the map directly using a maplibremap reference
       await this.pdfService.exportPDFReport(
+        this.scrollContainer.nativeElement,
+        this.isPreview,
+        this.report,
+        this.projectAreas
+      );
+    } catch (error) {
+      this.displayDownloadErrorSnackbar();
+    } finally {
+      this.generatingPdf$.next(false);
+    }
+  }
+
+    /** Export the report (map + sections) as a PDF. */
+  async exportZip(): Promise<void> {
+    if (this.generatingPdf$.value === true) {
+      return;
+    }
+    this.generatingPdf$.next(true);
+
+    try {
+      // note: we render the map directly using a maplibremap reference
+      await this.zipService.exportZip(
         this.scrollContainer.nativeElement,
         this.isPreview,
         this.report,
