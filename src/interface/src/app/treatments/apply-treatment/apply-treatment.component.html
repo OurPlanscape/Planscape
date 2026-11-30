@@ -13,13 +13,12 @@
   width="small">
   <form [formGroup]="prescriptionForm" modalBodyContent class="modal-body">
     <div class="form-fixed">
-      <sg-banner
-        type="info"
-        class="apply-warning"
-        *ngIf="hasSelectedTreatedStands$ | async"
-        >Applying a new treatment will overwrite any previously applied
-        treatments on the selected stands.
-      </sg-banner>
+      @if (hasSelectedTreatedStands$ | async) {
+        <sg-banner type="info" class="apply-warning"
+          >Applying a new treatment will overwrite any previously applied
+          treatments on the selected stands.
+        </sg-banner>
+      }
 
       <div class="label">Treatment Prescription Type</div>
       <div class="item">
@@ -28,45 +27,48 @@
             panelClass="sm-select-options"
             formControlName="sequenceType"
             (selectionChange)="resetPrescription()">
-            <mat-option
-              *ngFor="let type of sequenceTypes | keyvalue: originalOrder"
-              [value]="type.key"
-              >{{ type.value }}</mat-option
-            >
+            @for (type of sequenceTypes | keyvalue: originalOrder; track type) {
+              <mat-option [value]="type.key">{{ type.value }}</mat-option>
+            }
           </mat-select>
         </mat-form-field>
       </div>
     </div>
 
     <div class="prescriptions">
-      <mat-radio-group
-        class="single-options"
-        formControlName="prescriptionAction"
-        *ngIf="selectedSequenceType === 'SINGLE'">
-        <mat-radio-button
-          class="prescription"
-          *ngFor="let action of prescriptions.SINGLE | keyvalue: originalOrder"
-          [value]="action.key"
-          >{{ action.value }}</mat-radio-button
-        >
-      </mat-radio-group>
+      @if (selectedSequenceType === 'SINGLE') {
+        <mat-radio-group
+          class="single-options"
+          formControlName="prescriptionAction">
+          @for (
+            action of prescriptions.SINGLE | keyvalue: originalOrder;
+            track action
+          ) {
+            <mat-radio-button class="prescription" [value]="action.key">{{
+              action.value
+            }}</mat-radio-button>
+          }
+        </mat-radio-group>
+      }
 
-      <mat-radio-group
-        formControlName="prescriptionAction"
-        *ngIf="selectedSequenceType === 'SEQUENCE'">
-        <ng-container
-          *ngFor="
-            let action of prescriptions.SEQUENCE | keyvalue: originalOrder;
-            let i = index
-          ">
-          <mat-radio-button [value]="action.key" class="sequence-details">
-            <div *ngFor="let detail of action.value" class="detail">
-              <span>{{ detail.description }}:</span>
-              {{ '(Year ' + detail.year + ')' }}
-            </div>
-          </mat-radio-button>
-        </ng-container>
-      </mat-radio-group>
+      @if (selectedSequenceType === 'SEQUENCE') {
+        <mat-radio-group formControlName="prescriptionAction">
+          @for (
+            action of prescriptions.SEQUENCE | keyvalue: originalOrder;
+            track action;
+            let i = $index
+          ) {
+            <mat-radio-button [value]="action.key" class="sequence-details">
+              @for (detail of action.value; track detail) {
+                <div class="detail">
+                  <span>{{ detail.description }}:</span>
+                  {{ '(Year ' + detail.year + ')' }}
+                </div>
+              }
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      }
     </div>
   </form>
 </sg-modal>

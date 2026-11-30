@@ -4,27 +4,36 @@
       [sgHighlighter]="searchString"
       [sgHighlighterText]="extractProjectTitle()"></div>
   </div>
-  <div *ngFor="let rx of projectArea.prescriptions">
-    <div *ngIf="treatmentIsSingle(rx) && singleRxMatches(rx)" class="text-line">
-      <mat-icon>subdirectory_arrow_right</mat-icon>
-      <div
-        [sgHighlighter]="searchString"
-        [sgHighlighterText]="singleRxText(rx)"></div>
-    </div>
-
-    <div *ngIf="!treatmentIsSingle(rx)">
-      <!-- iterate through each line of sequence text -->
-      <div *ngFor="let rxAttributes of sequenceRxAttributes(rx)">
-        <div
-          *ngIf="sequenceDescriptionMatches(rxAttributes.description)"
-          class="text-line">
+  @for (rx of projectArea.prescriptions; track rx) {
+    <div>
+      @if (treatmentIsSingle(rx) && singleRxMatches(rx)) {
+        <div class="text-line">
           <mat-icon>subdirectory_arrow_right</mat-icon>
           <div
             [sgHighlighter]="searchString"
-            [sgHighlighterText]="rxAttributes.description"></div>
-          <span class="year-details"> (Year {{ rxAttributes.year }})</span>
+            [sgHighlighterText]="singleRxText(rx)"></div>
         </div>
-      </div>
+      }
+      @if (!treatmentIsSingle(rx)) {
+        <div>
+          <!-- iterate through each line of sequence text -->
+          @for (rxAttributes of sequenceRxAttributes(rx); track rxAttributes) {
+            <div>
+              @if (sequenceDescriptionMatches(rxAttributes.description)) {
+                <div class="text-line">
+                  <mat-icon>subdirectory_arrow_right</mat-icon>
+                  <div
+                    [sgHighlighter]="searchString"
+                    [sgHighlighterText]="rxAttributes.description"></div>
+                  <span class="year-details">
+                    (Year {{ rxAttributes.year }})</span
+                  >
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
     </div>
-  </div>
+  }
 </div>

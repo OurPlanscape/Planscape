@@ -13,7 +13,6 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 describe('AreaNotesComponent', () => {
   let component: AreaNotesComponent;
   let fixture: ComponentFixture<AreaNotesComponent>;
-  let fakeAuthService: AuthService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -27,10 +26,7 @@ describe('AreaNotesComponent', () => {
         NoopAnimationsModule,
       ],
       providers: [
-        {
-          provide: AuthService,
-          useValue: fakeAuthService,
-        },
+        MockProvider(AuthService),
         MockProvider(PlanningAreaNotesService, {
           getNotes: () => of([]),
         }),

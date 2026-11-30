@@ -20,16 +20,14 @@ import {
 } from '@angular/material/dialog';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { CreatePlanDialogComponent } from '@explore/create-plan-dialog/create-plan-dialog.component';
-import { NgIf } from '@angular/common';
+
 import { getMapViewerPath, getPlanPath } from '@plan/plan-helpers';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-planning-area-menu',
-  standalone: true,
   imports: [
-    NgIf,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,

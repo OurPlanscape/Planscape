@@ -1,10 +1,11 @@
-<mgl-popup
-  *ngIf="lngLat && content"
-  [lngLat]="lngLat"
-  [closeButton]="false"
-  [closeOnClick]="false"
-  [offset]="20"
-  maxWidth="none"
-  className="vector-tooltip black-tooltip">
-  <div class="tooltip-content no-select">{{ content }}</div>
-</mgl-popup>
+@if (lngLat && content) {
+  <mgl-popup
+    [lngLat]="lngLat"
+    [closeButton]="false"
+    [closeOnClick]="false"
+    [offset]="20"
+    maxWidth="none"
+    className="vector-tooltip black-tooltip">
+    <div class="tooltip-content no-select">{{ content }}</div>
+  </mgl-popup>
+}

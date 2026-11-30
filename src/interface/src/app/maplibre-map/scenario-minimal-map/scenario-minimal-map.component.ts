@@ -26,7 +26,6 @@ import { DataLayersStateService } from '@app/data-layers/data-layers.state.servi
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-minimal-map',
-  standalone: true,
   imports: [
     CommonModule,
     MapComponent,

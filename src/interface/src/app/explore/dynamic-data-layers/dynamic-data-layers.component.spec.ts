@@ -55,7 +55,7 @@ describe('DynamicDataLayersComponent', () => {
 
   it('should throw if mapId is missing from registry', () => {
     mockRegistry.get.and.returnValue(undefined);
-    component.mapId = 42;
+    fixture.componentRef.setInput('mapId', 42);
 
     expect(() => fixture.detectChanges()).toThrowError(
       'No DataLayersStateService for map 42'
@@ -63,7 +63,7 @@ describe('DynamicDataLayersComponent', () => {
   });
 
   it('should create and inject DataLayersComponent dynamically', fakeAsync(() => {
-    component.mapId = 1;
+    fixture.componentRef.setInput('mapId', 1);
     fixture.detectChanges();
     tick();
 
@@ -72,7 +72,7 @@ describe('DynamicDataLayersComponent', () => {
   }));
 
   it('should destroy the dynamic component on ngOnDestroy', () => {
-    component.mapId = 1;
+    fixture.componentRef.setInput('mapId', 1);
     fixture.detectChanges();
 
     const destroySpy = spyOn(
@@ -85,8 +85,8 @@ describe('DynamicDataLayersComponent', () => {
   });
 
   it('builds the browse panel on the uploads for the uploaded panel', fakeAsync(() => {
-    component.mapId = 1;
-    component.panel = 'uploaded';
+    fixture.componentRef.setInput('mapId', 1);
+    fixture.componentRef.setInput('panel', 'uploaded');
     fixture.detectChanges();
     tick();
 
@@ -96,7 +96,7 @@ describe('DynamicDataLayersComponent', () => {
   }));
 
   it('browses every layer in the browse panel', fakeAsync(() => {
-    component.mapId = 1;
+    fixture.componentRef.setInput('mapId', 1);
     fixture.detectChanges();
     tick();
 
@@ -107,9 +107,9 @@ describe('DynamicDataLayersComponent', () => {
   it('hands the map tabs to the favorites panel too', fakeAsync(() => {
     const host = TestBed.createComponent(TabsHostComponent);
     host.detectChanges();
-    component.mapId = 1;
-    component.panel = 'favorites';
-    component.belowSearch = host.componentInstance.tabs;
+    fixture.componentRef.setInput('mapId', 1);
+    fixture.componentRef.setInput('panel', 'favorites');
+    fixture.componentRef.setInput('belowSearch', host.componentInstance.tabs);
 
     fixture.detectChanges();
     tick();

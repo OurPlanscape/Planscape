@@ -5,7 +5,7 @@ import {
   OnInit,
   SimpleChanges,
 } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { PLANNING_APPROACH, ScenarioResult, UsageType } from '@types';
 import { FileSaverService, ScenarioService } from '@services';
 import { getSafeFileName } from '@shared/files';
@@ -27,9 +27,7 @@ import {
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 
 @Component({
-  standalone: true,
   imports: [
-    NgIf,
     SectionComponent,
     TreatmentOpportunityChartComponent,
     ProjectAreasComponent,

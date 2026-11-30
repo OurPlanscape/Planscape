@@ -4,9 +4,11 @@
   [class.expanded]="expanded"
   [attr.aria-expanded]="expanded"
   (click)="toggle()">
-  <span class="group-icon" *ngIf="showIcon">
-    <i class="material-symbols-outlined">layers</i>
-  </span>
+  @if (showIcon) {
+    <span class="group-icon">
+      <i class="material-symbols-outlined">layers</i>
+    </span>
+  }
   <span
     class="group-name"
     [sgHighlighter]="searchTerm"
@@ -16,90 +18,88 @@
   }}</i>
 </button>
 
-<div class="group-content" *ngIf="expanded" #listContent>
-  <mat-spinner diameter="20" *ngIf="!loaded" class="list-spinner"></mat-spinner>
-  <div *ngIf="baseLayers.length === 0 && loaded" class="no-data">
-    No data available
-  </div>
-
-  <ng-container
-    *ngIf="dataSet.selection_type === 'MULTIPLE'; else singleSelect">
-    <mat-checkbox
-      *ngFor="let layer of baseLayers"
-      class="layer-option"
-      [checked]="isSelectedLayer(layer.id)"
-      [attr.selected]="isSelectedLayer(layer.id) ? '' : null"
-      (change)="onLayerChange(layer, true)">
-      <span
-        class="layer-name"
-        [class.selected]="isSelectedLayer(layer.id)"
-        [sgHighlighter]="searchTerm"
-        [sgHighlighterText]="layer.name"></span>
-      <span class="right-items">
-        <mat-spinner
-          *ngIf="isLayerLoading(loadingLayers$ | async, layer.id); else legend"
-          class="side-spinner"
-          diameter="20">
-        </mat-spinner>
-
-        <ng-container *ngIf="layer.metadata?.['metadata']">
-          <button
-            sg-button
-            variant="icon-only"
-            icon="info"
-            class="info-icon"
-            [outlined]="true"
-            [matMenuTriggerFor]="popoverMenu"
-            #infoTrigger="matMenuTrigger"
-            appSingleOpenMenu></button>
-          <mat-menu
-            #popoverMenu="matMenu"
-            class="datalayer-tooltip-panel"
-            [hasBackdrop]="false">
-            <app-data-layer-tooltip
-              [layer]="layer"
-              [showAllData]="false"
-              (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
-          </mat-menu>
-        </ng-container>
-        <ng-template #legend>
+@if (expanded) {
+  <div class="group-content" #listContent>
+    @if (!loaded) {
+      <mat-spinner diameter="20" class="list-spinner"></mat-spinner>
+    }
+    @if (baseLayers.length === 0 && loaded) {
+      <div class="no-data">No data available</div>
+    }
+    @if (dataSet.selection_type === 'MULTIPLE') {
+      @for (layer of baseLayers; track layer) {
+        <mat-checkbox
+          class="layer-option"
+          [checked]="isSelectedLayer(layer.id)"
+          [attr.selected]="isSelectedLayer(layer.id) ? '' : null"
+          (change)="onLayerChange(layer, true)">
           <span
-            class="base-layer-legend"
-            *ngIf="isSelectedLayer(layer.id)"
-            [style.backgroundColor]="
-              layer.styles[0].data['fill-color'] || BASE_LAYERS_DEFAULT.COLOR
-            "
-            [style.border-color]="
-              layer.styles[0].data['fill-outline-color'] ||
-              BASE_LAYERS_DEFAULT.COLOR
-            "></span>
-        </ng-template>
-        <span
-          *ngIf="!layer.metadata?.['metadata']"
-          class="info-icon-placeholder"></span>
-      </span>
-    </mat-checkbox>
-  </ng-container>
-
-  <ng-template #singleSelect>
-    <div
-      *ngFor="let layer of baseLayers"
-      class="toggle-option"
-      [attr.selected]="isSelectedLayer(layer.id) ? '' : null">
-      <sg-toggle
-        [checked]="isSelectedLayer(layer.id)"
-        (changed)="onLayerToggle(layer, $event)"
-        ><span
-          class="layer-name"
-          [class.selected]="isSelectedLayer(layer.id)"
-          [sgHighlighter]="searchTerm"
-          [sgHighlighterText]="layer.name"></span>
-      </sg-toggle>
-      <mat-spinner
-        class="side-spinner"
-        diameter="20"
-        *ngIf="(loadingLayers$ | async)?.includes('source_' + layer.id)">
-      </mat-spinner>
-    </div>
-  </ng-template>
-</div>
+            class="layer-name"
+            [class.selected]="isSelectedLayer(layer.id)"
+            [sgHighlighter]="searchTerm"
+            [sgHighlighterText]="layer.name"></span>
+          <span class="right-items">
+            @if (isLayerLoading(loadingLayers$ | async, layer.id)) {
+              <mat-spinner class="side-spinner" diameter="20"> </mat-spinner>
+            } @else {
+              @if (isSelectedLayer(layer.id)) {
+                <span
+                  class="base-layer-legend"
+                  [style.backgroundColor]="
+                    layer.styles[0].data['fill-color'] ||
+                    BASE_LAYERS_DEFAULT.COLOR
+                  "
+                  [style.border-color]="
+                    layer.styles[0].data['fill-outline-color'] ||
+                    BASE_LAYERS_DEFAULT.COLOR
+                  "></span>
+              }
+            }
+            @if (layer.metadata?.['metadata']) {
+              <button
+                sg-button
+                variant="icon-only"
+                icon="info"
+                class="info-icon"
+                [outlined]="true"
+                [matMenuTriggerFor]="popoverMenu"
+                #infoTrigger="matMenuTrigger"
+                appSingleOpenMenu></button>
+              <mat-menu
+                #popoverMenu="matMenu"
+                class="datalayer-tooltip-panel"
+                [hasBackdrop]="false">
+                <app-data-layer-tooltip
+                  [layer]="layer"
+                  [showAllData]="false"
+                  (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
+              </mat-menu>
+            }
+            @if (!layer.metadata?.['metadata']) {
+              <span class="info-icon-placeholder"></span>
+            }
+          </span>
+        </mat-checkbox>
+      }
+    } @else {
+      @for (layer of baseLayers; track layer) {
+        <div
+          class="toggle-option"
+          [attr.selected]="isSelectedLayer(layer.id) ? '' : null">
+          <sg-toggle
+            [checked]="isSelectedLayer(layer.id)"
+            (changed)="onLayerToggle(layer, $event)"
+            ><span
+              class="layer-name"
+              [class.selected]="isSelectedLayer(layer.id)"
+              [sgHighlighter]="searchTerm"
+              [sgHighlighterText]="layer.name"></span>
+          </sg-toggle>
+          @if ((loadingLayers$ | async)?.includes('source_' + layer.id)) {
+            <mat-spinner class="side-spinner" diameter="20"> </mat-spinner>
+          }
+        </div>
+      }
+    }
+  </div>
+}

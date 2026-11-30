@@ -1,5 +1,5 @@
 import { Component, HostListener, Inject, OnDestroy } from '@angular/core';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import {
   Cleanup,
@@ -15,8 +15,7 @@ import { DrawService } from '../draw.service';
 @UntilDestroy()
 @Component({
   selector: 'app-synced-maps',
-  standalone: true,
-  imports: [SyncedMapComponent, NgIf, NgClass],
+  imports: [SyncedMapComponent, NgClass],
   templateUrl: './synced-maps.component.html',
   styleUrl: './synced-maps.component.scss',
 })

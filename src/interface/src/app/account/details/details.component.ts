@@ -6,6 +6,7 @@ import { FormMessageType } from '@types';
   selector: 'app-details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
+  standalone: false,
 })
 export class DetailsComponent {
   user$ = this.authService.loggedInUser$;

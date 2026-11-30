@@ -51,7 +51,6 @@ const POLLING_INTERVAL = 5000; // 5 seconds
 @UntilDestroy()
 @Component({
   selector: 'app-climate-foresight',
-  standalone: true,
   imports: [
     CommonModule,
     MatButtonModule,

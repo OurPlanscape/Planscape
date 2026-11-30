@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
-import { AsyncPipe, NgFor } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 
 import { MetricSelectorComponent } from '@treatments/metric-selector/metric-selector.component';
 import {
@@ -14,10 +14,8 @@ import { FilterDropdownComponent } from '@styleguide';
 
 @Component({
   selector: 'app-metric-filters',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgFor,
     MetricSelectorComponent,
     MetricSelectorComponent,
     FilterDropdownComponent,

@@ -5,7 +5,7 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
@@ -17,10 +17,7 @@ import { ButtonComponent } from '@styleguide/button/button.component';
   selector: 'sg-expanded-panel',
   templateUrl: './expanded-panel.component.html',
   styleUrls: ['./expanded-panel.component.scss'],
-  standalone: true,
   imports: [
-    CommonModule,
-    NgIf,
     MatDialogModule,
     ButtonComponent,
     MatIconModule,

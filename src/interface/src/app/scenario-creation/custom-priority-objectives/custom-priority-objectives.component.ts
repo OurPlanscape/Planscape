@@ -29,7 +29,6 @@ const MAX_SELECTABLE_LAYERS = 2;
 @UntilDestroy()
 @Component({
   selector: 'app-custom-priority-objectives',
-  standalone: true,
   imports: [
     ChipSelectorComponent,
     CommonModule,

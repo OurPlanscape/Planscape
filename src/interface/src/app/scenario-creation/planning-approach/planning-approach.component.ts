@@ -5,7 +5,7 @@ import { MatInputModule } from '@angular/material/input';
 import { NgxMaskModule } from 'ngx-mask';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
-import { NgFor, NgIf } from '@angular/common';
+
 import { NewScenarioState } from '../new-scenario.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter, take } from 'rxjs';
@@ -15,7 +15,6 @@ import { PLANNING_APPROACH_HELP_URL } from '@shared';
 @UntilDestroy()
 @Component({
   selector: 'app-planning-approach',
-  standalone: true,
   imports: [
     SectionComponent,
     MatFormFieldModule,
@@ -23,8 +22,6 @@ import { PLANNING_APPROACH_HELP_URL } from '@shared';
     NgxMaskModule,
     ReactiveFormsModule,
     MatRadioModule,
-    NgFor,
-    NgIf,
   ],
   templateUrl: './planning-approach.component.html',
   styleUrl: './planning-approach.component.scss',

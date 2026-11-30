@@ -1,4 +1,4 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -28,10 +28,7 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-base-layers-list',
-  standalone: true,
   imports: [
-    NgIf,
-    NgFor,
     AsyncPipe,
     MatCheckboxModule,
     MatProgressSpinnerModule,

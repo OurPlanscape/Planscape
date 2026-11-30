@@ -3,18 +3,21 @@
     [mapNumber]="1"
     (mapCreated)="mapCreated($event); initDrawingMap($event.map)"
     [showMapNumber]="layoutMode !== 1"></app-synced-map>
-  <app-synced-map
-    *ngIf="layoutMode > 1"
-    [mapNumber]="2"
-    (mapCreated)="mapCreated($event)"></app-synced-map>
-  <app-synced-map
-    [mapNumber]="3"
-    *ngIf="layoutMode === 4"
-    (mapCreated)="mapCreated($event)"></app-synced-map>
-  <app-synced-map
-    [mapNumber]="4"
-    *ngIf="layoutMode === 4"
-    (mapCreated)="mapCreated($event)"></app-synced-map>
+  @if (layoutMode > 1) {
+    <app-synced-map
+      [mapNumber]="2"
+      (mapCreated)="mapCreated($event)"></app-synced-map>
+  }
+  @if (layoutMode === 4) {
+    <app-synced-map
+      [mapNumber]="3"
+      (mapCreated)="mapCreated($event)"></app-synced-map>
+  }
+  @if (layoutMode === 4) {
+    <app-synced-map
+      [mapNumber]="4"
+      (mapCreated)="mapCreated($event)"></app-synced-map>
+  }
 </section>
 
 <div class="attribution">

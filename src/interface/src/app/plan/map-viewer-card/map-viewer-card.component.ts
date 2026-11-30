@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
 import { MapComponent, LayerComponent } from '@maplibre/ngx-maplibre-gl';
 import { Map, Map as MapLibreMap, RequestTransformFunction } from 'maplibre-gl';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
 import {
@@ -22,14 +22,12 @@ import { getMapViewerPath } from '@plan/plan-helpers';
 
 @Component({
   selector: 'app-map-viewer-card',
-  standalone: true,
   imports: [
     AsyncPipe,
     MapComponent,
     LayerComponent,
     MapProjectAreasComponent,
     MatIconModule,
-    NgIf,
     PlanningAreaLayerComponent,
     RouterModule,
     CardLinkComponent,

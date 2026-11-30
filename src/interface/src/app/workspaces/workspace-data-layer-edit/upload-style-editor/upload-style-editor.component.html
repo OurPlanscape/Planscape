@@ -12,127 +12,133 @@
     </span>
   </sg-toggle>
 
-  <div class="style-fields" *ngIf="custom">
-    <mat-form-field appearance="outline" class="map-type">
-      <mat-label>Map type</mat-label>
-      <mat-select formControlName="map_type">
-        <mat-option *ngFor="let type of mapTypes" [value]="type.value">
-          {{ type.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <div class="section">
-      <div class="section-label">Palette</div>
-      <div class="palettes">
-        <button
-          *ngFor="let palette of palettes"
-          type="button"
-          class="palette"
-          [class.active]="isActivePalette(palette)"
-          [attr.aria-pressed]="isActivePalette(palette)"
-          [disabled]="!custom"
-          [attr.aria-label]="'Use the ' + palette.name + ' palette'"
-          [matTooltip]="palette.name"
-          (click)="applyPalette(palette)">
-          <span
-            class="palette-swatch"
-            [style.background]="paletteGradient(palette)"></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-label">Breaks</div>
-        <div class="section-actions">
-          <button
-            *ngIf="automaticStyle"
-            sg-button
-            type="button"
-            variant="text"
-            matTooltip="Reset breaks and go back to the default palette"
-            (click)="reset()">
-            Reset
-          </button>
-          <button
-            *ngIf="range"
-            sg-button
-            type="button"
-            variant="text"
-            (click)="applyEvenBreaks()">
-            Even breaks
-          </button>
+  @if (custom) {
+    <div class="style-fields">
+      <mat-form-field appearance="outline" class="map-type">
+        <mat-label>Map type</mat-label>
+        <mat-select formControlName="map_type">
+          @for (type of mapTypes; track type) {
+            <mat-option [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="section">
+        <div class="section-label">Palette</div>
+        <div class="palettes">
+          @for (palette of palettes; track palette) {
+            <button
+              type="button"
+              class="palette"
+              [class.active]="isActivePalette(palette)"
+              [attr.aria-pressed]="isActivePalette(palette)"
+              [disabled]="!custom"
+              [attr.aria-label]="'Use the ' + palette.name + ' palette'"
+              [matTooltip]="palette.name"
+              (click)="applyPalette(palette)">
+              <span
+                class="palette-swatch"
+                [style.background]="paletteGradient(palette)"></span>
+            </button>
+          }
         </div>
       </div>
-      <p *ngIf="range" class="hint range-hint">
-        Values in this layer range from {{ range.min | number: '1.0-2' }} to
-        {{ range.max | number: '1.0-2' }}.
-      </p>
-
-      <table class="entries" formArrayName="entries">
-        <thead>
-          <tr>
-            <th>Value</th>
-            <th>Color</th>
-            <th>Label</th>
-            <th><span class="cdk-visually-hidden">Remove</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let entry of entries.controls; let i = index"
-            [formGroupName]="i">
-            <td>
-              <input
-                class="value-input"
-                type="number"
-                step="any"
-                formControlName="value"
-                [attr.aria-label]="'Value ' + (i + 1)"
-                [class.invalid]="entry.controls.value.invalid" />
-            </td>
-            <td>
-              <input
-                class="color-input"
-                type="color"
-                formControlName="color"
-                [attr.aria-label]="'Color ' + (i + 1)" />
-            </td>
-            <td>
-              <input
-                class="label-input"
-                type="text"
-                formControlName="label"
-                maxlength="64"
-                [attr.aria-label]="'Label ' + (i + 1)" />
-            </td>
-            <td class="remove">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-label">Breaks</div>
+          <div class="section-actions">
+            @if (automaticStyle) {
               <button
                 sg-button
                 type="button"
-                variant="icon-only"
-                icon="close"
-                [attr.aria-label]="'Remove break ' + (i + 1)"
-                [disabled]="!custom || entries.length <= minEntries"
-                (click)="removeEntry(i)"></button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="error" *ngIf="custom && orderError">{{ orderError }}</div>
-
-      <button
-        sg-button
-        type="button"
-        variant="text"
-        icon="add"
-        class="add-entry"
-        [disabled]="!custom || entries.length >= maxEntries"
-        (click)="addEntry()">
-        Add break
-      </button>
+                variant="text"
+                matTooltip="Reset breaks and go back to the default palette"
+                (click)="reset()">
+                Reset
+              </button>
+            }
+            @if (range) {
+              <button
+                sg-button
+                type="button"
+                variant="text"
+                (click)="applyEvenBreaks()">
+                Even breaks
+              </button>
+            }
+          </div>
+        </div>
+        @if (range) {
+          <p class="hint range-hint">
+            Values in this layer range from {{ range.min | number: '1.0-2' }} to
+            {{ range.max | number: '1.0-2' }}.
+          </p>
+        }
+        <table class="entries" formArrayName="entries">
+          <thead>
+            <tr>
+              <th>Value</th>
+              <th>Color</th>
+              <th>Label</th>
+              <th><span class="cdk-visually-hidden">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries.controls; track entry; let i = $index) {
+              <tr [formGroupName]="i">
+                <td>
+                  <input
+                    class="value-input"
+                    type="number"
+                    step="any"
+                    formControlName="value"
+                    [attr.aria-label]="'Value ' + (i + 1)"
+                    [class.invalid]="entry.controls.value.invalid" />
+                </td>
+                <td>
+                  <input
+                    class="color-input"
+                    type="color"
+                    formControlName="color"
+                    [attr.aria-label]="'Color ' + (i + 1)" />
+                </td>
+                <td>
+                  <input
+                    class="label-input"
+                    type="text"
+                    formControlName="label"
+                    maxlength="64"
+                    [attr.aria-label]="'Label ' + (i + 1)" />
+                </td>
+                <td class="remove">
+                  <button
+                    sg-button
+                    type="button"
+                    variant="icon-only"
+                    icon="close"
+                    [attr.aria-label]="'Remove break ' + (i + 1)"
+                    [disabled]="!custom || entries.length <= minEntries"
+                    (click)="removeEntry(i)"></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (custom && orderError) {
+          <div class="error">{{ orderError }}</div>
+        }
+        <button
+          sg-button
+          type="button"
+          variant="text"
+          icon="add"
+          class="add-entry"
+          [disabled]="!custom || entries.length >= maxEntries"
+          (click)="addEntry()">
+          Add break
+        </button>
+      </div>
     </div>
-  </div>
+  }
 </div>

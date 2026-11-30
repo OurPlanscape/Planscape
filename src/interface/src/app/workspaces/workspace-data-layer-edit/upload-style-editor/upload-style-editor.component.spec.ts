@@ -32,8 +32,8 @@ describe('UploadStyleEditorComponent', () => {
     fillStyleForm(form, STYLE, true);
     fixture = TestBed.createComponent(UploadStyleEditorComponent);
     component = fixture.componentInstance;
-    component.form = form;
-    component.range = { min: 0, max: 100 };
+    fixture.componentRef.setInput('form', form);
+    fixture.componentRef.setInput('range', { min: 0, max: 100 });
     fixture.detectChanges();
   });
 
@@ -60,7 +60,7 @@ describe('UploadStyleEditorComponent', () => {
         { value: 3, color: '#333333' },
       ],
     };
-    component.automaticStyle = automatic;
+    fixture.componentRef.setInput('automaticStyle', automatic);
     form.controls.map_type.setValue('VALUES');
     component.removeEntry(0);
 
@@ -104,7 +104,7 @@ describe('UploadStyleEditorComponent', () => {
   });
 
   it('shows the raster value range', () => {
-    component.range = { min: 5, max: 23652 };
+    fixture.componentRef.setInput('range', { min: 5, max: 23652 });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(

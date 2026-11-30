@@ -17,7 +17,6 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-dashboard-footer',
-  standalone: true,
   imports: [
     CommonModule,
     ButtonComponent,

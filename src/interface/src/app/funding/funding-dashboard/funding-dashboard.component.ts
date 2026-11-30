@@ -40,7 +40,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
 @UntilDestroy()
 @Component({
   selector: 'app-funding-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     DashboardLayoutComponent,

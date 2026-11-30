@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import {
   FormBuilder,
   FormGroup,
@@ -40,7 +40,6 @@ export interface DialogData {
   selector: 'app-upload-project-areas-modal',
   templateUrl: './upload-project-areas-modal.component.html',
   styleUrl: './upload-project-areas-modal.component.scss',
-  standalone: true,
   imports: [
     FileUploadFieldComponent,
     InputFieldComponent,
@@ -52,7 +51,6 @@ export interface DialogData {
     MatDialogModule,
     MatSelectModule,
     MatIconModule,
-    NgIf,
     SharedModule,
     ReactiveFormsModule,
     MatMenuModule,

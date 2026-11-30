@@ -35,7 +35,6 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     SharedModule,

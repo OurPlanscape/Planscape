@@ -31,7 +31,6 @@ type ConfigLoadingState =
 
 @Component({
   selector: 'app-scenario-config-list-overlay',
-  standalone: true,
   imports: [
     CommonModule,
     MatButtonModule,

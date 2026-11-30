@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, Inject, OnInit } from '@angular/core';
 import {
   FormControl,
@@ -18,9 +17,7 @@ import { Pillar } from '@types';
 
 @Component({
   selector: 'app-name-pillar-modal',
-  standalone: true,
   imports: [
-    CommonModule,
     ModalComponent,
     ReactiveFormsModule,
     InputFieldComponent,

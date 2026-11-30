@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,10 +12,8 @@ import { WorkspaceState } from '../workspace.state';
 
 @Component({
   selector: 'app-planning-area-empty-state',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
     ButtonComponent,
     MatIconModule,
     UploadPlanningAreaBoxComponent,

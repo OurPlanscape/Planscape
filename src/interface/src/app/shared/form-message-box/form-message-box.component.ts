@@ -5,6 +5,7 @@ import { FormMessageType } from '@types';
   selector: 'app-form-message',
   templateUrl: './form-message-box.component.html',
   styleUrls: ['./form-message-box.component.scss'],
+  standalone: false,
 })
 export class FormMessageBoxComponent {
   @Input() title?: string | null;

@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
@@ -13,6 +13,10 @@ import { FeatureService } from '@app/features/feature.service';
 import { Workspace, WorkspaceDataLayer } from '@types';
 import { WebSocketService } from '@app/services';
 import { EMPTY } from 'rxjs';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('WorkspaceDashboardComponent', () => {
   let component: WorkspaceDashboardComponent;
@@ -20,11 +24,7 @@ describe('WorkspaceDashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        WorkspaceDashboardComponent,
-        HttpClientTestingModule,
-        RouterTestingModule,
-      ],
+      imports: [WorkspaceDashboardComponent, RouterTestingModule],
       providers: [
         MockProvider(WorkspaceActionsService),
         MockProvider(FeatureService),
@@ -39,6 +39,8 @@ describe('WorkspaceDashboardComponent', () => {
             },
           },
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

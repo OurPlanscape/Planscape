@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -14,7 +16,7 @@ import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ExploreStorageService } from '@services/local-storage.service';
 import { MapModuleService } from '@services/map-module.service';
 import { SharedModule } from '@shared';
-import { Geometry } from '@turf/helpers';
+import { Geometry } from 'geojson';
 import {
   MockComponents,
   MockDeclarations,
@@ -87,6 +89,8 @@ describe('ExploreComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ExploreComponent, SharedModule, BrowserAnimationsModule],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         MockProviders(BreadcrumbService, ExploreStorageService),
         MockProvider(PlanState, {
           currentPlanId$,

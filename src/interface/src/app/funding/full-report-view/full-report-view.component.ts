@@ -35,7 +35,6 @@ import { isPlanningApproachSubUnits } from '@app/scenario/scenario-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-full-report-view',
-  standalone: true,
   imports: [AsyncPipe, FundingReportViewComponent],
   templateUrl: './full-report-view.component.html',
   styleUrl: './full-report-view.component.scss',

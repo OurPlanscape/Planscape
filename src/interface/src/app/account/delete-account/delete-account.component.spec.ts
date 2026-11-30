@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DeleteAccountComponent } from './delete-account.component';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 import { MockProvider } from 'ng-mocks';
 import { AuthService } from '@services';
@@ -15,7 +16,7 @@ describe('DeleteAccountComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DeleteAccountComponent],
-      imports: [LegacyMaterialModule, MatDialogModule],
+      imports: [MatButtonModule, MatIconModule, MatDialogModule],
       providers: [MockProvider(AuthService), MockProvider(Router)],
     }).compileComponents();
 

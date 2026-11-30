@@ -1,10 +1,14 @@
-<sg-overlay-loader *ngIf="isWorkspaceLoading$ | async"></sg-overlay-loader>
+@if (isWorkspaceLoading$ | async) {
+  <sg-overlay-loader></sg-overlay-loader>
+}
 
-<div class="no-workspace" *ngIf="workspaceNotFound$ | async">
-  <app-resource-unavailable resource="workspace"></app-resource-unavailable>
-</div>
+@if (workspaceNotFound$ | async) {
+  <div class="no-workspace">
+    <app-resource-unavailable resource="workspace"></app-resource-unavailable>
+  </div>
+}
 
-<ng-container *ngIf="currentWorkspace$ | async as workspace">
+@if (currentWorkspace$ | async; as workspace) {
   <sg-dashboard-layout
     class="workspace-dashboard-layout"
     layoutVariant="disable-right-scroll">
@@ -20,7 +24,6 @@
         [created_at]="workspace.created_at"
         (share)="shareWorkspace(workspace)">
       </sg-details-card>
-
       <sg-card-link
         label="Map Viewer"
         [subLabel]="subLabelText"
@@ -34,28 +37,28 @@
           src="assets/svg/map_layer.svg"
           alt="map" />
       </sg-card-link>
-
-      <button
-        *ngIf="canManageDataLayers(workspace)"
-        type="button"
-        class="data-layers-card"
-        (click)="goToDataLayers()">
-        <span class="data-layers-icon">
-          <mat-icon class="material-symbols-outlined"
-            >drive_folder_upload</mat-icon
-          >
-        </span>
-        <span class="data-layers-text">
-          <span class="data-layers-title">Data Layers</span>
-          <span class="data-layers-summary">
-            {{ (dataLayersSummary$ | async) ?? 'Manage uploaded data' }}
+      @if (canManageDataLayers(workspace)) {
+        <button
+          type="button"
+          class="data-layers-card"
+          (click)="goToDataLayers()">
+          <span class="data-layers-icon">
+            <mat-icon class="material-symbols-outlined"
+              >drive_folder_upload</mat-icon
+            >
           </span>
-        </span>
-        <mat-icon class="data-layers-chevron">chevron_right</mat-icon>
-      </button>
+          <span class="data-layers-text">
+            <span class="data-layers-title">Data Layers</span>
+            <span class="data-layers-summary">
+              {{ (dataLayersSummary$ | async) ?? 'Manage uploaded data' }}
+            </span>
+          </span>
+          <mat-icon class="data-layers-chevron">chevron_right</mat-icon>
+        </button>
+      }
     </div>
     <div right-column class="planing-areas-column">
       <app-planning-area-list></app-planning-area-list>
     </div>
   </sg-dashboard-layout>
-</ng-container>
+}

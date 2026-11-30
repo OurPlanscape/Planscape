@@ -116,7 +116,7 @@ describe('StandsComponent', () => {
     component = fixture.componentInstance;
 
     // Important: mapLibreMap is used during ngOnInit.
-    component.mapLibreMap = mapLibreMapMock;
+    fixture.componentRef.setInput('mapLibreMap', mapLibreMapMock);
 
     fixture.detectChanges();
   });
@@ -137,7 +137,7 @@ describe('StandsComponent', () => {
     });
 
     it('should use stands by project areas when hasParent is true and the step has no includes', async () => {
-      component.hasParent = true;
+      fixture.componentRef.setInput('hasParent', true);
 
       expect(await firstValueFrom(component.sourceName$)).toBe(
         MARTIN_SOURCES.standsByProjectAreas.sources.stands
@@ -155,7 +155,7 @@ describe('StandsComponent', () => {
     });
 
     it('should use treatable stands by project areas when the step has includes and hasParent is true', async () => {
-      component.hasParent = true;
+      fixture.componentRef.setInput('hasParent', true);
 
       currentStep$.next({
         includeExcludedAreas: true,
@@ -213,7 +213,7 @@ describe('StandsComponent', () => {
     });
 
     it('should create stands by project areas URL when hasParent is true', async () => {
-      component.hasParent = true;
+      fixture.componentRef.setInput('hasParent', true);
 
       scenarioConfig$.next({
         stand_size: 20,
@@ -245,7 +245,7 @@ describe('StandsComponent', () => {
     });
 
     it('should create treatable stands by project areas URL when the step has includes and hasParent is true', async () => {
-      component.hasParent = true;
+      fixture.componentRef.setInput('hasParent', true);
 
       currentStep$.next({
         includeExcludedAreas: true,

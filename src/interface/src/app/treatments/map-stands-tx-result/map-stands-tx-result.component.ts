@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 
-import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 
 import {
   LayerComponent,
@@ -20,14 +20,11 @@ import { MARTIN_SOURCES } from '../map.sources';
 @UntilDestroy()
 @Component({
   selector: 'app-map-stands-tx-result',
-  standalone: true,
   imports: [
     AsyncPipe,
     LayerComponent,
     VectorSourceComponent,
     PopupComponent,
-    NgFor,
-    NgIf,
     DecimalPipe,
   ],
   templateUrl: './map-stands-tx-result.component.html',

@@ -1,28 +1,38 @@
-<div class="field-label-box" *ngIf="fieldLabel">
-  <span class="field-label">
-    {{ fieldLabel
-    }}<span class="required-label" *ngIf="required"> *</span></span
-  >
-</div>
+@if (fieldLabel) {
+  <div class="field-label-box">
+    <span class="field-label">
+      {{ fieldLabel }}
+      @if (required) {
+        <span class="required-label"> *</span>
+      }
+    </span>
+  </div>
+}
 <div class="input-container">
-  <div *ngIf="!file" class="placeholder-label">{{ placeholder }}</div>
-  <div *ngIf="file" class="file-name">{{ file.name }}</div>
+  @if (!file) {
+    <div class="placeholder-label">{{ placeholder }}</div>
+  }
+  @if (file) {
+    <div class="file-name">{{ file.name }}</div>
+  }
   <div class="icon-button-box">
     <div class="status-icon">
-      <mat-spinner
-        *ngIf="isRunning"
-        diameter="20"
-        class="spinner"></mat-spinner>
-      <mat-icon *ngIf="isFailed">error</mat-icon>
-      <button
-        type="button"
-        class="remove-file-button"
-        *ngIf="isUploaded"
-        mat-icon-button
-        aria-label="remove file"
-        (click)="resetFile()">
-        <mat-icon>cancel</mat-icon>
-      </button>
+      @if (isRunning) {
+        <mat-spinner diameter="20" class="spinner"></mat-spinner>
+      }
+      @if (isFailed) {
+        <mat-icon>error</mat-icon>
+      }
+      @if (isUploaded) {
+        <button
+          type="button"
+          class="remove-file-button"
+          mat-icon-button
+          aria-label="remove file"
+          (click)="resetFile()">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      }
     </div>
     <button
       type="button"

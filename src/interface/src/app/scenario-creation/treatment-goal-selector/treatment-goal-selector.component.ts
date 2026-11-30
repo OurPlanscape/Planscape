@@ -17,7 +17,6 @@ import { BannerComponent } from '@styleguide';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-goal-selector',
-  standalone: true,
   imports: [
     BannerComponent,
     CommonModule,

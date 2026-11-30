@@ -12,7 +12,6 @@ export interface PlanDeletedModalData {
 
 @Component({
   selector: 'app-plan-deleted-modal',
-  standalone: true,
   imports: [MatDialogModule, ModalComponent],
   templateUrl: './plan-deleted-modal.component.html',
   styleUrl: './plan-deleted-modal.component.scss',

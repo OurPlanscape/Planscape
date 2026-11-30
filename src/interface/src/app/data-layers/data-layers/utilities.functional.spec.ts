@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { StyleJson } from '@types';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { generateColorFunction } from '../utilities';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('Color Function Test For RAMP type', () => {
   let colorFunction: any;
@@ -55,7 +59,11 @@ describe('Color Function Test For RAMP type', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
 
     colorFunction = generateColorFunction(rampStyle);
@@ -173,7 +181,11 @@ describe('Color Function Test For INTERVALS type', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
 
     colorFunction = generateColorFunction(intervalsStyle);
@@ -289,7 +301,11 @@ describe('Color Function Test For VALUES type', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
 
     colorFunction = generateColorFunction(valuesStyles);
@@ -388,7 +404,11 @@ describe('Color Function Test For INTERVALS type', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
 
     colorFunction = generateColorFunction(intervalsStyle);

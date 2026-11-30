@@ -17,7 +17,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-filter',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

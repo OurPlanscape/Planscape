@@ -23,7 +23,18 @@ describe('ScenarioMapComponent', () => {
       imports: [ScenarioMinimalMapComponent],
       providers: [
         MockProvider(PlanState, {
-          planningAreaGeometry$: of({} as any),
+          planningAreaGeometry$: of({
+            type: 'Polygon',
+            coordinates: [
+              [
+                [0, 0],
+                [0, 1],
+                [1, 1],
+                [1, 0],
+                [0, 0],
+              ],
+            ],
+          } as any),
         }),
         MockProvider(ActivatedRoute, {
           children: [],

@@ -9,7 +9,7 @@ import { DetailsCardComponent } from '@styleguide/details-card/details-card.comp
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
 import { WorkspaceActionsService } from '../workspace-actions.service';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { PlanningAreaListComponent } from '../planning-area-list/planning-area-list.component';
@@ -26,14 +26,12 @@ import { FeatureService } from '@app/features/feature.service';
 
 @Component({
   selector: 'app-workspace-dashboard',
-  standalone: true,
   imports: [
     DashboardLayoutComponent,
     NavBarComponent,
     DetailsCardComponent,
     CardLinkComponent,
     AsyncPipe,
-    NgIf,
     OverlayLoaderComponent,
     ResourceUnavailableComponent,
     PlanningAreaListComponent,
@@ -41,7 +39,6 @@ import { FeatureService } from '@app/features/feature.service';
   ],
   templateUrl: './workspace-dashboard.component.html',
   providers: [MapConfigService],
-
   styleUrl: './workspace-dashboard.component.scss',
 })
 export class WorkspaceDashboardComponent implements OnInit {

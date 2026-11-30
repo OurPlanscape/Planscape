@@ -18,7 +18,6 @@ import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.c
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-plan-notes',
-  standalone: true,
   imports: [AsyncPipe, MatTabsModule, NotesPanelComponent],
   providers: [TreatmentPlanNotesService],
   templateUrl: './treatment-plan-notes.component.html',

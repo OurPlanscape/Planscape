@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { TileButtonComponent } from '@styleguide';
 import { Capabilities } from '@types';
 import { map } from 'rxjs';
@@ -16,14 +16,7 @@ interface ScenarioTool {
 
 @Component({
   selector: 'app-scenario-tools',
-  standalone: true,
-  imports: [
-    AsyncPipe,
-    DetailsCardComponent,
-    NgForOf,
-    NgIf,
-    TileButtonComponent,
-  ],
+  imports: [AsyncPipe, DetailsCardComponent, TileButtonComponent],
   templateUrl: './scenario-tools.component.html',
   styleUrl: './scenario-tools.component.scss',
 })

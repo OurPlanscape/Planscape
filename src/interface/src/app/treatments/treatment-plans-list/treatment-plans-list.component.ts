@@ -8,7 +8,7 @@ import {
   TreatmentStatus,
 } from '@app/types';
 import { ButtonComponent, TreatmentPlanCardComponent } from '@styleguide';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { TreatmentsService } from '@app/services/treatments.service';
 import {
   canCloneTreatmentPlan,
@@ -41,14 +41,11 @@ import { AnalyticsService } from '@app/services/analytics.service';
 
 @Component({
   selector: 'app-treatment-plans-list',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     MatIconModule,
     MatProgressSpinnerModule,
-    NgIf,
-    NgFor,
     TreatmentPlanCardComponent,
   ],
   templateUrl: './treatment-plans-list.component.html',

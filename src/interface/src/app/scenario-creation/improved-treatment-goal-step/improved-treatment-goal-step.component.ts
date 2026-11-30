@@ -10,7 +10,6 @@ import { ImprovedTreatmentGoalSelectorComponent } from '../improved-treatment-go
 
 @Component({
   selector: 'app-improved-treatment-goal-step',
-  standalone: true,
   imports: [
     AsyncPipe,
     ImprovedTreatmentGoalSelectorComponent,

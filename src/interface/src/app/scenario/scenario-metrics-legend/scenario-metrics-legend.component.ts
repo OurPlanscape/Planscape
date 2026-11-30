@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+
 import { getGroupedAttainment, usageTypeLayerName } from '@app/chart-helper';
 import { ScenarioResult, UsageType } from '@types';
 import {
@@ -12,8 +12,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-metrics-legend',
-  standalone: true,
-  imports: [NgFor, NgIf, MatCheckboxModule],
+  imports: [MatCheckboxModule],
   templateUrl: './scenario-metrics-legend.component.html',
   styleUrl: './scenario-metrics-legend.component.scss',
 })

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExcludeAreasSelectorComponent } from './exclude-areas-selector.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MockProvider } from 'ng-mocks';
 import { NewScenarioState } from '../new-scenario.state';
@@ -8,6 +8,10 @@ import { BehaviorSubject, of } from 'rxjs';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 import { ForsysService } from '@services/forsys.service';
 import { BaseLayer } from '@types';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ExcludeAreasSelectorComponent', () => {
   let component: ExcludeAreasSelectorComponent;
@@ -19,11 +23,7 @@ describe('ExcludeAreasSelectorComponent', () => {
     scenarioConfig$ = new BehaviorSubject({});
 
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        NoopAnimationsModule,
-        ExcludeAreasSelectorComponent,
-      ],
+      imports: [NoopAnimationsModule, ExcludeAreasSelectorComponent],
       providers: [
         MockProvider(NewScenarioState, {
           excludedAreas$: of([]),
@@ -35,6 +35,8 @@ describe('ExcludeAreasSelectorComponent', () => {
         MockProvider(ForsysService, {
           excludedAreas$: of([]),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

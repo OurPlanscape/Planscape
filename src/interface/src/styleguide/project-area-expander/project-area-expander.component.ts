@@ -7,7 +7,7 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
 } from '@angular/core';
-import { NgClass, NgFor, NgIf, DecimalPipe } from '@angular/common';
+import { NgClass, DecimalPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import {
   MatExpansionModule,
@@ -29,13 +29,10 @@ import {
  */
 @Component({
   selector: 'sg-project-area-expander',
-  standalone: true,
   imports: [
     MatExpansionModule,
     MatIconModule,
     NgClass,
-    NgIf,
-    NgFor,
     SequenceIconComponent,
     TreatmentTypeIconComponent,
     DecimalPipe,

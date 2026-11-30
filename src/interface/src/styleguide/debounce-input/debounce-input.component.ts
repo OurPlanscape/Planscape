@@ -6,7 +6,7 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '@styleguide/button/button.component';
 import { InputFieldComponent } from '@styleguide/input/input-field.component';
@@ -32,7 +32,6 @@ export type DebounceEditState = 'INITIAL' | 'EDIT' | 'SAVING';
 @UntilDestroy()
 @Component({
   selector: 'sg-debounce-input',
-  standalone: true,
   imports: [
     ButtonComponent,
     CommonModule,
@@ -43,7 +42,6 @@ export type DebounceEditState = 'INITIAL' | 'EDIT' | 'SAVING';
     MatIconModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    NgIf,
     PopoverComponent,
   ],
   templateUrl: './debounce-input.component.html',

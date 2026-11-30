@@ -4,12 +4,17 @@ import {
   TerraDrawPolygonMode,
   TerraDrawSelectMode,
 } from 'terra-draw';
-import { FeatureId, TerraDrawBaseDrawMode } from 'terra-draw/dist/extend';
+import { TerraDrawExtend } from 'terra-draw';
+
+type FeatureId = TerraDrawExtend.FeatureId;
+type TerraDrawBaseDrawMode<T extends TerraDrawExtend.CustomStyling> =
+  TerraDrawExtend.TerraDrawBaseDrawMode<T>;
 import bbox from '@turf/bbox';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import { acresForFeature } from './maplibre.helper';
-import { Feature, feature, MultiPolygon, Polygon } from '@turf/helpers';
+import { feature } from '@turf/helpers';
+import { Feature, MultiPolygon, Polygon } from 'geojson';
 import {
   BehaviorSubject,
   catchError,
@@ -199,7 +204,8 @@ export class DrawService {
   }
 
   getBboxFromUploadedShape() {
-    return bbox(this.getUploadedShape());
+    const shape = this.getUploadedShape();
+    return shape ? bbox(shape) : null;
   }
 
   getBboxFromDrawingContext() {

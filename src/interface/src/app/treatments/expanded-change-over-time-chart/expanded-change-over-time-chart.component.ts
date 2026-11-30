@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { LANDSCAPE_OUTPUTS_URL, SharedModule } from '@shared';
 import { TreatmentsState } from '../treatments.state';
 import { map } from 'rxjs';
@@ -20,14 +20,11 @@ import { TreatmentFilterComponent } from '@treatments/treatment-filter/treatment
 
 @Component({
   selector: 'app-expanded-change-over-time-chart',
-  standalone: true,
   imports: [
     AsyncPipe,
     SharedModule,
     MatIconModule,
     MatSelectModule,
-    NgIf,
-    NgFor,
     ButtonComponent,
     FormsModule,
     MetricFiltersComponent,

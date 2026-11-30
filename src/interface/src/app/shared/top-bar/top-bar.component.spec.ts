@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BehaviorSubject, of } from 'rxjs';
@@ -13,11 +13,18 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { MockDeclarations } from 'ng-mocks';
 import { ButtonComponent } from '@styleguide';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { FeaturesModule } from '@features/features.module';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TopBarComponent', () => {
   let component: TopBarComponent;
@@ -37,16 +44,22 @@ describe('TopBarComponent', () => {
     };
 
     await TestBed.configureTestingModule({
+      declarations: [TopBarComponent, MockDeclarations(ButtonComponent)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
-        HttpClientTestingModule,
-        LegacyMaterialModule,
+        MatButtonModule,
+        MatIconModule,
+        MatMenuModule,
+        MatToolbarModule,
         RouterTestingModule,
         NoopAnimationsModule,
         FeaturesModule,
       ],
-      declarations: [TopBarComponent, MockDeclarations(ButtonComponent)],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: AuthService, useValue: mockAuthService }],
+      providers: [
+        { provide: AuthService, useValue: mockAuthService },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
   });
 

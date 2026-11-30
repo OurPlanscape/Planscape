@@ -16,6 +16,7 @@ type State = 'view' | 'editing' | 'saving';
   selector: 'app-change-password',
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss'],
+  standalone: false,
 })
 export class ChangePasswordComponent {
   @Input() currentValue = '';

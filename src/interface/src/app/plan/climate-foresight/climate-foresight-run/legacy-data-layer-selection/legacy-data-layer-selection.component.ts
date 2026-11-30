@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ButtonComponent, SectionComponent } from '@styleguide';
 import { DataLayer } from '@types';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
@@ -13,15 +13,7 @@ import { MAX_CLIMATE_DATALAYERS } from '@shared';
  */
 @Component({
   selector: 'app-legacy-data-layer-selection',
-  standalone: true,
-  imports: [
-    AsyncPipe,
-    NgFor,
-    NgIf,
-    ButtonComponent,
-    SectionComponent,
-    DataLayersComponent,
-  ],
+  imports: [AsyncPipe, ButtonComponent, SectionComponent, DataLayersComponent],
   templateUrl: './legacy-data-layer-selection.component.html',
   styleUrl: './legacy-data-layer-selection.component.scss',
 })

@@ -21,7 +21,6 @@ import { StyleJson } from '@types';
 @UntilDestroy()
 @Component({
   selector: 'app-map-data-layer',
-  standalone: true,
   imports: [],
   template: '',
 })

@@ -8,7 +8,6 @@ import { QGIS_HELP_URL } from '@shared';
  */
 @Component({
   selector: 'app-upload-data-modal',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './upload-data-modal.component.html',
   styleUrl: './upload-data-modal.component.scss',

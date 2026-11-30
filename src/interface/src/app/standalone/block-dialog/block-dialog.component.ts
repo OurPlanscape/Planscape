@@ -4,7 +4,6 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-block-dialog',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './block-dialog.component.html',
 })

@@ -21,7 +21,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { SelectedStandsState } from '@treatments/treatment-map/selected-stands.state';
 import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { FeaturesModule } from '@features/features.module';
 import { SharedModule } from '@shared';
 import { ButtonComponent, OverlayLoaderComponent } from '@styleguide';
@@ -47,12 +47,10 @@ import { getPlanPath } from '@plan/plan-helpers';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-layout',
-  standalone: true,
   imports: [
     RouterOutlet,
     TreatmentMapComponent,
     AsyncPipe,
-    NgIf,
     FeaturesModule,
     SharedModule,
     ButtonComponent,

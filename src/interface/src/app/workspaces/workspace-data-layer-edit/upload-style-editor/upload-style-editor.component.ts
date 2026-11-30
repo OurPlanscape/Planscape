@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
@@ -28,11 +28,8 @@ const MAP_TYPES: { value: RasterColorType; label: string }[] = [
 
 @Component({
   selector: 'app-upload-style-editor',
-  standalone: true,
   imports: [
     DecimalPipe,
-    NgFor,
-    NgIf,
     ReactiveFormsModule,
     MatIconModule,
     MatSelectModule,

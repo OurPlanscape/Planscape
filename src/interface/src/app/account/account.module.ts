@@ -10,7 +10,11 @@ import { DetailsComponent } from '@account/details/details.component';
 import { EditUserFieldComponent } from '@account/edit-user-field/edit-user-field.component';
 import { FeaturesModule } from '@features/features.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MenuComponent } from '@account/menu/menu.component';
 import { SharedModule } from '@shared';
 
@@ -29,7 +33,11 @@ import { SharedModule } from '@shared';
     CommonModule,
     FeaturesModule,
     FormsModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
     ReactiveFormsModule,
     SharedModule,
   ],

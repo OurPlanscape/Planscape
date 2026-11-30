@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -69,12 +69,9 @@ const INTERRUPTED_CHIP = {
 @UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layers',
-  standalone: true,
   imports: [
     AsyncPipe,
     DatePipe,
-    NgFor,
-    NgIf,
     RouterLink,
     MatDialogModule,
     MatIconModule,

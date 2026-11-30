@@ -4,7 +4,6 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-confirmation-dialog',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './confirmation-dialog.component.html',
 })

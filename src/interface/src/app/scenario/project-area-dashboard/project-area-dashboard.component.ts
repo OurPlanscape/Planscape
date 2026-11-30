@@ -22,7 +22,6 @@ import { ScenariosListComponent } from '@app/plan/plan-summary/scenarios-list/sc
 @UntilDestroy()
 @Component({
   selector: 'app-project-area-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     FeaturesModule,

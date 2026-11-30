@@ -1,5 +1,5 @@
 import { Component, Injector, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { LANDSCAPE_OUTPUTS_URL, SharedModule } from '@shared';
 import { TreatmentsState } from '../treatments.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -49,7 +49,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 @UntilDestroy()
 @Component({
   selector: 'app-direct-impacts',
-  standalone: true,
   imports: [
     AsyncPipe,
     SharedModule,
@@ -57,8 +56,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
     PanelComponent,
     MatIconModule,
     MatSelectModule,
-    NgIf,
-    NgFor,
     ButtonComponent,
     DatePipe,
     FormsModule,

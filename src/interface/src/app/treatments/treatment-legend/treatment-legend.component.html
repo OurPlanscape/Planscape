@@ -12,54 +12,62 @@
         <div>No Treatment</div>
       </div>
     </div>
-    <mat-expansion-panel
-      *ngIf="hasSingleTreatments()"
-      class="legend-expander-panel"
-      [expanded]="defaultExpanded">
-      <mat-expansion-panel-header class="legend-expander-heading">
-        <div class="expander-heading-content">
-          <mat-icon class="material-symbols-outlined expander-heading-icon"
-            >medication_outline
-          </mat-icon>
-          Single Activity
-        </div>
-      </mat-expansion-panel-header>
-      <div class="simple-rx-section">
-        <ng-container *ngFor="let tx of singleRxTypes">
-          <div class="legend-simple-row" *ngIf="inAppliedTreatments(tx.type)">
-            <sg-treatment-type-icon
-              [treatment]="tx.type"></sg-treatment-type-icon>
-            <div class="legend-text">{{ tx.value }}</div>
+    @if (hasSingleTreatments()) {
+      <mat-expansion-panel
+        class="legend-expander-panel"
+        [expanded]="defaultExpanded">
+        <mat-expansion-panel-header class="legend-expander-heading">
+          <div class="expander-heading-content">
+            <mat-icon class="material-symbols-outlined expander-heading-icon"
+              >medication_outline
+            </mat-icon>
+            Single Activity
           </div>
-        </ng-container>
-      </div>
-    </mat-expansion-panel>
-    <mat-divider class="tx-divider"></mat-divider>
-    <mat-expansion-panel
-      *ngIf="hasSequenceTreatments()"
-      class="legend-expander-panel"
-      [expanded]="defaultExpanded">
-      <mat-expansion-panel-header class="legend-expander-heading">
-        <div class="expander-heading-content">
-          <mat-icon class="material-symbols-outlined expander-heading-icon"
-            >repeat
-          </mat-icon>
-          Sequenced Activity
-        </div>
-      </mat-expansion-panel-header>
-      <div class="sequence-rx-section">
-        <ng-container *ngFor="let tx of sequenceRxTypes">
-          <div class="legend-sequence-row" *ngIf="inAppliedTreatments(tx.type)">
-            <sg-sequence-icon [action]="tx.type"></sg-sequence-icon>
-            <div class="legend-labels">
-              <div *ngFor="let detail of tx.value" class="legend-text">
-                <span>{{ detail.description }}</span
-                ><span class="seq-year"> (Year {{ detail.year }})</span>
+        </mat-expansion-panel-header>
+        <div class="simple-rx-section">
+          @for (tx of singleRxTypes; track tx) {
+            @if (inAppliedTreatments(tx.type)) {
+              <div class="legend-simple-row">
+                <sg-treatment-type-icon
+                  [treatment]="tx.type"></sg-treatment-type-icon>
+                <div class="legend-text">{{ tx.value }}</div>
               </div>
-            </div>
+            }
+          }
+        </div>
+      </mat-expansion-panel>
+    }
+    <mat-divider class="tx-divider"></mat-divider>
+    @if (hasSequenceTreatments()) {
+      <mat-expansion-panel
+        class="legend-expander-panel"
+        [expanded]="defaultExpanded">
+        <mat-expansion-panel-header class="legend-expander-heading">
+          <div class="expander-heading-content">
+            <mat-icon class="material-symbols-outlined expander-heading-icon"
+              >repeat
+            </mat-icon>
+            Sequenced Activity
           </div>
-        </ng-container>
-      </div>
-    </mat-expansion-panel>
+        </mat-expansion-panel-header>
+        <div class="sequence-rx-section">
+          @for (tx of sequenceRxTypes; track tx) {
+            @if (inAppliedTreatments(tx.type)) {
+              <div class="legend-sequence-row">
+                <sg-sequence-icon [action]="tx.type"></sg-sequence-icon>
+                <div class="legend-labels">
+                  @for (detail of tx.value; track detail) {
+                    <div class="legend-text">
+                      <span>{{ detail.description }}</span
+                      ><span class="seq-year"> (Year {{ detail.year }})</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </mat-expansion-panel>
+    }
   </div>
 </sg-modal>

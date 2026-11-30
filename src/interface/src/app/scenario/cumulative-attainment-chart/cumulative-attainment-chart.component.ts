@@ -23,7 +23,6 @@ import { BehaviorSubject } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-cumulative-attainment-chart',
-  standalone: true,
   imports: [AsyncPipe, NgChartsModule, ChartComponent],
   templateUrl: './cumulative-attainment-chart.component.html',
   styleUrl: './cumulative-attainment-chart.component.scss',

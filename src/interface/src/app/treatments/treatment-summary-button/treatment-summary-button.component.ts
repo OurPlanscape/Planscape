@@ -8,7 +8,6 @@ import { ButtonComponent } from '@styleguide';
 
 @Component({
   selector: 'app-treatment-summary-button',
-  standalone: true,
   imports: [MatIconModule, ButtonComponent],
   templateUrl: './treatment-summary-button.component.html',
   styleUrl: './treatment-summary-button.component.scss',

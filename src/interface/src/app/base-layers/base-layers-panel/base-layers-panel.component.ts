@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
@@ -46,14 +46,11 @@ export const SEARCH_LIMIT = 100;
  */
 @Component({
   selector: 'app-base-layers-panel',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     BaseLayersGroupComponent,
     MatProgressSpinnerModule,
-    NgForOf,
-    NgIf,
     NoResultsComponent,
     SearchBarComponent,
   ],

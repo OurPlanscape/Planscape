@@ -11,6 +11,7 @@ import { FeatureService } from './feature.service';
 /** Directive to show or hide a DOM element based on whether a feature flag is enabled. */
 @Directive({
   selector: '[appFeatureFlag]',
+  standalone: false,
 })
 export class FeatureFlagDirective implements OnInit {
   @Input() appFeatureFlag!: string;

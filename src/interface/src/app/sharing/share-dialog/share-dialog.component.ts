@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { AsyncPipe, NgFor } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BehaviorSubject, switchMap, tap } from 'rxjs';
@@ -21,8 +21,7 @@ import { ShareDialogData, ShareTarget } from '../share-target';
  */
 @Component({
   selector: 'app-share-dialog',
-  standalone: true,
-  imports: [AsyncPipe, NgFor, SgShareDialogComponent],
+  imports: [AsyncPipe, SgShareDialogComponent],
   templateUrl: './share-dialog.component.html',
   styleUrls: ['./share-dialog.component.scss'],
 })

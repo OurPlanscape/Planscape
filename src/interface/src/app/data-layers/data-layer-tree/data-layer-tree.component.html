@@ -2,14 +2,13 @@
   [ngModel]="(viewedDataLayer$ | async)?.id"
   #treeContainer
   #treeContainerModel="ngModel">
-  <ng-container *ngIf="treeData$ | async as treeData">
-    <div
-      *ngIf="displayAddButton && !hasAnyNestedNodes(treeData)"
-      class="nodes-header">
-      <span class="select-column">Select</span
-      ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
-    </div>
-
+  @if (treeData$ | async; as treeData) {
+    @if (displayAddButton && !hasAnyNestedNodes(treeData)) {
+      <div class="nodes-header">
+        <span class="select-column">Select</span
+        ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
+      </div>
+    }
     <mat-tree
       [dataSource]="treeData"
       [treeControl]="treeControl"
@@ -20,25 +19,26 @@
         matTreeNodePadding
         class="data-layer"
         [class.padded]="displayAddButton">
-        <span
-          class="button-column"
-          *ngIf="displayAddButton"
-          [matTooltip]="
-            getTooltipText(node.item, isSelectionCompleted$ | async)
-          "
-          [matTooltipDisabled]="
-            !isUnselectable(node.item) &&
-            (isSelectionCompleted$ | async) === false
-          ">
-          <mat-checkbox
-            class="view-checkbox"
-            [checked]="isDatalayerSelected(node.item)"
-            [disabled]="
-              !isDatalayerSelected(node.item) &&
-              (isUnselectable(node.item) || (isSelectionCompleted$ | async))
+        @if (displayAddButton) {
+          <span
+            class="button-column"
+            [matTooltip]="
+              getTooltipText(node.item, isSelectionCompleted$ | async)
             "
-            (click)="toggleDataLayerSelection(node.item)"></mat-checkbox>
-        </span>
+            [matTooltipDisabled]="
+              !isUnselectable(node.item) &&
+              (isSelectionCompleted$ | async) === false
+            ">
+            <mat-checkbox
+              class="view-checkbox"
+              [checked]="isDatalayerSelected(node.item)"
+              [disabled]="
+                !isDatalayerSelected(node.item) &&
+                (isUnselectable(node.item) || (isSelectionCompleted$ | async))
+              "
+              (click)="toggleDataLayerSelection(node.item)"></mat-checkbox>
+          </span>
+        }
         <sg-toggle
           align="top"
           class="toggle"
@@ -47,12 +47,12 @@
           <app-favorite-star [layer]="node.item"></app-favorite-star>
           {{ node.name }}
         </sg-toggle>
-        <mat-spinner
-          diameter="20"
-          *ngIf="
-            treeContainerModel.value === node.item.id &&
-            (loadingDataLayer$ | async)
-          "></mat-spinner>
+        @if (
+          treeContainerModel.value === node.item.id &&
+          (loadingDataLayer$ | async)
+        ) {
+          <mat-spinner diameter="20"></mat-spinner>
+        }
         <button
           sg-button
           variant="icon-only"
@@ -68,13 +68,13 @@
           #popoverMenu="matMenu"
           class="datalayer-tooltip-panel"
           [hasBackdrop]="false">
-          <app-data-layer-tooltip
-            [layer]="node.item"
-            *ngIf="node.infoMenuOpen"
-            (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
+          @if (node.infoMenuOpen) {
+            <app-data-layer-tooltip
+              [layer]="node.item"
+              (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
+          }
         </mat-menu>
       </mat-tree-node>
-
       <!-- Category node -->
       <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
         <div
@@ -84,19 +84,18 @@
           <span class="icon"></span>
           {{ node.name }}
         </div>
-        <div
-          *ngIf="treeControl.isExpanded(node)"
-          role="group"
-          class="data-layer-cat">
-          <div
-            *ngIf="displayAddButton && hasLeafChildren(node)"
-            class="nodes-header nested">
-            <span class="select-column">Select</span
-            ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
+        @if (treeControl.isExpanded(node)) {
+          <div role="group" class="data-layer-cat">
+            @if (displayAddButton && hasLeafChildren(node)) {
+              <div class="nodes-header nested">
+                <span class="select-column">Select</span
+                ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
+              </div>
+            }
+            <ng-container matTreeNodeOutlet></ng-container>
           </div>
-          <ng-container matTreeNodeOutlet></ng-container>
-        </div>
+        }
       </mat-nested-tree-node>
     </mat-tree>
-  </ng-container>
+  }
 </mat-radio-group>

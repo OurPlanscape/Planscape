@@ -66,7 +66,6 @@ const MAX_DISTANCE_FROM_ROADS_MILES = 100;
 @UntilDestroy()
 @Component({
   selector: 'app-adv-stand-level-constraints',
-  standalone: true,
   providers: [
     { provide: StepDirective, useExisting: AdvStandLevelConstraintsComponent },
   ],

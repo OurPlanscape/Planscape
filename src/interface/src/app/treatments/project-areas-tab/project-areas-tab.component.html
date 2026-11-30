@@ -1,37 +1,40 @@
-<div
-  *ngIf="filteredProjectAreas$ | async; let areas"
-  class="project-areas-list">
-  <div class="side-search-container">
-    <sg-search-bar
-      class="search-bar"
-      [debounceInterval]="160"
-      searchPlaceholder="Search project areas or treatments"
-      (searchString)="doSearch($event)"
-      [showCloseButton]="true"
-      (clearSearch)="clearSearch()"
-      [searchValue]="searchString || ''"></sg-search-bar>
-  </div>
-  <ng-container *ngIf="!searchString">
-    <sg-project-area-expander
-      *ngFor="let projectArea of areas"
-      [projectArea]="projectArea"
-      (headerClick)="setActiveProjectArea(projectArea.project_area_id)">
-    </sg-project-area-expander>
-  </ng-container>
-  <ng-container *ngIf="searchString && areas.length > 0">
-    <div class="results-count">
-      {{ areas.length }} result{{ areas.length !== 1 ? 's' : '' }} for &quot;{{
-        searchString
-      }}&quot;
+@if (filteredProjectAreas$ | async; as areas) {
+  <div class="project-areas-list">
+    <div class="side-search-container">
+      <sg-search-bar
+        class="search-bar"
+        [debounceInterval]="160"
+        searchPlaceholder="Search project areas or treatments"
+        (searchString)="doSearch($event)"
+        [showCloseButton]="true"
+        (clearSearch)="clearSearch()"
+        [searchValue]="searchString || ''"></sg-search-bar>
     </div>
-    <sg-search-result-card
-      *ngFor="let projectArea of areas"
-      [projectArea]="projectArea"
-      [searchString]="searchString"
-      (cardClick)="setActiveProjectArea(projectArea.project_area_id)">
-    </sg-search-result-card>
-  </ng-container>
-  <div *ngIf="searchString !== '' && areas.length < 1" class="no-results">
-    <sg-no-results [searchString]="searchString"></sg-no-results>
+    @if (!searchString) {
+      @for (projectArea of areas; track projectArea) {
+        <sg-project-area-expander
+          [projectArea]="projectArea"
+          (headerClick)="setActiveProjectArea(projectArea.project_area_id)">
+        </sg-project-area-expander>
+      }
+    }
+    @if (searchString && areas.length > 0) {
+      <div class="results-count">
+        {{ areas.length }} result{{ areas.length !== 1 ? 's' : '' }} for
+        &quot;{{ searchString }}&quot;
+      </div>
+      @for (projectArea of areas; track projectArea) {
+        <sg-search-result-card
+          [projectArea]="projectArea"
+          [searchString]="searchString"
+          (cardClick)="setActiveProjectArea(projectArea.project_area_id)">
+        </sg-search-result-card>
+      }
+    }
+    @if (searchString !== '' && areas.length < 1) {
+      <div class="no-results">
+        <sg-no-results [searchString]="searchString"></sg-no-results>
+      </div>
+    }
   </div>
-</div>
+}

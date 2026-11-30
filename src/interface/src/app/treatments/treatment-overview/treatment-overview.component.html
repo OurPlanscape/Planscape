@@ -1,13 +1,14 @@
-<sg-debounce-input
-  class="name-input-box"
-  *ngIf="currentPlan$ | async; let plan"
-  [textValue]="plan.name"
-  title="Treatment Plan Name"
-  [currentMode$]="nameFieldStatus$"
-  [errorMessage]="errorSavingName"
-  [disabled]="(disableInput$ | async) ?? true"
-  disabledMessage="You don't have permission to edit."
-  (textValueUpdated)="handleNameChange($event)"></sg-debounce-input>
+@if (currentPlan$ | async; as plan) {
+  <sg-debounce-input
+    class="name-input-box"
+    [textValue]="plan.name"
+    title="Treatment Plan Name"
+    [currentMode$]="nameFieldStatus$"
+    [errorMessage]="errorSavingName"
+    [disabled]="(disableInput$ | async) ?? true"
+    disabledMessage="You don't have permission to edit."
+    (textValueUpdated)="handleNameChange($event)"></sg-debounce-input>
+}
 
 <app-acres-treated></app-acres-treated>
 

@@ -30,6 +30,7 @@ import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/succe
   templateUrl: './plan.component.html',
   styleUrls: ['./plan.component.scss'],
   providers: [PlanningAreaNotesService],
+  standalone: false,
 })
 export class PlanComponent implements OnInit {
   planId = this.route.snapshot.paramMap.get('planId');

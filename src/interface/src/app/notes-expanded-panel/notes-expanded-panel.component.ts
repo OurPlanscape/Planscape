@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, Inject } from '@angular/core';
 import {
   MAT_DIALOG_DATA,
@@ -26,12 +26,10 @@ import { take } from 'rxjs';
 
 @Component({
   selector: 'app-notes-expanded-panel',
-  standalone: true,
   imports: [
     AsyncPipe,
     ExpandedPanelComponent,
     ModalComponent,
-    NgIf,
     NotesPanelComponent,
   ],
   templateUrl: './notes-expanded-panel.component.html',

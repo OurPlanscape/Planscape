@@ -6,6 +6,8 @@ import { PlanState } from '../plan.state';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { of } from 'rxjs';
 import { Plan } from '@types';
+import { By } from '@angular/platform-browser';
+import { TileButtonComponent } from '@styleguide/tile-button/tile-button.component';
 
 describe('PlanningAnalyticsToolsComponent', () => {
   let component: PlanningAnalyticsToolsComponent;
@@ -81,7 +83,7 @@ describe('PlanningAnalyticsToolsComponent', () => {
 
     fixture = TestBed.createComponent(PlanningAnalyticsToolsComponent);
     component = fixture.componentInstance;
-    component.planningAreaCapabilities = ['CLIMATE_FORESIGHT'];
+    fixture.componentRef.setInput('planningAreaCapabilities', ['CLIMATE_FORESIGHT']);
   });
 
   it('should create', () => {
@@ -97,7 +99,7 @@ describe('PlanningAnalyticsToolsComponent', () => {
   });
 
   it('should hide container when no tools are enabled', () => {
-    component.planningAreaCapabilities = [];
+    fixture.componentRef.setInput('planningAreaCapabilities', []);
     fixture.detectChanges();
     const container = fixture.nativeElement.querySelector(
       '.analytics-tools-container'
@@ -125,11 +127,11 @@ describe('PlanningAnalyticsToolsComponent', () => {
     mockFeatureService.isFeatureEnabled.and.returnValue(true);
     fixture.detectChanges();
 
-    const firstTool = fixture.nativeElement.querySelector('sg-tile-button');
-    expect(firstTool).toBeTruthy();
-    expect(firstTool.getAttribute('ng-reflect-title')).toBe(
-      'Climate Foresight'
+    const firstTool = fixture.debugElement.query(
+      By.directive(TileButtonComponent)
     );
+    expect(firstTool).toBeTruthy();
+    expect(firstTool.componentInstance.title).toBe('Climate Foresight');
   });
 
   it('should navigate to climate-foresight when climate tool is clicked', () => {

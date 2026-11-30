@@ -11,7 +11,6 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-scenario-create-confirmation',
-  standalone: true,
   imports: [ModalComponent, ModalConfirmationDialogComponent],
   templateUrl: './scenario-create-confirmation.component.html',
   styleUrl: './scenario-create-confirmation.component.scss',

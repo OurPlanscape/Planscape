@@ -4,7 +4,6 @@ import { ModalComponent } from '@styleguide';
 
 @Component({
   selector: 'app-scenario-error-modal',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './scenario-error-modal.component.html',
   styleUrl: './scenario-error-modal.component.scss',

@@ -1,5 +1,5 @@
 import { Component, HostListener, OnDestroy, inject } from '@angular/core';
-import { DecimalPipe, NgIf, PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -43,9 +43,7 @@ const SUPPORTED_TYPES: MimeType[] = [
 
 @Component({
   selector: 'app-upload-data-layer',
-  standalone: true,
   imports: [
-    NgIf,
     DecimalPipe,
     PercentPipe,
     ReactiveFormsModule,

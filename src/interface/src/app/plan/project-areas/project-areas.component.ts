@@ -1,11 +1,5 @@
 import { Component, Inject, Input, LOCALE_ID, OnChanges } from '@angular/core';
-import {
-  formatCurrency,
-  formatNumber,
-  formatPercent,
-  NgFor,
-  NgIf,
-} from '@angular/common';
+import { formatCurrency, formatNumber, formatPercent } from '@angular/common';
 import {
   getColorForProjectPosition,
   parseResultsToTotals,
@@ -25,8 +19,7 @@ export interface ProjectAreaReport {
 export type ProjectTotalReport = Omit<ProjectAreaReport, 'rank' | 'score'>;
 
 @Component({
-  standalone: true,
-  imports: [NgFor, NgIf],
+  imports: [],
   selector: 'app-project-areas',
   templateUrl: './project-areas.component.html',
   styleUrls: ['./project-areas.component.scss'],

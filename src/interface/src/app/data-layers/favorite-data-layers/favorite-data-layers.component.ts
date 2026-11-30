@@ -1,5 +1,5 @@
 import { Component, Input, TemplateRef } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_CHECKBOX_DEFAULT_OPTIONS,
@@ -27,11 +27,8 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-favorite-data-layers',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
-    NgForOf,
     NgTemplateOutlet,
     FormsModule,
     MatCheckboxModule,

@@ -1,7 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { FileUploaderComponent } from '@shared/file-uploader/file-uploader.component';
 import { FeaturesModule } from '@features/features.module';
 import { RouterLink } from '@angular/router';
@@ -36,7 +41,12 @@ import { PopoverComponent } from '@styleguide/popover/popover.component';
   imports: [
     CommonModule,
     FormsModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatProgressSpinnerModule,
+    MatTableModule,
+    MatToolbarModule,
     ReactiveFormsModule,
     FeaturesModule,
     RouterLink,

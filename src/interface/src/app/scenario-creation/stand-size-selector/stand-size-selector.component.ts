@@ -13,7 +13,6 @@ import { filter, take } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-stand-size-selector',
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,

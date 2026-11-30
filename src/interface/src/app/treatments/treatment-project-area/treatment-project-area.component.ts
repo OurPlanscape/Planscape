@@ -18,7 +18,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 @UntilDestroy()
 @Component({
   selector: 'app-project-area',
-  standalone: true,
   imports: [
     MatDialogModule,
     MatDividerModule,

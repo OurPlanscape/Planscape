@@ -17,7 +17,6 @@ import { BaseLayersStateService } from '@app/base-layers/base-layers.state.servi
 
 @Component({
   selector: 'app-include-areas-selector',
-  standalone: true,
   imports: [
     CommonModule,
     MatCheckboxModule,

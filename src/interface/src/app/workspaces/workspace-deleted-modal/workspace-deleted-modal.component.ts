@@ -12,7 +12,6 @@ export interface WorkspaceDeletedModalData {
 
 @Component({
   selector: 'app-workspace-deleted-modal',
-  standalone: true,
   imports: [MatDialogModule, ModalComponent],
   templateUrl: './workspace-deleted-modal.component.html',
   styleUrl: './workspace-deleted-modal.component.scss',

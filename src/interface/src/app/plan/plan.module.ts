@@ -3,9 +3,15 @@ import { AreaNotesComponent } from '@plan/area-notes/area-notes.component';
 import { CommonModule } from '@angular/common';
 import { FeaturesModule } from '@features/features.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HttpClientXsrfModule } from '@angular/common/http';
+import { provideHttpClient, withXsrfConfiguration } from '@angular/common/http';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { NgChartsModule } from 'ng2-charts';
 import { NgModule } from '@angular/core';
 import { NgxMaskModule } from 'ngx-mask';
@@ -48,22 +54,18 @@ import { ScenariosListComponent } from './plan-summary/scenarios-list/scenarios-
 /** Components used in the plan flow. */
 @NgModule({
   declarations: [AreaNotesComponent, PlanComponent],
-  providers: [
-    WINDOW_PROVIDERS,
-    MapConfigState,
-    DataLayersStateService,
-    MapConfigService,
-  ],
   imports: [
     CommonModule,
     FormsModule,
     FeaturesModule,
-    HttpClientXsrfModule.withOptions({
-      cookieName: 'csrftoken',
-      headerName: 'X-CSRFToken',
-    }),
     MatButtonToggleModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatSnackBarModule,
     NgChartsModule,
     NgxMaskModule.forRoot(),
     ReactiveFormsModule,
@@ -96,6 +98,18 @@ import { ScenariosListComponent } from './plan-summary/scenarios-list/scenarios-
     OverlayLoaderComponent,
     DashboardLayoutComponent,
     NavBarComponent,
+  ],
+  providers: [
+    WINDOW_PROVIDERS,
+    MapConfigState,
+    DataLayersStateService,
+    MapConfigService,
+    provideHttpClient(
+      withXsrfConfiguration({
+        cookieName: 'csrftoken',
+        headerName: 'X-CSRFToken',
+      })
+    ),
   ],
 })
 export class PlanModule {}

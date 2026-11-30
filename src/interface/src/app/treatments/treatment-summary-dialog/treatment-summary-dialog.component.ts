@@ -14,7 +14,6 @@ import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-treatment-summary-dialog',
-  standalone: true,
   imports: [
     CommonModule,
     MatDialogModule,

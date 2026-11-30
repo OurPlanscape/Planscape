@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'app-account-page',
   templateUrl: './account-page.component.html',
   styleUrls: ['./account-page.component.scss'],
+  standalone: false,
 })
 export class AccountPageComponent {
   constructor(private route: ActivatedRoute) {}

@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DataLayerSearchResult, DataSetSearchResult } from '@types';
-import { AsyncPipe, KeyValuePipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe, KeyValuePipe } from '@angular/common';
 import { ButtonComponent, SearchBarComponent } from '@styleguide';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GroupedResults } from '@data-layers/data-layers/search';
@@ -10,11 +10,8 @@ import { DataLayersStateService } from '../data-layers.state.service';
 
 @Component({
   selector: 'app-search-results',
-  standalone: true,
   imports: [
     FormsModule,
-    NgForOf,
-    NgIf,
     KeyValuePipe,
     SearchBarComponent,
     AsyncPipe,

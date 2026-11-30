@@ -7,15 +7,16 @@
       </p>
       <!--Tools-->
       <div class="tools">
-        <sg-tile-button
-          *ngFor="let tool of dashboardTools"
-          [backgroundImage]="tool.backgroundImage"
-          [backgroundColor]="tool.backgroundColor ?? ''"
-          [title]="tool.title"
-          size="lg"
-          [disabled]="!tool.enabled"
-          (tileClick)="onToolClick(tool.id)">
-        </sg-tile-button>
+        @for (tool of dashboardTools; track tool) {
+          <sg-tile-button
+            [backgroundImage]="tool.backgroundImage"
+            [backgroundColor]="tool.backgroundColor ?? ''"
+            [title]="tool.title"
+            size="lg"
+            [disabled]="!tool.enabled"
+            (tileClick)="onToolClick(tool.id)">
+          </sg-tile-button>
+        }
       </div>
     </sg-details-card>
   }

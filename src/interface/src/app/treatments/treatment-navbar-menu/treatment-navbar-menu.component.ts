@@ -14,7 +14,6 @@ import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/con
 
 @Component({
   selector: 'app-treatment-navbar-menu',
-  standalone: true,
   imports: [MatIconModule, MatMenuModule, ButtonComponent],
   templateUrl: './treatment-navbar-menu.component.html',
   styleUrl: './treatment-navbar-menu.component.scss',

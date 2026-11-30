@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { NgForOf, NgIf } from '@angular/common';
+
 import { ButtonComponent } from '..';
 
 // Accepts anything with a name attribute
@@ -11,8 +11,7 @@ interface HasName {
 
 @Component({
   selector: 'sg-chip-selector',
-  standalone: true,
-  imports: [ButtonComponent, MatChipsModule, MatIconModule, NgForOf, NgIf],
+  imports: [ButtonComponent, MatChipsModule, MatIconModule],
   templateUrl: './chip-selector.component.html',
   styleUrl: './chip-selector.component.scss',
 })

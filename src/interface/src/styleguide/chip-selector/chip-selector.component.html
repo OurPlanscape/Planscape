@@ -1,30 +1,38 @@
 <mat-chip-set class="sg-chip-set">
-  <mat-chip-row
-    class="chip-row"
-    *ngFor="let item of displayedItems"
-    (removed)="handleRemove(item)"
-    (click)="handleClick(item)"
-    [disableRipple]="true"
-    [class.is-hoverable]="hoverable"
-    [class.selected-chip]="isSelected(item)"
-    [class.truncate]="truncate">
-    <mat-icon class="material-symbols-outlined" *ngIf="showEdit" matChipAvatar
-      >edit</mat-icon
-    >
-    <span class="chip-label" [title]="truncate ? item.name : ''">{{
-      item.name
-    }}</span>
-    <button *ngIf="showClose" class="chip-button" matChipRemove>
-      <mat-icon>close</mat-icon>
-    </button>
-  </mat-chip-row>
-  <div *ngIf="items.length > maxCollapsedItems" class="trailing-link">
-    <a
-      class="expand-link"
-      *ngIf="!expanded && hiddenCount > 0"
-      (click)="expand()"
-      >See +{{ hiddenCount }} more</a
-    >
-    <a class="expand-link" *ngIf="expanded" (click)="collapse()">See Less</a>
-  </div>
+  @for (item of displayedItems; track item) {
+    <mat-chip-row
+      class="chip-row"
+      (removed)="handleRemove(item)"
+      (click)="handleClick(item)"
+      [disableRipple]="true"
+      [class.is-hoverable]="hoverable"
+      [class.selected-chip]="isSelected(item)"
+      [class.truncate]="truncate">
+      @if (showEdit) {
+        <mat-icon class="material-symbols-outlined" matChipAvatar
+          >edit</mat-icon
+        >
+      }
+      <span class="chip-label" [title]="truncate ? item.name : ''">{{
+        item.name
+      }}</span>
+      @if (showClose) {
+        <button class="chip-button" matChipRemove>
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-chip-row>
+  }
+  @if (items.length > maxCollapsedItems) {
+    <div class="trailing-link">
+      @if (!expanded && hiddenCount > 0) {
+        <a class="expand-link" (click)="expand()"
+          >See +{{ hiddenCount }} more</a
+        >
+      }
+      @if (expanded) {
+        <a class="expand-link" (click)="collapse()">See Less</a>
+      }
+    </div>
+  }
 </mat-chip-set>

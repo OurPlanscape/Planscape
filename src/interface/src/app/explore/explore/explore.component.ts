@@ -1,5 +1,5 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, CommonModule, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, CommonModule, NgClass } from '@angular/common';
 import { MapNavbarComponent } from '@maplibre-map/map-nav-bar/map-nav-bar.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { SharedModule } from '@shared';
@@ -29,7 +29,6 @@ import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.c
 import { SidebarTabs } from '@explore/sidebar-tabs';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { DrawService } from '@maplibre-map/draw.service';
-import { HttpClientModule } from '@angular/common/http';
 import { MapConfigService } from '@maplibre-map/map-config.service';
 import { PlanState } from '@plan/plan.state';
 import { MapModuleService } from '@services/map-module.service';
@@ -54,18 +53,15 @@ const PER_MAP_TABS = [
 @UntilDestroy()
 @Component({
   selector: 'app-explore',
-  standalone: true,
   imports: [
     AsyncPipe,
     ExploreModesToggleComponent,
-    HttpClientModule,
     MapNavbarComponent,
     SharedModule,
     SyncedMapsComponent,
     MultiMapControlComponent,
     OpacitySliderComponent,
     NgClass,
-    NgIf,
     CommonModule,
     FeaturesModule,
     ExploreSidebarComponent,
@@ -78,7 +74,6 @@ const PER_MAP_TABS = [
     DrawService,
     // 1. Create a single instance of the subclass
     { provide: MapConfigState, useClass: MultiMapConfigState },
-
     // 2. Alias its own type to that same instance
     { provide: MultiMapConfigState, useExisting: MapConfigState },
     MapConfigService,

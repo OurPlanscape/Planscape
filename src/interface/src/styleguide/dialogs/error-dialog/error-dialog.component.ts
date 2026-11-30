@@ -6,7 +6,6 @@ import { DialogData } from '../dialogs';
 
 @Component({
   selector: 'sg-error-dialog',
-  standalone: true,
   imports: [ModalComponent, ModalConfirmationDialogComponent],
   templateUrl: './error-dialog.component.html',
 })

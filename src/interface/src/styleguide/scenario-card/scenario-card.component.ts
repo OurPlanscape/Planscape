@@ -5,13 +5,7 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import {
-  CurrencyPipe,
-  DatePipe,
-  NgClass,
-  NgIf,
-  NgSwitch,
-} from '@angular/common';
+import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -22,7 +16,6 @@ import {
   StatusChipStatus,
 } from '@styleguide/status-chip/status-chip.component';
 import { ButtonComponent } from '@styleguide/button/button.component';
-import { LegacyMaterialModule } from '@app/material/legacy-material.module';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 export type ScenarioResultLabel = 'Done' | 'Running' | 'Failed' | 'Draft';
@@ -32,19 +25,15 @@ export type ScenarioResultLabel = 'Done' | 'Running' | 'Failed' | 'Draft';
  */
 @Component({
   selector: 'sg-scenario-card',
-  standalone: true,
   imports: [
     DatePipe,
-    NgIf,
     CurrencyPipe,
-    NgSwitch,
     NgClass,
     StatusChipComponent,
     ButtonComponent,
     MatIconModule,
     MatMenuModule,
     MatButtonModule,
-    LegacyMaterialModule,
     MatTooltipModule,
   ],
   templateUrl: './scenario-card.component.html',

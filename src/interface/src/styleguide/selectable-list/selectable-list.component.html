@@ -1,57 +1,63 @@
 <div class="list-header items-container" [class.grouped-header]="groupBy">
-  <button
-    sg-button
-    *ngIf="selectAllEnabled"
-    (click)="handleSelectAll()"
-    class="ml-auto"
-    [icon]="areAllSelected ? 'remove' : 'add'">
-    {{ areAllSelected ? 'Unselect All' : 'Select All' }}
-  </button>
+  @if (selectAllEnabled) {
+    <button
+      sg-button
+      (click)="handleSelectAll()"
+      class="ml-auto"
+      [icon]="areAllSelected ? 'remove' : 'add'">
+      {{ areAllSelected ? 'Unselect All' : 'Select All' }}
+    </button>
+  }
 </div>
 
-<div *ngFor="let group of groupedData | keyvalue" class="group-wrapper">
-  <div
-    *ngIf="groupBy && group.key"
-    class="group-header"
-    (click)="handleClick(group.key)">
-    <mat-icon>{{
-      isExpanded(group.key) ? 'arrow_drop_down' : 'arrow_right'
-    }}</mat-icon>
-    {{ group.key }}
-  </div>
-
-  <div class="items-container" *ngIf="isExpanded(group.key)">
-    <div class="title-header">
-      <div>Select</div>
-      <div>View Layer</div>
-    </div>
-    <div *ngFor="let item of group.value" class="list-row">
-      <div class="select">
-        <mat-checkbox
-          class="view-checkbox"
-          [checked]="isSelected(item)"
-          (change)="selectItem(item)"></mat-checkbox>
+@for (group of groupedData | keyvalue; track group) {
+  <div class="group-wrapper">
+    @if (groupBy && group.key) {
+      <div class="group-header" (click)="handleClick(group.key)">
+        <mat-icon>{{
+          isExpanded(group.key) ? 'arrow_drop_down' : 'arrow_right'
+        }}</mat-icon>
+        {{ group.key }}
       </div>
-
-      <div class="right-options">
-        <sg-toggle
-          class="toggle"
-          [ngModel]="isViewed(item)"
-          (change)="viewItem(item)">
-          {{ item.name }}
-        </sg-toggle>
-        <div class="spinner-container">
-          <!-- placeholder, to reduce UI jumpiness -->
-          <mat-spinner diameter="20" *ngIf="isLoading(item)"> </mat-spinner>
+    }
+    @if (isExpanded(group.key)) {
+      <div class="items-container">
+        <div class="title-header">
+          <div>Select</div>
+          <div>View Layer</div>
         </div>
-        <div
-          class="color-box"
-          [ngClass]="{ selected: isViewed(item) }"
-          [ngStyle]="{
-            'background-color': getColor(item),
-            'border-color': getOutlineColor(item),
-          }"></div>
+        @for (item of group.value; track item) {
+          <div class="list-row">
+            <div class="select">
+              <mat-checkbox
+                class="view-checkbox"
+                [checked]="isSelected(item)"
+                (change)="selectItem(item)"></mat-checkbox>
+            </div>
+            <div class="right-options">
+              <sg-toggle
+                class="toggle"
+                [ngModel]="isViewed(item)"
+                (change)="viewItem(item)">
+                {{ item.name }}
+              </sg-toggle>
+              <div class="spinner-container">
+                <!-- placeholder, to reduce UI jumpiness -->
+                @if (isLoading(item)) {
+                  <mat-spinner diameter="20"> </mat-spinner>
+                }
+              </div>
+              <div
+                class="color-box"
+                [ngClass]="{ selected: isViewed(item) }"
+                [ngStyle]="{
+                  'background-color': getColor(item),
+                  'border-color': getOutlineColor(item),
+                }"></div>
+            </div>
+          </div>
+        }
       </div>
-    </div>
+    }
   </div>
-</div>
+}

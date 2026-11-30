@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   interval,
@@ -61,9 +61,7 @@ type SaveStepData = {
 @UntilDestroy()
 @Component({
   selector: 'app-climate-foresight-run',
-  standalone: true,
   imports: [
-    CommonModule,
     SharedModule,
     StepsComponent,
     StepsNavComponent,

@@ -6,7 +6,6 @@ import { BaseLayer } from '@types';
 
 @Component({
   selector: 'app-sub-unit-toggle',
-  standalone: true,
   imports: [FormsModule, ToggleComponent],
   templateUrl: './sub-unit-toggle.component.html',
   styleUrl: './sub-unit-toggle.component.scss',

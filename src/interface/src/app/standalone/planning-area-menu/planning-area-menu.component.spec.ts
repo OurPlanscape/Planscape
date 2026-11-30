@@ -29,7 +29,7 @@ describe('PlanningAreaMenuComponent', () => {
 
     fixture = TestBed.createComponent(PlanningAreaMenuComponent);
     component = fixture.componentInstance;
-    component.plan = MOCK_PLAN;
+    fixture.componentRef.setInput('plan', MOCK_PLAN);
     authService = TestBed.inject(AuthService);
     fixture.detectChanges();
   });
@@ -54,15 +54,15 @@ describe('PlanningAreaMenuComponent', () => {
   });
 
   it('should enable share if share is enabled', () => {
-    component.plan = { ...MOCK_PLAN, permissions: ['view_collaborator'] };
+    fixture.componentRef.setInput('plan', { ...MOCK_PLAN, permissions: ['view_collaborator'] });
     fixture.detectChanges();
     expect(component.shareEnabled).toBeTrue();
   });
 
   it('hides the menu button when no actions are available', () => {
-    component.showOpen = false;
-    component.showViewMap = false;
-    component.showShare = false;
+    fixture.componentRef.setInput('showOpen', false);
+    fixture.componentRef.setInput('showViewMap', false);
+    fixture.componentRef.setInput('showShare', false);
     fixture.detectChanges();
 
     expect(component.hasActions).toBeFalse();
@@ -70,9 +70,9 @@ describe('PlanningAreaMenuComponent', () => {
   });
 
   it('shows the menu button when at least one action is available', () => {
-    component.showOpen = false;
-    component.showViewMap = false;
-    component.plan = { ...MOCK_PLAN, permissions: ['view_collaborator'] };
+    fixture.componentRef.setInput('showOpen', false);
+    fixture.componentRef.setInput('showViewMap', false);
+    fixture.componentRef.setInput('plan', { ...MOCK_PLAN, permissions: ['view_collaborator'] });
     fixture.detectChanges();
 
     expect(component.hasActions).toBeTrue();

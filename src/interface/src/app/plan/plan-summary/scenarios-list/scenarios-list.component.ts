@@ -33,7 +33,7 @@ import { BannerComponent, ButtonComponent } from '@styleguide';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { ProjectAreasEmptyListComponent } from '@app/scenario/project-areas-empty-list/project-areas-empty-list.component';
 import { ScenariosCardListComponent } from '../scenarios-card-list/scenarios-card-list.component';
@@ -50,15 +50,12 @@ export interface ScenarioRow extends Scenario {
 @UntilDestroy()
 @Component({
   selector: 'app-scenarios-list',
-  standalone: true,
   imports: [
     BannerComponent,
     ButtonComponent,
     MatMenuModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    NgFor,
-    NgIf,
     MatIconModule,
     ProjectAreasEmptyListComponent,
     ScenariosCardListComponent,

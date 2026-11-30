@@ -97,7 +97,7 @@ describe('TreatmentGoalSelectorComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(TreatmentGoalSelectorComponent);
     component = fixture.componentInstance;
-    component.control = new FormControl<number | null>(null);
+    fixture.componentRef.setInput('control', new FormControl<number | null>(null));
   });
 
   it('should set mappableGoal to true when the goal exists in the fetched list', fakeAsync(() => {

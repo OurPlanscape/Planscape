@@ -8,7 +8,11 @@ import { ButtonComponent } from '@styleguide';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { MOCK_SCENARIO } from '@app/services/mocks';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ScenarioDashboardFooterComponent', () => {
   let component: ScenarioDashboardFooterComponent;
@@ -16,17 +20,19 @@ describe('ScenarioDashboardFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, ScenarioDashboardFooterComponent],
       declarations: [MockDeclarations(ButtonComponent)],
+      imports: [ScenarioDashboardFooterComponent],
       providers: [
         MockProviders(MatSnackBar, MatDialog, ScenarioService),
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioDashboardFooterComponent);
     component = fixture.componentInstance;
-    component.scenario = MOCK_SCENARIO;
+    fixture.componentRef.setInput('scenario', MOCK_SCENARIO);
     fixture.detectChanges();
   });
 

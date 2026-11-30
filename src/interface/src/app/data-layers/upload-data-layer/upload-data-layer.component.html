@@ -16,11 +16,12 @@
         in the background and let you know when it's ready to use.
       </p>
 
-      <sg-modal-info
-        *ngIf="error"
-        leadingIcon="error"
-        infoType="error"
-        [message]="error"></sg-modal-info>
+      @if (error) {
+        <sg-modal-info
+          leadingIcon="error"
+          infoType="error"
+          [message]="error"></sg-modal-info>
+      }
 
       <sg-file-upload
         fieldLabel="GeoTIFF file"
@@ -39,20 +40,22 @@
           formControlName="name" />
       </sg-input-field>
 
-      <div class="progress" *ngIf="uploading">
-        <div
-          class="progress-track"
-          role="progressbar"
-          aria-label="Upload progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-valuenow]="progress * 100 | number: '1.0-0'">
-          <div class="progress-fill" [style.width.%]="progress * 100"></div>
+      @if (uploading) {
+        <div class="progress">
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Upload progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="progress * 100 | number: '1.0-0'">
+            <div class="progress-fill" [style.width.%]="progress * 100"></div>
+          </div>
+          <span class="progress-label">
+            Uploading… {{ progress | percent }}
+          </span>
         </div>
-        <span class="progress-label">
-          Uploading… {{ progress | percent }}
-        </span>
-      </div>
+      }
     </form>
   </div>
 </sg-modal>

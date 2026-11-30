@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { SectionComponent, StepDirective } from '@styleguide';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
@@ -19,7 +19,6 @@ const MAX_SELECTABLE_LAYERS = 10;
 @UntilDestroy()
 @Component({
   selector: 'app-custom-cobenefits',
-  standalone: true,
   templateUrl: './custom-cobenefits.component.html',
   styleUrl: './custom-cobenefits.component.scss',
   imports: [
@@ -29,7 +28,6 @@ const MAX_SELECTABLE_LAYERS = 10;
     DataLayersRailComponent,
     FeaturesModule,
     MatProgressSpinnerModule,
-    NgIf,
     SectionComponent,
     ReactiveFormsModule,
   ],

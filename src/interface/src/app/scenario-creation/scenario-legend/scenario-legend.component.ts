@@ -5,17 +5,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ButtonComponent } from '@styleguide';
 
 import { NewScenarioState } from '../new-scenario.state';
-import { AsyncPipe, DecimalPipe, NgIf, PercentPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe, PercentPipe } from '@angular/common';
 
 @Component({
   selector: 'app-scenario-legend',
-  standalone: true,
   imports: [
     AsyncPipe,
     DecimalPipe,
     MatTooltipModule,
     ButtonComponent,
-    NgIf,
     PercentPipe,
   ],
   templateUrl: './scenario-legend.component.html',

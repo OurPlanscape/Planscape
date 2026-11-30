@@ -1,5 +1,5 @@
 import { NestedTreeControl } from '@angular/cdk/tree';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -26,13 +26,11 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 @UntilDestroy()
 @Component({
   selector: 'app-data-layer-tree',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     MatProgressSpinnerModule,
     MatTreeModule,
-    NgIf,
     NgClass,
     MatRadioModule,
     MatTooltipModule,

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule, NgFor, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   InputDirective,
   InputFieldComponent,
@@ -23,14 +23,11 @@ import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-project-area-tx-tab',
-  standalone: true,
   imports: [
     CommonModule,
     InputDirective,
     InputFieldComponent,
     MatIconModule,
-    NgIf,
-    NgFor,
     OpacitySliderComponent,
     SearchBarComponent,
     LeftLoadingOverlayComponent,

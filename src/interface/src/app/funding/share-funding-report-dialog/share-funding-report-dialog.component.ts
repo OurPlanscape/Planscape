@@ -36,7 +36,6 @@ export interface ShareFundingReportDialogData {
 
 @Component({
   selector: 'app-share-funding-report-dialog',
-  standalone: true,
   imports: [CommonModule, ShareDialogComponent],
   templateUrl: './share-funding-report-dialog.component.html',
 })

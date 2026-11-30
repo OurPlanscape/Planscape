@@ -1,7 +1,7 @@
 import { BehaviorSubject, of } from 'rxjs';
 import { AuthService, WebSocketService } from '@services';
 import { User } from '@types';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
@@ -12,6 +12,10 @@ import { PlanDeletedListenerService } from '@plan/plan-deleted-listener.service'
 import { WorkspaceDeletedListenerService } from '@app/workspaces/workspace-deleted-listener.service';
 import { DataLayerUploadListenerService } from '@app/workspaces/data-layer-upload-listener.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -35,8 +39,8 @@ describe('AppComponent', () => {
       { isLoggedIn$, loggedInUser$ }
     );
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, FeaturesModule],
       declarations: [AppComponent, MockDeclaration(TopBarComponent)],
+      imports: [RouterTestingModule, FeaturesModule],
       providers: [
         { provide: AuthService, useValue: fakeAuthService },
         MockProvider(WebSocketService),
@@ -44,6 +48,8 @@ describe('AppComponent', () => {
         MockProvider(WorkspaceDeletedListenerService),
         MockProvider(PlanDeletedListenerService),
         MockProvider(DataLayerUploadListenerService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

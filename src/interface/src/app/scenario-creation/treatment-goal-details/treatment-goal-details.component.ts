@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ButtonComponent, ToggleComponent } from '@styleguide';
@@ -39,8 +38,7 @@ function rowsOf(usages: UsageType[], usageType: string): PreviewRow[] {
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-goal-details',
-  standalone: true,
-  imports: [ButtonComponent, NgFor, NgIf, ToggleComponent],
+  imports: [ButtonComponent, ToggleComponent],
   templateUrl: './treatment-goal-details.component.html',
   styleUrl: './treatment-goal-details.component.scss',
 })

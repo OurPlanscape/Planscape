@@ -1,10 +1,8 @@
 <!-- Header-->
 <div class="tool-title {{ theme }}">
-  <img
-    class="tool-icon"
-    *ngIf="mainImagePath"
-    src="{{ mainImagePath }}"
-    alt="{{ mainImageAlt }}" />
+  @if (mainImagePath) {
+    <img class="tool-icon" src="{{ mainImagePath }}" alt="{{ mainImageAlt }}" />
+  }
   <h2>{{ cardTitle }}</h2>
 </div>
 <div>
@@ -12,33 +10,37 @@
   <div class="tool-metadata">
     <span class="developed-by">
       Developed by:
-      <img
-        *ngIf="creditImagePath"
-        class="credit-icon"
-        src="{{ creditImagePath }}"
-        alt="{{ creditImageAlt }}" />
-      <span *ngIf="creditText">{{ creditText }}</span>
+      @if (creditImagePath) {
+        <img
+          class="credit-icon"
+          src="{{ creditImagePath }}"
+          alt="{{ creditImageAlt }}" />
+      }
+      @if (creditText) {
+        <span>{{ creditText }}</span>
+      }
     </span>
 
-    <button
-      *ngIf="showTooltipButton"
-      mat-icon-button
-      class="info-button"
-      (click)="handleTooltip()">
-      <mat-icon> help_outline</mat-icon>
-    </button>
+    @if (showTooltipButton) {
+      <button mat-icon-button class="info-button" (click)="handleTooltip()">
+        <mat-icon> help_outline</mat-icon>
+      </button>
+    }
   </div>
 
-  <section class="partners" *ngIf="partners.length > 0">
-    <a
-      *ngFor="let partner of partners"
-      [href]="partner.url"
-      [title]="partner.name"
-      target="_blank"
-      (click)="clickPartner.emit(partner)">
-      <img [src]="partner.logo" [alt]="partner.name" />
-    </a>
-  </section>
+  @if (partners.length > 0) {
+    <section class="partners">
+      @for (partner of partners; track partner) {
+        <a
+          [href]="partner.url"
+          [title]="partner.name"
+          target="_blank"
+          (click)="clickPartner.emit(partner)">
+          <img [src]="partner.logo" [alt]="partner.name" />
+        </a>
+      }
+    </section>
+  }
 </div>
 
 <!-- Description -->

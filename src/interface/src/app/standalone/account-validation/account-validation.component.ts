@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from '@services';
 import { ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs';
-import { CommonModule } from '@angular/common';
+
 import { SharedModule } from '@shared';
 import { AboutComponent } from '@standalone/about/about.component';
 
@@ -10,8 +10,7 @@ import { AboutComponent } from '@standalone/about/about.component';
   selector: 'app-account-validation',
   templateUrl: './account-validation.component.html',
   styleUrls: ['./account-validation.component.scss'],
-  standalone: true,
-  imports: [CommonModule, SharedModule, AboutComponent],
+  imports: [SharedModule, AboutComponent],
 })
 export class AccountValidationComponent implements OnInit {
   protected isValidated = false;

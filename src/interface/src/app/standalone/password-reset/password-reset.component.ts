@@ -11,14 +11,15 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FormMessageType } from '@types';
 import { AuthService, PasswordResetToken } from '@services';
 
-import { CommonModule } from '@angular/common';
-
 import { MIN_PASSWORD_LENGTH, SharedModule } from '@shared';
 import { AboutComponent } from '@standalone/about/about.component';
 import { PasswordStateMatcher } from '@validators/error-matchers';
 import { passwordsMustMatchValidator } from '@validators/passwords';
 import { PasswordConfirmationDialogComponent } from '@standalone/password-confirmation-dialog/password-confirmation-dialog.component';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 
 @UntilDestroy()
@@ -26,11 +27,12 @@ import { MatDialog } from '@angular/material/dialog';
   selector: 'app-password-reset',
   templateUrl: './password-reset.component.html',
   styleUrls: ['./password-reset.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     RouterModule,
     SharedModule,

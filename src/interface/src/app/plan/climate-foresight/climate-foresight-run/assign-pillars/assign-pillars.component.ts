@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -28,9 +27,7 @@ import { PillarDragAndDrop } from '../climate-foresight-run.component';
 
 @Component({
   selector: 'app-assign-pillars',
-  standalone: true,
   imports: [
-    CommonModule,
     SectionComponent,
     ButtonComponent,
     CdkDropListGroup,

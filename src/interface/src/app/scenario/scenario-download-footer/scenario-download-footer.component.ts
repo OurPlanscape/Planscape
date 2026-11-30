@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ButtonComponent } from '@styleguide';
 import { FileSaverService } from '@services';
@@ -16,9 +16,7 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-download-footer',
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     MatProgressSpinnerModule,
     ButtonComponent,

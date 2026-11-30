@@ -12,16 +12,14 @@ import {
   VectorSourceComponent,
 } from '@maplibre/ngx-maplibre-gl';
 import { BASE_COLORS } from '@treatments/map.styles';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { PlanState } from '@plan/plan.state';
 import { map, Observable, of } from 'rxjs';
 import { MARTIN_SOURCES } from '@treatments/map.sources';
 
 @Component({
   selector: 'app-planning-area-layer',
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     FeatureComponent,
     GeoJSONSourceComponent,

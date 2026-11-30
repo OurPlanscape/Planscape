@@ -1,4 +1,4 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -37,7 +37,6 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
  */
 @Component({
   selector: 'app-base-layers-group',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -47,8 +46,6 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
     MatCheckboxModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    NgFor,
-    NgIf,
     ToggleComponent,
   ],
   templateUrl: './base-layers-group.component.html',

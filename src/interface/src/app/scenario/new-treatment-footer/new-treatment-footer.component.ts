@@ -9,12 +9,10 @@ import { TreatmentsService } from '@services/treatments.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { AnalyticsService } from '@services/analytics.service';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-new-treatment-footer',
-  standalone: true,
-  imports: [MatProgressSpinnerModule, ButtonComponent, NgIf],
+  imports: [MatProgressSpinnerModule, ButtonComponent],
   templateUrl: './new-treatment-footer.component.html',
   styleUrl: './new-treatment-footer.component.scss',
 })

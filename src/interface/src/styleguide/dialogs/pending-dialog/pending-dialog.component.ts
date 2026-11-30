@@ -7,7 +7,6 @@ import { ModalConfirmationDialogComponent } from '@styleguide/modal-confirmation
 
 @Component({
   selector: 'sg-pending-dialog',
-  standalone: true,
   imports: [ModalComponent, ModalConfirmationDialogComponent],
   templateUrl: './pending-dialog.component.html',
 })

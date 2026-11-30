@@ -5,7 +5,7 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ButtonComponent } from '@styleguide';
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { MapTabsComponent } from '@explore/map-tabs/map-tabs.component';
@@ -52,9 +52,7 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
 
 @Component({
   selector: 'app-explore-sidebar',
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     ButtonComponent,
     BaseLayersComponent,

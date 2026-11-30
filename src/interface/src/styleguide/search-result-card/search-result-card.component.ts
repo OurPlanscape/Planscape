@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Prescription, TreatmentProjectArea } from '@types';
@@ -17,14 +17,7 @@ import { HighlighterDirective } from '@styleguide/highlighter/highlighter.direct
  */
 @Component({
   selector: 'sg-search-result-card',
-  standalone: true,
-  imports: [
-    MatExpansionModule,
-    MatIconModule,
-    NgIf,
-    NgFor,
-    HighlighterDirective,
-  ],
+  imports: [MatExpansionModule, MatIconModule, HighlighterDirective],
   templateUrl: './search-result-card.component.html',
   styleUrl: './search-result-card.component.scss',
 })

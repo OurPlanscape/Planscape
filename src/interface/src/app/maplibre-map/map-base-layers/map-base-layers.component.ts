@@ -10,7 +10,7 @@ import {
   Optional,
 } from '@angular/core';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -32,14 +32,11 @@ import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
 
 @Component({
   selector: 'app-map-base-layers',
-  standalone: true,
   imports: [
-    NgForOf,
     AsyncPipe,
     VectorSourceComponent,
     MapBaseLayerTooltipComponent,
     LayerComponent,
-    NgIf,
     MapArcgisVectorLayerComponent,
   ],
   templateUrl: './map-base-layers.component.html',

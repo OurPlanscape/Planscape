@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ExpandedPanelComponent, ModalComponent } from '@styleguide';
 import { StandDataChartComponent } from '@treatments/stand-data-chart/stand-data-chart.component';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -11,14 +11,12 @@ import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.sta
 
 @Component({
   selector: 'app-expanded-direct-impact-map',
-  standalone: true,
   imports: [
     AsyncPipe,
     ModalComponent,
     StandDataChartComponent,
     TreatmentMapComponent,
     TreatmentLegendComponent,
-    NgIf,
     ExpandedPanelComponent,
     DirectImpactsMapComponent,
   ],

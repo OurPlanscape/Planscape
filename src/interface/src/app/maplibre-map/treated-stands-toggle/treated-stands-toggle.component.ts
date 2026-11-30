@@ -5,7 +5,6 @@ import { NewScenarioState } from '@app/scenario-creation/new-scenario.state';
 
 @Component({
   selector: 'app-treated-stands-toggle',
-  standalone: true,
   imports: [FormsModule, ToggleComponent],
   templateUrl: './treated-stands-toggle.component.html',
   styleUrl: './treated-stands-toggle.component.scss',

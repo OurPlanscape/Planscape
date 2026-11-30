@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   FundingAcreageLegendComponent,
   FundingLegendData,
@@ -7,6 +7,10 @@ import {
 import { MockProvider } from 'ng-mocks';
 import { FundingMapConfigState } from '../funding-map-config-state';
 import { of } from 'rxjs';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FundingAcreageLegendComponent', () => {
   let component: FundingAcreageLegendComponent;
@@ -21,15 +25,17 @@ describe('FundingAcreageLegendComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FundingAcreageLegendComponent],
+      imports: [FundingAcreageLegendComponent],
       providers: [
         MockProvider(FundingMapConfigState, { selectedProjectAreas$: of([]) }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FundingAcreageLegendComponent);
     component = fixture.componentInstance;
-    component.legendData = testLegendData;
+    fixture.componentRef.setInput('legendData', testLegendData);
     fixture.detectChanges();
   });
 
@@ -42,7 +48,7 @@ describe('FundingAcreageLegendComponent', () => {
   });
 
   it('should omit the acreage line when the report has no planning area acres', () => {
-    component.legendData = { ...testLegendData, totalPlanningAreaAcres: null };
+    fixture.componentRef.setInput('legendData', { ...testLegendData, totalPlanningAreaAcres: null });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(

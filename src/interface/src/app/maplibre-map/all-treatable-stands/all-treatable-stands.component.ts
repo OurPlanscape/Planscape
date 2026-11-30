@@ -12,7 +12,6 @@ import { Map as MapLibreMap } from 'maplibre-gl';
 @UntilDestroy()
 @Component({
   selector: 'app-all-treatable-stands',
-  standalone: true,
   imports: [LayerComponent, VectorSourceComponent],
   templateUrl: './all-treatable-stands.component.html',
 })

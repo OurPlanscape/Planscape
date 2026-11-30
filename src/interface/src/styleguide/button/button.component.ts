@@ -16,7 +16,6 @@ export type ButtonVariant =
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'button[sg-button], a[sg-button]',
-  standalone: true,
   imports: [CommonModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './button.component.html',
   styleUrls: ['./button.component.scss'],

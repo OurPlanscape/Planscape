@@ -9,7 +9,6 @@ import { ButtonComponent, SectionComponent } from '@styleguide';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  standalone: true,
   selector: 'app-nav-bar',
   imports: [
     CommonModule,

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { MatButtonModule } from '@angular/material/button';
 import {
   FormBuilder,
@@ -15,12 +15,10 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
 
 @Component({
   selector: 'app-upload-planning-area-box',
-  standalone: true,
   imports: [
     FileUploadFieldComponent,
     MatButtonModule,
     ModalInfoComponent,
-    NgIf,
     FormsModule,
     MatButtonModule,
     ReactiveFormsModule,

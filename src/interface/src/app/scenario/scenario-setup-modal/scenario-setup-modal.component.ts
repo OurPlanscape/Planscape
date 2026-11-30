@@ -1,5 +1,5 @@
 import { Component, inject, Inject, OnInit } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import {
   InputDirective,
   InputFieldComponent,
@@ -25,11 +25,9 @@ import { getPlanPath } from '@plan/plan-helpers';
 
 @Component({
   selector: 'app-scenario-setup-modal',
-  standalone: true,
   imports: [
     MatProgressSpinnerModule,
     ModalComponent,
-    NgIf,
     InputDirective,
     ReactiveFormsModule,
     InputFieldComponent,

@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ChartConfiguration } from 'chart.js';
 import { NgChartsModule } from 'ng2-charts';
-import { AsyncPipe, NgIf, PercentPipe } from '@angular/common';
+import { AsyncPipe, PercentPipe } from '@angular/common';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import {
   distinctUntilChanged,
@@ -31,17 +31,14 @@ import { getBasicChartOptions, updateYAxisRange } from '@app/chart-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-stand-data-chart',
-  standalone: true,
   imports: [
     NgChartsModule,
-    NgIf,
     AsyncPipe,
     TreatmentTypeIconComponent,
     MatTableModule,
     NonForestedDataComponent,
     MatProgressSpinnerModule,
     MetricSelectorComponent,
-
     PercentPipe,
   ],
   templateUrl: './stand-data-chart.component.html',

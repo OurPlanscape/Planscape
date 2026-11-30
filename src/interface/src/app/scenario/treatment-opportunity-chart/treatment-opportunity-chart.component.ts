@@ -21,7 +21,6 @@ import { isPlanningApproachSubUnits } from '@scenario/scenario-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-opportunity-chart',
-  standalone: true,
   imports: [AsyncPipe, NgChartsModule, ChartComponent],
   templateUrl: './treatment-opportunity-chart.component.html',
   styleUrl: './treatment-opportunity-chart.component.scss',

@@ -21,9 +21,9 @@ describe('EmptyStateComponent', () => {
   });
 
   it('renders the icon, title and description', () => {
-    component.icon = 'folder';
-    component.title = 'Nothing here yet';
-    component.description = 'Create something to get started.';
+    fixture.componentRef.setInput('icon', 'folder');
+    fixture.componentRef.setInput('title', 'Nothing here yet');
+    fixture.componentRef.setInput('description', 'Create something to get started.');
     fixture.detectChanges();
 
     const element = fixture.nativeElement;
@@ -44,13 +44,13 @@ describe('EmptyStateComponent', () => {
   });
 
   it('only marks the icon as outlined when requested', () => {
-    component.icon = 'folder';
+    fixture.componentRef.setInput('icon', 'folder');
     fixture.detectChanges();
 
     const icon = fixture.nativeElement.querySelector('.empty-state-icon');
     expect(icon.classList).not.toContain('material-symbols-outlined');
 
-    component.outlined = true;
+    fixture.componentRef.setInput('outlined', true);
     fixture.detectChanges();
 
     expect(icon.classList).toContain('material-symbols-outlined');

@@ -21,7 +21,7 @@ import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { Scenario, SCENARIO_DETAIL_EVENTS } from '@types';
 import { filter } from 'rxjs/operators';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { ScenarioDownloadFooterComponent } from '@scenario/scenario-download-footer/scenario-download-footer.component';
 import { NewTreatmentFooterComponent } from '@scenario/new-treatment-footer/new-treatment-footer.component';
 import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
@@ -58,9 +58,7 @@ enum ScenarioTabs {
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     ScenarioDownloadFooterComponent,
     NewTreatmentFooterComponent,

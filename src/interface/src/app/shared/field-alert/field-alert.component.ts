@@ -5,6 +5,7 @@ import { FormMessageType } from '@types';
   selector: 'app-field-alert',
   templateUrl: './field-alert.component.html',
   styleUrls: ['./field-alert.component.scss'],
+  standalone: false,
 })
 export class FieldAlertComponent {
   @Input() message!: string | null;

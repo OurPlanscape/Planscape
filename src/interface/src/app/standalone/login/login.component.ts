@@ -16,8 +16,11 @@ import {
   SNACK_NOTICE_CONFIG,
 } from '@shared';
 import { MatCardModule } from '@angular/material/card';
-import { CommonModule } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { AboutComponent } from '@standalone/about/about.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BannerComponent } from '@styleguide';
@@ -26,12 +29,13 @@ import { BannerComponent } from '@styleguide';
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
     MatCardModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSnackBarModule,
     ReactiveFormsModule,
     RouterModule,
     SharedModule,

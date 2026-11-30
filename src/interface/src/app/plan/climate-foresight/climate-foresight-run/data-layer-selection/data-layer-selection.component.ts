@@ -27,7 +27,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layer-selection',
-  standalone: true,
   imports: [
     AsyncPipe,
     ChipSelectorComponent,

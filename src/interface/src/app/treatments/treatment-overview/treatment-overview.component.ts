@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, DecimalPipe, NgIf } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { TreatmentMapComponent } from '@treatments/treatment-map/treatment-map.component';
 import { TreatmentPlanTabsComponent } from '@treatments/treatment-plan-tabs/treatment-plan-tabs.component';
 import {
@@ -20,7 +20,6 @@ import { PlanState } from '@plan/plan.state';
 
 @Component({
   selector: 'app-treatment-overview',
-  standalone: true,
   imports: [
     AsyncPipe,
     TreatmentMapComponent,
@@ -29,9 +28,7 @@ import { PlanState } from '@plan/plan.state';
     TreatmentPlanTabsComponent,
     ButtonComponent,
     DebounceInputComponent,
-    NgIf,
     FeaturesModule,
-
     DecimalPipe,
     AcresTreatedComponent,
     TreatmentSummaryButtonComponent,

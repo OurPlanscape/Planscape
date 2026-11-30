@@ -1,15 +1,16 @@
 <app-nav-bar area="NEW_SCENARIO" [showForsysLogo]="true"></app-nav-bar>
 <!--New scenario ui flow-->
-<ng-container *ngIf="scenarioType$ | async as scenarioType">
-  <sg-steps-nav
-    *ngIf="(isOnPreStep$ | async) === false"
-    [steps]="steps"
-    [selectedIndex]="stepsComponent.navSelectedIndex"
-    [allowNavigation]="true"
-    [linear]="true"
-    (selectionChange)="
-      stepsComponent && (stepsComponent.selectedIndex = $event + 1)
-    "></sg-steps-nav>
+@if (scenarioType$ | async; as scenarioType) {
+  @if ((isOnPreStep$ | async) === false) {
+    <sg-steps-nav
+      [steps]="steps"
+      [selectedIndex]="stepsComponent.navSelectedIndex"
+      [allowNavigation]="true"
+      [linear]="true"
+      (selectionChange)="
+        stepsComponent && (stepsComponent.selectedIndex = $event + 1)
+      "></sg-steps-nav>
+  }
   <section class="container">
     <sg-steps
       #stepsComponent
@@ -30,26 +31,28 @@
       (clearClick)="clearViewedDataLayer()"
       [savingStep]="(loading$ | async) ?? false"
       [disabled]="(loading$ | async) || false">
-      <app-scenario-summary
-        sharedHeading
-        *ngIf="showSharedSummary$ | async"
-        [standSize]="(standSize$ | async) || null"
-        [treatmentGoal]="(treatmentGoalName$ | async) || ''"
-        [priorityObjectives]="
-          (priorityObjectivesNames$ | async) || ''
-        "></app-scenario-summary>
-
+      @if (showSharedSummary$ | async) {
+        <app-scenario-summary
+          sharedHeading
+          [standSize]="(standSize$ | async) || null"
+          [treatmentGoal]="(treatmentGoalName$ | async) || ''"
+          [priorityObjectives]="
+            (priorityObjectivesNames$ | async) || ''
+          "></app-scenario-summary>
+      }
       <!-- Preset Scenarios steps-->
-      <ng-container *ngIf="!isCustomScenario(scenarioType); else customSteps">
+      @if (!isCustomScenario(scenarioType)) {
         <sg-step [preStep]="true">
           <app-step1-with-overview
             [isChildScenario]="
               (hasParent$ | async) ?? false
             "></app-step1-with-overview>
         </sg-step>
-        <sg-step *ngIf="subUnitsPrioritized && (hasParent$ | async) === false">
-          <app-sub-unit-selector></app-sub-unit-selector>
-        </sg-step>
+        @if (subUnitsPrioritized && (hasParent$ | async) === false) {
+          <sg-step>
+            <app-sub-unit-selector></app-sub-unit-selector>
+          </sg-step>
+        }
         <sg-step>
           <app-treatment-goal-step
             *appFeatureFlag="
@@ -71,14 +74,14 @@
           <app-adv-stand-level-constraints></app-adv-stand-level-constraints>
         </sg-step>
         <sg-step>
-          <app-treatment-target
-            *ngIf="!subUnitsPrioritized"></app-treatment-target>
-          <app-sub-units-treatment-target
-            *ngIf="subUnitsPrioritized"></app-sub-units-treatment-target>
+          @if (!subUnitsPrioritized) {
+            <app-treatment-target></app-treatment-target>
+          }
+          @if (subUnitsPrioritized) {
+            <app-sub-units-treatment-target></app-sub-units-treatment-target>
+          }
         </sg-step>
-      </ng-container>
-      <!-- Custom Scenarios steps-->
-      <ng-template #customSteps>
+      } @else {
         <sg-step [preStep]="true">
           <app-step1-with-overview
             [isCustomScenario]="true"
@@ -86,11 +89,11 @@
               (hasParent$ | async) ?? false
             "></app-step1-with-overview>
         </sg-step>
-
-        <sg-step *ngIf="subUnitsPrioritized && (hasParent$ | async) === false">
-          <app-sub-unit-selector></app-sub-unit-selector>
-        </sg-step>
-
+        @if (subUnitsPrioritized && (hasParent$ | async) === false) {
+          <sg-step>
+            <app-sub-unit-selector></app-sub-unit-selector>
+          </sg-step>
+        }
         <sg-step>
           <app-custom-priority-objectives></app-custom-priority-objectives>
         </sg-step>
@@ -107,17 +110,21 @@
           <app-adv-stand-level-constraints></app-adv-stand-level-constraints>
         </sg-step>
         <sg-step>
-          <app-treatment-target
-            *ngIf="!subUnitsPrioritized"></app-treatment-target>
-          <app-sub-units-treatment-target
-            *ngIf="subUnitsPrioritized"></app-sub-units-treatment-target>
+          @if (!subUnitsPrioritized) {
+            <app-treatment-target></app-treatment-target>
+          }
+          @if (subUnitsPrioritized) {
+            <app-sub-units-treatment-target></app-sub-units-treatment-target>
+          }
         </sg-step>
-      </ng-template>
+      }
+      <!-- Custom Scenarios steps-->
     </sg-steps>
-    <app-scenario-map
-      *ngIf="showMap$ | async"
-      [showDataLayerName]="
-        (showMapLayerControls$ | async) ?? true
-      "></app-scenario-map>
+    @if (showMap$ | async) {
+      <app-scenario-map
+        [showDataLayerName]="
+          (showMapLayerControls$ | async) ?? true
+        "></app-scenario-map>
+    }
   </section>
-</ng-container>
+}

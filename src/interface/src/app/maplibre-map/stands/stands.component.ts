@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, NgZone, OnInit } from '@angular/core';
 import { BASE_COLORS } from '@treatments/map.styles';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -39,8 +39,7 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-stands',
-  standalone: true,
-  imports: [AsyncPipe, LayerComponent, NgIf, VectorSourceComponent, NgFor],
+  imports: [AsyncPipe, LayerComponent, VectorSourceComponent],
   templateUrl: './stands.component.html',
 })
 export class StandsComponent implements OnInit, AfterViewInit {

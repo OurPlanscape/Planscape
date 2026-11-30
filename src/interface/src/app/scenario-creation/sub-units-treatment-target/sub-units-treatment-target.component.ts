@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule, DecimalPipe, NgIf } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { SectionComponent, StepDirective } from '@styleguide';
 import { NgxMaskModule } from 'ngx-mask';
 import {
@@ -43,14 +43,12 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 @UntilDestroy()
 @Component({
   selector: 'app-sub-units-treatment-target',
-  standalone: true,
   imports: [
     CommonModule,
     DecimalPipe,
     MatDividerModule,
     MatInputModule,
     MatFormFieldModule,
-    NgIf,
     NgxMaskModule,
     ReactiveFormsModule,
     SectionComponent,

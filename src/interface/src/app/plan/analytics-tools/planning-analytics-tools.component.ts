@@ -18,7 +18,6 @@ interface AnalyticTool {
 
 @Component({
   selector: 'app-planning-analytics-tools',
-  standalone: true,
   imports: [CommonModule, TileButtonComponent, NgClass],
   templateUrl: './planning-analytics-tools.component.html',
   styleUrls: ['./planning-analytics-tools.component.scss'],

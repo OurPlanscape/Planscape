@@ -126,7 +126,6 @@ export type ReportInteractivity = boolean | 'readonly';
 @UntilDestroy()
 @Component({
   selector: 'app-funding-report',
-  standalone: true,
   imports: [
     CommonModule,
     FeaturesModule,

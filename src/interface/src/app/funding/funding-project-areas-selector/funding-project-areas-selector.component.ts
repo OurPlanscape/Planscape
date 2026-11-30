@@ -24,7 +24,6 @@ export interface FilterProjectFormat {
  */
 @Component({
   selector: 'app-funding-project-areas-selector',
-  standalone: true,
   imports: [AsyncPipe, FilterDropdownComponent],
   templateUrl: './funding-project-areas-selector.component.html',
   styleUrl: './funding-project-areas-selector.component.scss',

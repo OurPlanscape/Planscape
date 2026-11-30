@@ -11,8 +11,10 @@
     (ngModelChange)="onSelect($event)"
     [panelClass]="'custom-panel'"
     panelWidth="400px">
-    <mat-option *ngFor="let option of metrics" [value]="option.id">
-      {{ option.label }}
-    </mat-option>
+    @for (option of metrics; track option) {
+      <mat-option [value]="option.id">
+        {{ option.label }}
+      </mat-option>
+    }
   </mat-select>
 </mat-form-field>

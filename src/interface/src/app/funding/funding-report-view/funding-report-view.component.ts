@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -46,10 +46,8 @@ import { FUNDING_REPORT_INFO_URL } from '@shared';
  */
 @Component({
   selector: 'app-funding-report-view',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
     BaseLayersComponent,
     DataLayersComponent,
     DataLayersRailComponent,

@@ -24,7 +24,6 @@ import { ModuleService } from '@app/services/module.service';
   selector: 'app-sub-unit-selector',
   templateUrl: './sub-unit-selector.component.html',
   styleUrl: './sub-unit-selector.component.scss',
-  standalone: true,
   imports: [
     CommonModule,
     MatProgressSpinnerModule,

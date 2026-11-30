@@ -9,22 +9,14 @@ import {
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TreatmentsState } from '../treatments.state';
 import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { TreatmentSummary } from '@types';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-review-treatment-plan-dialog',
-  standalone: true,
-  imports: [
-    ModalComponent,
-    NgForOf,
-    AsyncPipe,
-    NgIf,
-    RouterLink,
-    ToggleComponent,
-  ],
+  imports: [ModalComponent, AsyncPipe, RouterLink, ToggleComponent],
   templateUrl: './review-treatment-plan-dialog.component.html',
   styleUrl: './review-treatment-plan-dialog.component.scss',
 })

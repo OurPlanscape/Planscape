@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss'],
+  standalone: false,
 })
 export class MenuComponent {
   constructor(

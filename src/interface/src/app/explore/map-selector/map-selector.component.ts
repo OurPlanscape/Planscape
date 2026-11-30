@@ -1,4 +1,4 @@
-import { AsyncPipe, NgClass, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { ButtonComponent } from '@styleguide';
 import { delay, map, startWith } from 'rxjs';
@@ -9,10 +9,7 @@ import { DataLayersRegistryService } from '../data-layers-registry';
 
 @Component({
   selector: 'app-map-selector',
-  standalone: true,
   imports: [
-    NgFor,
-    NgIf,
     NgClass,
     AsyncPipe,
     ButtonComponent,

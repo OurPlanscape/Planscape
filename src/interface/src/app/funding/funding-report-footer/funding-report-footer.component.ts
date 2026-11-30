@@ -1,4 +1,4 @@
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -7,8 +7,7 @@ import { ButtonComponent } from '@styleguide';
 
 @Component({
   selector: 'app-funding-report-footer',
-  standalone: true,
-  imports: [ButtonComponent, MatIconModule, MatMenuModule, NgIf, NgClass],
+  imports: [ButtonComponent, MatIconModule, MatMenuModule, NgClass],
   templateUrl: './funding-report-footer.component.html',
   styleUrl: './funding-report-footer.component.scss',
 })

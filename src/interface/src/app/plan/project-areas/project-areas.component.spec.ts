@@ -8,11 +8,11 @@ import { ProjectAreasComponent } from './project-areas.component';
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
 
 @Component({
   template:
     '<app-project-areas [areas]="areas" [showRxLeverage]="showRxLeverage"></app-project-areas>',
+  standalone: false,
 })
 class TestHostComponent {
   showRxLeverage = false;
@@ -36,7 +36,7 @@ describe('ProjectAreasComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [TestHostComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [LegacyMaterialModule, ProjectAreasComponent],
+      imports: [ProjectAreasComponent],
       providers: [CurrencyPipe],
     }).compileComponents();
 
@@ -52,6 +52,7 @@ describe('ProjectAreasComponent', () => {
         rxLeverage: 3.5,
       },
     ];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
 
@@ -61,6 +62,7 @@ describe('ProjectAreasComponent', () => {
 
   it('should show `acres` as a number without decimals', fakeAsync(() => {
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     const queryElement = fixture.debugElement.query(
@@ -74,6 +76,7 @@ describe('ProjectAreasComponent', () => {
 
   it('should display `percentTotal` with two decimal points and as percentage', fakeAsync(() => {
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const queryElement = fixture.debugElement.query(
       By.css('[data-id="percentTotal"]')
@@ -83,6 +86,7 @@ describe('ProjectAreasComponent', () => {
 
   it('should show `estimatedCost` in as currency with 2 decimals', fakeAsync(() => {
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const queryElement = fixture.debugElement.query(
       By.css('[data-id="estimatedCost"]')
@@ -92,6 +96,7 @@ describe('ProjectAreasComponent', () => {
 
   it('should calculate totals based on provided areas', fakeAsync(() => {
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     component.areas = [
       {
@@ -119,6 +124,7 @@ describe('ProjectAreasComponent', () => {
         rxLeverage: 6,
       },
     ];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const acres = fixture.debugElement.query(
       By.css('[data-id="total-acres"]')
@@ -167,6 +173,7 @@ describe('ProjectAreasComponent', () => {
       },
     ];
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     const rxLeverage = fixture.debugElement.query(
@@ -178,6 +185,7 @@ describe('ProjectAreasComponent', () => {
 
   it('hides the Rx leverage column unless showRxLeverage is set', fakeAsync(() => {
     tick();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(
@@ -185,6 +193,7 @@ describe('ProjectAreasComponent', () => {
     ).toBeNull();
 
     component.showRxLeverage = true;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(

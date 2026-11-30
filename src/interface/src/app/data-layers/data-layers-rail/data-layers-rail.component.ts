@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter, skip } from 'rxjs';
@@ -25,10 +25,8 @@ type RailPanel = 'data-layers' | 'base-layers' | 'favorites' | 'uploaded';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layers-rail',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
     ButtonComponent,
     BaseLayersComponent,
     DataLayersComponent,

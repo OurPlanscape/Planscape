@@ -1,10 +1,14 @@
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { SectionLoaderComponent, TypeSafeMatCellDef } from '@shared';
 import { CurrencyPipe } from '@angular/common';
@@ -24,6 +28,10 @@ import {
   ScenarioRow,
   ScenariosListComponent,
 } from './scenarios-list.component';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 // Helper to build a minimal ScenarioRow
 function makeScenario(id: number) {
@@ -72,22 +80,25 @@ describe('ScenariosListComponent (live updates)', () => {
     });
 
     await TestBed.configureTestingModule({
+      declarations: [
+        ScenariosListComponent,
+        TypeSafeMatCellDef,
+        MockComponent(SectionLoaderComponent),
+        MockComponent(ScenariosCardListComponent),
+      ],
       imports: [
         FormsModule,
-        HttpClientTestingModule,
-        LegacyMaterialModule,
+        MatIconModule,
+        MatMenuModule,
+        MatProgressSpinnerModule,
+        MatSnackBarModule,
+        MatTooltipModule,
         MatDialogModule,
         NoopAnimationsModule,
         FeaturesModule,
         ButtonComponent,
         MatCardModule,
         RouterTestingModule,
-      ],
-      declarations: [
-        ScenariosListComponent,
-        TypeSafeMatCellDef,
-        MockComponent(SectionLoaderComponent),
-        MockComponent(ScenariosCardListComponent),
       ],
       providers: [
         CurrencyPipe,
@@ -98,6 +109,8 @@ describe('ScenariosListComponent (live updates)', () => {
         MockProvider(PlanState, {
           currentPlan$: mockPlan$,
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
@@ -232,22 +245,25 @@ describe('ScenariosListComponent should support various modes', () => {
     dialogSpy = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
 
     return TestBed.configureTestingModule({
+      declarations: [
+        ScenariosListComponent,
+        TypeSafeMatCellDef,
+        MockComponent(SectionLoaderComponent),
+        MockComponent(ScenariosCardListComponent),
+      ],
       imports: [
         FormsModule,
-        HttpClientTestingModule,
-        LegacyMaterialModule,
+        MatIconModule,
+        MatMenuModule,
+        MatProgressSpinnerModule,
+        MatSnackBarModule,
+        MatTooltipModule,
         MatDialogModule,
         NoopAnimationsModule,
         FeaturesModule,
         ButtonComponent,
         MatCardModule,
         RouterTestingModule,
-      ],
-      declarations: [
-        ScenariosListComponent,
-        TypeSafeMatCellDef,
-        MockComponent(SectionLoaderComponent),
-        MockComponent(ScenariosCardListComponent),
       ],
       providers: [
         CurrencyPipe,
@@ -260,6 +276,8 @@ describe('ScenariosListComponent should support various modes', () => {
         MockProvider(PlanState, {
           currentPlan$: mockPlan$,
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
   }
@@ -310,12 +328,12 @@ describe('ScenariosListComponent should support various modes', () => {
       await configureTestBed();
       fixture = TestBed.createComponent(ScenariosListComponent);
       component = fixture.componentInstance;
-      component.mode = 'project-area';
-      component.projectAreaId = 42;
+      fixture.componentRef.setInput('mode', 'project-area');
+      fixture.componentRef.setInput('projectAreaId', 42);
     });
 
     it('throws on init if projectAreaId is missing', () => {
-      component.projectAreaId = undefined;
+      fixture.componentRef.setInput('projectAreaId', undefined);
       expect(() => fixture.detectChanges()).toThrowError(
         'ScenariosListComponent: projectAreaId is required when mode is "project-area"'
       );

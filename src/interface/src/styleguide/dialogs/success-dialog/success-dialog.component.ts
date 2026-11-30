@@ -8,7 +8,6 @@ import {
 
 @Component({
   selector: 'sg-success-dialog',
-  standalone: true,
   imports: [ModalComponent, ModalConfirmationDialogComponent],
   templateUrl: './success-dialog.component.html',
 })

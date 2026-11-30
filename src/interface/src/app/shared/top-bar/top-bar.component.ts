@@ -9,6 +9,7 @@ import { KNOWLEDGE_BASE_URL, SUPPORT_URL } from '@app/shared';
   selector: 'app-top-bar',
   templateUrl: './top-bar.component.html',
   styleUrls: ['./top-bar.component.scss'],
+  standalone: false,
 })
 export class TopBarComponent implements OnInit {
   @Output()

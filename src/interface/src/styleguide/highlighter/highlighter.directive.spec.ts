@@ -6,10 +6,10 @@ import { Component } from '@angular/core';
 @Component({
   template: `
     <div
-      sgHighlighter
       [sgHighlighter]="testSearchTerm"
       [sgHighlighterText]="testText"></div>
   `,
+  standalone: false,
 })
 export class TestHostComponent {
   testSearchTerm = '';
@@ -31,6 +31,7 @@ describe('HighlighterDirective', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
 
@@ -58,6 +59,7 @@ describe('HighlighterDirective', () => {
 
     // Provide a search term that appears in the text
     host.testSearchTerm = 'planning'; // part of "...wildland planning identify..."
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     // Expect matched occurrences to be wrapped in <mark>
@@ -74,6 +76,7 @@ describe('HighlighterDirective', () => {
 
     // "PLANNING" is uppercase, but should still highlight "planning"
     host.testSearchTerm = 'PLANNING';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(directiveEl.nativeElement.innerHTML).toContain(
@@ -89,6 +92,7 @@ describe('HighlighterDirective', () => {
 
     // Set a term first
     host.testSearchTerm = 'planning';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     // Expect <mark> to exist
@@ -98,6 +102,7 @@ describe('HighlighterDirective', () => {
 
     // Clear the search term
     host.testSearchTerm = '';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     // The directive should revert the element's innerHTML to the original text (no <mark>)

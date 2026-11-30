@@ -39,7 +39,6 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
  */
 @Component({
   selector: 'sg-steps',
-  standalone: true,
   imports: [CommonModule, ButtonComponent, CdkStepperModule, ScrollingModule],
   providers: [{ provide: CdkStepper, useExisting: StepsComponent }],
   templateUrl: './steps.component.html',

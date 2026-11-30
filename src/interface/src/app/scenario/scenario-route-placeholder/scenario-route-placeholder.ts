@@ -32,7 +32,6 @@ import { ScenarioDashboardComponent } from '../scenario-dashboard/scenario-dashb
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   imports: [
     NgIf,
     ResourceUnavailableComponent,

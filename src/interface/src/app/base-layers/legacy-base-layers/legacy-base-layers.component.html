@@ -1,11 +1,16 @@
 <div class="scrollable">
-  <app-base-layers-list
-    *ngFor="let baseDataSet of baseDataSets$ | async"
-    [dataSet]="baseDataSet"
-    [allSelectedLayersIds]="(selectedLayersId$ | async) || []"
-    [initialExpanded]="(selectedLayersDataSet$ | async) === baseDataSet.id"
-    (layerSelected)="updateSelectedLayer($event)"></app-base-layers-list>
+  @for (baseDataSet of baseDataSets$ | async; track baseDataSet) {
+    <app-base-layers-list
+      [dataSet]="baseDataSet"
+      [allSelectedLayersIds]="(selectedLayersId$ | async) || []"
+      [initialExpanded]="(selectedLayersDataSet$ | async) === baseDataSet.id"
+      (layerSelected)="updateSelectedLayer($event)"></app-base-layers-list>
+  }
 </div>
-<div class="footer" *ngIf="hasSelectedLayers$ | async">
-  <button sg-button (click)="clearBaseLayer()" class="clear-btn">Clear</button>
-</div>
+@if (hasSelectedLayers$ | async) {
+  <div class="footer">
+    <button sg-button (click)="clearBaseLayer()" class="clear-btn">
+      Clear
+    </button>
+  </div>
+}

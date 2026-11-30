@@ -13,46 +13,46 @@
     </sg-banner>
 
     <ng-container formArrayName="weights">
-      <div
-        class="weight-field"
-        *ngFor="let group of weights.controls; let i = index"
-        [formGroupName]="i">
-        <sg-input-field
-          size="full"
-          [label]="group.controls.name.value"
-          supportMessage="Range: 1 - 100"
-          [error]="group.controls.value.invalid && group.controls.value.touched"
-          suffix="X (multiplier)">
-          <input
-            required
-            sgInput
-            type="text"
-            inputmode="numeric"
-            maxlength="3"
-            placeholder="X (multiplier)"
-            formControlName="value"
-            (input)="onWeightInput($event, i)" />
-
-          <ng-container contentRight>
-            <button
-              sg-button
-              variant="icon-form-button"
-              icon="keyboard_arrow_up"
-              [outlined]="true"
-              type="button"
-              [disabled]="group.controls.value.value >= 100"
-              (click)="increment(i)"></button>
-            <button
-              sg-button
-              variant="icon-form-button"
-              icon="keyboard_arrow_down"
-              [outlined]="true"
-              type="button"
-              [disabled]="group.controls.value.value <= 1"
-              (click)="decrement(i)"></button>
-          </ng-container>
-        </sg-input-field>
-      </div>
+      @for (group of weights.controls; track group; let i = $index) {
+        <div class="weight-field" [formGroupName]="i">
+          <sg-input-field
+            size="full"
+            [label]="group.controls.name.value"
+            supportMessage="Range: 1 - 100"
+            [error]="
+              group.controls.value.invalid && group.controls.value.touched
+            "
+            suffix="X (multiplier)">
+            <input
+              required
+              sgInput
+              type="text"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="X (multiplier)"
+              formControlName="value"
+              (input)="onWeightInput($event, i)" />
+            <ng-container contentRight>
+              <button
+                sg-button
+                variant="icon-form-button"
+                icon="keyboard_arrow_up"
+                [outlined]="true"
+                type="button"
+                [disabled]="group.controls.value.value >= 100"
+                (click)="increment(i)"></button>
+              <button
+                sg-button
+                variant="icon-form-button"
+                icon="keyboard_arrow_down"
+                [outlined]="true"
+                type="button"
+                [disabled]="group.controls.value.value <= 1"
+                (click)="decrement(i)"></button>
+            </ng-container>
+          </sg-input-field>
+        </div>
+      }
     </ng-container>
   </form>
 </sg-modal>

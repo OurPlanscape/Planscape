@@ -7,7 +7,7 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -33,7 +33,9 @@ import { firstValueFrom, map, switchMap, take, tap } from 'rxjs';
 import { MapDrawingToolboxComponent } from '@maplibre-map/map-drawing-toolbox/map-drawing-toolbox.component';
 import { DrawService } from '../draw.service';
 import { MapTooltipComponent } from '@treatments/map-tooltip/map-tooltip.component';
-import { FeatureId } from 'terra-draw/dist/extend';
+import { TerraDrawExtend } from 'terra-draw';
+
+type FeatureId = TerraDrawExtend.FeatureId;
 import { MapDataLayerComponent } from '@maplibre-map/map-data-layer/map-data-layer.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { DataLayersRegistryService } from '@explore/data-layers-registry';
@@ -53,14 +55,12 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 @UntilDestroy()
 @Component({
   selector: 'app-synced-map',
-  standalone: true,
   imports: [
     NgClass,
     AsyncPipe,
     MapComponent,
     MatIconModule,
     ControlComponent,
-    NgIf,
     MapBaseLayersComponent,
     MapDrawingToolboxComponent,
     MapTooltipComponent,

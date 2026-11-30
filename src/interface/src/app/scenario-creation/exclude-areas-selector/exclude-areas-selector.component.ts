@@ -13,7 +13,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 
 @Component({
   selector: 'app-exclude-areas-selector',
-  standalone: true,
   imports: [
     CommonModule,
     MatCheckboxModule,
@@ -24,7 +23,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
   providers: [
     { provide: StepDirective, useExisting: ExcludeAreasSelectorComponent },
   ],
-
   templateUrl: './exclude-areas-selector.component.html',
   styleUrl: './exclude-areas-selector.component.scss',
 })

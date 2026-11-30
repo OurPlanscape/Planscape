@@ -1,11 +1,8 @@
-<button
-  sg-button
-  *ngIf="showShare"
-  [outlined]="true"
-  icon="send"
-  (click)="shareReport()">
-  Send results summary
-</button>
+@if (showShare) {
+  <button sg-button [outlined]="true" icon="send" (click)="shareReport()">
+    Send results summary
+  </button>
+}
 <button
   sg-button
   icon="download"
@@ -24,11 +21,12 @@
   <button mat-menu-item (click)="handleGeopackageDownload()">Geopackage</button>
   <button mat-menu-item (click)="handleDownloadPdf()">PDF</button>
 </mat-menu>
-<button
-  sg-button
-  *ngIf="footerType === 'preview'"
-  icon="open_in_full"
-  variant="primary"
-  (click)="openFullView()">
-  Open Full View
-</button>
+@if (footerType === 'preview') {
+  <button
+    sg-button
+    icon="open_in_full"
+    variant="primary"
+    (click)="openFullView()">
+    Open Full View
+  </button>
+}

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgClass, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { DataLayer, DataLayerSearchResult } from '@types';
 import {
@@ -22,12 +22,9 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-data-set',
-  standalone: true,
   imports: [
-    NgForOf,
     MatIconModule,
     ButtonComponent,
-    NgIf,
     NgClass,
     MatProgressSpinnerModule,
     MatRadioModule,

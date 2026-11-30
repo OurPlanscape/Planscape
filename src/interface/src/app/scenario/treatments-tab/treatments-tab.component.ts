@@ -21,22 +21,15 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TreatmentCardComponent } from '@styleguide';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   selector: 'app-treatments-tab',
   templateUrl: './treatments-tab.component.html',
   styleUrl: './treatments-tab.component.scss',
-  imports: [
-    NgIf,
-    NgFor,
-    MatIconModule,
-    TreatmentCardComponent,
-    MatProgressSpinnerModule,
-  ],
+  imports: [MatIconModule, TreatmentCardComponent, MatProgressSpinnerModule],
 })
 export class TreatmentsTabComponent implements OnInit {
   @Input() scenarioId!: number;

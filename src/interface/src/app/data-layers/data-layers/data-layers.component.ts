@@ -1,14 +1,7 @@
-import {
-  AsyncPipe,
-  NgClass,
-  NgForOf,
-  NgIf,
-  NgTemplateOutlet,
-} from '@angular/common';
+import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, HostBinding, Input, TemplateRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCommonModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
@@ -49,15 +42,11 @@ import { groupSearchResults, Results } from './search';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layers',
-  standalone: true,
   imports: [
-    NgForOf,
     AsyncPipe,
     MatTreeModule,
     MatIconModule,
-    MatCommonModule,
     MatButtonModule,
-    NgIf,
     ExpanderSectionComponent,
     NgClass,
     MatProgressSpinnerModule,

@@ -43,7 +43,6 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-map',
-  standalone: true,
   imports: [
     AllTreatableStandsComponent,
     AllTreatableStandsToggleComponent,

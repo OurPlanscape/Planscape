@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { HttpEventType } from '@angular/common/http';
+import {
+  HttpEventType,
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { environment } from '@env/environment';
 import { WorkspaceDataLayersService } from './workspace-data-layers.service';
 
@@ -14,7 +18,11 @@ describe('WorkspaceDataLayersService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(WorkspaceDataLayersService);
     httpTestingController = TestBed.inject(HttpTestingController);

@@ -9,7 +9,6 @@ import {
   AsyncPipe,
   DatePipe,
   DecimalPipe,
-  NgIf,
   NgTemplateOutlet,
 } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -50,7 +49,6 @@ const loadingState: DownloadState = {
 
 @Component({
   selector: 'app-data-layer-tooltip',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -59,7 +57,6 @@ const loadingState: DownloadState = {
     HighlighterDirective,
     MatButtonModule,
     MatIconModule,
-    NgIf,
     NgTemplateOutlet,
     AccountRoutingModule,
     DatePipe,

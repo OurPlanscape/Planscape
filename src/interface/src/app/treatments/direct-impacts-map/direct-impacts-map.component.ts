@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -36,7 +36,6 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-direct-impacts-map',
-  standalone: true,
   imports: [
     AsyncPipe,
     MapComponent,
@@ -44,7 +43,6 @@ import { FrontendConstants } from '@map/map.constants';
     MapRectangleComponent,
     MapStandsComponent,
     MapTooltipComponent,
-    NgIf,
     ControlComponent,
     MapStandsTxResultComponent,
     MapActionButtonComponent,

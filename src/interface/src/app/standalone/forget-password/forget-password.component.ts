@@ -16,8 +16,11 @@ import {
   SharedModule,
 } from '@shared';
 import { FormMessageType } from '@types';
-import { CommonModule } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { AboutComponent } from '@standalone/about/about.component';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -25,11 +28,12 @@ import { MatDialog } from '@angular/material/dialog';
   selector: 'app-forget-password',
   templateUrl: './forget-password.component.html',
   styleUrls: ['./forget-password.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     SharedModule,
   ],

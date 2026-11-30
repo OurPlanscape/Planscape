@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { FeaturesModule } from '@features/features.module';
 import { BaseLayersPanelComponent } from '@base-layers/base-layers-panel/base-layers-panel.component';
 import { LegacyBaseLayersComponent } from '@base-layers/legacy-base-layers/legacy-base-layers.component';
@@ -9,7 +9,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
 
 @Component({
   selector: 'app-base-layers',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -17,7 +16,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
     FeaturesModule,
     BaseLayersPanelComponent,
     LegacyBaseLayersComponent,
-    NgIf,
   ],
   templateUrl: './base-layers.component.html',
   styleUrl: './base-layers.component.scss',

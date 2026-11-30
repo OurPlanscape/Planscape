@@ -13,20 +13,20 @@ import { timeout, TimeoutError } from 'rxjs';
 import { EMAIL_VALIDATION_REGEX, SharedModule } from '@shared';
 import { PasswordStateMatcher } from '@validators/error-matchers';
 import { passwordsMustMatchValidator } from '@validators/passwords';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { InfoCardComponent } from '@standalone/info-card/info-card.component';
-import { CommonModule } from '@angular/common';
+
 import { ButtonComponent } from '@styleguide';
 
 @Component({
   selector: 'app-signup',
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.scss'],
-  standalone: true,
   imports: [
-    CommonModule,
     InfoCardComponent,
-    LegacyMaterialModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     SharedModule,
     ButtonComponent,

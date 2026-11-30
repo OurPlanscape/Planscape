@@ -23,27 +23,30 @@
         <button sg-button icon="add" (click)="toggleBrowser()">Select</button>
       </div>
 
-      <div
-        class="data-layers-list"
-        *ngIf="selectedDataLayers$ | async as selectedDataLayers">
-        <div *ngIf="selectedDataLayers.length === 0" class="no-selection">
-          <p>No Data Layers Selected</p>
+      @if (selectedDataLayers$ | async; as selectedDataLayers) {
+        <div class="data-layers-list">
+          @if (selectedDataLayers.length === 0) {
+            <div class="no-selection">
+              <p>No Data Layers Selected</p>
+            </div>
+          }
+          @if (selectedDataLayers.length > 0) {
+            <div class="selected-layers">
+              @for (layer of selectedDataLayers; track layer) {
+                <div class="selected-layer-item">
+                  <span class="layer-name">{{ layer.name }}</span>
+                  <button
+                    sg-button
+                    variant="icon-only"
+                    icon="close"
+                    (click)="removeDataLayer(layer)"
+                    class="remove-button"></button>
+                </div>
+              }
+            </div>
+          }
         </div>
-
-        <div *ngIf="selectedDataLayers.length > 0" class="selected-layers">
-          <div
-            *ngFor="let layer of selectedDataLayers"
-            class="selected-layer-item">
-            <span class="layer-name">{{ layer.name }}</span>
-            <button
-              sg-button
-              variant="icon-only"
-              icon="close"
-              (click)="removeDataLayer(layer)"
-              class="remove-button"></button>
-          </div>
-        </div>
-      </div>
+      }
     </sg-section>
   </div>
 </div>

@@ -11,7 +11,6 @@ import { skip } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-plan-tabs',
-  standalone: true,
   imports: [
     MatTabsModule,
     ProjectAreasTabComponent,

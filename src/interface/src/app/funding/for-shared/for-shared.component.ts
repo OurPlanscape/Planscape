@@ -17,7 +17,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
   selector: 'app-for-shared',
   templateUrl: './for-shared.component.html',
   styleUrls: ['./for-shared.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatProgressSpinnerModule,

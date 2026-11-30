@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import {
@@ -17,14 +17,11 @@ import { MapConfigState } from '@maplibre-map/map-config.state';
  */
 @Component({
   selector: 'app-treatment-legend',
-  standalone: true,
   imports: [
     MatDividerModule,
     MatExpansionModule,
     MatIconModule,
     ModalComponent,
-    NgIf,
-    NgFor,
     SequenceIconComponent,
     TreatmentTypeIconComponent,
   ],

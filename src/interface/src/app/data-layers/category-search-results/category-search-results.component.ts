@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { NgForOf, NgIf } from '@angular/common';
+
 import { DataSetSearchResult, SimpleCategory } from '@types';
 import { DataSetComponent } from '@data-layers/data-set/data-set.component';
 import { DataLayersStateService } from '../data-layers.state.service';
@@ -7,8 +7,7 @@ import { CategoryGroup, CategoryResults } from './category-search';
 
 @Component({
   selector: 'app-category-search-results',
-  standalone: true,
-  imports: [NgForOf, NgIf, DataSetComponent],
+  imports: [DataSetComponent],
   templateUrl: './category-search-results.component.html',
 })
 export class CategorySearchResultsComponent {

@@ -17,8 +17,10 @@ export class ClickOutsideDirective {
   constructor(private elementRef: ElementRef) {}
 
   @HostListener('document:click', ['$event.target'])
-  onDocumentClick(targetElement: HTMLElement) {
-    const clickedInside = this.elementRef.nativeElement.contains(targetElement);
+  onDocumentClick(targetElement: EventTarget | null) {
+    const clickedInside =
+      targetElement instanceof Node &&
+      this.elementRef.nativeElement.contains(targetElement);
     if (!clickedInside) {
       this.clickOutside.emit();
     }

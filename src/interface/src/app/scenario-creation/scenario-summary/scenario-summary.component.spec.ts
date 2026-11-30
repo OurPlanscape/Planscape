@@ -25,7 +25,7 @@ describe('ScenarioSummaryComponent', () => {
   });
 
   it('names the planning approach rather than showing its key', () => {
-    component.planningApproach = 'PRIORITIZE_SUB_UNITS';
+    fixture.componentRef.setInput('planningApproach', 'PRIORITIZE_SUB_UNITS');
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { BannerComponent, ModalComponent } from '@styleguide';
 import { PrescriptionAction, PRESCRIPTIONS } from '../prescriptions';
-import { AsyncPipe, KeyValuePipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe, KeyValuePipe } from '@angular/common';
 import { KeyPipe } from '@standalone/key.pipe';
 import { MatRadioModule } from '@angular/material/radio';
 import {
@@ -24,11 +24,9 @@ import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-apply-treatment',
-  standalone: true,
   imports: [
     ModalComponent,
     KeyValuePipe,
-    NgForOf,
     KeyPipe,
     MatRadioModule,
     MatOptionModule,
@@ -36,7 +34,6 @@ import { MatSelectModule } from '@angular/material/select';
     ReactiveFormsModule,
     MatFormFieldModule,
     AsyncPipe,
-    NgIf,
     BannerComponent,
   ],
   templateUrl: './apply-treatment.component.html',

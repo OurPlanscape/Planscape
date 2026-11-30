@@ -3,10 +3,12 @@
   height="full"
   class="expanded-change-over-time">
   <div panelTitle class="changes-chart-title">
-    <div class="left-title-box" *ngIf="availableProjectAreas$ | async">
-      Percentage Change From Baseline
-      <span class="title-label">&nbsp;(Forested Stands)</span>
-    </div>
+    @if (availableProjectAreas$ | async) {
+      <div class="left-title-box">
+        Percentage Change From Baseline
+        <span class="title-label">&nbsp;(Forested Stands)</span>
+      </div>
+    }
     <a
       sg-button
       icon="help"
@@ -31,20 +33,23 @@
               [ngModel]="selectedChartProjectArea$ | async"
               (ngModelChange)="setChartProjectArea($event)">
               <mat-option value="All">All</mat-option>
-              <mat-option
-                *ngFor="
-                  let projectArea of (availableProjectAreas$ | async) ?? []
-                "
-                [value]="projectArea">
-                {{ projectArea.project_area_name }}
-              </mat-option>
+              @for (
+                projectArea of (availableProjectAreas$ | async) ?? [];
+                track projectArea
+              ) {
+                <mat-option [value]="projectArea">
+                  {{ projectArea.project_area_name }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
-          <div *ngIf="summary$ | async">
-            <span class="filter-value">
-              Acres: {{ projectAreaAcres$ | async | number: '1.0-0' }}
-            </span>
-          </div>
+          @if (summary$ | async) {
+            <div>
+              <span class="filter-value">
+                Acres: {{ projectAreaAcres$ | async | number: '1.0-0' }}
+              </span>
+            </div>
+          }
           <div class="filter-label filter-label-treatment">Filter by</div>
 
           <app-treatment-filter

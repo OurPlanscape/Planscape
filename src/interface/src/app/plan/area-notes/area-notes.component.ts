@@ -15,6 +15,7 @@ import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.c
   selector: 'app-area-notes',
   templateUrl: './area-notes.component.html',
   styleUrls: ['./area-notes.component.scss'],
+  standalone: false,
 })
 export class AreaNotesComponent implements OnInit {
   constructor(

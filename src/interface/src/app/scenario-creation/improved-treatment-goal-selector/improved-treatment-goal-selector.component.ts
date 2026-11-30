@@ -1,10 +1,4 @@
-import {
-  AsyncPipe,
-  KeyValue,
-  KeyValuePipe,
-  NgFor,
-  NgIf,
-} from '@angular/common';
+import { AsyncPipe, KeyValue, KeyValuePipe } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -44,7 +38,6 @@ interface GoalResults {
 @UntilDestroy()
 @Component({
   selector: 'app-improved-treatment-goal-selector',
-  standalone: true,
   imports: [
     AsyncPipe,
     BannerComponent,
@@ -53,8 +46,6 @@ interface GoalResults {
     ExpanderSectionComponent,
     KeyValuePipe,
     MatProgressSpinnerModule,
-    NgFor,
-    NgIf,
     NoResultsComponent,
     SearchBarComponent,
     SectionComponent,

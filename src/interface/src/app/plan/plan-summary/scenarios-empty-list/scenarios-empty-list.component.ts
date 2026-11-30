@@ -9,7 +9,6 @@ import { canAddScenario } from '@app/plan/permissions';
 
 @Component({
   selector: 'app-scenarios-empty-list',
-  standalone: true,
   imports: [ActionCardComponent, MatIconModule],
   templateUrl: './scenarios-empty-list.component.html',
   styleUrl: './scenarios-empty-list.component.scss',

@@ -31,7 +31,6 @@ const LAYER_ID = 'funding-image-layer';
 @UntilDestroy()
 @Component({
   selector: 'app-funding-data-layer',
-  standalone: true,
   imports: [],
   template: '',
 })

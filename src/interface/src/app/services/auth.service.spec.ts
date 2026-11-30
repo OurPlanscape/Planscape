@@ -1,6 +1,6 @@
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CookieService } from 'ngx-cookie-service';
@@ -31,9 +31,14 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { createFeatureMatchGuard } from '@features/feature.guard';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 @Component({
   template: '',
+  standalone: false,
 })
 class DummyComponent {}
 
@@ -51,7 +56,7 @@ describe('AuthService', () => {
       {}
     );
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
         AuthService,
         MockProvider(RedirectService),
@@ -64,6 +69,8 @@ describe('AuthService', () => {
           provide: MatSnackBar,
           useValue: snackbarSpy,
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     });
     service = TestBed.inject(AuthService);
@@ -559,7 +566,6 @@ describe('AuthGuard', () => {
     );
     TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         RouterTestingModule.withRoutes([
           { path: 'login', component: DummyComponent },
         ]),
@@ -572,6 +578,8 @@ describe('AuthGuard', () => {
           provide: MatSnackBar,
           useValue: snackbarSpy,
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     });
     service = TestBed.inject(AuthGuard);

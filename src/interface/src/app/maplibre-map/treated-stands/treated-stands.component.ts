@@ -13,7 +13,6 @@ import { Map as MapLibreMap } from 'maplibre-gl';
 @UntilDestroy()
 @Component({
   selector: 'app-treated-stands',
-  standalone: true,
   imports: [LayerComponent, VectorSourceComponent],
   templateUrl: './treated-stands.component.html',
   styleUrl: './treated-stands.component.scss',

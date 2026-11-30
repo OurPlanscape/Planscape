@@ -1,5 +1,5 @@
 import { Component, HostBinding, Input } from '@angular/core';
-import { NgIf, NgSwitch } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 
 export type StatusChipStatus =
@@ -15,8 +15,7 @@ export type StatusChipStatus =
  */
 @Component({
   selector: 'sg-status-chip',
-  standalone: true,
-  imports: [NgIf, NgSwitch, MatIconModule],
+  imports: [MatIconModule],
   templateUrl: './status-chip.component.html',
   styleUrl: './status-chip.component.scss',
 })

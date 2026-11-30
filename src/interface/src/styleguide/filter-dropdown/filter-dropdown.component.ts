@@ -21,7 +21,6 @@ import { ButtonComponent } from '@styleguide/button/button.component';
  */
 @Component({
   selector: 'sg-filter-dropdown',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

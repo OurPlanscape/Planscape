@@ -6,7 +6,7 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
@@ -34,9 +34,7 @@ const SLOPE_MAX = 1.0; // High
 @UntilDestroy()
 @Component({
   selector: 'app-assign-favorability',
-  standalone: true,
   imports: [
-    CommonModule,
     ButtonComponent,
     PanelComponent,
     MatRadioModule,

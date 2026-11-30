@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 import { FileUploaderComponent } from './file-uploader.component';
 
@@ -10,7 +11,7 @@ describe('FileUploaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LegacyMaterialModule],
+      imports: [MatButtonModule, MatIconModule],
       declarations: [FileUploaderComponent],
     }).compileComponents();
 

@@ -30,7 +30,6 @@ export abstract class StepDirective<T> {
   </ng-template>`,
   imports: [CdkStepperModule],
   providers: [{ provide: CdkStep, useExisting: StepComponent }],
-  standalone: true,
 })
 export class StepComponent<T> extends CdkStep implements AfterViewInit {
   @ContentChild(StepDirective) stepLogic?: StepDirective<T>;

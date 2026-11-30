@@ -11,6 +11,7 @@ type State = 'view' | 'editing' | 'saving' | 'error';
   selector: 'app-edit-user-field',
   templateUrl: './edit-user-field.component.html',
   styleUrls: ['./edit-user-field.component.scss'],
+  standalone: false,
 })
 export class EditUserFieldComponent {
   @Input() currentValue = '';

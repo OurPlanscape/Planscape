@@ -21,7 +21,7 @@ import {
   Point,
 } from 'maplibre-gl';
 
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { SelectedStandsState } from '@treatments/treatment-map/selected-stands.state';
 import { getBoundingBox } from '@maplibre-map/maplibre.helper';
 import { TreatmentsState } from '../treatments.state';
@@ -49,15 +49,7 @@ type MapLayerData = {
 @UntilDestroy()
 @Component({
   selector: 'app-map-stands',
-  standalone: true,
-  imports: [
-    LayerComponent,
-    VectorSourceComponent,
-    AsyncPipe,
-    ImageComponent,
-    NgForOf,
-    NgIf,
-  ],
+  imports: [LayerComponent, VectorSourceComponent, AsyncPipe, ImageComponent],
   templateUrl: './map-stands.component.html',
 })
 export class MapStandsComponent implements OnChanges, OnInit, OnDestroy {

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -21,6 +21,10 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import { DataLayersComponent } from '@app/data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@app/data-layers/data-layers-rail/data-layers-rail.component';
 import { ForsysService } from '@app/services/forsys.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 const layerOne = { id: 1, name: 'Test Layer One' } as unknown as DataLayer;
 const layerTwo = { id: 2, name: 'Test Layer Two' } as unknown as DataLayer;
@@ -47,7 +51,6 @@ function makeConstraint(
 }
 
 @Component({
-  standalone: true,
   imports: [ReactiveFormsModule, AdvStandLevelConstraintsComponent],
   template: `<form [formGroup]="parentForm">
     <app-adv-stand-level-constraints
@@ -118,12 +121,7 @@ describe('AdvStandLevelConstraintsComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [
-        HostComponent,
-        NoopAnimationsModule,
-        HttpClientTestingModule,
-        MatSnackBarModule,
-      ],
+      imports: [HostComponent, NoopAnimationsModule, MatSnackBarModule],
       providers: [
         { provide: MapModuleService, useValue: mapModuleServiceSpy },
         MockProvider(ForsysService, {
@@ -150,6 +148,8 @@ describe('AdvStandLevelConstraintsComponent', () => {
           provide: PlanState,
           useValue: { planningAreaGeometry$ },
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     })
       // Stub children so they don't need a fully mocked DataLayersStateService

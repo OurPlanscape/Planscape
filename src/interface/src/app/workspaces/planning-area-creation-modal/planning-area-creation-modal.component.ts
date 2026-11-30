@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, Inject, inject } from '@angular/core';
 import {
   FormControl,
@@ -26,9 +25,7 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
 
 @Component({
   selector: 'app-planning-area-creation-modal',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     ModalComponent,
     InputFieldComponent,

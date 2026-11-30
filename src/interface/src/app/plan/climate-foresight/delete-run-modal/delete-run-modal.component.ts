@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   MAT_DIALOG_DATA,
   MatDialogRef,
@@ -13,8 +13,7 @@ export interface DeleteRunModalData {
 
 @Component({
   selector: 'app-delete-run-modal',
-  standalone: true,
-  imports: [CommonModule, MatDialogModule, ModalComponent],
+  imports: [MatDialogModule, ModalComponent],
   templateUrl: './delete-run-modal.component.html',
   styleUrls: ['./delete-run-modal.component.scss'],
 })

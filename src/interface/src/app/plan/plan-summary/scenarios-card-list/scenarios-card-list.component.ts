@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor } from '@angular/common';
+
 import { OverlayLoaderComponent, ScenarioCardComponent } from '@styleguide';
 import {
   SharedModule,
@@ -31,10 +31,8 @@ export interface ScenarioRow extends Scenario {
 
 @Component({
   selector: 'app-scenarios-card-list',
-  standalone: true,
   imports: [
     ScenarioCardComponent,
-    NgFor,
     SharedModule,
     OverlayLoaderComponent,
     MatTooltipModule,

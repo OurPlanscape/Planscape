@@ -6,7 +6,6 @@ import { TreatmentGoalSelectorComponent } from '@scenario-creation/treatment-goa
 
 @Component({
   selector: 'app-treatment-goal-step',
-  standalone: true,
   imports: [TreatmentGoalSelectorComponent],
   templateUrl: './treatment-goal-step.component.html',
   styleUrl: './treatment-goal-step.component.scss',

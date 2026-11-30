@@ -55,7 +55,6 @@ export interface ResultsLayer {
 @UntilDestroy()
 @Component({
   selector: 'app-analysis',
-  standalone: true,
   imports: [
     CommonModule,
     SharedModule,
@@ -77,7 +76,6 @@ export interface ResultsLayer {
   providers: [
     // 1. Create a single instance of the subclass
     { provide: MapConfigState, useClass: MultiMapConfigState },
-
     // 2. Alias its own type to that same instance
     { provide: MultiMapConfigState, useExisting: MapConfigState },
     MapConfigService,

@@ -1,4 +1,4 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { delay, map, shareReplay, startWith } from 'rxjs';
@@ -15,8 +15,7 @@ import { DataLayersRegistryService } from '../data-layers-registry';
  */
 @Component({
   selector: 'app-map-tabs',
-  standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, MatTabsModule, DynamicDataLayersComponent],
+  imports: [AsyncPipe, MatTabsModule, DynamicDataLayersComponent],
   templateUrl: './map-tabs.component.html',
   styleUrl: './map-tabs.component.scss',
 })

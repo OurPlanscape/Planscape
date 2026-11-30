@@ -8,7 +8,6 @@ import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-project-areas-empty-list',
-  standalone: true,
   imports: [ActionCardComponent, MatIconModule],
   templateUrl: './project-areas-empty-list.component.html',
   styleUrl: './project-areas-empty-list.component.scss',

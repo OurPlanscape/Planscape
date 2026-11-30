@@ -12,7 +12,7 @@ import {
   Point,
 } from 'maplibre-gl';
 import { MatIconModule } from '@angular/material/icon';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MARTIN_SOURCES } from '@treatments/map.sources';
 import { BASE_COLORS, LABEL_PAINT } from '@treatments/map.styles';
 import { filter, map, Observable, of, Subject } from 'rxjs';
@@ -33,12 +33,10 @@ type MapLayerData = {
 @UntilDestroy()
 @Component({
   selector: 'app-map-multi-project-areas',
-  standalone: true,
   imports: [
     LayerComponent,
     VectorSourceComponent,
     MatIconModule,
-    NgIf,
     AsyncPipe,
     AccountRoutingModule,
   ],

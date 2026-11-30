@@ -4,7 +4,7 @@ import { ButtonComponent } from '@styleguide';
 import { MatDialog } from '@angular/material/dialog';
 import { Plan } from '@app/types';
 import { PlanNotesService } from '@app/services/plan-notes.service';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { PlanState } from '../plan.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { distinctUntilChanged, switchMap } from 'rxjs';
@@ -12,8 +12,7 @@ import { distinctUntilChanged, switchMap } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-notes-expansion-card',
-  standalone: true,
-  imports: [AsyncPipe, ButtonComponent, NgIf],
+  imports: [AsyncPipe, ButtonComponent],
   templateUrl: './notes-expansion-card.component.html',
   styleUrl: './notes-expansion-card.component.scss',
 })

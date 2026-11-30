@@ -1,4 +1,3 @@
-import { CommonModule, NgIf } from '@angular/common';
 import { Component, Inject } from '@angular/core';
 import {
   FormControl,
@@ -11,7 +10,8 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import {
   InputDirective,
   InputFieldComponent,
@@ -25,16 +25,14 @@ interface DialogData {
 
 @Component({
   selector: 'app-create-treatment-dialog',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatDialogModule,
-    LegacyMaterialModule,
+    MatFormFieldModule,
+    MatSelectModule,
     InputDirective,
     InputFieldComponent,
     ModalComponent,
-    NgIf,
   ],
   templateUrl: './create-treatment-dialog.component.html',
   styleUrl: './create-treatment-dialog.component.scss',

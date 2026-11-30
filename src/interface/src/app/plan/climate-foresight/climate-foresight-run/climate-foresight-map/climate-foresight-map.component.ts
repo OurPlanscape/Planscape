@@ -30,7 +30,6 @@ import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-climate-foresight-map',
-  standalone: true,
   imports: [
     CommonModule,
     CommonModule,

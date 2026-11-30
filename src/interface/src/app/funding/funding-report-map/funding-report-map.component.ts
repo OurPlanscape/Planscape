@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import {
   LngLat,
@@ -46,7 +46,6 @@ import { BASE_COLORS } from '@app/treatments/map.styles';
 
 @Component({
   selector: 'app-funding-report-map',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -64,7 +63,6 @@ import { BASE_COLORS } from '@app/treatments/map.styles';
     MapZoomControlComponent,
     MatIconModule,
     MatProgressSpinnerModule,
-    NgIf,
     PlanningAreaLayerComponent,
   ],
   templateUrl: './funding-report-map.component.html',

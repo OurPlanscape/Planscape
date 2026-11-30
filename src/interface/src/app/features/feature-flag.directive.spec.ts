@@ -50,5 +50,6 @@ describe('FeatureFlagDirective', () => {
     <h3 *appFeatureFlag="'valid'; hide: true">Hidden</h3>
     <h4 *appFeatureFlag="'valid'; hide: false">Visible</h4>
   `,
+  standalone: false,
 })
 class TestComponent {}

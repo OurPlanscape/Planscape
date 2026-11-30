@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-credits-blurb',
   templateUrl: './credits-blurb.component.html',
   styleUrls: ['./credits-blurb.component.scss'],
+  standalone: false,
 })
 export class CreditsBlurbComponent {
   constructor() {}

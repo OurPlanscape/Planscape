@@ -2,8 +2,10 @@
   class="toggle-tabs"
   [value]="defaultSelection"
   (change)="handleSelection($event)">
-  <mat-button-toggle *ngFor="let btn of buttons" [value]="btn.value">
-    <mat-icon class="material-symbols-outlined">{{ btn.icon }}</mat-icon>
-    {{ btn.name }}</mat-button-toggle
-  >
+  @for (btn of buttons; track btn) {
+    <mat-button-toggle [value]="btn.value">
+      <mat-icon class="material-symbols-outlined">{{ btn.icon }}</mat-icon>
+      {{ btn.name }}</mat-button-toggle
+    >
+  }
 </mat-button-toggle-group>

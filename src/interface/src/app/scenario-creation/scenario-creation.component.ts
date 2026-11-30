@@ -5,7 +5,7 @@ import {
   HostListener,
   OnInit,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { StepComponent, StepsComponent, StepsNavComponent } from '@styleguide';
 import { CdkStepperModule, StepperSelectionEvent } from '@angular/cdk/stepper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -105,7 +105,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     DataLayersStateService,
     MapModuleService,
   ],
-  standalone: true,
   imports: [
     AdvStandLevelConstraintsComponent,
     AsyncPipe,
@@ -118,7 +117,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     IncludeAreasSelectorComponent,
     NavBarComponent,
     NgClass,
-    NgIf,
     ReactiveFormsModule,
     ScenarioMapComponent,
     ScenarioSummaryComponent,

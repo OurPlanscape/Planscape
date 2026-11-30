@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -47,7 +47,6 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-map',
-  standalone: true,
   imports: [
     MapComponent,
     LayerComponent,
@@ -56,7 +55,6 @@ import { FrontendConstants } from '@map/map.constants';
     MapRectangleComponent,
     MapProjectAreasComponent,
     MapLayerColorLegendComponent,
-    NgIf,
     AsyncPipe,
     MatIconModule,
     MapDataLayerComponent,

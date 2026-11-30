@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { NgFor } from '@angular/common';
+
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '@styleguide';
@@ -15,8 +15,7 @@ interface WelcomeHighlight {
  */
 @Component({
   selector: 'app-welcome-workspace-modal',
-  standalone: true,
-  imports: [ButtonComponent, MatIconModule, NgFor],
+  imports: [ButtonComponent, MatIconModule],
   templateUrl: './welcome-workspace-modal.component.html',
   styleUrl: './welcome-workspace-modal.component.scss',
 })

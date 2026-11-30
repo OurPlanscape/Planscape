@@ -17,10 +17,12 @@
       leadingIcon="info_filled"
       message="Advanced constraints will be applied to results but are not shown on the map.">
     </sg-modal-info>
-    <div *ngIf="dataLayerName" class="form-heading-row">
-      Only treat stands where
-      <span class="datalayer-name">{{ dataLayerName }}</span> is:
-    </div>
+    @if (dataLayerName) {
+      <div class="form-heading-row">
+        Only treat stands where
+        <span class="datalayer-name">{{ dataLayerName }}</span> is:
+      </div>
+    }
     <form [formGroup]="form" class="constraints-form">
       <div class="inputs-grid">
         <div class="col-left">
@@ -41,9 +43,11 @@
                 </mat-option>
               }
             </mat-select>
-            <mat-hint class="hint-blurb" *ngIf="isMultiOperator"
-              >This operator accepts comma-separated values.</mat-hint
-            >
+            @if (isMultiOperator) {
+              <mat-hint class="hint-blurb"
+                >This operator accepts comma-separated values.</mat-hint
+              >
+            }
           </mat-form-field>
         </div>
 
@@ -68,7 +72,7 @@
           </sg-input-field>
         </div>
 
-        <ng-container *ngIf="showSecondValue">
+        @if (showSecondValue) {
           <div class="row-text row-2">
             <sg-input-field
               [disabled]="false"
@@ -90,7 +94,7 @@
                 type="number" />
             </sg-input-field>
           </div>
-        </ng-container>
+        }
       </div>
     </form>
   </div>

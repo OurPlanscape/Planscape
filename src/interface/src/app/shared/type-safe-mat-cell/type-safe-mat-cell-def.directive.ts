@@ -7,6 +7,7 @@ import { MatCellDef, MatTableDataSource } from '@angular/material/table';
   // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[matCellDef]', // same selector as MatCellDef
   providers: [{ provide: CdkCellDef, useExisting: TypeSafeMatCellDef }],
+  standalone: false,
 })
 // eslint-disable-next-line @angular-eslint/directive-class-suffix
 export class TypeSafeMatCellDef<T> extends MatCellDef {
