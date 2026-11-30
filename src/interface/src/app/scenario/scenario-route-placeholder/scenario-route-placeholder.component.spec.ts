@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
@@ -20,6 +20,10 @@ import { Resource, Scenario } from '@types';
 import { ScenarioComponent } from '../scenario.component';
 import { FeatureService } from '@features/feature.service';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ScenarioRoutePlaceholderComponent', () => {
   let fixture: ComponentFixture<ScenarioRoutePlaceholderComponent>;
@@ -44,12 +48,9 @@ describe('ScenarioRoutePlaceholderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         BrowserAnimationsModule,
-        HttpClientTestingModule,
         RouterTestingModule, // real test router
         ScenarioRoutePlaceholderComponent,
         MatSnackBarModule,
-      ],
-      declarations: [
         MockComponents(
           ScenarioCreationComponent,
           ViewScenarioComponent,
@@ -67,6 +68,8 @@ describe('ScenarioRoutePlaceholderComponent', () => {
           currentScenario$: mockScenario$,
         }),
         MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

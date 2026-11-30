@@ -13,12 +13,11 @@ describe('MenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MenuComponent],
       providers: [
         MockProvider(AuthService),
         { provide: ActivatedRoute, useValue: { snapshot: {} } },
       ],
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, MenuComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MenuComponent);

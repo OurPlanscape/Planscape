@@ -5,11 +5,15 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { CreatePlanDialogComponent } from './create-plan-dialog.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DrawService } from '@maplibre-map/draw.service';
 import { PlanService } from '@services';
-import { HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { throwError } from 'rxjs';
 
 describe('ExplorePlanCreateDialogComponent', () => {
@@ -42,12 +46,7 @@ describe('ExplorePlanCreateDialogComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MatDialogModule,
-        MatSnackBarModule,
-        CreatePlanDialogComponent,
-      ],
+      imports: [MatDialogModule, MatSnackBarModule, CreatePlanDialogComponent],
       providers: [
         {
           provide: DrawService,
@@ -61,6 +60,8 @@ describe('ExplorePlanCreateDialogComponent', () => {
           provide: MatDialogRef<CreatePlanDialogComponent>,
           useValue: fakeDialogRef,
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

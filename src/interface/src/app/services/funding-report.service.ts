@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '@env/environment';
 import {
@@ -16,7 +16,7 @@ import { catchError, Observable, of, throwError } from 'rxjs';
   providedIn: 'root',
 })
 export class FundingReportService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getReport(scenarioId: number): Observable<FundingReport | null> {
     return this.http

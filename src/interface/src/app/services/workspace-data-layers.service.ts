@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { environment } from '@env/environment';
 import {
@@ -16,7 +16,7 @@ export const DATALAYER_UPLOAD_MIMETYPE = 'image/tiff';
   providedIn: 'root',
 })
 export class WorkspaceDataLayersService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   listDataLayers(workspaceId: number, limit: number, offset: number) {
     return this.http.get<Pagination<WorkspaceDataLayer>>(

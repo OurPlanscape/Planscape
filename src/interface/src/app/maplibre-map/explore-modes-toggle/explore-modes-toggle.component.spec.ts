@@ -5,8 +5,12 @@ import { MapConfigState } from '../map-config.state';
 import { MultiMapConfigState } from '../multi-map-config.state';
 import { MatDialogModule } from '@angular/material/dialog';
 import { DrawService } from '../draw.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ExploreModesToggleComponent', () => {
   let component: ExploreModesToggleComponent;
@@ -14,11 +18,7 @@ describe('ExploreModesToggleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        ExploreModesToggleComponent,
-        MatDialogModule,
-      ],
+      imports: [ExploreModesToggleComponent, MatDialogModule],
       providers: [
         MockProvider(MapConfigState),
         MockProvider(MultiMapConfigState),
@@ -27,6 +27,8 @@ describe('ExploreModesToggleComponent', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { data: { workspaceId: 2 } } },
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

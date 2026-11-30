@@ -1,10 +1,14 @@
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Workspace } from '@types';
 import { WorkspacesService } from './workspaces.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('WorkspacesService', () => {
   let service: WorkspacesService;
@@ -25,8 +29,12 @@ describe('WorkspacesService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [WorkspacesService],
+      imports: [],
+      providers: [
+        WorkspacesService,
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(WorkspacesService);
     httpTestingController = TestBed.inject(HttpTestingController);

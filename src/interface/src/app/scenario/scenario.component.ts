@@ -14,7 +14,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
  * TODO:  Might be renamed?
  */
 @Component({
-  standalone: true,
   selector: 'app-scenario',
   templateUrl: './scenario.component.html',
   styleUrl: './scenario.component.scss',

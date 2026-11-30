@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ToggleComponent } from '@styleguide';
@@ -25,10 +25,7 @@ export interface MapLayer {
  */
 @Component({
   selector: 'app-funding-map-layers',
-  standalone: true,
   imports: [
-    NgFor,
-    NgIf,
     NgTemplateOutlet,
     ToggleComponent,
     MatCheckboxModule,

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -71,6 +71,9 @@ function isAboutScenario(event: WorkspaceEvent, scenarioId: number): boolean {
   providedIn: 'root',
 })
 export class WebSocketService {
+  private window = inject(WINDOW) as Window & typeof globalThis;
+  private authService = inject(AuthService);
+
   private socket$: WebSocketSubject<WorkspaceEvent> | null = null;
   private socketSubscription: Subscription | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -88,11 +91,6 @@ export class WebSocketService {
   private _messages$ = new Subject<WorkspaceEvent>();
   /** Every event received from the backend. */
   messages$ = this._messages$.asObservable();
-
-  constructor(
-    @Inject(WINDOW) private window: Window & typeof globalThis,
-    private authService: AuthService
-  ) {}
 
   get status(): WebSocketStatus {
     return this._status$.value;

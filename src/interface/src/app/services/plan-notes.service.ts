@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -17,10 +17,10 @@ export interface Note {
   providedIn: 'root',
 })
 export class PlanNotesService {
+  private http = inject(HttpClient);
+
   private _notes$: BehaviorSubject<Note[]> = new BehaviorSubject<Note[]>([]);
   public notes$: Observable<Note[]> = this._notes$.asObservable();
-
-  constructor(private http: HttpClient) {}
 
   getNotes(planningAreaId: number): Observable<Note[]> {
     return this.http

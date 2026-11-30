@@ -4,8 +4,9 @@ import {
   HostBinding,
   Input,
   Output,
+  inject,
 } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '@styleguide';
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
@@ -51,7 +52,6 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
   selector: 'app-explore-sidebar',
   standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     ButtonComponent,
     BaseLayersComponent,
@@ -66,6 +66,12 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
   styleUrl: './explore-sidebar.component.scss',
 })
 export class ExploreSidebarComponent {
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private dataLayersRegistry = inject(DataLayersRegistryService);
+  private featureService = inject(FeatureService);
+  private workspaceState = inject(WorkspaceState);
+  private dialog = inject(MatDialog);
+
   readonly SidebarTabs = SidebarTabs;
 
   @Input() expanded = true;
@@ -88,14 +94,6 @@ export class ExploreSidebarComponent {
     // Uploaded tab resets the selection, both after this header was checked
     observeOn(asapScheduler)
   );
-
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    private dataLayersRegistry: DataLayersRegistryService,
-    private featureService: FeatureService,
-    private workspaceState: WorkspaceState,
-    private dialog: MatDialog
-  ) {}
 
   canUpload$ = this.featureService.isFeatureEnabled('DATA_UPLOAD')
     ? this.workspaceState.currentWorkspace$.pipe(

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject as inject_1 } from '@angular/core';
 import {
   ComponentFixture,
   fakeAsync,
@@ -100,7 +100,7 @@ describe('ExploreSidebarComponent', () => {
   });
 
   it('shows the base layers panel when that tab is selected', () => {
-    component.selectedTab = SidebarTabs.BASE_LAYERS;
+    fixture.componentRef.setInput('selectedTab', SidebarTabs.BASE_LAYERS);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('app-base-layers'))).toBeTruthy();
@@ -108,7 +108,7 @@ describe('ExploreSidebarComponent', () => {
   });
 
   it('hides the panel and keeps the rail when collapsed', () => {
-    component.expanded = false;
+    fixture.componentRef.setInput('expanded', false);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('.panel'))).toBeNull();
@@ -136,7 +136,7 @@ describe('ExploreSidebarComponent', () => {
   });
 
   it('expands when a rail item is picked while collapsed', () => {
-    component.expanded = false;
+    fixture.componentRef.setInput('expanded', false);
     spyOn(component.expandedChange, 'emit');
     component.selectItem(component.railItems[0]);
 
@@ -153,7 +153,7 @@ describe('ExploreSidebarComponent', () => {
   });
 
   it('shows the favorites panel when that tab is selected', () => {
-    component.selectedTab = SidebarTabs.FAVORITES;
+    fixture.componentRef.setInput('selectedTab', SidebarTabs.FAVORITES);
     fixture.detectChanges();
 
     const panels = fixture.debugElement.queryAll(By.css('app-map-tabs'));
@@ -269,7 +269,7 @@ describe('ExploreSidebarComponent', () => {
     });
 
     it('titles the uploaded panel', () => {
-      component.selectedTab = SidebarTabs.UPLOADED;
+      fixture.componentRef.setInput('selectedTab', SidebarTabs.UPLOADED);
       fixture.detectChanges();
 
       expect(
@@ -279,7 +279,7 @@ describe('ExploreSidebarComponent', () => {
     });
 
     it('shows the uploaded panel when that tab is selected', () => {
-      component.selectedTab = SidebarTabs.UPLOADED;
+      fixture.componentRef.setInput('selectedTab', SidebarTabs.UPLOADED);
       fixture.detectChanges();
 
       const panels = fixture.debugElement.queryAll(By.css('app-map-tabs'));
@@ -288,7 +288,7 @@ describe('ExploreSidebarComponent', () => {
     });
 
     it('goes back to the datasets from the header arrow', fakeAsync(() => {
-      component.selectedTab = SidebarTabs.UPLOADED;
+      fixture.componentRef.setInput('selectedTab', SidebarTabs.UPLOADED);
       selection$.next({ type: 'dataset', id: 10, name: 'My uploads' });
       flushMicrotasks();
       fixture.detectChanges();
@@ -328,7 +328,7 @@ describe('ExploreSidebarComponent', () => {
     });
 
     it('keeps the panel title on the base layers tab', () => {
-      component.selectedTab = SidebarTabs.BASE_LAYERS;
+      fixture.componentRef.setInput('selectedTab', SidebarTabs.BASE_LAYERS);
       fixture.detectChanges();
 
       expect(
@@ -350,7 +350,7 @@ describe('ExploreSidebarComponent', () => {
   template: '',
 })
 class RestoringMapComponent implements OnInit {
-  constructor(private registry: DataLayersRegistryService) {}
+  private registry = inject_1(DataLayersRegistryService);
 
   ngOnInit() {
     const selection$ = new BehaviorSubject<BrowseSelection | null>(null);
@@ -361,14 +361,12 @@ class RestoringMapComponent implements OnInit {
 
 @Component({
   selector: 'app-restoring-maps',
-  standalone: true,
   imports: [RestoringMapComponent],
   template: '<app-restoring-map></app-restoring-map>',
 })
 class RestoringMapsComponent {}
 
 @Component({
-  standalone: true,
   imports: [ExploreSidebarComponent, RestoringMapsComponent],
   template: `
     <app-explore-sidebar></app-explore-sidebar>

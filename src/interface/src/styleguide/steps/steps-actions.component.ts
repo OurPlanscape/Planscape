@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ButtonComponent } from '@styleguide/button/button.component';
 
 /**
@@ -22,8 +22,7 @@ import { ButtonComponent } from '@styleguide/button/button.component';
  */
 @Component({
   selector: 'sg-steps-actions',
-  standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [ButtonComponent],
   templateUrl: './steps-actions.component.html',
   styleUrls: ['./steps-actions.component.scss'],
 })

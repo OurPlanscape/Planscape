@@ -9,13 +9,17 @@ import { SelectedStandsState } from './selected-stands.state';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
 import { Geometry } from 'geojson';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthService, PlanService } from '@services';
 import { TreatmentsState } from '../treatments.state';
 import { MapProjectAreasComponent } from '@maplibre-map/map-project-areas/map-project-areas.component';
 import { ActivatedRoute } from '@angular/router';
 import { DEFAULT_BASE_MAP } from '@types';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentMapComponent', () => {
   let component: TreatmentMapComponent;
@@ -36,7 +40,15 @@ describe('TreatmentMapComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TreatmentMapComponent, CommonModule, HttpClientTestingModule],
+      imports: [
+        TreatmentMapComponent,
+        CommonModule,
+        MockDeclarations(
+          MapStandsComponent,
+          MapRectangleComponent,
+          MapProjectAreasComponent
+        ),
+      ],
       providers: [
         MockProviders(
           TreatedStandsState,
@@ -56,15 +68,12 @@ describe('TreatmentMapComponent', () => {
           useValue: {
             planId$: of(null),
             planningArea$: of({ geometry: mockGeometry }),
+            summary$: of(null),
+            projectAreaId$: of(null),
           },
         },
-      ],
-      declarations: [
-        MockDeclarations(
-          MapStandsComponent,
-          MapRectangleComponent,
-          MapProjectAreasComponent
-        ),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

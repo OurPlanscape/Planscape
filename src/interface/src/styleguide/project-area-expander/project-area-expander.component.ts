@@ -6,8 +6,9 @@ import {
   ViewChild,
   AfterViewInit,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
-import { NgClass, NgFor, NgIf, DecimalPipe } from '@angular/common';
+import { NgClass, DecimalPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import {
   MatExpansionModule,
@@ -29,13 +30,10 @@ import {
  */
 @Component({
   selector: 'sg-project-area-expander',
-  standalone: true,
   imports: [
     MatExpansionModule,
     MatIconModule,
     NgClass,
-    NgIf,
-    NgFor,
     SequenceIconComponent,
     TreatmentTypeIconComponent,
     DecimalPipe,
@@ -44,7 +42,7 @@ import {
   styleUrl: './project-area-expander.component.scss',
 })
 export class ProjectAreaExpanderComponent implements AfterViewInit {
-  constructor(private cdr: ChangeDetectorRef) {}
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('header') header!: MatExpansionPanelHeader;
   @ViewChild(MatExpansionPanel) panel!: MatExpansionPanel;

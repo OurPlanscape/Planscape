@@ -1,11 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { UploadedScenarioViewComponent } from './uploaded-scenario-view.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MockProvider } from 'ng-mocks';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('UploadedScenarioViewComponent', () => {
   let component: UploadedScenarioViewComponent;
@@ -22,11 +26,13 @@ describe('UploadedScenarioViewComponent', () => {
       }
     );
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MatSnackBarModule, MatDialogModule],
+      imports: [MatSnackBarModule, MatDialogModule],
       providers: [
         { provide: ActivatedRoute, useValue: fakeRoute },
         UploadedScenarioViewComponent,
         MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

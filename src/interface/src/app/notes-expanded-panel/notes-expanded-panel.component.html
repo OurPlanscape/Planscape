@@ -4,7 +4,10 @@
   width="small"
   class="expanded-panel">
   <div panelTitle>
-    Notes <span *ngIf="notes.length > 0">({{ notes.length }})</span>
+    Notes
+    @if (notes.length > 0) {
+      <span>({{ notes.length }})</span>
+    }
   </div>
   <div panelContent class="notes-panel">
     <sg-notes-panel

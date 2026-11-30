@@ -1,5 +1,5 @@
-import { AsyncPipe, NgIf } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import {
   LngLat,
   Map as MapLibreMap,
@@ -46,7 +46,6 @@ import { BASE_COLORS } from '@app/treatments/map.styles';
 
 @Component({
   selector: 'app-funding-report-map',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -64,23 +63,22 @@ import { BASE_COLORS } from '@app/treatments/map.styles';
     MapZoomControlComponent,
     MatIconModule,
     MatProgressSpinnerModule,
-    NgIf,
     PlanningAreaLayerComponent,
   ],
   templateUrl: './funding-report-map.component.html',
   styleUrl: './funding-report-map.component.scss',
 })
 export class FundingReportMapComponent implements OnInit {
-  constructor(
-    private fundingMapConfigState: FundingMapConfigState,
-    private mapConfigService: MapConfigService,
-    private dataLayersStateService: DataLayersStateService,
-    private dataLayersService: DataLayersService,
-    private authService: AuthService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private matSnackBar: MatSnackBar
-  ) {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private mapConfigService = inject(MapConfigService);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private dataLayersService = inject(DataLayersService);
+  private authService = inject(AuthService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private matSnackBar = inject(MatSnackBar);
+
+  constructor() {
     this.mapConfigService.initialize();
   }
 

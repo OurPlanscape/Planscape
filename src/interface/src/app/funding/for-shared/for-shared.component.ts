@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
@@ -17,7 +17,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
   selector: 'app-for-shared',
   templateUrl: './for-shared.component.html',
   styleUrls: ['./for-shared.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatProgressSpinnerModule,
@@ -26,6 +25,10 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
   ],
 })
 export class ForSharedComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private breadcrumbService = inject(BreadcrumbService);
+  private fundingReportService = inject(FundingReportService);
+
   /** Shared-link UUID from the route (`funding-report/:id`). */
   id$ = this.route.paramMap.pipe(map((params) => params.get('id')));
 
@@ -80,12 +83,6 @@ export class ForSharedComponent implements OnInit {
       return geometry ? getBoundsFromGeometry(geometry) : MAP_WEST_CONUS_BOUNDS;
     })
   );
-
-  constructor(
-    private route: ActivatedRoute,
-    private breadcrumbService: BreadcrumbService,
-    private fundingReportService: FundingReportService
-  ) {}
 
   ngOnInit(): void {
     this.setBreadcrumb('Funding Opportunity Report');

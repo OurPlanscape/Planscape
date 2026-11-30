@@ -13,8 +13,8 @@ describe('Step1WithOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Step1WithOverviewComponent],
-      declarations: [
+      imports: [
+        Step1WithOverviewComponent,
         MockComponents(
           ProcessOverviewComponent,
           StandSizeSelectorComponent,

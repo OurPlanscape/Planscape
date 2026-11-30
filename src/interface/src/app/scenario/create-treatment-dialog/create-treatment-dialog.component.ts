@@ -1,5 +1,4 @@
-import { CommonModule, NgIf } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -11,7 +10,8 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import {
   InputDirective,
   InputFieldComponent,
@@ -25,21 +25,22 @@ interface DialogData {
 
 @Component({
   selector: 'app-create-treatment-dialog',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatDialogModule,
-    LegacyMaterialModule,
+    MatFormFieldModule,
+    MatSelectModule,
     InputDirective,
     InputFieldComponent,
     ModalComponent,
-    NgIf,
   ],
   templateUrl: './create-treatment-dialog.component.html',
   styleUrl: './create-treatment-dialog.component.scss',
 })
 export class CreateTreatmentDialogComponent {
+  private dialogRef =
+    inject<MatDialogRef<CreateTreatmentDialogComponent>>(MatDialogRef);
+
   submitting: boolean = false;
   data: DialogData;
 
@@ -48,10 +49,9 @@ export class CreateTreatmentDialogComponent {
     standSize: new FormControl(''),
   });
 
-  constructor(
-    private dialogRef: MatDialogRef<CreateTreatmentDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) injectedData: Partial<DialogData>
-  ) {
+  constructor() {
+    const injectedData = inject<Partial<DialogData>>(MAT_DIALOG_DATA);
+
     const { requestStandSize = false, mode = 'NEW' } = injectedData || {};
     this.data = { requestStandSize, mode };
   }

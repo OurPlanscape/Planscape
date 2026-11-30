@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { ButtonComponent, SectionComponent } from '@styleguide';
 import { DataLayer } from '@types';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
@@ -13,19 +13,13 @@ import { MAX_CLIMATE_DATALAYERS } from '@shared';
  */
 @Component({
   selector: 'app-legacy-data-layer-selection',
-  standalone: true,
-  imports: [
-    AsyncPipe,
-    NgFor,
-    NgIf,
-    ButtonComponent,
-    SectionComponent,
-    DataLayersComponent,
-  ],
+  imports: [AsyncPipe, ButtonComponent, SectionComponent, DataLayersComponent],
   templateUrl: './legacy-data-layer-selection.component.html',
   styleUrl: './legacy-data-layer-selection.component.scss',
 })
 export class LegacyDataLayerSelectionComponent {
+  private dataLayersState = inject(DataLayersStateService);
+
   maxDataLayers = MAX_CLIMATE_DATALAYERS;
 
   isBrowserOpen = false;
@@ -33,8 +27,6 @@ export class LegacyDataLayerSelectionComponent {
   selectedCount$ = this.dataLayersState.selectedLayersCount$;
 
   selectedDataLayers$ = this.dataLayersState.selectedDataLayers$;
-
-  constructor(private dataLayersState: DataLayersStateService) {}
 
   toggleBrowser(): void {
     this.isBrowserOpen = !this.isBrowserOpen;

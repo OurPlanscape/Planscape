@@ -9,78 +9,82 @@
     expanded ? 'expand_more' : 'chevron_right'
   }}</i>
 </div>
-<div class="list-content" *ngIf="expanded" #listContent>
-  <mat-spinner diameter="20" *ngIf="!loaded" class="list-spinner"></mat-spinner>
-
-  <div *ngIf="noBaseLayers && loaded" class="no-data">No data available</div>
-  <ng-container
-    *ngIf="dataSet.selection_type === 'MULTIPLE'; else singleSelect">
-    <div *ngFor="let layer of baseLayers" class="checkbox-option">
-      <mat-checkbox
-        [value]="layer.id.toString()"
-        [checked]="allSelectedLayersIds.includes(layer.id)"
-        [attr.selected]="allSelectedLayersIds.includes(layer.id) ? '' : null"
-        class="data-layer-input"
-        (change)="onLayerChange(layer, true)"
-        >{{ layer.name }}
-        <div class="right-items">
-          <mat-spinner
-            class="side-spinner"
-            diameter="20"
-            *ngIf="(loadingLayers$ | async)?.includes('source_' + layer.id)">
-          </mat-spinner>
-
-          <ng-container *ngIf="layer.metadata?.['metadata']">
-            <button
-              sg-button
-              variant="icon-only"
-              icon="info"
-              class="info-icon"
-              [outlined]="true"
-              [matMenuTriggerFor]="popoverMenu"
-              #infoTrigger="matMenuTrigger"
-              appSingleOpenMenu></button>
-            <mat-menu
-              #popoverMenu="matMenu"
-              class="datalayer-tooltip-panel"
-              [hasBackdrop]="false">
-              <app-data-layer-tooltip
-                [layer]="layer"
-                [showAllData]="false"
-                [showDownload]="false"
-                (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
-            </mat-menu>
-          </ng-container>
-
-          <span
-            class="base-layer-legend"
-            *ngIf="isSelectedLayer(layer.id)"
-            [style.backgroundColor]="
-              layer.styles[0].data['fill-color'] || BASE_LAYERS_DEFAULT.COLOR
+@if (expanded) {
+  <div class="list-content" #listContent>
+    @if (!loaded) {
+      <mat-spinner diameter="20" class="list-spinner"></mat-spinner>
+    }
+    @if (noBaseLayers && loaded) {
+      <div class="no-data">No data available</div>
+    }
+    @if (dataSet.selection_type === 'MULTIPLE') {
+      @for (layer of baseLayers; track layer.id) {
+        <div class="checkbox-option">
+          <mat-checkbox
+            [value]="layer.id.toString()"
+            [checked]="allSelectedLayersIds.includes(layer.id)"
+            [attr.selected]="
+              allSelectedLayersIds.includes(layer.id) ? '' : null
             "
-            [style.border-color]="
-              layer.styles[0].data['fill-outline-color'] ||
-              BASE_LAYERS_DEFAULT.COLOR
-            "></span>
+            class="data-layer-input"
+            (change)="onLayerChange(layer, true)"
+            >{{ layer.name }}
+            <div class="right-items">
+              @if ((loadingLayers$ | async)?.includes('source_' + layer.id)) {
+                <mat-spinner class="side-spinner" diameter="20"> </mat-spinner>
+              }
+              @if (layer.metadata?.['metadata']) {
+                <button
+                  sg-button
+                  variant="icon-only"
+                  icon="info"
+                  class="info-icon"
+                  [outlined]="true"
+                  [matMenuTriggerFor]="popoverMenu"
+                  #infoTrigger="matMenuTrigger"
+                  appSingleOpenMenu></button>
+                <mat-menu
+                  #popoverMenu="matMenu"
+                  class="datalayer-tooltip-panel"
+                  [hasBackdrop]="false">
+                  <app-data-layer-tooltip
+                    [layer]="layer"
+                    [showAllData]="false"
+                    [showDownload]="false"
+                    (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
+                </mat-menu>
+              }
+              @if (isSelectedLayer(layer.id)) {
+                <span
+                  class="base-layer-legend"
+                  [style.backgroundColor]="
+                    layer.styles[0].data['fill-color'] ||
+                    BASE_LAYERS_DEFAULT.COLOR
+                  "
+                  [style.border-color]="
+                    layer.styles[0].data['fill-outline-color'] ||
+                    BASE_LAYERS_DEFAULT.COLOR
+                  "></span>
+              }
+            </div>
+          </mat-checkbox>
         </div>
-      </mat-checkbox>
-    </div>
-  </ng-container>
-  <ng-template #singleSelect>
-    <div
-      *ngFor="let layer of baseLayers"
-      class="toggle-option"
-      [attr.selected]="allSelectedLayersIds.includes(layer.id) ? '' : null">
-      <sg-toggle
-        [checked]="allSelectedLayersIds.includes(layer.id)"
-        (changed)="onLayerToggle(layer, $event)"
-        >{{ layer.name }}
-      </sg-toggle>
-      <mat-spinner
-        class="side-spinner"
-        diameter="20"
-        *ngIf="(loadingLayers$ | async)?.includes('source_' + layer.id)">
-      </mat-spinner>
-    </div>
-  </ng-template>
-</div>
+      }
+    } @else {
+      @for (layer of baseLayers; track layer.id) {
+        <div
+          class="toggle-option"
+          [attr.selected]="allSelectedLayersIds.includes(layer.id) ? '' : null">
+          <sg-toggle
+            [checked]="allSelectedLayersIds.includes(layer.id)"
+            (changed)="onLayerToggle(layer, $event)"
+            >{{ layer.name }}
+          </sg-toggle>
+          @if ((loadingLayers$ | async)?.includes('source_' + layer.id)) {
+            <mat-spinner class="side-spinner" diameter="20"> </mat-spinner>
+          }
+        </div>
+      }
+    }
+  </div>
+}

@@ -6,6 +6,7 @@ import {
   NgZone,
   OnDestroy,
   Output,
+  inject,
 } from '@angular/core';
 
 /**
@@ -36,6 +37,8 @@ import {
   exportAs: 'appScrollSpy',
 })
 export class ScrollSpyDirective implements AfterViewInit, OnDestroy {
+  private zone = inject(NgZone);
+
   /** Ids of the section elements to track, in document order. */
   @Input('appScrollSpy') sectionIds: string[] = [];
   /** The element that scrolls the sections. */
@@ -51,8 +54,6 @@ export class ScrollSpyDirective implements AfterViewInit, OnDestroy {
   private seekId: string | null = null;
   /** Safety release for `seekId` if the target is never reached (e.g. last section). */
   private seekDeadline = 0;
-
-  constructor(private zone: NgZone) {}
 
   ngAfterViewInit(): void {
     const offset = this.activeLineOffset();

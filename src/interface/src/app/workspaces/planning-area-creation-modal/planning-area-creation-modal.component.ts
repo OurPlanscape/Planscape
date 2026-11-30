@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, Inject, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -26,9 +25,7 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
 
 @Component({
   selector: 'app-planning-area-creation-modal',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     ModalComponent,
     InputFieldComponent,
@@ -42,6 +39,10 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
   styleUrl: './planning-area-creation-modal.component.scss',
 })
 export class PlanningAreaCreationModalComponent {
+  private planService = inject(PlanService);
+  private matSnackBar = inject(MatSnackBar);
+  data = inject(MAT_DIALOG_DATA);
+
   submitting = false;
 
   planningAreaForm = new FormGroup({
@@ -67,12 +68,6 @@ export class PlanningAreaCreationModalComponent {
   workspaceId = this.route.snapshot.data['workspaceId'];
 
   readonly dialogRef = inject(MatDialogRef<PlanningAreaCreationModalComponent>);
-
-  constructor(
-    private planService: PlanService,
-    private matSnackBar: MatSnackBar,
-    @Inject(MAT_DIALOG_DATA) public data: any
-  ) {}
 
   async handleFileEvent(file: File | undefined) {
     this.planningAreaForm.get('file')?.setValue('running');

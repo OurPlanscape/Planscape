@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScrollSpyDirective } from './scroll-spy.directive';
 
 @Component({
-  standalone: true,
   imports: [ScrollSpyDirective],
   template: `
     <nav
@@ -36,6 +35,7 @@ describe('ScrollSpyDirective', () => {
     fixture = TestBed.createComponent(TestHostComponent);
     component = fixture.componentInstance;
     component.root = fixture.nativeElement.querySelector('.root');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
 

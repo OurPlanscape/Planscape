@@ -5,50 +5,58 @@
       class="map-type"
       formControlName="map_type"
       aria-labelledby="mapTypeLabel">
-      <mat-select-trigger *ngIf="mapType as type">
-        {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
-      </mat-select-trigger>
-      <mat-option *ngFor="let type of mapTypes" [value]="type.value">
-        {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
-      </mat-option>
+      @if (mapType; as type) {
+        <mat-select-trigger>
+          {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+        </mat-select-trigger>
+      }
+      @for (type of mapTypes; track type.value) {
+        <mat-option [value]="type.value">
+          {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+        </mat-option>
+      }
     </mat-select>
   </div>
 
   <div class="section">
     <div class="section-label">Palette</div>
     <div class="palettes">
-      <button
-        *ngFor="let palette of palettes"
-        type="button"
-        class="palette"
-        [class.active]="isActivePalette(palette)"
-        [attr.aria-pressed]="isActivePalette(palette)"
-        [attr.aria-label]="'Use the ' + palette.name + ' palette'"
-        [matTooltip]="palette.name"
-        (click)="applyPalette(palette)">
-        <span
-          class="palette-swatch"
-          [style.background]="paletteGradient(palette)"></span>
-      </button>
+      @for (palette of palettes; track palette.name) {
+        <button
+          type="button"
+          class="palette"
+          [class.active]="isActivePalette(palette)"
+          [attr.aria-pressed]="isActivePalette(palette)"
+          [attr.aria-label]="'Use the ' + palette.name + ' palette'"
+          [matTooltip]="palette.name"
+          (click)="applyPalette(palette)">
+          <span
+            class="palette-swatch"
+            [style.background]="paletteGradient(palette)"></span>
+        </button>
+      }
     </div>
   </div>
 
   <div class="section">
     <div class="section-header">
       <div class="section-label">Breaks</div>
-      <button
-        *ngIf="range"
-        sg-button
-        type="button"
-        variant="text"
-        (click)="applyEvenBreaks()">
-        Even Breaks
-      </button>
+      @if (range) {
+        <button
+          sg-button
+          type="button"
+          variant="text"
+          (click)="applyEvenBreaks()">
+          Even Breaks
+        </button>
+      }
     </div>
-    <p *ngIf="range" class="hint">
-      Values in this layer range from {{ range.min | number: '1.0-2' }} to
-      {{ range.max | number: '1.0-2' }}
-    </p>
+    @if (range) {
+      <p class="hint">
+        Values in this layer range from {{ range.min | number: '1.0-2' }} to
+        {{ range.max | number: '1.0-2' }}
+      </p>
+    }
   </div>
 
   <div class="entries" formArrayName="entries">
@@ -57,41 +65,42 @@
       <span class="field-label">Color</span>
       <span class="field-label">Label</span>
     </div>
-    <div
-      class="entry"
-      *ngFor="let entry of entries.controls; let i = index"
-      [formGroupName]="i">
-      <input
-        #valueInput
-        type="number"
-        step="any"
-        formControlName="value"
-        (wheel)="valueInput.blur()"
-        [attr.aria-label]="'Value ' + (i + 1)"
-        [class.invalid]="entry.controls.value.invalid" />
-      <input
-        class="color-input"
-        type="color"
-        formControlName="color"
-        [attr.aria-label]="'Color ' + (i + 1)" />
-      <input
-        type="text"
-        formControlName="label"
-        maxlength="64"
-        [attr.aria-label]="'Label ' + (i + 1)" />
-      <button
-        sg-button
-        type="button"
-        variant="icon-only"
-        icon="close"
-        class="remove"
-        [attr.aria-label]="'Remove break ' + (i + 1)"
-        [disabled]="entries.length <= minEntries"
-        (click)="removeEntry(i)"></button>
-    </div>
+    @for (entry of entries.controls; track $index; let i = $index) {
+      <div class="entry" [formGroupName]="i">
+        <input
+          #valueInput
+          type="number"
+          step="any"
+          formControlName="value"
+          (wheel)="valueInput.blur()"
+          [attr.aria-label]="'Value ' + (i + 1)"
+          [class.invalid]="entry.controls.value.invalid" />
+        <input
+          class="color-input"
+          type="color"
+          formControlName="color"
+          [attr.aria-label]="'Color ' + (i + 1)" />
+        <input
+          type="text"
+          formControlName="label"
+          maxlength="64"
+          [attr.aria-label]="'Label ' + (i + 1)" />
+        <button
+          sg-button
+          type="button"
+          variant="icon-only"
+          icon="close"
+          class="remove"
+          [attr.aria-label]="'Remove break ' + (i + 1)"
+          [disabled]="entries.length <= minEntries"
+          (click)="removeEntry(i)"></button>
+      </div>
+    }
   </div>
 
-  <div class="error" *ngIf="orderError">{{ orderError }}</div>
+  @if (orderError) {
+    <div class="error">{{ orderError }}</div>
+  }
 
   <button
     sg-button

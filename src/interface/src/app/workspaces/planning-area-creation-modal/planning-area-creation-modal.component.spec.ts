@@ -41,8 +41,8 @@ describe('PlanningAreaCreationModalComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PlanningAreaCreationModalComponent],
-      declarations: [
+      imports: [
+        PlanningAreaCreationModalComponent,
         MockDeclarations(
           ModalComponent,
           ModalInfoComponent,

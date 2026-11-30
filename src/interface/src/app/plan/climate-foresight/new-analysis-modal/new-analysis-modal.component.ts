@@ -1,5 +1,5 @@
-import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+
 import {
   FormBuilder,
   FormGroup,
@@ -30,9 +30,7 @@ export interface NewAnalysisModalData {
 
 @Component({
   selector: 'app-new-analysis-modal',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -45,14 +43,17 @@ export interface NewAnalysisModalData {
   styleUrls: ['./new-analysis-modal.component.scss'],
 })
 export class NewAnalysisModalComponent {
+  private fb = inject(FormBuilder);
+  private dialogRef =
+    inject<MatDialogRef<NewAnalysisModalComponent>>(MatDialogRef);
+  data = inject<NewAnalysisModalData>(MAT_DIALOG_DATA);
+
   form: FormGroup;
   title: string;
 
-  constructor(
-    private fb: FormBuilder,
-    private dialogRef: MatDialogRef<NewAnalysisModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: NewAnalysisModalData
-  ) {
+  constructor() {
+    const data = this.data;
+
     const isCopyMode = data.mode === 'copy';
     this.title = isCopyMode ? 'Copy analysis' : 'New analysis';
 

@@ -18,7 +18,6 @@ const layer = { id: 5, name: 'SNV Heavy Fuels' } as DataLayer;
  * layer on the map.
  */
 @Component({
-  standalone: true,
   imports: [FavoriteStarComponent, ToggleComponent],
   template: `
     <sg-toggle (change)="viewed = !viewed">

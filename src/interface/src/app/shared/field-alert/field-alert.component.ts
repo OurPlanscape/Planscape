@@ -1,10 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { FormMessageType } from '@types';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-field-alert',
   templateUrl: './field-alert.component.html',
   styleUrls: ['./field-alert.component.scss'],
+  imports: [NgClass],
 })
 export class FieldAlertComponent {
   @Input() message!: string | null;

@@ -1,5 +1,11 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, CommonModule, NgClass, NgIf } from '@angular/common';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { AsyncPipe, CommonModule, NgClass } from '@angular/common';
 import { MapNavbarComponent } from '@maplibre-map/map-nav-bar/map-nav-bar.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { SharedModule } from '@shared';
@@ -29,7 +35,6 @@ import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.c
 import { SidebarTabs } from '@explore/sidebar-tabs';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { DrawService } from '@maplibre-map/draw.service';
-import { HttpClientModule } from '@angular/common/http';
 import { MapConfigService } from '@maplibre-map/map-config.service';
 import { PlanState } from '@plan/plan.state';
 import { MapModuleService } from '@services/map-module.service';
@@ -54,18 +59,15 @@ const PER_MAP_TABS = [
 @UntilDestroy()
 @Component({
   selector: 'app-explore',
-  standalone: true,
   imports: [
     AsyncPipe,
     ExploreModesToggleComponent,
-    HttpClientModule,
     MapNavbarComponent,
     SharedModule,
     SyncedMapsComponent,
     MultiMapControlComponent,
     OpacitySliderComponent,
     NgClass,
-    NgIf,
     CommonModule,
     FeaturesModule,
     ExploreSidebarComponent,
@@ -78,7 +80,6 @@ const PER_MAP_TABS = [
     DrawService,
     // 1. Create a single instance of the subclass
     { provide: MapConfigState, useClass: MultiMapConfigState },
-
     // 2. Alias its own type to that same instance
     { provide: MultiMapConfigState, useExisting: MapConfigState },
     MapConfigService,
@@ -86,6 +87,19 @@ const PER_MAP_TABS = [
   ],
 })
 export class ExploreComponent implements OnDestroy, OnInit {
+  private breadcrumbService = inject(BreadcrumbService);
+  private exploreStorageService = inject(ExploreStorageService);
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private mapConfigService = inject(MapConfigService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private drawService = inject(DrawService);
+  private route = inject(ActivatedRoute);
+  private featureService = inject(FeatureService);
+  private mapModuleService = inject(MapModuleService);
+  private workspaceState = inject(WorkspaceState);
+  private router = inject(Router);
+
   dataLayerOpacity$ = this.multiMapConfigState.dataLayersOpacity$;
   defaultDataLayerOpacity = FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_OPACITY;
 
@@ -103,20 +117,7 @@ export class ExploreComponent implements OnDestroy, OnInit {
 
   totalAcres$ = this.drawService.totalAcres$;
 
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private exploreStorageService: ExploreStorageService,
-    private multiMapConfigState: MultiMapConfigState,
-    private mapConfigService: MapConfigService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private drawService: DrawService,
-    private route: ActivatedRoute,
-    private featureService: FeatureService,
-    private mapModuleService: MapModuleService,
-    private workspaceState: WorkspaceState,
-    private router: Router
-  ) {
+  constructor() {
     this.loadStateFromLocalStorage();
 
     // Each map has its own panel including favorites.

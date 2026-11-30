@@ -9,22 +9,24 @@
   (clickedSecondary)="cancel()"
   (clickedClose)="cancel()"
   (clickedPrimary)="submitPlan()">
-  <sg-modal-info
-    modalInfoBox
-    *ngIf="!editMode"
-    infoType="info"
-    leadingIcon="info_filled"
-    message="Boundaries cannot be modified after the plan is saved.">
-  </sg-modal-info>
-  <sg-modal-info
-    modalInfoBox
-    *ngIf="!editMode && !isValidTotalArea"
-    infoType="warning"
-    data-id="totalAreaError"
-    leadingIcon="warning_filled"
-    message="Your planning area is less than 100 acres. You will not be able to run
+  @if (!editMode) {
+    <sg-modal-info
+      modalInfoBox
+      infoType="info"
+      leadingIcon="info_filled"
+      message="Boundaries cannot be modified after the plan is saved.">
+    </sg-modal-info>
+  }
+  @if (!editMode && !isValidTotalArea) {
+    <sg-modal-info
+      modalInfoBox
+      infoType="warning"
+      data-id="totalAreaError"
+      leadingIcon="warning_filled"
+      message="Your planning area is less than 100 acres. You will not be able to run
         treatment scenarios in Plan.">
-  </sg-modal-info>
+    </sg-modal-info>
+  }
   <div modalBodyContent>
     <form [formGroup]="planForm" (ngSubmit)="submitPlan()" class="upload-form">
       <div class="field-row">
@@ -45,14 +47,18 @@
         </sg-input-field>
       </div>
 
-      <div class="help-text error" *ngIf="planForm.hasError('planNameExists')">
-        There is already a planning area with that name.
-      </div>
+      @if (planForm.hasError('planNameExists')) {
+        <div class="help-text error">
+          There is already a planning area with that name.
+        </div>
+      }
 
-      <div class="help-text error" *ngIf="displayError">
-        Something went wrong while saving your changes. Please try again in a
-        moment.
-      </div>
+      @if (displayError) {
+        <div class="help-text error">
+          Something went wrong while saving your changes. Please try again in a
+          moment.
+        </div>
+      }
     </form>
   </div>
 </sg-modal>

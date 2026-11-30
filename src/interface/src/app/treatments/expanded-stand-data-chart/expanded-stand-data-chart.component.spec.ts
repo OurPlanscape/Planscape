@@ -13,14 +13,17 @@ describe('ExpandedStandDataChartComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExpandedStandDataChartComponent, NoopAnimationsModule],
+      imports: [
+        ExpandedStandDataChartComponent,
+        NoopAnimationsModule,
+        MockDeclaration(StandDataChartComponent),
+      ],
       providers: [
         MockProvider(DirectImpactsStateService, {
           activeStand$: new BehaviorSubject(null),
         }),
         { provide: MatDialogRef, useValue: {} },
       ],
-      declarations: [MockDeclaration(StandDataChartComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExpandedStandDataChartComponent);

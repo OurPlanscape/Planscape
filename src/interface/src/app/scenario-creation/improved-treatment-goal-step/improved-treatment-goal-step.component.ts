@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { map } from 'rxjs';
 import { StepDirective } from '@styleguide';
@@ -10,7 +10,6 @@ import { ImprovedTreatmentGoalSelectorComponent } from '../improved-treatment-go
 
 @Component({
   selector: 'app-improved-treatment-goal-step',
-  standalone: true,
   imports: [
     AsyncPipe,
     ImprovedTreatmentGoalSelectorComponent,
@@ -23,6 +22,8 @@ import { ImprovedTreatmentGoalSelectorComponent } from '../improved-treatment-go
   ],
 })
 export class ImprovedTreatmentGoalStepComponent extends StepDirective<ScenarioDraftConfiguration> {
+  private newScenarioState = inject(NewScenarioState);
+
   planningApproach$ = this.newScenarioState.scenarioConfig$.pipe(
     map((config) => config.planning_approach)
   );
@@ -34,10 +35,6 @@ export class ImprovedTreatmentGoalStepComponent extends StepDirective<ScenarioDr
   form = new FormGroup({
     treatment_goal: new FormControl<number | null>(null, Validators.required),
   });
-
-  constructor(private newScenarioState: NewScenarioState) {
-    super();
-  }
 
   getData() {
     return this.form.value;

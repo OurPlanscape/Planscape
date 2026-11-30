@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 
@@ -17,7 +17,7 @@ export type NotesModelName = 'planning_area' | 'project_area';
   providedIn: 'root',
 })
 export abstract class BaseNotesService {
-  constructor(protected http: HttpClient) {}
+  protected http = inject(HttpClient);
   protected abstract baseUrl: string;
   protected resource = '/note/';
 
