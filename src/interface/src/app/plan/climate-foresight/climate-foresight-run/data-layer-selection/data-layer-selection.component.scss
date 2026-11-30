@@ -18,6 +18,7 @@
   width: $map-sidebar-width;
   box-shadow: 6px 0 8px 0 rgba(0, 0, 0, 0.12);
   z-index: 30;
+  overflow-y: auto;
 }
 
 .col.dataLayers-map {
@@ -41,29 +42,42 @@
   }
 }
 
-// The section owns the panel's height so the rail scrolls on its own
 .datalayers-section {
+  --sticky-search-top: 0px;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
 
   ::ng-deep {
+    .mat-expansion-panel {
+      border: none !important;
+    }
+
+    .mat-expansion-panel,
+    .mat-expansion-panel-content,
+    .mat-expansion-panel-body,
+    app-data-layers,
+    app-data-layers .scrollable {
+      overflow: visible !important;
+      flex: 1 0 auto;
+    }
+
+    app-data-layers {
+      height: auto;
+    }
+
     .mat-expansion-panel,
     .mat-expansion-panel-content,
     .mat-expansion-panel-body {
       display: flex;
       flex-direction: column;
-      flex: 1 1 auto;
-      min-height: 0;
     }
   }
 }
 
 // Bleed the rail to the section's edges, past the body's padding
 app-data-layers-rail {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
   margin: 0 -16px -16px;
   border-top: 1px solid $color-soft-gray;
 }
