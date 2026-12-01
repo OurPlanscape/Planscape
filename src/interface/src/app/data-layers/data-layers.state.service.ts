@@ -676,6 +676,10 @@ export class DataLayersStateService implements OnDestroy {
     if (this._offset.value > 0) {
       this._offset.next(0);
     }
+    // searches always cover the whole tree, so leave the browsed category
+    if (term && this._selection$.value) {
+      this._selection$.next(null);
+    }
     this._searchTerm$.next(term);
     this._isBrowsing$.next(!term);
   }
