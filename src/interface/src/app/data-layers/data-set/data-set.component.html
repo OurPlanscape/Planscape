@@ -26,70 +26,67 @@
     <span [sgHighlighter]="searchTerm" [sgHighlighterText]="step"></span>
   </div>
 </div>
-  <div class="data-set-layers" *ngIf="layers">
-    <div *ngIf="displayAddButton" class="nodes-header">
-      <span class="select-column">Select</span
-      ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
-    </div>
-    <div
-      class="data-layer"
-      [class.with-add-button]="displayAddButton"
-      *ngFor="let layer of layers">
-      <span
-        class="button-column"
-        *ngIf="displayAddButton"
-        [matTooltip]="getTooltipText(layer.data, isSelectionCompleted$ | async)"
-        [matTooltipDisabled]="
-          !isUnselectable(layer.data) &&
-          (isSelectionCompleted$ | async) === false
-        ">
-        <mat-checkbox
-          class="view-checkbox"
-          [checked]="isDatalayerSelected(layer.data)"
-          [disabled]="
-            !isDatalayerSelected(layer.data) &&
-            (isUnselectable(layer.data) || (isSelectionCompleted$ | async))
-          "
-          (change)="
-            toggleDataLayerSelection(layer.data, $event)
-          "></mat-checkbox>
-      </span>
-      <sg-toggle
-        align="top"
-        class="toggle"
-        [ngModel]="(selectedDataLayerId$ | async) === layer.id"
-        (change)="selectDataLayer(layer.data, $event)">
-        <app-favorite-star [layer]="layer.data"></app-favorite-star>
-        <span
-          [sgHighlighter]="searchTerm"
-          [sgHighlighterText]="layer.name"></span>
-      </sg-toggle>
-      <mat-spinner
-        diameter="20"
-        *ngIf="
-          (selectedDataLayerId$ | async) === layer.id &&
-          (loadingDataLayer$ | async)
-        "></mat-spinner>
-      <button
-        sg-button
-        variant="icon-only"
-        icon="info"
-        class="info-icon"
-        [outlined]="true"
-        [matMenuTriggerFor]="popoverMenu"
-        #infoTrigger="matMenuTrigger"
-        appSingleOpenMenu
-        (menuOpened)="displayTooltipLayer = true"
-        (menuClosed)="displayTooltipLayer = false"></button>
-      <mat-menu
-        #popoverMenu="matMenu"
-        class="datalayer-tooltip-panel"
-        [hasBackdrop]="false">
-        <app-data-layer-tooltip
-          [layer]="layer.data"
-          [searchText]="searchTerm"
-          *ngIf="displayTooltipLayer"
-          (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
-      </mat-menu>
-    </div>
+<div class="data-set-layers" *ngIf="layers">
+  <div *ngIf="displayAddButton" class="nodes-header">
+    <span class="select-column">Select</span
+    ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
   </div>
+  <div
+    class="data-layer"
+    [class.with-add-button]="displayAddButton"
+    *ngFor="let layer of layers">
+    <span
+      class="button-column"
+      *ngIf="displayAddButton"
+      [matTooltip]="getTooltipText(layer.data, isSelectionCompleted$ | async)"
+      [matTooltipDisabled]="
+        !isUnselectable(layer.data) && (isSelectionCompleted$ | async) === false
+      ">
+      <mat-checkbox
+        class="view-checkbox"
+        [checked]="isDatalayerSelected(layer.data)"
+        [disabled]="
+          !isDatalayerSelected(layer.data) &&
+          (isUnselectable(layer.data) || (isSelectionCompleted$ | async))
+        "
+        (change)="toggleDataLayerSelection(layer.data, $event)"></mat-checkbox>
+    </span>
+    <sg-toggle
+      align="top"
+      class="toggle"
+      [ngModel]="(selectedDataLayerId$ | async) === layer.id"
+      (change)="selectDataLayer(layer.data, $event)">
+      <app-favorite-star [layer]="layer.data"></app-favorite-star>
+      <span
+        [sgHighlighter]="searchTerm"
+        [sgHighlighterText]="layer.name"></span>
+    </sg-toggle>
+    <mat-spinner
+      diameter="20"
+      *ngIf="
+        (selectedDataLayerId$ | async) === layer.id &&
+        (loadingDataLayer$ | async)
+      "></mat-spinner>
+    <button
+      sg-button
+      variant="icon-only"
+      icon="info"
+      class="info-icon"
+      [outlined]="true"
+      [matMenuTriggerFor]="popoverMenu"
+      #infoTrigger="matMenuTrigger"
+      appSingleOpenMenu
+      (menuOpened)="displayTooltipLayer = true"
+      (menuClosed)="displayTooltipLayer = false"></button>
+    <mat-menu
+      #popoverMenu="matMenu"
+      class="datalayer-tooltip-panel"
+      [hasBackdrop]="false">
+      <app-data-layer-tooltip
+        [layer]="layer.data"
+        [searchText]="searchTerm"
+        *ngIf="displayTooltipLayer"
+        (closed)="infoTrigger.closeMenu()"></app-data-layer-tooltip>
+    </mat-menu>
+  </div>
+</div>
