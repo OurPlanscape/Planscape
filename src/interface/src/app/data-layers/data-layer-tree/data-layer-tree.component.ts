@@ -142,10 +142,6 @@ export class DataLayerTreeComponent {
     setTimeout(() => this.scrollToSelectedNode(), 0);
   }
 
-  selectedIds$ = this.dataLayersStateService.selectedDataLayers$.pipe(
-    map((layers) => new Set(layers.map((l) => l.id)))
-  );
-
   isDatalayerSelected(layer: DataLayer) {
     return this.dataLayersStateService.isSelectedLayer(layer);
   }

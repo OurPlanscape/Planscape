@@ -10,7 +10,6 @@
       ><span>{{ dataLayersStateService.viewColumnLabel }}</span>
     </div>
 
-    <ng-container *ngIf="selectedIds$ | async as selectedIds">
       <mat-tree
         [dataSource]="treeData"
         [treeControl]="treeControl"
@@ -33,9 +32,9 @@
             ">
             <mat-checkbox
               class="view-checkbox"
-              [checked]="selectedIds.has(node.item)"
+              [checked]="isDatalayerSelected(node.item)"
               [disabled]="
-                !selectedIds.has(node.item) &&
+                !isDatalayerSelected(node.item) &&
                 (isUnselectable(node.item) || (isSelectionCompleted$ | async))
               "
               (change)="
@@ -102,5 +101,4 @@
         </mat-nested-tree-node>
       </mat-tree>
     </ng-container>
-  </ng-container>
 </mat-radio-group>

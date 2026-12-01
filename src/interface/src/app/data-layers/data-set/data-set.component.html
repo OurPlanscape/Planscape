@@ -26,7 +26,6 @@
     <span [sgHighlighter]="searchTerm" [sgHighlighterText]="step"></span>
   </div>
 </div>
-<ng-container *ngIf="selectedIds$ | async as selectedIds">
   <div class="data-set-layers" *ngIf="layers">
     <div *ngIf="displayAddButton" class="nodes-header">
       <span class="select-column">Select</span
@@ -46,9 +45,9 @@
         ">
         <mat-checkbox
           class="view-checkbox"
-          [checked]="selectedIds.has(layer.id)"
+          [checked]="isDatalayerSelected(layer.data)"
           [disabled]="
-            !selectedIds.has(layer.id) &&
+            !isDatalayerSelected(layer.data) &&
             (isUnselectable(layer.data) || (isSelectionCompleted$ | async))
           "
           (change)="
@@ -94,4 +93,3 @@
       </mat-menu>
     </div>
   </div>
-</ng-container>

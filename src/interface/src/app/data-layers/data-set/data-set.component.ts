@@ -95,10 +95,6 @@ export class DataSetComponent {
     return '';
   }
 
-  // selectedIds$ = this.dataLayersStateService.selectedDataLayers$.pipe(
-  //   map((layers) => new Set(layers.map((l) => l.id)))
-  // );
-
   constructor(protected dataLayersStateService: DataLayersStateService) {}
 
   selectDataLayer(dataLayer: DataLayer, event: Event) {
