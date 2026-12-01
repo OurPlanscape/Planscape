@@ -109,6 +109,53 @@ describe('AdvStandLevelConstraintsModalComponent', () => {
     expect(component.isButtonDisabled).toBeTrue();
   });
 
+  it('should allow decimals without integer before the decimal', () => {
+    component.form.patchValue({
+      constraintOperator: 'gt',
+      constraintValueOne: '.1',
+    });
+    expect(component.form.valid).toBeTrue();
+    expect(component.isButtonDisabled).toBeFalse();
+  });
+
+  it('should allow decimals without integer before the decimal for list operator', () => {
+    component.form.patchValue({
+      constraintOperator: 'in',
+      constraintValueOne: '.1,.2,.3',
+    });
+    expect(component.form.valid).toBeTrue();
+    expect(component.isButtonDisabled).toBeFalse();
+  });
+
+  it('should show list-relevant error for operators that accept lists', () => {
+    component.form.patchValue({
+      constraintOperator: 'in',
+      constraintValueOne: 'not an number',
+    });
+    expect(component.form.valid).toBeFalse();
+    expect(component.form.hasError('invalidNumberList')).toBeTrue();
+    expect(component.form.hasError('invalidNumber')).toBeFalse();
+  });
+
+  it('should not show list-relevant error for non-list operators', () => {
+    component.form.patchValue({
+      constraintOperator: 'gt',
+      constraintValueOne: 'not an number',
+    });
+    expect(component.form.valid).toBeFalse();
+    expect(component.form.hasError('invalidNumber')).toBeTrue();
+    expect(component.form.hasError('invalidNumberList')).toBeFalse();
+  });
+
+  it('should validate the form if operator is "in" and valueOne is within the valid range', () => {
+    component.form.patchValue({
+      constraintOperator: 'in',
+      constraintValueOne: '10,11,120',
+    });
+    expect(component.form.valid).toBeTrue();
+    expect(component.isButtonDisabled).toBeFalse();
+  });
+
   it('should toggle showSecondValue and enable/disable constraintValueTwo when operator changes', () => {
     const valTwoControl = component.form.get('constraintValueTwo');
 

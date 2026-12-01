@@ -52,8 +52,10 @@ export const betweenValidator: ValidatorFn = (
   return Object.keys(errors).length > 0 ? errors : null;
 };
 
-const DECIMALS_AND_COMMAS =
-  /^\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*(?:,\s*)?$/; // allows '999', '9, 9999', '9999,9999,'
+const NUM = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`;
+const DECIMALS_AND_COMMAS = new RegExp(
+  String.raw`^\s*${NUM}(?:\s*,\s*${NUM})*\s*(?:,\s*)?$` // allows '999', '9, 9999', '9999,9999,'
+);
 const LIST_OPERATORS = ['in', 'nin']; // operators that accept multi values
 
 // This allows us to enter numbers and the separator/delimiter for multi valued fields
@@ -67,7 +69,11 @@ export const splitValueValidator: ValidatorFn = (
   }
 
   if (!DECIMALS_AND_COMMAS.test(valueOne)) {
-    return { invalidNumberList: true };
+    if (LIST_OPERATORS.includes(operator)) {
+      return { invalidNumberList: true };
+    } else {
+      return { invalidNumber: true };
+    }
   }
 
   if (valueOne.includes(',') && !LIST_OPERATORS.includes(operator)) {
@@ -202,6 +208,7 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   private readonly VALUE_ONE_ERROR_MESSAGES: Record<string, string> = {
     requiredOne: 'A value is required.',
     invalidNumberList: 'Enter numbers only, separated by commas.',
+    invalidNumber: 'Enter numbers only.',
     multipleNotAllowed: 'This operator requires single values.',
     valueNotInRange: 'Values must be within the valid range.',
   };
