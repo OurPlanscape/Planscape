@@ -47,7 +47,7 @@
           [ngModel]="treeContainerModel.value === node.item.id"
           (change)="selectDataLayer(node.item, $event)">
           <app-favorite-star [layer]="node.item"></app-favorite-star>
-          eh {{ node.name }}
+          {{ node.name }}
         </sg-toggle>
         <mat-spinner
           diameter="20"
