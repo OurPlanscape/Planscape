@@ -37,9 +37,7 @@
               !isDatalayerSelected(node.item) &&
               (isUnselectable(node.item) || (isSelectionCompleted$ | async))
             "
-            (change)="
-              toggleDataLayerSelection(node.item, $event)
-            "></mat-checkbox>
+            (click)="toggleDataLayerSelection(node.item)"></mat-checkbox>
         </span>
         <sg-toggle
           align="top"
