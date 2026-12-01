@@ -83,6 +83,8 @@ export class DataLayerTooltipComponent {
 
   @Input() showAllData = true;
 
+  @Input() showDownload = true;
+
   // We should highlight searchText if provided
   @Input() searchText = '';
 

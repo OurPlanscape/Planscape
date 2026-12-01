@@ -73,8 +73,10 @@
     </dl>
   </div>
 
-  <div class="footer">
-    <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
+  <div class="footer" *ngIf="showDownload || sourceUrl">
+    <ng-container
+      *ngIf="showDownload"
+      [ngTemplateOutlet]="downloadAction"></ng-container>
 
     <a
       *ngIf="sourceUrl"
@@ -138,7 +140,7 @@
       </dd>
     </dl>
   </div>
-  <div class="footer" *ngIf="showAllData">
+  <div class="footer" *ngIf="showAllData && showDownload">
     <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
   </div>
 </ng-container>
