@@ -24,9 +24,16 @@ import { ScenarioService } from '@services';
 import { ScenarioState } from '@scenario/scenario.state';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { NewScenarioState } from './new-scenario.state';
-import { AvailableStands, DataLayer, Scenario, ScenarioV3Config } from '@types';
+import {
+  AvailableStands,
+  DataLayer,
+  ForsysData,
+  Scenario,
+  ScenarioV3Config,
+} from '@types';
 import {
   ScenarioStepConfig,
+  STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
   SUB_UNITS_STEP,
   TREATMENT_GOAL_STEP_LABEL,
 } from '@app/scenario/scenario.constants';
@@ -38,10 +45,23 @@ import { TreatmentTargetComponent } from '@scenario-creation/treatment-target/tr
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { ScenarioMapComponent } from '@maplibre-map/scenario-map/scenario-map.component';
 import { FeatureService } from '@app/features/feature.service';
+import { ForsysService } from '@services/forsys.service';
 import { PlanState } from '@plan/plan.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { SHOW_FAVORITE_STAR } from '@data-layers/favorite-star/favorite-star.token';
 import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-constraints/adv-stand-level-constraints.component';
+
+const SLOPE_LAYER_ID = 11;
+const DISTANCE_FROM_ROADS_LAYER_ID = 12;
+
+const FORSYS_DATA = {
+  inclusions: [],
+  exclusions: [],
+  thresholds: {
+    slope: { id: SLOPE_LAYER_ID },
+    distance_from_roads: { id: DISTANCE_FROM_ROADS_LAYER_ID },
+  },
+} as ForsysData;
 
 describe('ScenarioCreationComponent', () => {
   let component: ScenarioCreationComponent;
@@ -102,6 +122,11 @@ describe('ScenarioCreationComponent', () => {
           currentStep$,
           scenarioConfig$,
           priorityObjectivesDetails$: of([]),
+        }),
+        MockProvider(ForsysService, {
+          forsysData$: of(FORSYS_DATA),
+          includedAreas$: of([]),
+          excludedAreas$: of([]),
         }),
         MockProvider(PlanState, {
           currentPlanWorkspaceId$,
@@ -236,6 +261,47 @@ describe('ScenarioCreationComponent', () => {
       await setUpOnStep({ label: 'Include Areas', hasMap: true }, [], null);
 
       expect(hasClearMapButton()).toBeFalse();
+    });
+
+    it('hides the layer name behind the Max Slope toggle', async () => {
+      await setUpOnStep(
+        { label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL, hasMap: true },
+        [],
+        { id: SLOPE_LAYER_ID, name: 'Slope Percentage' } as DataLayer
+      );
+
+      expect(mapShowsLayerName()).toBeFalse();
+    });
+
+    it('hides the layer name behind the Max Distance From Roads toggle', async () => {
+      await setUpOnStep(
+        { label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL, hasMap: true },
+        [],
+        {
+          id: DISTANCE_FROM_ROADS_LAYER_ID,
+          name: 'Distance From Roads',
+        } as DataLayer
+      );
+
+      expect(mapShowsLayerName()).toBeFalse();
+    });
+
+    it('keeps the layer name for an advanced constraint layer', async () => {
+      await setUpOnStep({
+        label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
+        hasMap: true,
+      });
+
+      expect(mapShowsLayerName()).toBeTrue();
+    });
+
+    it('keeps the layer name for a threshold layer on another step', async () => {
+      await setUpOnStep({ label: 'Include Areas', hasMap: true }, [], {
+        id: SLOPE_LAYER_ID,
+        name: 'Slope Percentage',
+      } as DataLayer);
+
+      expect(mapShowsLayerName()).toBeTrue();
     });
   });
 
