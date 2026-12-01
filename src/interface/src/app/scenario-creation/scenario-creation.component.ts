@@ -18,6 +18,7 @@ import {
   Observable,
   of,
   shareReplay,
+  startWith,
   switchMap,
   take,
   throwError,
@@ -55,6 +56,7 @@ import {
   CUSTOM_SCENARIO_OVERVIEW_STEPS,
   SCENARIO_OVERVIEW_STEPS,
   ScenarioStepConfig,
+  STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
   SUB_UNIT_LAYER_COLOR,
   SUB_UNITS_STEP,
   TREATMENT_GOAL_STEP_LABEL,
@@ -71,6 +73,7 @@ import { MAP_MODULE_NAME } from '@services/map-module.token';
 import { USE_GEOMETRY } from '@data-layers/data-layers/geometry-datalayers.token';
 import { SHOW_FAVORITE_STAR } from '@data-layers/favorite-star/favorite-star.token';
 import { BASE_LAYER_STYLE } from '@maplibre-map/map-base-layers/map-base-layers-style.token';
+import { ForsysService } from '@services/forsys.service';
 import { MapModuleService } from '@services/map-module.service';
 import { PlanState } from '@plan/plan.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
@@ -271,6 +274,35 @@ export class ScenarioCreationComponent implements OnInit {
 
   viewedDataLayer$ = this.dataLayersStateService.viewedDataLayer$;
 
+  private thresholdLayerIds$ = this.forsysService.forsysData$.pipe(
+    map((data) => [
+      data.thresholds.slope.id,
+      data.thresholds.distance_from_roads.id,
+    ]),
+    startWith([] as number[]),
+    shareReplay(1)
+  );
+
+  showDataLayerName$ = combineLatest([
+    this.showMapLayerControls$,
+    this.newScenarioState.currentStep$,
+    this.viewedDataLayer$,
+    this.thresholdLayerIds$,
+  ]).pipe(
+    map(([showControls, step, viewed, thresholdIds]) => {
+      if (!showControls) {
+        return false;
+      }
+      const onConstraintsStep =
+        step?.label === STAND_LEVEL_CONSTRAINTS_STEP_LABEL;
+      return !(
+        onConstraintsStep &&
+        !!viewed &&
+        thresholdIds.includes(viewed.id)
+      );
+    })
+  );
+
   showClearMapButton$ = combineLatest([
     this.viewedDataLayer$,
     this.showMapLayerControls$,
@@ -288,6 +320,7 @@ export class ScenarioCreationComponent implements OnInit {
     private mapModuleService: MapModuleService,
     private planState: PlanState,
     private dataLayersStateService: DataLayersStateService,
+    private forsysService: ForsysService,
     private workspaceState: WorkspaceState,
     private featureService: FeatureService,
     private cdr: ChangeDetectorRef

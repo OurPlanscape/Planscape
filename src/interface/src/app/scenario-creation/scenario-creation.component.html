@@ -117,7 +117,7 @@
     <app-scenario-map
       *ngIf="showMap$ | async"
       [showDataLayerName]="
-        (showMapLayerControls$ | async) ?? true
+        (showDataLayerName$ | async) ?? true
       "></app-scenario-map>
   </section>
 </ng-container>
