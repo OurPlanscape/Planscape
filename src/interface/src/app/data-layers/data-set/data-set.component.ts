@@ -15,7 +15,10 @@ import { MatMenuModule } from '@angular/material/menu';
 import { DataLayerTooltipComponent } from '@data-layers/data-layer-tooltip/data-layer-tooltip.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { unselectableReason } from '@app/shared';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import {
+  MatCheckboxChange,
+  MatCheckboxModule,
+} from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
 import { FavoriteStarComponent } from '@data-layers/favorite-star/favorite-star.component';
 import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/single-open-menu.directive';
@@ -92,6 +95,10 @@ export class DataSetComponent {
     return '';
   }
 
+  // selectedIds$ = this.dataLayersStateService.selectedDataLayers$.pipe(
+  //   map((layers) => new Set(layers.map((l) => l.id)))
+  // );
+
   constructor(protected dataLayersStateService: DataLayersStateService) {}
 
   selectDataLayer(dataLayer: DataLayer, event: Event) {
@@ -106,7 +113,8 @@ export class DataSetComponent {
     return this.dataLayersStateService.isSelectedLayer(layer);
   }
 
-  toggleDataLayerSelection(dl: DataLayer) {
+  toggleDataLayerSelection(dl: DataLayer, event: MatCheckboxChange) {
     this.dataLayersStateService.handleLayerClick(dl);
+    event.source.checked = this.dataLayersStateService.isSelectedLayer(dl);
   }
 }

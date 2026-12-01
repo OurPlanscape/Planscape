@@ -4,6 +4,7 @@ import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_CHECKBOX_DEFAULT_OPTIONS,
+  MatCheckboxChange,
   MatCheckboxModule,
 } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
@@ -141,6 +142,10 @@ export class DataLayerTreeComponent {
     setTimeout(() => this.scrollToSelectedNode(), 0);
   }
 
+  selectedIds$ = this.dataLayersStateService.selectedDataLayers$.pipe(
+    map((layers) => new Set(layers.map((l) => l.id)))
+  );
+
   isDatalayerSelected(layer: DataLayer) {
     return this.dataLayersStateService.isSelectedLayer(layer);
   }
@@ -165,8 +170,9 @@ export class DataLayerTreeComponent {
     return '';
   }
 
-  toggleDataLayerSelection(dl: DataLayer) {
+  toggleDataLayerSelection(dl: DataLayer, event: MatCheckboxChange) {
     this.dataLayersStateService.handleLayerClick(dl);
+    event.source.checked = this.dataLayersStateService.isSelectedLayer(dl);
   }
 
   hasLeafChildren(node: any): boolean {
