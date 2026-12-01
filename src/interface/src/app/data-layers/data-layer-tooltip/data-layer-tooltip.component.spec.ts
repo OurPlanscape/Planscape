@@ -38,13 +38,15 @@ describe('DataLayerTooltipComponent', () => {
   function create(
     layer: Partial<DataLayer> = fullLayer,
     searchText = '',
-    showAllData = true
+    showAllData = true,
+    showDownload = true
   ) {
     fixture = TestBed.createComponent(DataLayerTooltipComponent);
     component = fixture.componentInstance;
     component.layer = layer as DataLayer;
     component.searchText = searchText;
     component.showAllData = showAllData;
+    component.showDownload = showDownload;
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -142,6 +144,12 @@ describe('DataLayerTooltipComponent', () => {
       expect(el.querySelector('.learn-more-link')).toBeNull();
     });
 
+    it('keeps the download on a data layer', () => {
+      const el = create();
+
+      expect(el.querySelector('.download-link')).not.toBeNull();
+    });
+
     it('shows the description expanded, and hides it when collapsed', () => {
       const el = create();
       const toggle = el.querySelector('.layer-name-toggle') as HTMLElement;
@@ -192,11 +200,22 @@ describe('DataLayerTooltipComponent', () => {
         expect(labels).toEqual(['Data Creator', 'Vintage']);
       });
 
-      it('keeps the download and Learn More actions', () => {
-        const el = create(fullLayer, '', false);
+      it('leaves the download out and keeps Learn More', () => {
+        const el = create(fullLayer, '', false, false);
 
-        expect(el.querySelector('.download-link')).not.toBeNull();
+        expect(el.querySelector('.download-link')).toBeNull();
         expect(el.querySelector('.learn-more-link')).not.toBeNull();
+      });
+
+      it('drops the footer when nothing is left in it', () => {
+        const el = create(
+          { id: 9, name: 'Bare' } as unknown as DataLayer,
+          '',
+          false,
+          false
+        );
+
+        expect(el.querySelector('.footer')).toBeNull();
       });
     });
   });
