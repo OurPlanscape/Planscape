@@ -606,5 +606,43 @@ describe('AdvStandLevelConstraintsComponent', () => {
         expect(component.form.valid).toBeTrue();
       });
     });
+
+    describe('constraints sent to the scenario state', () => {
+      const lastConstraints = (): Constraint[] => {
+        const spy = TestBed.inject(NewScenarioState)
+          .setConstraints as jasmine.Spy;
+        return spy.calls.mostRecent().args[0];
+      };
+
+      it('uses a numeric input for distance from roads', () => {
+        const input = fixture.debugElement.query(
+          By.css('#min_distance_from_road')
+        ).nativeElement as HTMLInputElement;
+
+        expect(input.type).toBe('number');
+      });
+
+      it('sends the distance from roads threshold', (done) => {
+        component.form.get('min_distance_from_road')!.setValue(5);
+
+        setTimeout(() => {
+          expect(lastConstraints()).toEqual([
+            { datalayer: 2, operator: 'lte', value: '5' },
+          ]);
+          done();
+        }, 400);
+      });
+
+      it('sends no threshold when the value is not a number', (done) => {
+        component.form
+          .get('min_distance_from_road')!
+          .setValue('.' as unknown as number);
+
+        setTimeout(() => {
+          expect(lastConstraints()).toEqual([]);
+          done();
+        }, 400);
+      });
+    });
   });
 });

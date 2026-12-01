@@ -84,10 +84,10 @@ They help ensure that only feasible and operationally suitable areas are targete
                 formControlName="min_distance_from_road"
                 placeholder="Enter Value"
                 matInput
-                type="text"
-                mask="separator.2"
-                thousandSeparator=","
-                [value]="" />
+                type="number"
+                step="any"
+                min="0"
+                [max]="maxDistanceFromRoads" />
               <span class="legend">mi</span>
               <mat-error
                 *ngIf="

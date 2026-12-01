@@ -76,6 +76,14 @@ const NO_THRESHOLD_LAYERS: ThresholdLayers = {
   distance_from_roads: null,
 };
 
+function toConstraintValue(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? String(parsed) : null;
+}
+
 @UntilDestroy()
 @Component({
   selector: 'app-adv-stand-level-constraints',
@@ -275,23 +283,22 @@ export class AdvStandLevelConstraintsComponent
             map((data: any) => {
               if (this.form.valid) {
                 const constraints: Constraint[] = [];
-                if (!(data.max_slope === null || data.max_slope === '')) {
+                const maxSlope = toConstraintValue(data.max_slope);
+                if (maxSlope !== null) {
                   constraints.push({
                     datalayer: forsysData.thresholds.slope.id,
                     operator: 'lte',
-                    value: data.max_slope,
+                    value: maxSlope,
                   });
                 }
-                if (
-                  !(
-                    data.min_distance_from_road === null ||
-                    data.min_distance_from_road === ''
-                  )
-                ) {
+                const distanceFromRoad = toConstraintValue(
+                  data.min_distance_from_road
+                );
+                if (distanceFromRoad !== null) {
                   constraints.push({
                     datalayer: forsysData.thresholds.distance_from_roads.id,
                     operator: 'lte',
-                    value: data.min_distance_from_road,
+                    value: distanceFromRoad,
                   });
                 }
                 this.newScenarioState.setConstraints(constraints);
