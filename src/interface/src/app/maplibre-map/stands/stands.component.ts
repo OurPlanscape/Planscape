@@ -97,12 +97,17 @@ export class StandsComponent implements OnInit, AfterViewInit {
     this.newScenarioState.currentStep$,
     this.newScenarioState.excludedStands$,
   ]).pipe(
-    map(([step, excluded]): FilterSpecification | undefined =>
-      // if we are showing both excluded and constraints, filter out the excluded stands on the map.
-      step?.includeExcludedAreas && step?.includeConstraints && excluded.length
+    map(([step, excluded]): FilterSpecification | undefined => {
+      if (!step || !excluded.length) {
+        return undefined;
+      }
+      const hideExcluded =
+        (step.includeExcludedAreas && step.includeConstraints) ||
+        !!step.hideExcludedStands;
+      return hideExcluded
         ? ['!', ['in', ['get', 'id'], ['literal', excluded]]]
-        : undefined
-    )
+        : undefined;
+    })
   );
 
   // using this concat so we can keep things inside angular lifecycle without adding zone.runs or detectChanges

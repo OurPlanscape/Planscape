@@ -131,7 +131,7 @@ describe('ScenarioLegendComponent', () => {
     });
 
     it(`describes '${SUB_UNITS_STEP.label}'`, async () => {
-      await expectLegendFor(SUB_UNITS_STEP, NOTHING);
+      await expectLegendFor(SUB_UNITS_STEP, { ...NOTHING, excluded: true });
     });
 
     it('describes nothing before the workflow starts', async () => {
@@ -150,6 +150,10 @@ describe('ScenarioLegendComponent', () => {
         ...AFTER_EXCLUDING,
         excluded: false,
       });
+    });
+
+    it('leaves the excluded area out of the sub-units step', async () => {
+      await expectLegendFor(SUB_UNITS_STEP, NOTHING);
     });
 
     it('leaves the constraint out of the constraints step', async () => {

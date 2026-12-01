@@ -30,7 +30,10 @@ export class ScenarioLegendComponent {
   ]).pipe(
     map(([step, hasExcluded]) => {
       return (
-        hasExcluded && !!step?.includeExcludedAreas && !step?.includeConstraints
+        hasExcluded &&
+        !!(step?.includeExcludedAreas || step?.includeSubUnits) &&
+        !step?.includeConstraints &&
+        !step?.hideExcludedStands
       );
     })
   );
