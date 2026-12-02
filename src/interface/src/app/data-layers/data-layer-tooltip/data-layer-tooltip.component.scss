@@ -75,7 +75,7 @@
   .footer {
     padding: 16px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
 
     ::ng-deep .mat-mdc-progress-spinner {
@@ -92,6 +92,7 @@
 
     .download-link {
       width: 180px;
+      margin-right: auto;
       background: none;
       border: none;
     }

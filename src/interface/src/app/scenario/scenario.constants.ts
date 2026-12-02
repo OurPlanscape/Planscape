@@ -2,6 +2,8 @@ export const SUB_UNIT_LAYER_COLOR = '#356A72'; // $color-brand-teal
 
 export const TREATMENT_GOAL_STEP_LABEL = 'Treatment Goal';
 
+export const STAND_LEVEL_CONSTRAINTS_STEP_LABEL = 'Stand-level Constraints';
+
 export interface ScenarioStepConfig {
   label: string; // label for the step
   description: string; // description for the step
@@ -63,7 +65,7 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     hasMap: true,
   },
   {
-    label: 'Stand-level Constraints',
+    label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
     description:
       'Define the conditions under which a stand is eligible for treatment.',
     icon: '/assets/svg/icons/overview/stand-level.svg',
@@ -131,7 +133,7 @@ export const CUSTOM_SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     hasMap: true,
   },
   {
-    label: 'Stand-level Constraints',
+    label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
     description:
       'Define the conditions under which a stand is eligible for treatment.',
     icon: '/assets/svg/icons/overview/stand-level.svg',

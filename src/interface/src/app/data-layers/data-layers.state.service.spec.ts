@@ -187,6 +187,17 @@ describe('DataLayersStateService', () => {
     expect(tree!).toEqual([{ name: 'Layer', item: layer }]);
   });
 
+  it('leaves the browsed category when a search starts', () => {
+    createService('DATA_ORGANIZATION');
+    let selection: unknown = 'unset';
+    service.selection$.subscribe((s) => (selection = s));
+    service.selectCategory({ id: 20, name: 'Fire', icon: null });
+
+    service.search('cali');
+
+    expect(selection).toBeNull();
+  });
+
   // the rail's panel is narrower than the legacy one it replaces
   describe('tracking', () => {
     const otherLayer = { ...layer, id: 2, name: 'Other' } as DataLayer;

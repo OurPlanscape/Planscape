@@ -2,7 +2,6 @@
 @import 'colors';
 @import 'mixins';
 
-$panel-header-height: 64px;
 $panel-side-padding: 16px;
 
 :host {
@@ -62,7 +61,7 @@ $panel-side-padding: 16px;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: $panel-header-height;
+  height: $map-sidebar-panel-header-height;
   padding: 0 8px 0 16px;
 
   h4 {
