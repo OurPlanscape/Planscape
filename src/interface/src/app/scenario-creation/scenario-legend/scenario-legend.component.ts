@@ -38,10 +38,14 @@ export class ScenarioLegendComponent {
     })
   );
 
-  showPotentialTreatableArea$ = this.newScenarioState.currentStep$.pipe(
-    map((step) => {
-      return !!step?.includeExcludedAreas;
-    })
+  showPotentialTreatableArea$ = combineLatest([
+    this.newScenarioState.currentStep$,
+    this.newScenarioState.hasSubUnit$,
+  ]).pipe(
+    map(
+      ([step, hasSubUnit]) =>
+        !!step?.includeExcludedAreas || (!!step?.includeSubUnits && hasSubUnit)
+    )
   );
 
   showConstrainedStands$ = combineLatest([

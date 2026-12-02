@@ -185,6 +185,8 @@ export class NewScenarioState {
     distinctUntilChanged()
   );
 
+  public hasSubUnit$ = this.subUnitId$.pipe(map((id) => !!id));
+
   public availableStands$ = combineLatest([
     this._baseStandsLoaded$,
     this._currentStep$,

@@ -67,11 +67,13 @@ describe('ScenarioLegendComponent', () => {
   let currentStep$: BehaviorSubject<ScenarioStepConfig | null>;
   let hasExcludedStands$: BehaviorSubject<boolean>;
   let hasConstrainedStands$: BehaviorSubject<boolean>;
+  let hasSubUnit$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
     currentStep$ = new BehaviorSubject<ScenarioStepConfig | null>(null);
     hasExcludedStands$ = new BehaviorSubject(true);
     hasConstrainedStands$ = new BehaviorSubject(true);
+    hasSubUnit$ = new BehaviorSubject(false);
 
     await TestBed.configureTestingModule({
       imports: [ScenarioLegendComponent],
@@ -84,6 +86,7 @@ describe('ScenarioLegendComponent', () => {
           currentStep$,
           hasExcludedStands$,
           hasConstrainedStands$,
+          hasSubUnit$,
         }),
       ],
     }).compileComponents();
@@ -132,6 +135,32 @@ describe('ScenarioLegendComponent', () => {
 
     it(`describes '${SUB_UNITS_STEP.label}'`, async () => {
       await expectLegendFor(SUB_UNITS_STEP, { ...NOTHING, excluded: true });
+    });
+
+    describe('with a sub-unit selected', () => {
+      beforeEach(() => hasSubUnit$.next(true));
+
+      it(`shows the potential treatable area on '${SUB_UNITS_STEP.label}'`, async () => {
+        await expectLegendFor(SUB_UNITS_STEP, {
+          ...NOTHING,
+          excluded: true,
+          potentialTreatable: true,
+        });
+      });
+
+      it('shows the potential treatable area on Treatment Goal', async () => {
+        await expectLegendFor(SCENARIO_OVERVIEW_STEPS[0], {
+          ...NOTHING,
+          potentialTreatable: true,
+        });
+      });
+
+      it('shows the potential treatable area on Include Areas', async () => {
+        await expectLegendFor(SCENARIO_OVERVIEW_STEPS[1], {
+          ...NOTHING,
+          potentialTreatable: true,
+        });
+      });
     });
 
     it('describes nothing before the workflow starts', async () => {
