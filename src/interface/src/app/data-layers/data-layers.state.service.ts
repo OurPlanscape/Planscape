@@ -751,7 +751,7 @@ export class DataLayersStateService implements OnDestroy {
       type: 'dataset',
       id: layer.dataset.id,
       name: layer.dataset.name,
-      organization: layer.organization,
+      organization: layer.organization ?? undefined,
     };
   }
 

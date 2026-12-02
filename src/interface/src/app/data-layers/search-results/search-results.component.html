@@ -13,7 +13,7 @@
         *ngFor="let category of result.value.categories | keyvalue"
         (selectDataset)="goToDataLayerDataSet(category.value.layers)"
         [name]="result.value.dataset.name"
-        [organizationName]="result.value.org.name"
+        [organizationName]="result.value.org?.name ?? ''"
         [layers]="category.value.layers"
         [path]="category.value.path"
         [displayAddButton]="displayAddButton">

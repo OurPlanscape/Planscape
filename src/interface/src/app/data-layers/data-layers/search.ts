@@ -20,7 +20,7 @@ export interface GroupedResults {
 }
 
 export interface GroupedDataLayers {
-  org: IdNamePair;
+  org: IdNamePair | null;
   dataset: IdNamePair;
   categories: {
     [pathKey: string]: Category;
