@@ -206,6 +206,9 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   /** True while a PDF is being generated, to disable the download control. */
   generatingPdf$ = new BehaviorSubject<boolean>(false);
 
+  /** True while asset export is being generated, to disable the download control. */
+  generatingExport$ = new BehaviorSubject<boolean>(false);
+
   /** True while a Geopackage is being downloadeed, to disable the download control. */
   downloadingGeopackage$ = new BehaviorSubject<boolean>(false);
 
@@ -711,10 +714,10 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Export the report (map + sections) as a PDF. */
   async exportZip(): Promise<void> {
-    if (this.generatingPdf$.value === true) {
+    if (this.generatingExport$.value === true) {
       return;
     }
-    this.generatingPdf$.next(true);
+    this.generatingExport$.next(true);
 
     try {
       // note: we render the map directly using a maplibremap reference
@@ -727,7 +730,7 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     } catch (error) {
       this.displayDownloadErrorSnackbar();
     } finally {
-      this.generatingPdf$.next(false);
+      this.generatingExport$.next(false);
     }
   }
 

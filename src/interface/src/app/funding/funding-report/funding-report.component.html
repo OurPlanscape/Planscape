@@ -420,6 +420,7 @@
       (pollingForGeopackage$ | async) === true)
   "
   [generatingPdf]="(generatingPdf$ | async) || false"
+  [generatingExport]="(generatingExport$ | async) || false"
   [downloadingGeopackage]="(downloadingGeopackage$ | async) || false"
   (downloadPdf)="exportPdf()"
   (downloadGeopackage)="downloadGeopackage()"

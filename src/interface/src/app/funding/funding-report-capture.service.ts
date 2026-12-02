@@ -24,10 +24,18 @@ export const canvasToBlob = (
 ): Promise<Blob> =>
   new Promise((resolve, reject) =>
     canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error('canvas.toBlob failed'))),
+      (b) =>
+        b ? resolve(b) : reject(new Error('Failed to create canvas element')),
       type
     )
   );
+
+export class ReportExportException extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MapRenderError';
+  }
+}
 
 export interface MapCaptureOptions {
   width?: number;
@@ -41,6 +49,11 @@ export interface MapCaptureOptions {
  */
 @Injectable()
 export class FundingReportCaptureService {
+  private static readonly MAP_WIDTH = 1600;
+  private static readonly MAP_HEIGHT = 1066;
+  private static readonly PIXEL_RATIO = 1;
+  private static readonly TIMEOUT_MS = 20000;
+
   constructor(
     private authService: AuthService,
     private fundingMapConfigState: FundingMapConfigState,
@@ -53,11 +66,15 @@ export class FundingReportCaptureService {
     snapshot: MapViewSnapshot,
     opts: MapCaptureOptions = {}
   ): Promise<HTMLCanvasElement> {
+    //get constants for opts
+    const { MAP_WIDTH, MAP_HEIGHT, PIXEL_RATIO, TIMEOUT_MS } =
+      FundingReportCaptureService;
+
     const {
-      width = 1600,
-      height = 1066,
-      pixelRatio = 1,
-      timeoutMs = 20000,
+      width = MAP_WIDTH,
+      height = MAP_HEIGHT,
+      pixelRatio = PIXEL_RATIO,
+      timeoutMs = TIMEOUT_MS,
     } = opts;
 
     const container = document.createElement('div');
@@ -198,8 +215,8 @@ export class FundingReportCaptureService {
         () => reject(new Error('Map idle timeout')),
         timeoutMs
       );
-      const onError = (e: unknown) => {
-        // TODO: log this?
+      const onError = (e: Error) => {
+        throw new ReportExportException(e.message);
       };
       map.on('error', onError);
       map.once('idle', () => {

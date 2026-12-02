@@ -22,6 +22,7 @@ export class FundingReportToPdfService {
   private static readonly CARD_SCALE_MULTIPLIER = 0.7;
   private static readonly LOGO_PATH = 'assets/svg/theapp-color-logo.svg';
   private static readonly MAP_ASPECT = 0.666;
+  private static readonly PIXEL_WIDTH = 1600;
 
   constructor(
     private fundingMapConfigState: FundingMapConfigState,
@@ -132,7 +133,7 @@ export class FundingReportToPdfService {
     height: number
   ): Promise<void> {
     // Pixel size matches the PDF slot's aspect ratio. Bump for print resolution.
-    const pxWidth = 1600;
+    const pxWidth = FundingReportToPdfService.PIXEL_WIDTH;
     const canvas = await this.capture.captureMap(snapshot, {
       width: pxWidth,
       height: Math.round(pxWidth * FundingReportToPdfService.MAP_ASPECT),

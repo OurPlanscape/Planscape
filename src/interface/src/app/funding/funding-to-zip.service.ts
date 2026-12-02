@@ -74,6 +74,7 @@ export class FundingReportToZipService {
       for (const [i, card] of cards.entries()) {
         const name = this.uniqueName(this.cardName(card, i), used);
 
+        // collect the charts from each section
         const chartCanvases = Array.from(card.querySelectorAll('canvas'));
         for (const [j, canvas] of chartCanvases.entries()) {
           if (Chart.getChart(canvas)) {
@@ -98,13 +99,13 @@ export class FundingReportToZipService {
       [
         `Funding report assets (scenario ${report.scenario})`,
         `Generated ${new Date().toISOString()}`,
+        // TODO: before releasing 'ASSETS_ZIP_DOWNLOAD' include any attributions here
         '',
         'maps/      map image of the current view',
         'legends/   map and selection legends',
         'charts/    individual charts',
         'sections/  full report sections as shown in the app',
         'data/      raw report data',
-        // TODO: include attributions
       ].join('\n')
     );
 
@@ -115,27 +116,33 @@ export class FundingReportToZipService {
     this.download(blob, `planscape-funding-report-${report.scenario}.zip`);
   }
 
+  // sanitize element names for inclusion
   private cardName(card: HTMLElement, index: number): string {
     const raw =
-      card.dataset['exportName'] ??
-      card.querySelector('h1, h2, h3, h4')?.textContent?.trim() ??
+      card.dataset['exportName'] ||
+      card.id || // ids actually describe the cards -- TODO: maybe add another label in the template?
       `section-${index + 1}`;
+
     const slug = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
     return slug || `section-${index + 1}`;
   }
 
+  // prevent name collisions for sections with multiple elements
   private uniqueName(name: string, used: Set<string>): string {
-    let candidate = name;
-    for (let n = 2; used.has(candidate); n++) {
-      candidate = `${name}-${n}`;
+    let possibleName = name;
+    for (let n = 2; used.has(possibleName); n++) {
+      possibleName = `${name}-${n}`;
     }
-    used.add(candidate);
-    return candidate;
+    used.add(possibleName);
+    return possibleName;
   }
 
+  // actually set the download
   private download(blob: Blob, filename: string): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

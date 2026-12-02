@@ -12,7 +12,7 @@
   icon="download"
   [matMenuTriggerFor]="menu"
   #trigger="matMenuTrigger"
-  [disabled]="generatingPdf || downloadingGeopackage || buttonDisabled"
+  [disabled]="isGeneratingAsset || buttonDisabled"
   [variant]="isFullView ? 'primary' : 'ghost'">
   {{ buttonLabel }}
   <mat-icon

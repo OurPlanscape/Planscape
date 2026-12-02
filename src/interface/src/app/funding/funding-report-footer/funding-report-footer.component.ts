@@ -34,6 +34,7 @@ export class FundingReportFooterComponent {
    */
   @Input() showShare = true;
   @Input() generatingPdf = false;
+  @Input() generatingExport = false;
   @Input() downloadingGeopackage = false;
 
   @Output() downloadPdf = new EventEmitter<void>();
@@ -46,6 +47,8 @@ export class FundingReportFooterComponent {
       return 'Generating PDF...';
     } else if (this.downloadingGeopackage) {
       return 'Downloading GeoPackage...';
+    } else if (this.generatingExport) {
+      return 'Downloading Export...';
     } else if (this.isFullView) {
       return 'Download Options';
     }
@@ -74,5 +77,11 @@ export class FundingReportFooterComponent {
 
   get isFullView() {
     return this.footerType === 'full';
+  }
+
+  get isGeneratingAsset() {
+    return (
+      this.generatingPdf || this.downloadingGeopackage || this.generatingExport
+    );
   }
 }
