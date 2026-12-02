@@ -108,7 +108,7 @@ export interface Styles {
 
 export interface DataLayer {
   id: number;
-  organization: IdNamePair;
+  organization: IdNamePair | null;
   dataset: IdNamePair;
   simple_categories?: SimpleCategory[];
   path: string[]; // Array of category names describing the tree path
