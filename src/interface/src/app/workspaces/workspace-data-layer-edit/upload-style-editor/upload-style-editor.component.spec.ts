@@ -41,6 +41,15 @@ describe('UploadStyleEditorComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
   });
 
+  it('explains the selected map type', () => {
+    component.form.controls.map_type.setValue('INTERVALS');
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('mat-hint').textContent
+    ).toContain('Each color fills values up to its break.');
+  });
+
   it('hides every control while the custom style is off', () => {
     fillStyleForm(form, STYLE, false);
     fixture.detectChanges();
