@@ -37,11 +37,7 @@ export interface MapCaptureOptions {
 }
 
 /**
- * Shared "turn something on screen into a canvas" primitives.
- * Everything returns an HTMLCanvasElement so callers choose the output:
- * canvas.toDataURL() for jsPDF, canvasToBlob() for zip.
- *
- * Provide this wherever the PDF/zip exporters are provided.
+ * This class handles the capture of various elements for PDF and export
  */
 @Injectable()
 export class FundingReportCaptureService {
@@ -52,7 +48,7 @@ export class FundingReportCaptureService {
     private dataLayerStateService: DataLayersStateService
   ) {}
 
-  /** Renders the snapshot in a hidden, correctly-sized map and returns a copy of its canvas. */
+  /** Renders the snapshot in a hidden, resized map and returns a copy of its canvas. */
   async captureMap(
     snapshot: MapViewSnapshot,
     opts: MapCaptureOptions = {}
@@ -64,7 +60,6 @@ export class FundingReportCaptureService {
       timeoutMs = 20000,
     } = opts;
 
-    // Must be attached and sized, or MapLibre falls back to 400x300.
     const container = document.createElement('div');
     Object.assign(container.style, {
       position: 'absolute',
@@ -79,7 +74,7 @@ export class FundingReportCaptureService {
       container,
       preserveDrawingBuffer: true,
       fadeDuration: 0,
-      pixelRatio, // verify this option exists in your maplibre-gl version
+      pixelRatio,
       style: snapshot.style,
       center: snapshot.center,
       zoom: snapshot.zoom,
@@ -92,15 +87,14 @@ export class FundingReportCaptureService {
 
     try {
       await this.waitForIdle(map, timeoutMs);
-      // Copy out before map.remove() destroys the WebGL canvas.
       return this.cloneCanvas(map.getCanvas());
     } finally {
-      map.remove(); // releases the WebGL context (browsers cap these at ~16)
+      map.remove(); // releases the map context
       container.remove();
     }
   }
 
-  /** Legend for the currently selected data layer, or null if none is selected. */
+  /** Legend for the currently selected data layers, if any are selected. */
   async captureLayerLegend(): Promise<HTMLCanvasElement | null> {
     const canvas = await this.captureComponent(
       MapLayerColorLegendComponent,
@@ -123,7 +117,7 @@ export class FundingReportCaptureService {
     return this.captureComponent(FundingAcreageLegendComponent, { legendData });
   }
 
-  /** Rasterize a DOM element (html2canvas). Slower/less faithful than grabbing a chart canvas directly. */
+  // Rasterize DOM element
   captureElement(el: HTMLElement, scale = 2): Promise<HTMLCanvasElement> {
     return html2canvas(el, {
       scale,
@@ -132,19 +126,18 @@ export class FundingReportCaptureService {
     });
   }
 
-  /** Chart.js canvases are transparent; composite onto white so they look right outside the app. */
   captureChartCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+    // sets white background for export
     return this.cloneCanvas(source, '#ffffff');
   }
 
-  /** Toggles the body class that hides UI chrome while capturing. */
+  /** Toggles the class that hides UI while capturing. */
   async withExportMode<T>(fn: () => Promise<T>): Promise<T> {
-    // Class name kept so existing CSS keeps working; rename to 'is-exporting' when convenient.
-    document.body.classList.add('is-generating-pdf');
+    document.body.classList.add('is-exporting');
     try {
       return await fn();
     } finally {
-      document.body.classList.remove('is-generating-pdf');
+      document.body.classList.remove('is-exporting');
     }
   }
 
@@ -205,7 +198,6 @@ export class FundingReportCaptureService {
         () => reject(new Error('Map idle timeout')),
         timeoutMs
       );
-      // Individual tile errors are often non-fatal: log, don't reject.
       const onError = (e: unknown) => {
         // TODO: log this?
       };

@@ -11,7 +11,7 @@ import {
 
 /**
  * Bundles the report's visual assets (map, legends, cards, individual charts)
- * plus raw data into a zip and downloads it.
+ * into a zip and intiates a download.
  */
 @Injectable()
 export class FundingReportToZipService {
@@ -36,14 +36,13 @@ export class FundingReportToZipService {
 
     const cards = Array.from(
       element.querySelectorAll<HTMLElement>('.report-section')
-    ).slice(isPreview ? 1 : 0); // mirror the PDF: the preview's first card is the map
+    ).slice(isPreview ? 1 : 0);
 
     const total = (snapshot ? 1 : 0) + 2 + cards.length;
     let done = 0;
     const tick = () => onProgress?.(++done, total);
 
-    // Everything below runs serially: captures are memory-heavy and the map
-    // spins up a WebGL context.
+    // This uses a WebGL context
     if (snapshot) {
       zip.file(
         'maps/map.png',
@@ -75,7 +74,6 @@ export class FundingReportToZipService {
       for (const [i, card] of cards.entries()) {
         const name = this.uniqueName(this.cardName(card, i), used);
 
-        // Chart.js canvases straight from the instance: crisp and fast.
         const chartCanvases = Array.from(card.querySelectorAll('canvas'));
         for (const [j, canvas] of chartCanvases.entries()) {
           if (Chart.getChart(canvas)) {
@@ -86,8 +84,6 @@ export class FundingReportToZipService {
             );
           }
         }
-
-        // Whole card (tables, text, etc.) via html2canvas.
         zip.file(
           `sections/${name}.png`,
           await canvasToBlob(await this.capture.captureElement(card))
@@ -108,8 +104,7 @@ export class FundingReportToZipService {
         'charts/    individual charts',
         'sections/  full report sections as shown in the app',
         'data/      raw report data',
-        '',
-        // Add basemap / data attribution text here if your licenses require it.
+        // TODO: include attributions
       ].join('\n')
     );
 

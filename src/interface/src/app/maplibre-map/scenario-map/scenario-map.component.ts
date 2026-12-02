@@ -9,13 +9,7 @@ import {
 } from '@maplibre/ngx-maplibre-gl';
 import { AuthService } from '@services';
 import { ModuleService } from '@app/services/module.service';
-import {
-  LngLat,
-  LngLatBounds,
-  Map as MapLibreMap,
-  RequestTransformFunction,
-  StyleSpecification,
-} from 'maplibre-gl';
+import { Map as MapLibreMap, RequestTransformFunction } from 'maplibre-gl';
 import { addRequestHeaders, getBoundsFromGeometry } from '../maplibre.helper';
 import { MapConfigState } from '../map-config.state';
 import { PlanningAreaLayerComponent } from '@maplibre-map/planning-area-layer/planning-area-layer.component';
@@ -45,15 +39,6 @@ import { TreatedStandsToggleComponent } from '../treated-stands-toggle/treated-s
 import { TreatedStandsComponent } from '../treated-stands/treated-stands.component';
 import { AllTreatableStandsToggleComponent } from '../all-treatable-stands-toggle/all-treatable-stands-toggle.component';
 import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatable-stands.component';
-
-export interface MapViewSnapshot {
-  style: StyleSpecification;
-  center: LngLat;
-  zoom: number;
-  bearing: number;
-  pitch: number;
-  bounds: LngLatBounds;
-}
 
 @UntilDestroy()
 @Component({
@@ -303,20 +288,6 @@ export class ScenarioMapComponent implements OnDestroy {
 
   transformRequest: RequestTransformFunction = (url, resourceType) =>
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
-
-  getViewSnapshot(): MapViewSnapshot | null {
-    const map = this.mapLibreMap;
-    if (!map) return null;
-
-    return {
-      style: map.getStyle(),
-      center: map.getBounds().getCenter(),
-      zoom: map.getZoom(),
-      bearing: map.getBearing(),
-      pitch: map.getPitch(),
-      bounds: map.getBounds(),
-    };
-  }
 
   ngOnDestroy(): void {
     // Unpin the sub-unit layer from the app-wide base layers state,
