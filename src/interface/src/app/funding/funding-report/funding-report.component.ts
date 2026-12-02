@@ -712,7 +712,7 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  /** Export the report (map + sections) as a PDF. */
+  /** Export the report (map + sections) as a zip archive. */
   async exportZip(): Promise<void> {
     if (this.generatingExport$.value === true) {
       return;
