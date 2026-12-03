@@ -344,6 +344,42 @@ describe('StandsComponent', () => {
       expect(filter).toBeUndefined();
     });
 
+    it('should filter excluded stands on steps that hide them', async () => {
+      currentStep$.next({
+        includeExcludedAreas: false,
+        includeConstraints: false,
+        includeSubUnits: true,
+        hideExcludedStands: true,
+      });
+
+      excludedStands$.next([1, 2, 3]);
+
+      const filter = await firstValueFrom(
+        component.filteredStands$.pipe(take(1))
+      );
+
+      expect(filter as any).toEqual([
+        '!',
+        ['in', ['get', 'id'], ['literal', [1, 2, 3]]],
+      ]);
+    });
+
+    it('should not filter excluded stands on the sub-units step', async () => {
+      currentStep$.next({
+        includeExcludedAreas: false,
+        includeConstraints: false,
+        includeSubUnits: true,
+      });
+
+      excludedStands$.next([1, 2, 3]);
+
+      const filter = await firstValueFrom(
+        component.filteredStands$.pipe(take(1))
+      );
+
+      expect(filter).toBeUndefined();
+    });
+
     it('should return undefined when excluded areas are disabled', async () => {
       currentStep$.next({
         includeExcludedAreas: false,

@@ -175,13 +175,25 @@ export class NewScenarioState {
     distinctUntilChanged()
   );
 
+  // the selected layer is only set while the Select Subunits step is mounted,
+  // so fall back to the saved config (e.g. after a reload on a later step)
+  private subUnitId$ = combineLatest([
+    this._selectedSubUnitLayer$,
+    this.scenarioConfig$,
+  ]).pipe(
+    map(([layer, config]) => layer?.id ?? config.sub_units_layer),
+    distinctUntilChanged()
+  );
+
+  public hasSubUnit$ = this.subUnitId$.pipe(map((id) => !!id));
+
   public availableStands$ = combineLatest([
     this._baseStandsLoaded$,
     this._currentStep$,
     this.standSize$,
     this.excludedAreas$,
     this.constraints$,
-    this._selectedSubUnitLayer$,
+    this.subUnitId$,
     this.includedAreas$,
   ]).pipe(
     filter(([standsLoaded]) => !!standsLoaded),
@@ -194,14 +206,14 @@ export class NewScenarioState {
         standSize,
         excludedAreas,
         constraints,
-        subUnits,
+        subUnitId,
         includedAreas,
       ]) =>
         [
           standSize,
           step?.includeExcludedAreas ? excludedAreas : undefined,
           step?.includeConstraints ? constraints : undefined,
-          step?.includeSubUnits ? subUnits?.id : undefined,
+          step?.includeSubUnits ? subUnitId : undefined,
           step?.includeExcludedAreas && includedAreas
             ? includedAreas
             : undefined,
