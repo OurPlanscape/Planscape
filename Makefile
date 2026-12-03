@@ -318,6 +318,10 @@ cloud-run-deploy-all:
 load-dev-data:
 	./src/planscape/bin/run.sh uv run python manage.py mock_prod_data
 
+load-local-fixture:
+	@test -n "$(FILE)" || { echo "Usage: make load-local-fixture FILE=<filename in $(DATA_DIR)/>"; exit 1; }
+	./src/planscape/bin/run.sh uv run python manage.py mock_prod_data --backup-file="/app/data/$(FILE)"
+
 dev:
 	make -j2 dev-frontend dev-backend
 

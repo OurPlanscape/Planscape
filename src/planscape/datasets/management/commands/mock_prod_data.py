@@ -1,6 +1,8 @@
 import json
 import os
 import tempfile
+import shutil
+
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from django.conf import settings
@@ -9,6 +11,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import close_old_connections, transaction
 from google.cloud import storage
+from pathlib import Path
 
 from datasets.models import (
     Category,
@@ -38,6 +41,13 @@ class Command(BaseCommand):
             type=int,
             default=4,
             help="Number of parallel workers for vector post-processing. Default: 4.",
+        )
+        parser.add_argument(
+            "--backup-file",
+            help=(
+                "Path to a local backup fixture (JSON). Skips the GCS download. "
+                "The file is copied before sanitizing and is never modified."
+            ),
         )
         parser.add_argument(
             "--backup-url",
@@ -94,22 +104,30 @@ class Command(BaseCommand):
             raise CommandError("--workers must be greater than or equal to 1.")
 
         backup_url = kwargs.get("backup_url")
+        backup_file = kwargs.get("backup_file")
         created_by_user = self.get_created_by_user(kwargs.get("created_by_user_id"))
+
+        local_source = None
+        if backup_file:
+            local_source = Path(backup_file).expanduser()
+            if not local_source.is_file():
+                raise CommandError(
+                    f"Fixture file not found: {local_source} cwd: {os.getcwd()} "
+                    f"(resolved: {local_source.resolve()}, cwd: {os.getcwd()})")
 
         tmp_backup_fd, tmp_backup = tempfile.mkstemp(suffix=".json")
         os.close(tmp_backup_fd)
         try:
-            self.stdout.write(f"Downloading catalog backup from {backup_url}...")
-            self.download_backup_fixture(backup_url, tmp_backup)
+            if local_source:
+                self.stdout.write(f"Using local catalog backup {local_source}...")
+                shutil.copyfile(local_source, tmp_backup)
+            else:
+                self.stdout.write(f"Downloading catalog backup from {backup_url}...")
+                self.download_backup_fixture(backup_url, tmp_backup)
 
-            self.stdout.write(
-                "Sanitizing backup fixture: "
-                f"setting created_by={created_by_user.pk} and removing "
-                "datalayer.table values."
-            )
+            self.stdout.write("Sanitizing backup fixture: ...")
             self.sanitize_backup_fixture(tmp_backup, created_by_user.pk)
 
-            # Do not clear existing local data until the backup is downloaded and valid.
             with transaction.atomic():
                 self.reset_catalog_data()
                 call_command("loaddata", tmp_backup)
@@ -118,7 +136,7 @@ class Command(BaseCommand):
                 os.remove(tmp_backup)
             except OSError:
                 pass
-
+        
         if kwargs["skip_post_process"]:
             self.stdout.write(
                 self.style.WARNING(
