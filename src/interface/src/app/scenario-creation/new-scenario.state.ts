@@ -287,6 +287,15 @@ export class NewScenarioState {
    */
   private _savingStep$ = new BehaviorSubject(false);
 
+  /** tiles or available stands are loading; the excluded stands may be stale */
+  public standsLoading$ = combineLatest([
+    this._availableStandsLoading$,
+    this._baseStandsLoading$,
+  ]).pipe(
+    map((loadings) => loadings.some((loading) => loading)),
+    distinctUntilChanged()
+  );
+
   public loading$ = combineLatest([
     this._availableStandsLoading$,
     this._baseStandsLoading$,
