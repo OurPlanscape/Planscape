@@ -39,13 +39,14 @@ from datasets.services import (
     get_or_create_workspace_upload_dataset,
     upload_dataset_name,
 )
-from datasets.tasks import process_uploaded_datalayer
+from datasets.tasks import PROCESSING_FAILED, process_uploaded_datalayer
 from gis.rasters import get_estimated_mask
 from datasets.upload_metadata import read_upload_metadata, write_upload_metadata
 from datasets.tests.factories import DataLayerFactory
 from modules.base import MODULE_HANDLERS, filter_datalayers, get_module
 from planning.models import TreatmentGoalUsageType
 from planscape.tests.factories import UserFactory
+from rasterio.errors import RasterioIOError
 
 ASSETS = Path(__file__).parent / "assets"
 BUCKET = "test-bucket"
@@ -444,6 +445,32 @@ class ProcessUploadedDataLayerTest(TestCase):
         self.assertEqual(self.datalayer.status, DataLayerStatus.FAILED)
         self.assertIn("coordinate reference system", self.datalayer.failure_reason)
         upload.assert_not_called()
+
+    def test_unreadable_file_fails_with_reason(
+        self, size, download, upload, gcs_hash, mask, post_process
+    ):
+        def garbage(gs_url, output_file):
+            Path(output_file).write_bytes(b"not a tiff")
+
+        download.side_effect = garbage
+        process_uploaded_datalayer(self.datalayer.pk)
+
+        self.datalayer.refresh_from_db()
+        self.assertEqual(self.datalayer.status, DataLayerStatus.FAILED)
+        self.assertIn("not a readable GeoTIFF", self.datalayer.failure_reason)
+
+    def test_io_error_while_converting_does_not_blame_the_file(
+        self, size, download, upload, gcs_hash, mask, post_process
+    ):
+        with mock.patch(
+            "datasets.tasks.to_planscape_streaming",
+            side_effect=RasterioIOError("Free disk space available is 1 bytes"),
+        ):
+            process_uploaded_datalayer(self.datalayer.pk)
+
+        self.datalayer.refresh_from_db()
+        self.assertEqual(self.datalayer.status, DataLayerStatus.FAILED)
+        self.assertEqual(self.datalayer.failure_reason, PROCESSING_FAILED)
 
     def test_failing_the_shared_processing_fails_with_reason(
         self, size, download, upload, gcs_hash, mask, post_process

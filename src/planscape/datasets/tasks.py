@@ -16,11 +16,13 @@ from core.s3 import get_s3_hash, is_s3_file
 from django.conf import settings
 from django.db import connection
 from django.utils import timezone
+from gis.errors import InvalidFileFormat
 from gis.info import info_raster
 from gis.rasters import to_planscape_streaming
 from gis.vectors import ogr2ogr
 from planning.geometry import to_multipolygon
 from planscape.celery import app
+from rasterio._err import CPLE_OpenFailedError
 
 from datasets.models import (
     DataLayer,
@@ -239,9 +241,20 @@ def upload_failure_reason(exc: Exception) -> str:
     message = str(exc)
     if "CRS" in message:
         return "The file has no coordinate reference system (CRS)."
-    if exc.__class__.__name__ in ("RasterioIOError", "CPLE_OpenFailedError"):
+    if is_unreadable_file(exc):
         return "The file is not a readable GeoTIFF."
     return PROCESSING_FAILED
+
+
+def is_unreadable_file(exc: BaseException) -> bool:
+    """True if GDAL could not open the file. Other I/O errors, such as
+    running out of disk while converting, are not the uploader's fault."""
+    current = exc
+    while current is not None:
+        if isinstance(current, (InvalidFileFormat, CPLE_OpenFailedError)):
+            return True
+        current = current.__cause__ or current.__context__
+    return False
 
 
 def claim_upload(datalayer_id: int) -> bool:
