@@ -13,13 +13,17 @@
   </sg-toggle>
 
   <div class="style-fields" *ngIf="custom">
-    <mat-form-field appearance="outline" class="map-type">
+    <mat-form-field
+      appearance="outline"
+      class="map-type"
+      subscriptSizing="dynamic">
       <mat-label>Map type</mat-label>
       <mat-select formControlName="map_type">
         <mat-option *ngFor="let type of mapTypes" [value]="type.value">
           {{ type.label }}
         </mat-option>
       </mat-select>
+      <mat-hint>{{ mapTypeHint }}</mat-hint>
     </mat-form-field>
 
     <div class="section">
