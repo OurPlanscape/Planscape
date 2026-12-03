@@ -2327,11 +2327,19 @@ def get_available_stands(
 
     planning_area = scenario.planning_area
     area_transform = Area(Transform("geometry", settings.AREA_SRID))
-    if feature_enabled("ADD_INCLUDES") and scenario.treatable_area is not None and sub_unit is None:
+    planning_area_geometry = PlanningArea.objects.filter(pk=planning_area.pk).values(
+        "geometry"
+    )
+    uses_treatable_area = (
+        feature_enabled("ADD_INCLUDES")
+        and scenario.treatable_area is not None
+        and sub_unit is None
+    )
+    if uses_treatable_area:
         geometry = Scenario.objects.filter(pk=scenario.pk).values("treatable_area")
     else:
-        geometry = PlanningArea.objects.filter(pk=planning_area.pk).values("geometry")
-    
+        geometry = planning_area_geometry
+
     if not sub_unit:
         sub_unit = scenario.sub_unit_datalayer
 
@@ -2339,8 +2347,18 @@ def get_available_stands(
     stands = Stand.objects.within_geometry(Subquery(geometry[:1]), stand_size)
     stands = stands.annotate(area=area_transform)
 
-    total_area = stands.aggregate(total_area_m2=Sum("area"))["total_area_m2"]
-    potential_area = total_area
+    potential_area = stands.aggregate(total_area_m2=Sum("area"))["total_area_m2"]
+    # the total is always the whole planning area, whatever the treatable area is
+    if uses_treatable_area:
+        total_area = (
+            Stand.objects.within_geometry(
+                Subquery(planning_area_geometry[:1]), stand_size
+            )
+            .annotate(area=area_transform)
+            .aggregate(total_area_m2=Sum("area"))["total_area_m2"]
+        )
+    else:
+        total_area = potential_area
 
     if is_project_areas_child(scenario):
         project_area_stand_ids = get_project_areas_child_stand_ids(
