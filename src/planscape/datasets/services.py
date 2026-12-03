@@ -688,10 +688,15 @@ def find_anything(
     simple_categories = SimpleCategory.objects.none()
     simple_category_datalayers = DataLayer.objects.none()
     dataset_datalayers = DataLayer.objects.none()
+    organization_datalayers = DataLayer.objects.none()
     if group_by == SearchGroupBy.SIMPLE_CATEGORY:
         # simple categories replace datasets as the way to browse datalayers,
-        # so a dataset name returns its datalayers instead of the dataset
+        # so a dataset or organization name returns the datalayers instead of
+        # the dataset
         dataset_datalayers = datalayers.filter(dataset__name__icontains=term)
+        organization_datalayers = datalayers.filter(
+            dataset__organization__name__icontains=term
+        )
         datasets = Dataset.objects.none()
         simple_categories = SimpleCategory.objects.filter(
             name__icontains=term,
@@ -718,6 +723,7 @@ def find_anything(
         ],
         [datalayer_to_search_result(x) for x in simple_category_datalayers],
         [datalayer_to_search_result(x) for x in dataset_datalayers],
+        [datalayer_to_search_result(x) for x in organization_datalayers],
         [
             datalayer_to_search_result(x)
             for x in datalayers.alias(
