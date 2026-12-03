@@ -24,7 +24,6 @@ import { UploadDataModalComponent } from '@data-layers/upload-data-modal/upload-
 import { FEATURES_JSON } from '@features/features-config';
 import { FeaturesModule } from '@features/features.module';
 import { provideRouter, Router } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
 
 describe('ExploreSidebarComponent', () => {
@@ -216,33 +215,23 @@ describe('ExploreSidebarComponent', () => {
       beforeAll(() => (frontendUploadEnabled = true));
       afterAll(() => (frontendUploadEnabled = false));
 
-      it('opens the in-app upload dialog and goes to the data layers page after', () => {
-        const notice = spyOn(
-          fixture.debugElement.injector.get(MatSnackBar),
-          'open'
-        );
+      it('opens the in-app upload dialog and stays put after', () => {
         const navigate = spyOn(TestBed.inject(Router), 'navigate');
+        const button: HTMLElement = uploadButton().nativeElement;
+        button.focus();
 
-        uploadButton().nativeElement.click();
+        button.click();
         afterClosed$.next({ id: 5, name: 'Canopy' });
 
         expect(dialog.open).toHaveBeenCalledWith(UploadDataLayerComponent, {
           data: { workspaceId: 7 },
           restoreFocus: false,
         });
-        expect(navigate).toHaveBeenCalledWith(['/workspace', 7, 'datalayers']);
-        expect(notice).toHaveBeenCalledWith(
-          jasmine.stringContaining('"Canopy" uploaded'),
-          'Dismiss',
-          jasmine.anything()
-        );
+        expect(navigate).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(button);
       });
 
-      it('stays put and refocuses the CTA when the dialog is dismissed', () => {
-        const notice = spyOn(
-          fixture.debugElement.injector.get(MatSnackBar),
-          'open'
-        );
+      it('refocuses the CTA when the dialog is dismissed', () => {
         const navigate = spyOn(TestBed.inject(Router), 'navigate');
         const button: HTMLElement = uploadButton().nativeElement;
         button.focus();
@@ -250,7 +239,6 @@ describe('ExploreSidebarComponent', () => {
         button.click();
         afterClosed$.next(undefined);
 
-        expect(notice).not.toHaveBeenCalled();
         expect(navigate).not.toHaveBeenCalled();
         expect(document.activeElement).toBe(button);
       });

@@ -24,14 +24,10 @@ import { FeaturesModule } from '@features/features.module';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import {
   UploadDataLayerComponent,
   UploadDataLayerData,
 } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { SNACK_NOTICE_CONFIG } from '@shared';
-import { WorkspaceDataLayer } from '@types';
 import {
   asapScheduler,
   catchError,
@@ -61,7 +57,6 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
     FeaturesModule,
     MapTabsComponent,
     MatIconModule,
-    MatSnackBarModule,
     MatTooltipModule,
     SidebarIconRailComponent,
   ],
@@ -97,9 +92,7 @@ export class ExploreSidebarComponent {
     private dataLayersRegistry: DataLayersRegistryService,
     private featureService: FeatureService,
     private workspaceState: WorkspaceState,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private router: Router
+    private dialog: MatDialog
   ) {}
 
   canUpload$ = this.featureService.isFeatureEnabled('DATA_UPLOAD')
@@ -122,36 +115,24 @@ export class ExploreSidebarComponent {
     }
   }
 
+  // The file uploads in the background; the uploads tray shows its progress
   private uploadInApp(trigger: HTMLElement) {
     this.workspaceState.currentWorkspace$
       .pipe(
         take(1),
         switchMap((workspace) =>
           this.dialog
-            .open<
+            .open<UploadDataLayerComponent, UploadDataLayerData>(
               UploadDataLayerComponent,
-              UploadDataLayerData,
-              WorkspaceDataLayer
-            >(UploadDataLayerComponent, {
-              data: { workspaceId: workspace.id },
-              restoreFocus: false,
-            })
+              {
+                data: { workspaceId: workspace.id },
+                restoreFocus: false,
+              }
+            )
             .afterClosed()
-            .pipe(map((layer) => ({ layer, workspaceId: workspace.id })))
         )
       )
-      .subscribe(({ layer, workspaceId }) => {
-        if (!layer) {
-          trigger.focus();
-          return;
-        }
-        this.router.navigate(['/workspace', workspaceId, 'datalayers']);
-        this.snackBar.open(
-          `"${layer.name}" uploaded. We'll let you know when it's ready.`,
-          'Dismiss',
-          SNACK_NOTICE_CONFIG
-        );
-      });
+      .subscribe(() => trigger.focus());
   }
 
   goBack() {

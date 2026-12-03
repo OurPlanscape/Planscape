@@ -12,7 +12,7 @@ import { WorkspaceDataLayersService } from '@services/workspace-data-layers.serv
 import { FeatureService } from '@features/feature.service';
 import { Pagination, WorkspaceDataLayer, WorkspaceEvent } from '@types';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { ActiveUploadsService } from '@data-layers/upload-data-layer/active-uploads.service';
+import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import {
   DATA_LAYERS_PAGE_SIZE,
@@ -68,6 +68,7 @@ describe('WorkspaceDataLayersComponent', () => {
     service = jasmine.createSpyObj('WorkspaceDataLayersService', [
       'listDataLayers',
       'deleteDataLayer',
+      'uploadFile',
     ]);
     service.listDataLayers.and.returnValue(of(page([layer(1)])));
     service.deleteDataLayer.and.returnValue(of(undefined));
@@ -183,14 +184,29 @@ describe('WorkspaceDataLayersComponent', () => {
       );
     });
 
-    it('shows as processing while this tab sends it', () => {
-      TestBed.inject(ActiveUploadsService).add(1);
+    it('shows as uploading while this tab sends it', () => {
+      const progress$ = new Subject<number>();
+      service.uploadFile.and.returnValue(progress$);
+      const uploads = TestBed.inject(DataLayerUploadsService);
+      uploads.start(
+        7,
+        layer(1, { status: 'PENDING' }),
+        'https://upload',
+        new File([], 'a.tif')
+      );
+      progress$.next(0.42);
       updates$.next(null);
+      fixture.detectChanges();
+
+      expect(rows()[0].textContent).toContain('Uploading');
+      expect(rows()[0].querySelector('td.actions button')).toBeNull();
+
+      progress$.complete();
       fixture.detectChanges();
 
       expect(rows()[0].textContent).toContain('Processing');
       expect(rows()[0].querySelector('td.actions button')).toBeNull();
-      TestBed.inject(ActiveUploadsService).remove(1);
+      uploads.discardOnLeave();
     });
 
     it('shows as interrupted and deletable once nothing sends it', () => {

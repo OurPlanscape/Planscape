@@ -1,0 +1,132 @@
+@import 'colors';
+@import 'mixins';
+
+.tray {
+  position: fixed;
+  right: 24px;
+  bottom: 0;
+  z-index: 1000;
+  width: 360px;
+  max-width: calc(100vw - 48px);
+  background: $color-white;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -2px 8px $color-drop-shadow;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 0 12px 0 24px;
+  background: $color-dark-gray;
+  color: $color-white;
+}
+
+.title {
+  @include h4();
+  font-weight: 500;
+}
+
+.toggle {
+  color: $color-white;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px 8px 24px;
+
+  & + & {
+    border-top: 1px solid $color-soft-gray;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.file-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+  color: $color-black;
+}
+
+.name {
+  @include small-paragraph();
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $color-black;
+}
+
+.status {
+  @include small-paragraph();
+  color: $color-dark-gray;
+  display: flex;
+}
+
+.done-icon {
+  // centred under the column of close buttons
+  margin-right: 6px;
+  color: $color-brand-green;
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+.progress-track {
+  height: 4px;
+  margin: 0 8px 0 28px;
+  border-radius: 2px;
+  background: $color-soft-gray;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: $color-standard-blue;
+  transition: width 0.2s linear;
+}
+
+.note {
+  @include small-paragraph();
+  margin: 0 0 0 28px;
+  color: $color-dark-gray;
+}
+
+.failed .note {
+  color: $color-error;
+}
+
+.action {
+  --mdc-icon-button-state-layer-size: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
