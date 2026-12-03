@@ -1720,7 +1720,7 @@ class TestRemoveExcludes(TestCase):
             sorted(index_by_id[i] for i in unavailable["by_thresholds"]),
         )
         summary = result["summary"]
-        self.assertAlmostEqual(7118.095268765973, summary["total_area"])
+        self.assertAlmostEqual(10083.785658234909, summary["total_area"])
         self.assertAlmostEqual(1779.5074267977302, summary["available_area"])
         self.assertAlmostEqual(593.0808673452595, summary["treatable_area"])
         self.assertAlmostEqual(6525.0144014207135, summary["unavailable_area"])
@@ -1781,7 +1781,10 @@ class TestRemoveExcludes(TestCase):
         self.assertEqual(
             self.datalayer, get_stands_from_sub_units_mock.call_args.args[3]
         )
-        self.assertLess(result["summary"]["total_area"], planning_area_total_area)
+        self.assertAlmostEqual(
+            planning_area_total_area, result["summary"]["total_area"]
+        )
+        self.assertLess(result["summary"]["available_area"], planning_area_total_area)
         self.assertEqual(
             {stand_to_remove.pk}, set(result["unavailable"]["by_exclusions"])
         )
@@ -1828,7 +1831,10 @@ class TestRemoveExcludes(TestCase):
             result = get_available_stands(scenario, stand_size=StandSizeChoices.LARGE)
 
         get_stands_from_sub_units_mock.assert_not_called()
-        self.assertLess(result["summary"]["total_area"], planning_area_total_area)
+        self.assertAlmostEqual(
+            planning_area_total_area, result["summary"]["total_area"]
+        )
+        self.assertLess(result["summary"]["available_area"], planning_area_total_area)
         self.assertLess(result["summary"]["treatable_stand_count"], 17)
 
     def test_get_available_stands_applies_aslc_constraint(self):
