@@ -1,7 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, fromEvent, Subscription, timer } from 'rxjs';
+import { WebSocketService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
-import { WorkspaceDataLayer } from '@types';
+import {
+  DATALAYER_STATUS_EVENT,
+  DataLayerUploadPayload,
+  WorkspaceDataLayer,
+} from '@types';
 
 export type DataLayerUploadState = 'uploading' | 'done' | 'failed';
 
@@ -11,6 +16,7 @@ export interface DataLayerUpload {
   name: string;
   progress: number;
   state: DataLayerUploadState;
+  failureReason?: string;
 }
 
 export const DONE_UPLOAD_LINGER_MS = 5000;
@@ -19,6 +25,7 @@ export const DONE_UPLOAD_LINGER_MS = 5000;
 @Injectable({ providedIn: 'root' })
 export class DataLayerUploadsService {
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
+  private webSocketService = inject(WebSocketService);
 
   private uploadsSubject = new BehaviorSubject<DataLayerUpload[]>([]);
   readonly uploads$ = this.uploadsSubject.asObservable();
@@ -32,6 +39,18 @@ export class DataLayerUploadsService {
       this.warnBeforeLeaving(event)
     );
     fromEvent(window, 'pagehide').subscribe(() => this.discardOnLeave());
+    // Small files can fail processing while their row still shows
+    this.webSocketService
+      .on<DataLayerUploadPayload>(DATALAYER_STATUS_EVENT)
+      .subscribe((event) => {
+        const layerId = event.object?.id;
+        if (event.data?.status === 'FAILED' && layerId !== undefined) {
+          this.update(layerId, {
+            state: 'failed',
+            failureReason: event.data.failure_reason ?? undefined,
+          });
+        }
+      });
   }
 
   get isUploading() {
@@ -77,7 +96,11 @@ export class DataLayerUploadsService {
           this.requests.delete(layerId);
           this.sent.add(layerId);
           this.update(layerId, { progress: 1, state: 'done' });
-          timer(DONE_UPLOAD_LINGER_MS).subscribe(() => this.dismiss(layerId));
+          timer(DONE_UPLOAD_LINGER_MS).subscribe(() => {
+            if (this.find(layerId)?.state === 'done') {
+              this.remove(layerId);
+            }
+          });
         },
       });
     if (!request.closed) {

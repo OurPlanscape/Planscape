@@ -1,7 +1,12 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
+import { WebSocketService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
-import { WorkspaceDataLayer } from '@types';
+import {
+  DataLayerUploadPayload,
+  WorkspaceDataLayer,
+  WorkspaceEvent,
+} from '@types';
 import {
   DataLayerUpload,
   DataLayerUploadsService,
@@ -16,6 +21,7 @@ describe('DataLayerUploadsService', () => {
   let api: jasmine.SpyObj<WorkspaceDataLayersService>;
   let progress$: Subject<number>;
   let uploads: DataLayerUpload[];
+  let statusEvents$: Subject<WorkspaceEvent<DataLayerUploadPayload>>;
 
   beforeEach(() => {
     progress$ = new Subject();
@@ -26,8 +32,15 @@ describe('DataLayerUploadsService', () => {
     ]);
     api.uploadFile.and.returnValue(progress$);
     api.deleteDataLayer.and.returnValue(of(undefined));
+    statusEvents$ = new Subject();
     TestBed.configureTestingModule({
-      providers: [{ provide: WorkspaceDataLayersService, useValue: api }],
+      providers: [
+        { provide: WorkspaceDataLayersService, useValue: api },
+        {
+          provide: WebSocketService,
+          useValue: { on: () => statusEvents$ },
+        },
+      ],
     });
     service = TestBed.inject(DataLayerUploadsService);
     service.uploads$.subscribe((value) => (uploads = value));
@@ -79,6 +92,29 @@ describe('DataLayerUploadsService', () => {
     tick(DONE_UPLOAD_LINGER_MS);
 
     expect(service.has(5)).toBeTrue();
+  }));
+
+  it('shows the processing failure on a finished upload, and keeps it', fakeAsync(() => {
+    start();
+    progress$.complete();
+    statusEvents$.next({
+      type: 'datasets.datalayer.status_changed',
+      object: { kind: 'datalayer', id: 5 },
+      data: {
+        name: 'Canopy cover',
+        status: 'FAILED',
+        failure_reason: 'The file is not a readable GeoTIFF.',
+        created_by: 1,
+      },
+    });
+    tick(DONE_UPLOAD_LINGER_MS);
+
+    expect(uploads).toEqual([
+      jasmine.objectContaining({
+        state: 'failed',
+        failureReason: 'The file is not a readable GeoTIFF.',
+      }),
+    ]);
   }));
 
   it('discards the pending layer when the PUT fails', () => {

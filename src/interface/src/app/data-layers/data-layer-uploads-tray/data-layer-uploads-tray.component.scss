@@ -84,13 +84,21 @@
   display: flex;
 }
 
+.done-icon,
+.failed-icon {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
 .done-icon {
   // centred under the column of close buttons
   margin-right: 6px;
   color: $color-brand-green;
-  font-size: 20px;
-  height: 20px;
-  width: 20px;
+}
+
+.failed-icon {
+  color: $color-error;
 }
 
 .progress-track {

@@ -92,6 +92,19 @@ describe('DataLayerUploadsTrayComponent', () => {
     expect(uploadsService.dismiss).toHaveBeenCalledWith(5);
   });
 
+  it('shows why processing failed, with an error icon', () => {
+    show([
+      upload({
+        state: 'failed',
+        failureReason: 'The file is not a readable GeoTIFF.',
+      }),
+    ]);
+
+    expect(el().querySelector('.failed-icon')).not.toBeNull();
+    expect(el().querySelector('.done-icon')).toBeNull();
+    expect(el().textContent).toContain('not a readable GeoTIFF');
+  });
+
   it('shows a finished upload with no actions', () => {
     show([upload({ state: 'done' })]);
 

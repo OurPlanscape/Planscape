@@ -4,7 +4,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
@@ -101,7 +101,7 @@ describe('WorkspaceDataLayersComponent', () => {
         },
         {
           provide: WebSocketService,
-          useValue: { workspaceUpdates$: () => updates$ },
+          useValue: { workspaceUpdates$: () => updates$, on: () => NEVER },
         },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }) } },
         {

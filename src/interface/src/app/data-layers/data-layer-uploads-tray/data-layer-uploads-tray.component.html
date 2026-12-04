@@ -29,6 +29,9 @@
             <ng-container *ngIf="upload.state === 'done'">
               <mat-icon class="done-icon">check_circle</mat-icon>
             </ng-container>
+            <ng-container *ngIf="upload.state === 'failed'">
+              <mat-icon class="failed-icon">error</mat-icon>
+            </ng-container>
           </span>
           <button
             *ngIf="upload.state === 'uploading'; else dismissButton"
@@ -63,7 +66,10 @@
             [style.width.%]="upload.progress * 100"></div>
         </div>
         <p class="note" *ngIf="upload.state === 'failed'">
-          The upload failed. Check your connection and try again.
+          {{
+            upload.failureReason ??
+              'The upload failed. Check your connection and try again.'
+          }}
         </p>
       </li>
     </ul>
