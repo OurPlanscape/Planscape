@@ -20,7 +20,6 @@ import {
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { UploadDataModalComponent } from '@data-layers/upload-data-modal/upload-data-modal.component';
 import { FEATURES_JSON } from '@features/features-config';
 import { FeaturesModule } from '@features/features.module';
 import { provideRouter, Router } from '@angular/router';
@@ -32,7 +31,6 @@ describe('ExploreSidebarComponent', () => {
   let selection$: BehaviorSubject<BrowseSelection | null>;
   let dataLayersState: jasmine.SpyObj<DataLayersStateService>;
   let dataUploadEnabled = false;
-  let frontendUploadEnabled = false;
   let workspacePermissions = ['view_workspace', 'add_datalayer'];
   let dialog: jasmine.SpyObj<MatDialog>;
   let afterClosed$: Subject<unknown>;
@@ -71,10 +69,7 @@ describe('ExploreSidebarComponent', () => {
       ],
     })
       .overrideProvider(FEATURES_JSON, {
-        useValue: {
-          DATA_UPLOAD: dataUploadEnabled,
-          FRONTEND_UPLOAD: frontendUploadEnabled,
-        },
+        useValue: { DATA_UPLOAD: dataUploadEnabled },
       })
       .overrideComponent(ExploreSidebarComponent, {
         remove: {
@@ -191,57 +186,33 @@ describe('ExploreSidebarComponent', () => {
       expect(rail.firstElementChild).toBe(uploadButton().nativeElement);
     });
 
-    it('opens the upload modal from the CTA', () => {
-      uploadButton().nativeElement.click();
-
-      expect(dialog.open).toHaveBeenCalledWith(UploadDataModalComponent, {
-        restoreFocus: false,
-      });
-    });
-
-    it('moves focus off the CTA while the modal is open and back on close', () => {
+    it('opens the in-app upload dialog and stays put after', () => {
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
       const button: HTMLElement = uploadButton().nativeElement;
       button.focus();
+
       button.click();
+      afterClosed$.next({ id: 5, name: 'Canopy' });
 
-      expect(document.activeElement).not.toBe(button);
-
-      afterClosed$.next(undefined);
-
+      expect(dialog.open).toHaveBeenCalledWith(UploadDataLayerComponent, {
+        data: { workspaceId: 7 },
+        restoreFocus: false,
+      });
+      expect(navigate).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(button);
     });
 
-    describe('with FRONTEND_UPLOAD', () => {
-      beforeAll(() => (frontendUploadEnabled = true));
-      afterAll(() => (frontendUploadEnabled = false));
+    it('moves focus off the CTA while the dialog is open and back on dismiss', () => {
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
+      const button: HTMLElement = uploadButton().nativeElement;
+      button.focus();
 
-      it('opens the in-app upload dialog and stays put after', () => {
-        const navigate = spyOn(TestBed.inject(Router), 'navigate');
-        const button: HTMLElement = uploadButton().nativeElement;
-        button.focus();
+      button.click();
+      expect(document.activeElement).not.toBe(button);
+      afterClosed$.next(undefined);
 
-        button.click();
-        afterClosed$.next({ id: 5, name: 'Canopy' });
-
-        expect(dialog.open).toHaveBeenCalledWith(UploadDataLayerComponent, {
-          data: { workspaceId: 7 },
-          restoreFocus: false,
-        });
-        expect(navigate).not.toHaveBeenCalled();
-        expect(document.activeElement).toBe(button);
-      });
-
-      it('refocuses the CTA when the dialog is dismissed', () => {
-        const navigate = spyOn(TestBed.inject(Router), 'navigate');
-        const button: HTMLElement = uploadButton().nativeElement;
-        button.focus();
-
-        button.click();
-        afterClosed$.next(undefined);
-
-        expect(navigate).not.toHaveBeenCalled();
-        expect(document.activeElement).toBe(button);
-      });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(button);
     });
 
     describe('for a workspace viewer', () => {
