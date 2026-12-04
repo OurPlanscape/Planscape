@@ -18,7 +18,6 @@ import { SidebarTabs } from '@explore/sidebar-tabs';
 import { DataLayersRegistryService } from '@explore/data-layers-registry';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
-import { UploadDataModalComponent } from '@data-layers/upload-data-modal/upload-data-modal.component';
 import { FeatureService } from '@features/feature.service';
 import { FeaturesModule } from '@features/features.module';
 import { MatIconModule } from '@angular/material/icon';
@@ -105,18 +104,7 @@ export class ExploreSidebarComponent {
   openUpload(trigger: HTMLElement) {
     // The dialog aria-hides the page before it takes focus
     trigger.blur();
-    if (this.featureService.isFeatureEnabled('FRONTEND_UPLOAD')) {
-      this.uploadInApp(trigger);
-    } else {
-      this.dialog
-        .open(UploadDataModalComponent, { restoreFocus: false })
-        .afterClosed()
-        .subscribe(() => trigger.focus());
-    }
-  }
-
-  // The file uploads in the background; the uploads tray shows its progress
-  private uploadInApp(trigger: HTMLElement) {
+    // The file uploads in the background; the uploads tray shows its progress
     this.workspaceState.currentWorkspace$
       .pipe(
         take(1),
