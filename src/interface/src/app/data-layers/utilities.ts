@@ -18,11 +18,21 @@ export interface RGBA {
 
 const TRANSPARENT: RGBA = { r: 0, g: 0, b: 0, a: 0 };
 
+function entriesOf(styleJson: StyleJson | null | undefined): Entry[] {
+  return Array.isArray(styleJson?.entries) ? styleJson!.entries : [];
+}
+
+export function styleHasColors(
+  styleJson: StyleJson | null | undefined
+): boolean {
+  return entriesOf(styleJson).length > 0;
+}
+
 // Determines the legend format based on the datalayer
 export function extractLegendInfo(dataLayer: DataLayer): ColorLegendInfo {
-  const { map_type, entries } = dataLayer.styles[0].data;
+  const style = dataLayer.styles?.[0]?.data;
   // Note that this sort inverts the values from high to low
-  const sorted = [...entries].sort((a, b) => b.value - a.value);
+  const sorted = [...entriesOf(style)].sort((a, b) => b.value - a.value);
   const title = unitsTitleFromLayer(dataLayer);
   const colorDetails: LayerStyleEntry[] = sorted.map((e: Entry) => {
     return {
@@ -30,7 +40,7 @@ export function extractLegendInfo(dataLayer: DataLayer): ColorLegendInfo {
       entryLabel: e.label ?? '',
     };
   });
-  return { title: title, type: map_type, entries: colorDetails };
+  return { title: title, type: style?.map_type, entries: colorDetails };
 }
 
 function unitsTitleFromLayer(dataLayer: DataLayer): string {
@@ -154,7 +164,8 @@ function createRampColorMapper(
 const determineColorFunction = (
   styleJson: StyleJson
 ): ((value: number) => RGBA) => {
-  const { map_type, entries } = styleJson;
+  const map_type = styleJson?.map_type;
+  const entries = entriesOf(styleJson);
 
   if (entries.length === 0) {
     return () => TRANSPARENT;
@@ -187,7 +198,7 @@ function writeColorToBuffer(rgbaData: Uint8ClampedArray, color: RGBA): void {
 export function generateColorFunction(
   styleJson: StyleJson
 ): (pixel: TypedArray, rgba: Uint8ClampedArray) => void {
-  const noDataValues = styleJson.no_data?.values || [];
+  const noDataValues = styleJson?.no_data?.values || [];
   // Sentinels arrive as numbers, numeric strings, or the string 'nan' (see
   // datasets/styles.py). Nothing normalizes them on the way out, so parse each
   // one here. The 'nan' token needs no entry — NaN is dropped unconditionally
