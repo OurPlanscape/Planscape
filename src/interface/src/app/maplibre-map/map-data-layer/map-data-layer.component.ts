@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { generateColorFunction } from '@data-layers/utilities';
+import { generateColorFunction, styleHasColors } from '@data-layers/utilities';
 import { setColorFunction } from '@geomatico/maplibre-cog-protocol';
 import {
   Map as MapLibreMap,
@@ -62,29 +62,67 @@ export class MapDataLayerComponent implements OnInit, OnDestroy {
     ])
       .pipe(untilDestroyed(this))
       .subscribe(([data, draftStyle]) => {
-        if (data) {
-          const style = draftStyle ?? data.layer?.styles[0].data;
-          if (this.looksTheSame(data, style)) {
-            this.drawn = { data, style };
-            this.dataLayersStateService.setDataLayerLoading(false);
-            return;
-          }
-          this.drawn = { data, style };
-          this.cogUrl = `cog://${data.url}`;
-          this.currentLayerId = data.layer?.id ?? null;
-          this.applyColorFunction(data.url, style);
-          this.dataLayersStateService.setDataLayerLoading(true);
-          this.tileSize =
-            data.layer.info.blockxsize ??
-            FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_TILESIZE;
-          this.addRasterLayer();
-        } else {
-          this.drawn = null;
-          this.cogUrl = null;
-          this.currentLayerId = null;
-          this.removeRasterLayer();
+        // A layer we cannot draw must not take the subscription down with
+        // it, or the map ignores every later layer change until a reload.
+        try {
+          this.draw(data, draftStyle);
+        } catch (error) {
+          this.handleDrawFailure(error);
         }
       });
+  }
+
+  private draw(
+    data: { layer: any; url: string } | null,
+    draftStyle: StyleJson | null
+  ) {
+    if (data) {
+      const style = draftStyle ?? data.layer?.styles?.[0]?.data;
+      if (this.looksTheSame(data, style)) {
+        this.drawn = { data, style };
+        this.dataLayersStateService.setDataLayerLoading(false);
+        return;
+      }
+      this.drawn = { data, style };
+      this.cogUrl = `cog://${data.url}`;
+      this.currentLayerId = data.layer?.id ?? null;
+      this.applyColorFunction(data.url, style);
+      if (!draftStyle && !styleHasColors(style)) {
+        this.reportColorlessStyle(data.layer);
+      }
+      this.dataLayersStateService.setDataLayerLoading(true);
+      this.tileSize =
+        data.layer.info.blockxsize ??
+        FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_TILESIZE;
+      this.addRasterLayer();
+    } else {
+      this.drawn = null;
+      this.cogUrl = null;
+      this.currentLayerId = null;
+      this.removeRasterLayer();
+    }
+  }
+
+  private reportColorlessStyle(layer: any) {
+    this.matSnackBar.open(
+      '[Error] Unable to display data layer: its style has no colors.',
+      'Dismiss',
+      SNACK_ERROR_CONFIG
+    );
+    Sentry.captureException(
+      new Error(`Data layer ${layer?.id} has a style with no entries`)
+    );
+  }
+
+  private handleDrawFailure(error: unknown) {
+    this.drawn = null;
+    this.dataLayersStateService.setDataLayerLoading(false);
+    this.matSnackBar.open(
+      '[Error] Unable to load data layer.',
+      'Dismiss',
+      SNACK_ERROR_CONFIG
+    );
+    Sentry.captureException(error);
   }
 
   // Redrawing blanks the raster while its tiles reload, so skip it when
