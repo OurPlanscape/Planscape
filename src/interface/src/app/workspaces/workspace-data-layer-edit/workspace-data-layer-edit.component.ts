@@ -10,6 +10,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTabsModule } from '@angular/material/tabs';
 import {
   ControlComponent,
   LayerComponent,
@@ -30,10 +31,6 @@ import {
   ModalInfoComponent,
   OverlayLoaderComponent,
 } from '@styleguide';
-import {
-  ToggleButtonsConfig,
-  ToggleTabsComponent,
-} from '@styleguide/toggle-tabs/toggle-tabs.component';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
@@ -100,7 +97,7 @@ const EDITABLE_FIELDS: EditableField[] = [
     ResourceUnavailableComponent,
     MapDataLayerComponent,
     MapLayerColorLegendComponent,
-    ToggleTabsComponent,
+    MatTabsModule,
     UploadStyleEditorComponent,
   ],
   providers: [DataLayersStateService, MapConfigState, MapConfigService],
@@ -159,10 +156,6 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   // the raster's value range, for even breaks
   range: { min: number; max: number } | null = null;
 
-  readonly tabs: ToggleButtonsConfig[] = [
-    { name: 'Details', icon: 'description', value: 'details' },
-    { name: 'Style', icon: 'palette', value: 'style' },
-  ];
   tab: 'details' | 'style' = 'details';
 
   constructor() {
