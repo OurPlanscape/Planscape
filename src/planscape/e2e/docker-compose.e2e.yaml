@@ -1,0 +1,42 @@
+# docker compose -p e2e -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait db redis web celery_worker
+services:
+  db:
+    ports: !override ["5434:5432"]        # avoid clashing with dev's 5433
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    ports: !override []                    # not needed from the host
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  web:
+    ports: !override ["8000:8000"] # switch to an alt port for e2e
+    env_file: !override ["./src/planscape/e2e/.env.e2e"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      # swap for whatever health/ping URL exists; use python if curl isn't in the image
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/planscape-backend/health')\""]
+      interval: 5s
+      retries: 30
+
+  celery_worker:
+    env_file: !override ["./src/planscape/e2e/.env.e2e"]
+    depends_on:
+      web: { condition: service_healthy }
+
+  # not started in e2e
+  celery_beat:
+    profiles: ["never"]
+  gateway:
+    profiles: ["never"]
+  frontend:
+    profiles: ["never"]

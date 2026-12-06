@@ -201,3 +201,4 @@ R/
 
 # e2e resource files
 src/interface/e2e/.support/
+src/planscape/e2e/.env.e2e
