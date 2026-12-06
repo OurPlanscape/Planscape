@@ -9,6 +9,7 @@ export interface ScenarioStepConfig {
   description: string; // description for the step
   icon: string; // icon for the step
   includeSubUnits?: boolean; // if the step should include sub units when fetching available stands
+  hideExcludedStands?: boolean; // if excluded stands should be removed from the map instead of greyed out
   includeConstraints: boolean; // if the step works with the stand-level constraints
   includeExcludedAreas: boolean; // if the step works with the included and excluded areas
   refreshAvailableStands: boolean; // if the step needs to refresh available stands
@@ -43,8 +44,10 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     icon: '/assets/svg/icons/overview/treatment-goal.svg',
     includeConstraints: false,
     includeExcludedAreas: false,
-    refreshAvailableStands: false,
+    refreshAvailableStands: true,
     hasMap: false,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Include Areas',
@@ -54,6 +57,8 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     includeExcludedAreas: false,
     refreshAvailableStands: true,
     hasMap: true,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Exclude Areas',
@@ -122,6 +127,8 @@ export const CUSTOM_SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     includeExcludedAreas: false,
     refreshAvailableStands: true,
     hasMap: true,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Exclude Areas',

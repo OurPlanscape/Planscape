@@ -1,6 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { MapDataLayerComponent } from './map-data-layer.component';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MockBuilder, MockRender } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StyleJson } from '@types';
@@ -25,6 +27,7 @@ describe('MapDataLayerComponent', () => {
     MockBuilder(MapDataLayerComponent)
       .keep(HttpClientTestingModule)
       .keep(MatSnackBarModule)
+      .keep(NoopAnimationsModule)
       .mock(DataLayersStateService, {
         dataLayerWithUrl$: dataLayerWithUrl$,
         draftStyle$: draftStyle$,
@@ -63,6 +66,87 @@ describe('MapDataLayerComponent', () => {
       ['https://cog.example/layer.tif', ownStyle],
       ['https://cog.example/layer.tif', draft],
     ]);
+  });
+
+  describe('a layer whose style has no colors', () => {
+    const url = 'https://cog.example/layer.tif';
+    const layerWith = (data: unknown) => ({
+      id: 9,
+      info: {},
+      styles: [{ id: 1, data }],
+    });
+    let openSnackBar: jasmine.Spy;
+
+    beforeEach(() => {
+      openSnackBar = spyOn(TestBed.inject(MatSnackBar), 'open');
+      spyOn(component, 'addRasterLayer');
+    });
+
+    function message() {
+      return openSnackBar.calls.mostRecent()?.args[0] ?? null;
+    }
+
+    it('says so instead of drawing nothing in silence', () => {
+      dataLayerWithUrl$.next({ layer: layerWith({ map_type: 'VALUES' }), url });
+
+      expect(message()).toBe(
+        '[Error] Unable to display data layer: its style has no colors.'
+      );
+    });
+
+    it('still finishes loading', () => {
+      dataLayerWithUrl$.next({ layer: layerWith({ map_type: 'VALUES' }), url });
+
+      expect(component.cogUrl).toBe(`cog://${url}`);
+    });
+
+    it('says nothing about a style that does have colors', () => {
+      dataLayerWithUrl$.next({ layer: layerWith(ownStyle), url });
+
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('leaves a draft the user is still editing alone', () => {
+      dataLayerWithUrl$.next({ layer: layerWith(ownStyle), url });
+      draftStyle$.next({ map_type: 'VALUES' } as unknown as StyleJson);
+
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a layer whose style cannot be drawn', () => {
+    const url = 'https://cog.example/layer.tif';
+    const broken = { id: 9, info: {}, styles: [{ id: 1, data: null }] };
+
+    let setLoading: jasmine.Spy;
+
+    beforeEach(() => {
+      const state = TestBed.inject(DataLayersStateService);
+      setLoading = jasmine.isSpy(state.setDataLayerLoading)
+        ? (state.setDataLayerLoading as jasmine.Spy)
+        : spyOn(state, 'setDataLayerLoading');
+      setLoading.calls.reset();
+      spyOn(component as any, 'applyColorFunction').and.throwError('bad style');
+    });
+
+    it('stops loading instead of spinning forever', () => {
+      dataLayerWithUrl$.next({ layer: broken, url });
+
+      expect(setLoading.calls.mostRecent().args[0]).toBeFalse();
+    });
+
+    it('keeps listening for the next layer', () => {
+      const redraws = spyOn(component, 'addRasterLayer');
+      dataLayerWithUrl$.next({ layer: broken, url });
+
+      (component as any).applyColorFunction.and.stub();
+      dataLayerWithUrl$.next({
+        layer: { id: 10, info: {}, styles: [{ id: 2, data: ownStyle }] },
+        url: 'https://cog.example/other.tif',
+      });
+
+      expect(redraws).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('redrawing', () => {

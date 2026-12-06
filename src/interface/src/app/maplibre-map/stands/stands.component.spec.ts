@@ -24,6 +24,7 @@ describe('StandsComponent', () => {
   let excludedStands$: BehaviorSubject<number[]>;
   let constrainedStands$: BehaviorSubject<number[]>;
   let opacity$: BehaviorSubject<number>;
+  let standsLoading$: BehaviorSubject<boolean>;
 
   let newScenarioStateMock: jasmine.SpyObj<NewScenarioState>;
   let mapLibreMapMock: jasmine.SpyObj<MapLibreMap>;
@@ -41,6 +42,7 @@ describe('StandsComponent', () => {
     excludedStands$ = new BehaviorSubject<number[]>([]);
     constrainedStands$ = new BehaviorSubject<number[]>([]);
     opacity$ = new BehaviorSubject<number>(0.5);
+    standsLoading$ = new BehaviorSubject<boolean>(false);
 
     newScenarioStateMock = jasmine.createSpyObj<NewScenarioState>(
       'NewScenarioState',
@@ -50,6 +52,7 @@ describe('StandsComponent', () => {
         scenarioConfig$: scenarioConfig$.asObservable(),
         excludedStands$: excludedStands$.asObservable(),
         doesNotMeetConstraintsStands$: constrainedStands$.asObservable(),
+        standsLoading$: standsLoading$.asObservable(),
       }
     );
 
@@ -278,6 +281,21 @@ describe('StandsComponent', () => {
       );
     });
 
+    it('should not build a new tiles URL when the config re-emits with the same stand size', () => {
+      currentStep$.next({ includeExcludedAreas: false });
+      scenarioConfig$.next({ stand_size: 'SMALL' });
+
+      const emittedUrls: string[] = [];
+      const subscription = component.tilesUrl$.subscribe((url) =>
+        emittedUrls.push(url)
+      );
+
+      scenarioConfig$.next({ stand_size: 'SMALL', treatment_goal: 1 });
+
+      expect(emittedUrls.length).toBe(1);
+      subscription.unsubscribe();
+    });
+
     it('should not emit a tiles URL until stand_size is available', () => {
       const emittedUrls: string[] = [];
 
@@ -333,6 +351,59 @@ describe('StandsComponent', () => {
       currentStep$.next({
         includeExcludedAreas: true,
         includeConstraints: false,
+      });
+
+      excludedStands$.next([1, 2, 3]);
+
+      const filter = await firstValueFrom(
+        component.filteredStands$.pipe(take(1))
+      );
+
+      expect(filter).toBeUndefined();
+    });
+
+    it('should filter excluded stands on steps that hide them', async () => {
+      currentStep$.next({
+        includeExcludedAreas: false,
+        includeConstraints: false,
+        includeSubUnits: true,
+        hideExcludedStands: true,
+      });
+
+      excludedStands$.next([1, 2, 3]);
+
+      const filter = await firstValueFrom(
+        component.filteredStands$.pipe(take(1))
+      );
+
+      expect(filter as any).toEqual([
+        '!',
+        ['in', ['get', 'id'], ['literal', [1, 2, 3]]],
+      ]);
+    });
+
+    it('should hide every stand on steps that hide excluded stands while loading', async () => {
+      currentStep$.next({
+        includeExcludedAreas: false,
+        includeConstraints: false,
+        includeSubUnits: true,
+        hideExcludedStands: true,
+      });
+      excludedStands$.next([1, 2, 3]);
+      standsLoading$.next(true);
+
+      const filter = await firstValueFrom(
+        component.filteredStands$.pipe(take(1))
+      );
+
+      expect(filter as any).toEqual(['==', ['get', 'id'], -1]);
+    });
+
+    it('should not filter excluded stands on the sub-units step', async () => {
+      currentStep$.next({
+        includeExcludedAreas: false,
+        includeConstraints: false,
+        includeSubUnits: true,
       });
 
       excludedStands$.next([1, 2, 3]);

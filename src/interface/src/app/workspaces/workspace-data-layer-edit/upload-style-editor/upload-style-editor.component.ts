@@ -20,10 +20,22 @@ import {
   StylePalette,
 } from './upload-style-palettes';
 
-const MAP_TYPES: { value: RasterColorType; label: string }[] = [
-  { value: 'RAMP', label: 'Ramp (smooth gradient)' },
-  { value: 'INTERVALS', label: 'Intervals (color up to each value)' },
-  { value: 'VALUES', label: 'Values (color per exact value)' },
+const MAP_TYPES: { value: RasterColorType; label: string; hint: string }[] = [
+  {
+    value: 'RAMP',
+    label: 'Ramp (smooth gradient)',
+    hint: 'Colors blend smoothly between breaks.',
+  },
+  {
+    value: 'INTERVALS',
+    label: 'Intervals (color up to each value)',
+    hint: 'Each color fills values up to its break.',
+  },
+  {
+    value: 'VALUES',
+    label: 'Values (color per exact value)',
+    hint: 'Only pixels that exactly match a value are colored.',
+  },
 ];
 
 @Component({
@@ -56,6 +68,11 @@ export class UploadStyleEditorComponent {
 
   get custom() {
     return this.form.controls.custom.value;
+  }
+
+  get mapTypeHint() {
+    const type = this.form.controls.map_type.value;
+    return MAP_TYPES.find((t) => t.value === type)?.hint ?? '';
   }
 
   get entries() {

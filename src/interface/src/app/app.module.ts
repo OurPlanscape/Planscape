@@ -1,3 +1,4 @@
+import { DataLayerUploadsTrayComponent } from '@app/data-layers/data-layer-uploads-tray/data-layer-uploads-tray.component';
 import { LayoutModule } from '@angular/cdk/layout';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import {
@@ -61,6 +62,7 @@ import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
     DeleteDialogComponent,
     OverlayLoaderComponent,
     ChipInputComponent,
+    DataLayerUploadsTrayComponent,
   ],
   providers: [
     WINDOW_PROVIDERS,

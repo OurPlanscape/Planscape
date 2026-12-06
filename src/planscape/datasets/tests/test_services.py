@@ -605,6 +605,70 @@ class TestSearch(TestCase):
 
         self.assertEqual(set(results), {f"DATALAYER:{datalayer.pk}"})
 
+    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
+    def test_dataset_name_returns_datalayers_with_flag(self):
+        juniper = DatasetFactory(name="Juniper woodlands", visibility="PUBLIC")
+        other = DatasetFactory(name="Roads", visibility="PUBLIC")
+        cover = DataLayerFactory.create(
+            dataset=juniper,
+            name="Canopy cover",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.RASTER,
+        )
+        vector_layer = DataLayerFactory.create(
+            dataset=juniper,
+            name="Stand boundaries",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.VECTOR,
+        )
+        DataLayerFactory.create(
+            dataset=other,
+            name="Highways",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.RASTER,
+        )
+
+        results = find_anything("juniper", type=DataLayerType.RASTER)
+
+        self.assertEqual(set(results), {f"DATALAYER:{cover.pk}"})
+        self.assertNotIn(f"DATALAYER:{vector_layer.pk}", results)
+
+    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
+    def test_organization_name_returns_datalayers_with_flag(self):
+        cottonwood = OrganizationFactory.create(name="Cottonwood Institute")
+        other_org = OrganizationFactory.create(name="Road agency")
+        dataset = DatasetFactory(
+            organization=cottonwood, name="Riparian", visibility="PUBLIC"
+        )
+        other = DatasetFactory(
+            organization=other_org, name="Roads", visibility="PUBLIC"
+        )
+        cover = DataLayerFactory.create(
+            organization=cottonwood,
+            dataset=dataset,
+            name="Canopy cover",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.RASTER,
+        )
+        DataLayerFactory.create(
+            organization=cottonwood,
+            dataset=dataset,
+            name="Stream buffers",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.VECTOR,
+        )
+        DataLayerFactory.create(
+            organization=other_org,
+            dataset=other,
+            name="Highways",
+            status=DataLayerStatus.READY,
+            type=DataLayerType.RASTER,
+        )
+
+        results = find_anything("cottonwood", type=DataLayerType.RASTER)
+
+        self.assertEqual(set(results), {f"DATALAYER:{cover.pk}"})
+
     @override_settings(FEATURE_FLAGS=[])
     def test_simple_categories_are_not_searched_without_flag(self):
         dataset = DatasetFactory(visibility="PUBLIC")

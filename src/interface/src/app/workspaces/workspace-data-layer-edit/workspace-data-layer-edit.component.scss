@@ -5,8 +5,15 @@
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
   background-color: $color-light-gray;
+}
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .page {
@@ -39,7 +46,7 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(320px, 2fr) 3fr;
-  gap: 16px;
+  gap: 24px;
   align-items: start;
 
   @include on-small() {
@@ -51,10 +58,26 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
+  padding: 16px;
   background: $color-white;
   border: 1px solid $color-soft-gray;
   border-radius: 8px;
+}
+
+.tabs {
+  margin: 0 -16px;
+  max-width: none;
+
+  ::ng-deep {
+    .mat-mdc-tab-labels {
+      padding: 0 16px;
+      border-bottom: 1px $color-soft-gray solid;
+    }
+
+    .mat-mdc-tab-body-wrapper {
+      display: none;
+    }
+  }
 }
 
 .tab-panel {
@@ -66,7 +89,7 @@
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 8px;
 }
 
 .textarea-field {
@@ -82,15 +105,26 @@
   }
 
   textarea {
-    @include regular-paragraph();
-    padding: 8px 12px;
-    border: 1px solid $color-fields-gray;
+    @include standard-input-label();
+    font-size: 14px;
+    padding: 13px;
+    border: 1px solid $color-soft-gray;
     border-radius: 4px;
     resize: vertical;
     font-family: inherit;
+    color: $color-black;
+
+    &::placeholder {
+      color: $color-md-gray;
+    }
+
+    &:hover {
+      background-color: $color-light-gray;
+    }
 
     &:focus {
       outline: none;
+      background-color: $color-white;
       border-color: $color-standard-blue;
     }
   }
