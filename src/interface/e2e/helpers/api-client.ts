@@ -93,6 +93,36 @@ export async function deletePlanningArea(api: APIRequestContext, planId: number)
   return res;
 }
 
+
+export async function createTreatmentGoalScenario(api: APIRequestContext, planId: number, scenarioTestName: string) {
+  const res = await api.post(SCENARIO_URL, {
+    data: {
+      planning_area: planId,
+      name: scenarioTestName,
+      origin: "SYSTEM",
+      type: "PRESET",
+      treatment_goal: 102,
+      "configuration": {
+        stand_size: 'LARGE',
+        estimated_cost: 2470,
+        max_budget: 0,
+        max_area: 0,
+        max_project_count: 10,
+        max_slope: 100,
+        min_distance_from_road: 100000,
+        excluded_areas: [
+        ],
+        seed: 0
+      },
+      parent: null
+    }
+  });
+  if (!res.ok()) {
+    throw new Error(`Scenario creation failed: ${res.status()} ${await res.text()}`);
+  }
+  return res;
+}
+
 export async function getScenariosForPlan(
   request: APIRequestContext,
   planId: number,
