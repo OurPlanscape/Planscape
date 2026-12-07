@@ -36,17 +36,18 @@
         </sg-empty-state>
 
         <div class="table-wrapper" *ngIf="dataLayers.layers.length > 0">
-          <table>
+          <div class="table-loader" *ngIf="pageLoading">
+            <mat-spinner diameter="40"></mat-spinner>
+          </div>
+          <table [attr.aria-busy]="pageLoading">
             <thead>
               <tr>
                 <th>Name</th>
                 <th>Status</th>
-                <th>Uploaded</th>
+                <th>Uploaded date</th>
                 <th>Uploaded by</th>
-                <th class="right">Size</th>
-                <th class="actions">
-                  <span class="cdk-visually-hidden">Actions</span>
-                </th>
+                <th>Size</th>
+                <th class="actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -82,14 +83,26 @@
                 </td>
                 <td>{{ layer.created_at | date: 'mediumDate' }}</td>
                 <td>{{ layer.creator_name }}</td>
-                <td class="right">{{ formatFileSize(layer.file_size) }}</td>
+                <td class="nowrap">{{ formatFileSize(layer.file_size) }}</td>
                 <td class="actions">
+                  <a
+                    *ngIf="layer.status === 'READY'"
+                    sg-button
+                    variant="icon-only"
+                    icon="edit"
+                    matTooltip="Edit"
+                    [attr.aria-label]="'Edit ' + layer.name"
+                    [routerLink]="[
+                      '/workspace',
+                      workspaceId,
+                      'datalayers',
+                      layer.id,
+                    ]"></a>
                   <button
                     *ngIf="canDelete(layer)"
                     sg-button
                     variant="icon-only"
                     icon="delete_outlined"
-                    [outlined]="true"
                     matTooltip="Delete"
                     [attr.aria-label]="'Delete ' + layer.name"
                     (click)="delete(layer)"></button>
