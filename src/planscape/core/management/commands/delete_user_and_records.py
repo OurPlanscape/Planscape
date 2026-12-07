@@ -12,26 +12,32 @@ User = get_user_model()
 class RecordGroup:
     """A kind of record queued up for deletion, along with a readable label."""
 
-    def __init__(self, label: str, queryset: QuerySet):
+    def __init__(self, label: str, queryset: QuerySet, describe=None):
         self.label = label
         self.queryset = queryset
+        self.describe = describe or (lambda obj: f"{obj.pk}: {obj.name}")
 
     @property
     def count(self) -> int:
         return self.queryset.count()
+
+    def lines(self) -> list[str]:
+        return [self.describe(obj) for obj in self.queryset]
 
 
 class Command(BaseCommand):
     help = (
         "Permanently delete a user, their planning areas, scenarios, and project "
         "areas (including other users' scenarios and project areas inside those "
-        "planning areas), and any workspaces they solely own. "
-        " Workspaces shared with others are skipped. "
-        "Use --dry-run to preview."
+        "planning areas), and any workspaces they solely own. Workspaces shared "
+        "with others are skipped. Use --dry-run to preview."
     )
 
     def add_arguments(self, parser):
-        parser.add_argument("user", help="Username, email, or numeric ID")
+        parser.add_argument(
+            "user",
+            help=f"Numeric ID or {User.USERNAME_FIELD} of the user to delete",
+        )
         parser.add_argument(
             "--dry-run",
             action="store_true",
@@ -74,7 +80,7 @@ class Command(BaseCommand):
         )
 
     def build_groups(self, user: Model) -> list[RecordGroup]:
-        """Define what gets deleted, leaf-first, for both listing and deleting."""
+        """Define what gets deleted, for both listing and deleting."""
         # ProjectArea.created_by and .scenario are RESTRICT, so every project area
         # the user's deletion would reach has to go first: ones they created, plus
         # ones inside scenarios that cascade from the user (directly, or through
@@ -88,17 +94,33 @@ class Command(BaseCommand):
             Q(user=user) | Q(planning_area__user=user)
         )
         return [
-            RecordGroup("Project areas", project_areas),
-            RecordGroup("Scenarios", scenarios),
+            RecordGroup(
+                "Project areas",
+                project_areas,
+                describe=lambda pa: (
+                    f"{pa.pk}: {pa.name} "
+                    f"(scenario {pa.scenario_id}, created by user {pa.created_by_id})"
+                ),
+            ),
+            RecordGroup(
+                "Scenarios",
+                scenarios,
+                describe=lambda s: (
+                    f"{s.pk}: {s.name} "
+                    f"(planning area {s.planning_area_id}, user {s.user_id})"
+                ),
+            ),
             RecordGroup("Planning areas", PlanningArea.objects.filter(user=user)),
             RecordGroup("Workspaces", self.sole_owned_workspaces(user)),
         ]
 
-    # Output
+    # Output deletion details
 
     def describe_targets(self, groups: list[RecordGroup]) -> None:
         for g in groups:
             self.stdout.write(f"{g.label}: {g.count}")
+            for line in g.lines():
+                self.stdout.write(f"    {line}")
 
     def report_skipped(self, user: Model) -> None:
         shared = self.shared_workspaces(user)
@@ -133,9 +155,9 @@ class Command(BaseCommand):
         groups = self.build_groups(user)
 
         self.report_skipped(user)
+        self.describe_targets(groups)
 
         if opts["dry_run"]:
-            self.describe_targets(groups)
             self.stdout.write("Dry run: nothing deleted.")
             return
 
