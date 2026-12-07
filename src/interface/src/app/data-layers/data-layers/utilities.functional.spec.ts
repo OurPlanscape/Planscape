@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { StyleJson } from '@types';
+import { DataLayer, StyleJson } from '@types';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { generateColorFunction } from '../utilities';
+import { extractLegendInfo, generateColorFunction } from '../utilities';
 
 describe('Color Function Test For RAMP type', () => {
   let colorFunction: any;
@@ -449,5 +449,41 @@ describe('Color Function Test For a single VALUES entry', () => {
     const rgba = new Uint8ClampedArray(4);
     colorFunction(new Float32Array([0]), rgba);
     expect(rgba[3]).toBe(0);
+  });
+});
+
+describe('Color Function Test for a style with no entries', () => {
+  it('leaves every value transparent when entries are missing', () => {
+    const colorFunction = generateColorFunction({
+      map_type: 'VALUES',
+    } as unknown as StyleJson);
+    const rgba = new Uint8ClampedArray([1, 2, 3, 255]);
+
+    colorFunction(new Float32Array([1]), rgba);
+
+    expect(rgba).toEqual(new Uint8ClampedArray([0, 0, 0, 0]));
+  });
+
+  it('leaves every value transparent when the style itself is missing', () => {
+    const colorFunction = generateColorFunction(
+      undefined as unknown as StyleJson
+    );
+    const rgba = new Uint8ClampedArray([1, 2, 3, 255]);
+
+    colorFunction(new Float32Array([1]), rgba);
+
+    expect(rgba).toEqual(new Uint8ClampedArray([0, 0, 0, 0]));
+  });
+});
+
+describe('extractLegendInfo', () => {
+  it('reads an empty legend off a style that carries no entries', () => {
+    const legend = extractLegendInfo({
+      name: 'CWHR13 CA',
+      styles: [{ id: 1, data: { map_type: 'VALUES' } }],
+    } as unknown as DataLayer);
+
+    expect(legend.entries).toEqual([]);
+    expect(legend.type).toBe('VALUES');
   });
 });

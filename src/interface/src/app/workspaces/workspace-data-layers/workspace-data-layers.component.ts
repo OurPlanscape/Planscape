@@ -44,7 +44,7 @@ import {
   UploadDataLayerComponent,
   UploadDataLayerData,
 } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { ActiveUploadsService } from '@data-layers/upload-data-layer/active-uploads.service';
+import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -59,6 +59,11 @@ const STATUS_CHIPS: Record<
   PROCESSING: { status: 'inProgress', label: 'Processing' },
   READY: { status: 'success', label: 'Ready' },
   FAILED: { status: 'failed', label: 'Failed' },
+};
+
+const UPLOADING_CHIP = {
+  status: 'inProgress' as StatusChipStatus,
+  label: 'Uploading',
 };
 
 const INTERRUPTED_CHIP = {
@@ -102,7 +107,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
   private featureService = inject(FeatureService);
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
   private authService = inject(AuthService);
-  private activeUploads = inject(ActiveUploadsService);
+  private activeUploads = inject(DataLayerUploadsService);
 
   readonly pageSize = DATA_LAYERS_PAGE_SIZE;
   readonly formatFileSize = formatFileSize;
@@ -173,6 +178,9 @@ export class WorkspaceDataLayersComponent implements OnInit {
   }
 
   statusChip(layer: WorkspaceDataLayer) {
+    if (layer.status === 'PENDING' && this.activeUploads.isSending(layer.id)) {
+      return UPLOADING_CHIP;
+    }
     return this.isInterrupted(layer)
       ? INTERRUPTED_CHIP
       : STATUS_CHIPS[layer.status];
