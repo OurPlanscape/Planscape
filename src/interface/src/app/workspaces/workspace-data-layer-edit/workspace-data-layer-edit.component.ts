@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -82,6 +83,7 @@ const EDITABLE_FIELDS: EditableField[] = [
     DatePipe,
     NgIf,
     ReactiveFormsModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MapComponent,
