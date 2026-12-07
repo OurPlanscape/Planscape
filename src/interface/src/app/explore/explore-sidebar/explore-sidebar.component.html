@@ -55,4 +55,12 @@
     <app-base-layers
       *ngIf="selectedTab === SidebarTabs.BASE_LAYERS"></app-base-layers>
   </div>
+  <div
+    class="panel-footer"
+    *ngIf="
+      selectedTab === SidebarTabs.UPLOADED &&
+      (manageLayersLink$ | async) as link
+    ">
+    <a sg-button [routerLink]="link">Manage Layers</a>
+  </div>
 </div>

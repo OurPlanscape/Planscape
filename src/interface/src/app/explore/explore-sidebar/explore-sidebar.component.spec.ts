@@ -169,6 +169,8 @@ describe('ExploreSidebarComponent', () => {
 
   const uploadButton = () =>
     fixture.debugElement.query(By.css('.upload-button'));
+  const manageLayersLink = () =>
+    fixture.debugElement.query(By.css('.panel-footer a'));
 
   it('hides upload without DATA_UPLOAD', () => {
     expect(uploadButton()).toBeNull();
@@ -224,6 +226,26 @@ describe('ExploreSidebarComponent', () => {
       it('hides the upload CTA', () => {
         expect(uploadButton()).toBeNull();
       });
+
+      it('hides Manage Layers on the uploaded panel', () => {
+        component.selectedTab = SidebarTabs.UPLOADED;
+        fixture.detectChanges();
+
+        expect(manageLayersLink()).toBeNull();
+      });
+    });
+
+    it('links the uploaded panel to the workspace data layers', () => {
+      component.selectedTab = SidebarTabs.UPLOADED;
+      fixture.detectChanges();
+
+      const link: HTMLAnchorElement = manageLayersLink().nativeElement;
+      expect(link.textContent).toContain('Manage Layers');
+      expect(link.getAttribute('href')).toBe('/workspace/7/datalayers');
+    });
+
+    it('keeps Manage Layers off the other panels', () => {
+      expect(manageLayersLink()).toBeNull();
     });
 
     it('shows the uploaded item', () => {
