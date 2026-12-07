@@ -1270,7 +1270,7 @@ class TreatmentGoalViewSet(
         return qs
 
     def get_serializer(self, *args, **kwargs):
-        if args and feature_enabled("IMPROVED_TREATMENT_GOAL"):
+        if args:
             instance = args[0]
             goals = list(instance) if kwargs.get("many") else [instance]
             args = (goals if kwargs.get("many") else instance, *args[1:])
