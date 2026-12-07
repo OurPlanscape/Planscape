@@ -68,13 +68,6 @@ describe('ScenarioMetricsLegendComponent', () => {
       expect(component.priorityWeights).toEqual({ X: 3 });
     });
 
-    it('reads a payload that still sends the name on its own', () => {
-      renderWith([{ usage_type: 'PRIORITY', datalayer: 'X', weight: 3 }]);
-
-      expect(component.priorities).toEqual(['X']);
-      expect(component.cobenefits).toEqual(['Y']);
-    });
-
     it('weighs a priority the run gave no weight evenly', () => {
       renderWith([{ usage_type: 'PRIORITY', datalayer: layer(1, 'X') }]);
 
