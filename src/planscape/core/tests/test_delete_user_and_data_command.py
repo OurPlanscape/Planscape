@@ -75,7 +75,7 @@ class DeleteUserDataTest(TestCase):
     def test_dry_run_deletes_nothing(self):
         output = run_command(str(self.deletable_user.pk), "--dry-run")
 
-        self.assertIn("Dry run: nothing deleted.", output)
+        self.assertIn("Dry run: nothing will be deleted.", output)
         self.assertTrue(User.objects.filter(pk=self.deletable_user.pk).exists())
         self.assertTrue(ProjectArea.objects.filter(pk=self.project_area.pk).exists())
         self.assertTrue(Scenario.objects.filter(pk=self.scenario.pk).exists())
