@@ -81,10 +81,10 @@ class Command(BaseCommand):
 
     def build_groups(self, user: Model) -> list[RecordGroup]:
         """Define what gets deleted, for both listing and deleting."""
-        # ProjectArea.created_by and .scenario are RESTRICT, so every project area
-        # the user's deletion would reach has to go first: ones they created, plus
-        # ones inside scenarios that cascade from the user (directly, or through
-        # their planning areas, which may hold other users' scenarios).
+        # ProjectArea.created_by and .scenario are RESTRICT,
+        # so we have to delete these first.
+        # Note that other users can have project areas that are
+        # cascaded by this user's scenarios or planning_areas
         project_areas = ProjectArea.objects.filter(
             Q(created_by=user)
             | Q(scenario__user=user)
@@ -158,7 +158,7 @@ class Command(BaseCommand):
         self.describe_targets(groups)
 
         if opts["dry_run"]:
-            self.stdout.write("Dry run: nothing deleted.")
+            self.stdout.write("Dry run: nothing will be deleted.")
             return
 
         if not opts["yes"] and not self.confirm(user):
