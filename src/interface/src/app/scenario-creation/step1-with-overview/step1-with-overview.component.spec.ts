@@ -4,7 +4,6 @@ import { Step1WithOverviewComponent } from './step1-with-overview.component';
 import { MockComponents, MockProvider } from 'ng-mocks';
 import { ProcessOverviewComponent } from '@scenario-creation/process-overview/process-overview.component';
 import { StandSizeSelectorComponent } from '@scenario-creation/stand-size-selector/stand-size-selector.component';
-import { TreatmentGoalSelectorComponent } from '@scenario-creation/treatment-goal-selector/treatment-goal-selector.component';
 import { PlanningApproachComponent } from '@scenario-creation/planning-approach/planning-approach.component';
 import { FeatureService } from '@app/features/feature.service';
 
@@ -19,7 +18,6 @@ describe('Step1WithOverviewComponent', () => {
         MockComponents(
           ProcessOverviewComponent,
           StandSizeSelectorComponent,
-          TreatmentGoalSelectorComponent,
           PlanningApproachComponent
         ),
       ],
