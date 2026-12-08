@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 import { WebSocketService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
@@ -10,7 +10,6 @@ import {
 import {
   DataLayerUpload,
   DataLayerUploadsService,
-  DONE_UPLOAD_LINGER_MS,
 } from './data-layer-uploads.service';
 
 const layer = { id: 5, name: 'Canopy cover' } as WorkspaceDataLayer;
@@ -74,40 +73,41 @@ describe('DataLayerUploadsService', () => {
     expect(service.isUploading).toBeTrue();
   });
 
-  it('marks the upload done, then clears it', fakeAsync(() => {
-    start();
-    progress$.complete();
-
-    expect(uploads[0].state).toBe('done');
-    expect(service.isSending(5)).toBeFalse();
-    expect(service.isUploading).toBeFalse();
-
-    tick(DONE_UPLOAD_LINGER_MS);
-    expect(uploads).toEqual([]);
-  }));
-
-  it('keeps the layer tracked after the file is sent, while the server picks it up', fakeAsync(() => {
-    start();
-    progress$.complete();
-    tick(DONE_UPLOAD_LINGER_MS);
-
-    expect(service.has(5)).toBeTrue();
-  }));
-
-  it('shows the processing failure on a finished upload, and keeps it', fakeAsync(() => {
-    start();
-    progress$.complete();
+  function statusChanged(status: 'READY' | 'FAILED', failureReason?: string) {
     statusEvents$.next({
       type: 'datasets.datalayer.status_changed',
       object: { kind: 'datalayer', id: 5 },
       data: {
         name: 'Canopy cover',
-        status: 'FAILED',
-        failure_reason: 'The file is not a readable GeoTIFF.',
+        status,
+        failure_reason: failureReason ?? null,
         created_by: 1,
       },
     });
-    tick(DONE_UPLOAD_LINGER_MS);
+  }
+
+  it('keeps the upload as processing once the file is sent', () => {
+    start();
+    progress$.complete();
+
+    expect(uploads[0].state).toBe('processing');
+    expect(service.has(5)).toBeTrue();
+    expect(service.isSending(5)).toBeFalse();
+    expect(service.isUploading).toBeFalse();
+  });
+
+  it('clears the upload when the layer is ready', () => {
+    start();
+    progress$.complete();
+    statusChanged('READY');
+
+    expect(uploads).toEqual([]);
+  });
+
+  it('shows the processing failure, and keeps it', () => {
+    start();
+    progress$.complete();
+    statusChanged('FAILED', 'The file is not a readable GeoTIFF.');
 
     expect(uploads).toEqual([
       jasmine.objectContaining({
@@ -115,7 +115,7 @@ describe('DataLayerUploadsService', () => {
         failureReason: 'The file is not a readable GeoTIFF.',
       }),
     ]);
-  }));
+  });
 
   it('discards the pending layer when the PUT fails', () => {
     start();
