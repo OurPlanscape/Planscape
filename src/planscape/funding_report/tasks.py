@@ -879,7 +879,7 @@ def async_call_burn_emulator(
             geometry = report.scenario.planning_area.geometry
         if geometry is None:
             raise ValueError(
-                f"Planning area for scenario {report.scenario_id} has no geometry."
+                f"Planning area or Project Areas for scenario {report.scenario_id} has no geometry."
             )
         geometry = geometry.transform(4326, clone=True)
         response = request_job("POST", geometry=json.loads(geometry.geojson))
