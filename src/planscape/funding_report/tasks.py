@@ -46,6 +46,7 @@ from funding_report.services import (
     calculate_treatment_pixel_areas,
     export_funding_report_to_geopackage,
     generate_aet_clip_datalayer,
+    get_project_areas_union,
     generate_burn_simulation_datalayer,
     generate_treatment_clip_datalayer,
     get_aet_percentual_datalayer,
@@ -872,7 +873,10 @@ def async_call_burn_emulator(
             burn_simulation_status=FundingOpportunityReportStatus.RUNNING,
         )
     try:
-        geometry = report.scenario.planning_area.geometry
+        if settings.BURN_EMULATOR_PROJECT_AREAS:
+            geometry = get_project_areas_union(report.scenario)
+        else:
+            geometry = report.scenario.planning_area.geometry
         if geometry is None:
             raise ValueError(
                 f"Planning area for scenario {report.scenario_id} has no geometry."

@@ -819,3 +819,6 @@ BURN_EMULATOR_API_URL = config(
     "BURN_EMULATOR_API_URL",
     default="https://burn-emulator-test-537855483895.us-central1.run.app/",
 )
+BURN_EMULATOR_PROJECT_AREAS = config(
+    "BURN_EMULATOR_PROJECT_AREAS", default=True, cast=bool
+)
