@@ -62,10 +62,10 @@ from planning.services import (
     get_max_treatable_area,
     get_max_treatable_stand_count,
     get_scenario_configuration_details,
-    parse_threshold_expression,
     get_schema,
     get_stands_from_sub_units,
     get_sub_units_details,
+    parse_threshold_expression,
     sanitize_shp_field_name,
     trigger_scenario_run,
     validate_scenario_configuration,
@@ -2489,7 +2489,7 @@ class CreateScenarioGuardTest(TestCase):
         self.assertIn("oversize", str(ctx.exception).lower())
 
 
-@override_settings(OVERSIZE_PLANNING_AREA_ACRES=100)
+@override_settings(OVERSIZE_PLANNING_AREA_ACRES=13_000_000)
 class CreatePlanningAreaOversizeTest(TestCase):
     def setUp(self):
         self.user = UserFactory.create()
@@ -2497,7 +2497,7 @@ class CreatePlanningAreaOversizeTest(TestCase):
             "MULTIPOLYGON (((0 0, 0 2, 2 2, 2 0, 0 0)))", srid=4269
         )
 
-    @mock.patch("planning.services.get_acreage", return_value=150)
+    @mock.patch("planning.services.get_acreage", return_value=13_000_001)
     def test_oversize_planning_area_sets_status_oversize(self, _mock_get_acreage):
         pa = create_planning_area(
             user=self.user,
@@ -2508,6 +2508,30 @@ class CreatePlanningAreaOversizeTest(TestCase):
 
         pa.refresh_from_db()
         self.assertEqual(pa.map_status, PlanningAreaMapStatus.OVERSIZE)
+
+    @mock.patch("planning.services.get_acreage", return_value=10_000_000)
+    def test_planning_area_above_previous_limit_is_pending(self, _mock_get_acreage):
+        pa = create_planning_area(
+            user=self.user,
+            name="Large PA",
+            region_name="sierra-nevada",
+            geometry=self.geom,
+        )
+
+        pa.refresh_from_db()
+        self.assertEqual(pa.map_status, PlanningAreaMapStatus.PENDING)
+
+    @mock.patch("planning.services.get_acreage", return_value=13_000_000)
+    def test_planning_area_equal_to_limit_is_pending(self, _mock_get_acreage):
+        pa = create_planning_area(
+            user=self.user,
+            name="Maximum Size PA",
+            region_name="sierra-nevada",
+            geometry=self.geom,
+        )
+
+        pa.refresh_from_db()
+        self.assertEqual(pa.map_status, PlanningAreaMapStatus.PENDING)
 
 
 class TriggerScenarioRunGuardTest(TestCase):
