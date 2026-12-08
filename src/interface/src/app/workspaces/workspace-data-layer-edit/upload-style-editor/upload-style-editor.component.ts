@@ -4,13 +4,12 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ButtonComponent, ToggleComponent } from '@styleguide';
-import { RasterColorType, StyleJson } from '@types';
+import { ButtonComponent } from '@styleguide';
+import { RasterColorType } from '@types';
 import {
   createStyleEntry,
   MAX_STYLE_ENTRIES,
   minStyleEntries,
-  resetStyleForm,
   UploadStyleForm,
 } from './upload-style-form';
 import {
@@ -50,7 +49,6 @@ const MAP_TYPES: { value: RasterColorType; label: string; hint: string }[] = [
     MatSelectModule,
     MatTooltipModule,
     ButtonComponent,
-    ToggleComponent,
   ],
   templateUrl: './upload-style-editor.component.html',
   styleUrl: './upload-style-editor.component.scss',
@@ -59,16 +57,10 @@ export class UploadStyleEditorComponent {
   @Input({ required: true }) form!: UploadStyleForm;
   /** The raster's value range, for even breaks. */
   @Input() range: { min: number; max: number } | null = null;
-  /** The automatic color scale, which Reset goes back to. */
-  @Input() automaticStyle: StyleJson | null = null;
 
   readonly mapTypes = MAP_TYPES;
   readonly palettes = STYLE_PALETTES;
   readonly maxEntries = MAX_STYLE_ENTRIES;
-
-  get custom() {
-    return this.form.controls.custom.value;
-  }
 
   get mapTypeHint() {
     const type = this.form.controls.map_type.value;
@@ -116,12 +108,6 @@ export class UploadStyleEditorComponent {
       entry.controls.color.setValue(colors[i])
     );
     this.entries.markAsDirty();
-  }
-
-  reset() {
-    if (this.automaticStyle) {
-      resetStyleForm(this.form, this.automaticStyle);
-    }
   }
 
   applyEvenBreaks() {

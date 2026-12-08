@@ -2,7 +2,7 @@ import json
 import logging
 import ssl
 from copy import deepcopy
-from typing import Any, Dict, Optional
+from typing import Any
 from uuid import uuid4
 
 import requests
@@ -10,8 +10,12 @@ from core.gcs import get_bucket_and_key as get_gcs_bucket_and_key
 from core.gcs import is_gcs_file
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from gis.core import fetch_geometry_type, get_layer_info, with_vsi_prefix
+from gis.io import detect_mimetype
 from google.cloud import storage
+from organizations.models import Organization
 from requests.adapters import HTTPAdapter
+from workspaces.models import Workspace
 
 from datasets.models import (
     DataLayer,
@@ -23,10 +27,6 @@ from datasets.models import (
     VisibilityOptions,
 )
 from datasets.services import geometry_from_info, get_storage_url_and_path
-from gis.core import fetch_geometry_type, get_layer_info, with_vsi_prefix
-from gis.io import detect_mimetype
-from organizations.models import Organization
-from workspaces.models import Workspace
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,10 @@ FORISK_LAYER_NAMES = {
     "Open": "Open Mills",
     "Closed": "Closed Mills",
     "Announced": "Announced Mills",
+}
+FORISK_BIOCARBON_LAYER_NAMES = {
+    "Open": "Open Biocarbon Facilities",
+    "Announced": "Announced Biocarbon Facilities",
 }
 FORISK_PROPERTY_RENAMES = {
     "Recycled%": "recycledpercent",
@@ -55,8 +59,8 @@ def fetch_forisk_feature_collection(
     user_key: str,
     api_url: str,
     timeout: int = 120,
-    session: Optional[requests.Session] = None,
-) -> Dict[str, Any]:
+    session: requests.Session | None = None,
+) -> dict[str, Any]:
     client = session or requests.Session()
     if session is None:
         client.mount("https://", TLS13Adapter())
@@ -88,32 +92,43 @@ def fetch_forisk_feature_collection(
 
 
 def split_forisk_mill_collections(
-    feature_collection: Dict[str, Any],
-) -> Dict[str, Dict[str, Any]]:
-    collections = {}
-    for status, layer_name in FORISK_LAYER_NAMES.items():
-        features = []
-        for feature in feature_collection["features"]:
-            properties = feature.get("properties") or {}
-            if properties.get("Status") != status:
-                continue
-
-            normalized_properties = {
-                FORISK_PROPERTY_RENAMES.get(key, key): value
-                for key, value in properties.items()
-            }
-            features.append(
-                {
-                    **feature,
-                    "properties": normalized_properties,
-                }
-            )
-
-        status_collection = {
+    feature_collection: dict[str, Any],
+) -> dict[str, dict[str, Any]]:
+    collections = {
+        layer_name: {
             **feature_collection,
-            "features": features,
+            "features": [],
         }
-        collections[layer_name] = status_collection
+        for layer_name in (
+            *FORISK_LAYER_NAMES.values(),
+            *FORISK_BIOCARBON_LAYER_NAMES.values(),
+        )
+    }
+
+    for feature in feature_collection["features"]:
+        properties = feature.get("properties") or {}
+        status = properties.get("Status")
+        mill_type = str(properties.get("MillType") or "").strip().lower()
+
+        if mill_type == "biocarbon":
+            layer_name = FORISK_BIOCARBON_LAYER_NAMES.get(status)
+        else:
+            layer_name = FORISK_LAYER_NAMES.get(status)
+
+        if layer_name is None:
+            continue
+
+        normalized_properties = {
+            FORISK_PROPERTY_RENAMES.get(key, key): value
+            for key, value in properties.items()
+        }
+
+        collections[layer_name]["features"].append(
+            {
+                **feature,
+                "properties": normalized_properties,
+            }
+        )
 
     return collections
 
@@ -123,7 +138,7 @@ def fetch_forisk_mill_collections(
     user_key: str,
     api_url: str,
     timeout: int = 120,
-) -> Dict[str, Dict[str, Any]]:
+) -> dict[str, dict[str, Any]]:
     feature_collection = fetch_forisk_feature_collection(
         sub_key=sub_key,
         user_key=user_key,
@@ -159,7 +174,7 @@ def get_or_create_forisk_dataset(
 
 def upload_geojson_to_storage(
     storage_url: str,
-    feature_collection: Dict[str, Any],
+    feature_collection: dict[str, Any],
 ) -> None:
     if not is_gcs_file(storage_url):
         raise ValueError(f"Unsupported datalayer storage URL: {storage_url}")
@@ -176,7 +191,7 @@ def replace_forisk_mill_datalayer(
     dataset: Dataset,
     organization: Organization,
     name: str,
-    feature_collection: Dict[str, Any],
+    feature_collection: dict[str, Any],
 ) -> DataLayer:
     from datasets.tasks import datalayer_uploaded
 
@@ -256,7 +271,7 @@ def refresh_forisk_mill_layers(
     user_key: str,
     api_url: str,
     timeout: int = 120,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     organization = Organization.objects.get(pk=organization_id)
     dataset = get_or_create_forisk_dataset(
         dataset_name=dataset_name,

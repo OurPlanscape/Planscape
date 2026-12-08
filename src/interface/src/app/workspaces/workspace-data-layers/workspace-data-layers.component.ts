@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -44,10 +44,9 @@ import {
   UploadDataLayerComponent,
   UploadDataLayerData,
 } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { ActiveUploadsService } from '@data-layers/upload-data-layer/active-uploads.service';
+import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 export const DATA_LAYERS_PAGE_SIZE = 20;
 
@@ -61,12 +60,16 @@ const STATUS_CHIPS: Record<
   FAILED: { status: 'failed', label: 'Failed' },
 };
 
+const UPLOADING_CHIP = {
+  status: 'inProgress' as StatusChipStatus,
+  label: 'Uploading',
+};
+
 const INTERRUPTED_CHIP = {
   status: 'failed' as StatusChipStatus,
   label: 'Upload interrupted',
 };
 
-@UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layers',
   standalone: true,
@@ -102,7 +105,8 @@ export class WorkspaceDataLayersComponent implements OnInit {
   private featureService = inject(FeatureService);
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
   private authService = inject(AuthService);
-  private activeUploads = inject(ActiveUploadsService);
+  private activeUploads = inject(DataLayerUploadsService);
+  private host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly pageSize = DATA_LAYERS_PAGE_SIZE;
   readonly formatFileSize = formatFileSize;
@@ -114,6 +118,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
 
   page$ = new BehaviorSubject(1);
   loadFailed = false;
+  pageLoading = false;
   private reload$ = new Subject<void>();
 
   dataLayers$ = combineLatest([
@@ -132,9 +137,13 @@ export class WorkspaceDataLayersComponent implements OnInit {
           (page - 1) * this.pageSize
         )
         .pipe(
-          tap(() => (this.loadFailed = false)),
+          tap(() => {
+            this.loadFailed = false;
+            this.pageLoading = false;
+          }),
           catchError(() => {
             this.loadFailed = true;
+            this.pageLoading = false;
             return of(null);
           })
         )
@@ -160,12 +169,10 @@ export class WorkspaceDataLayersComponent implements OnInit {
   );
 
   ngOnInit() {
-    this.currentWorkspace$.pipe(untilDestroyed(this)).subscribe((workspace) =>
-      this.breadcrumbService.updateBreadCrumb({
-        label: workspace.name,
-        backUrl: `/workspace/${workspace.id}`,
-      })
-    );
+    this.breadcrumbService.updateBreadCrumb({
+      label: 'Map Viewer',
+      backUrl: `/map-viewer/workspace/${this.workspaceId}`,
+    });
   }
 
   canManage(workspace: Workspace) {
@@ -173,6 +180,9 @@ export class WorkspaceDataLayersComponent implements OnInit {
   }
 
   statusChip(layer: WorkspaceDataLayer) {
+    if (layer.status === 'PENDING' && this.activeUploads.isSending(layer.id)) {
+      return UPLOADING_CHIP;
+    }
     return this.isInterrupted(layer)
       ? INTERRUPTED_CHIP
       : STATUS_CHIPS[layer.status];
@@ -198,6 +208,8 @@ export class WorkspaceDataLayersComponent implements OnInit {
   }
 
   goToPage(page: number) {
+    this.pageLoading = true;
+    this.host.querySelector('.scroll-area')?.scrollTo({ top: 0 });
     this.page$.next(page);
   }
 

@@ -88,7 +88,13 @@ class ForiskMillsTest(SimpleTestCase):
 
         self.assertEqual(
             set(collections.keys()),
-            {"Open Mills", "Closed Mills", "Announced Mills"},
+            {
+                "Open Mills",
+                "Closed Mills",
+                "Announced Mills",
+                "Open Biocarbon Facilities",
+                "Announced Biocarbon Facilities",
+            },
         )
         open_data = collections["Open Mills"]
         self.assertEqual(len(open_data["features"]), 1)
@@ -114,7 +120,13 @@ class ForiskMillsTest(SimpleTestCase):
         )
         self.assertEqual(
             set(collections.keys()),
-            {"Open Mills", "Closed Mills", "Announced Mills"},
+            {
+                "Open Mills",
+                "Closed Mills",
+                "Announced Mills",
+                "Open Biocarbon Facilities",
+                "Announced Biocarbon Facilities",
+            },
         )
 
     @patch("datasets.tasks.datalayer_uploaded")
@@ -148,7 +160,10 @@ class ForiskMillsTest(SimpleTestCase):
         get_layer_info_mock.return_value = ("VECTOR", {"layer": {"count": 1}})
         detect_mimetype_mock.return_value = "application/geo+json"
         fetch_geometry_type_mock.return_value = "POINT"
-        get_storage_url_and_path_mock.return_value = "gs://bucket/open_mills.geojson", None
+        get_storage_url_and_path_mock.return_value = (
+            "gs://bucket/open_mills.geojson",
+            None,
+        )
         geometry = Mock()
         geometry_from_info_mock.return_value = geometry
         datalayer_model_mock.objects.create.return_value = created_datalayer
@@ -243,7 +258,10 @@ class ForiskMillsTest(SimpleTestCase):
         get_layer_info_mock.return_value = ("VECTOR", {"layer": {"count": 1}})
         detect_mimetype_mock.return_value = "application/geo+json"
         fetch_geometry_type_mock.return_value = "POINT"
-        get_storage_url_and_path_mock.return_value = "gs://bucket/open_mills.geojson", None
+        get_storage_url_and_path_mock.return_value = (
+            "gs://bucket/open_mills.geojson",
+            None,
+        )
         geometry_from_info_mock.return_value = Mock()
         datalayer_model_mock.objects.create.return_value = created_datalayer
         existing_layers = datalayer_model_mock.dead_or_alive.filter.return_value
@@ -272,4 +290,68 @@ class ForiskMillsTest(SimpleTestCase):
             datalayer=created_datalayer,
             style_id=22,
             default=False,
+        )
+
+    def test_split_forisk_mill_collections_separates_biocarbon(self):
+        self.feature_collection["features"].extend(
+            [
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "Status": "Open",
+                        "MillType": "biocarbon",
+                        "MillName": "Open Biocarbon Facility",
+                    },
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [-120, 38],
+                    },
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "Status": "Announced",
+                        "MillType": "Biocarbon",
+                        "MillName": "Announced Biocarbon Facility",
+                    },
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [-121, 39],
+                    },
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "Status": "Closed",
+                        "MillType": "biocarbon",
+                    },
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [-122, 40],
+                    },
+                },
+            ]
+        )
+
+        collections = split_forisk_mill_collections(
+            feature_collection=self.feature_collection,
+        )
+
+        self.assertEqual(len(collections["Open Mills"]["features"]), 1)
+        self.assertEqual(len(collections["Closed Mills"]["features"]), 1)
+        self.assertEqual(len(collections["Announced Mills"]["features"]), 1)
+
+        open_biocarbon = collections["Open Biocarbon Facilities"]["features"]
+        announced_biocarbon = collections["Announced Biocarbon Facilities"]["features"]
+
+        self.assertEqual(len(open_biocarbon), 1)
+        self.assertEqual(len(announced_biocarbon), 1)
+
+        self.assertEqual(
+            open_biocarbon[0]["properties"]["MillName"],
+            "Open Biocarbon Facility",
+        )
+        self.assertEqual(
+            announced_biocarbon[0]["properties"]["MillName"],
+            "Announced Biocarbon Facility",
         )

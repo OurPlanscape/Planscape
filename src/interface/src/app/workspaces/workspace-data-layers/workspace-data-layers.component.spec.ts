@@ -4,7 +4,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
@@ -12,7 +12,7 @@ import { WorkspaceDataLayersService } from '@services/workspace-data-layers.serv
 import { FeatureService } from '@features/feature.service';
 import { Pagination, WorkspaceDataLayer, WorkspaceEvent } from '@types';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { ActiveUploadsService } from '@data-layers/upload-data-layer/active-uploads.service';
+import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import {
   DATA_LAYERS_PAGE_SIZE,
@@ -68,6 +68,7 @@ describe('WorkspaceDataLayersComponent', () => {
     service = jasmine.createSpyObj('WorkspaceDataLayersService', [
       'listDataLayers',
       'deleteDataLayer',
+      'uploadFile',
     ]);
     service.listDataLayers.and.returnValue(of(page([layer(1)])));
     service.deleteDataLayer.and.returnValue(of(undefined));
@@ -100,7 +101,7 @@ describe('WorkspaceDataLayersComponent', () => {
         },
         {
           provide: WebSocketService,
-          useValue: { workspaceUpdates$: () => updates$ },
+          useValue: { workspaceUpdates$: () => updates$, on: () => NEVER },
         },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }) } },
         {
@@ -146,10 +147,13 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(rows()[0].textContent).toContain('2.0 KB');
   });
 
-  it('points the breadcrumb back to the workspace', () => {
+  it('points the breadcrumb back to the map viewer', () => {
     expect(
       TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({ label: 'North Fork', backUrl: '/workspace/7' });
+    ).toHaveBeenCalledWith({
+      label: 'Map Viewer',
+      backUrl: '/map-viewer/workspace/7',
+    });
   });
 
   it('shows processing and failed layers with the failure reason', () => {
@@ -183,14 +187,29 @@ describe('WorkspaceDataLayersComponent', () => {
       );
     });
 
-    it('shows as processing while this tab sends it', () => {
-      TestBed.inject(ActiveUploadsService).add(1);
+    it('shows as uploading while this tab sends it', () => {
+      const progress$ = new Subject<number>();
+      service.uploadFile.and.returnValue(progress$);
+      const uploads = TestBed.inject(DataLayerUploadsService);
+      uploads.start(
+        7,
+        layer(1, { status: 'PENDING' }),
+        'https://upload',
+        new File([], 'a.tif')
+      );
+      progress$.next(0.42);
       updates$.next(null);
+      fixture.detectChanges();
+
+      expect(rows()[0].textContent).toContain('Uploading');
+      expect(rows()[0].querySelector('td.actions button')).toBeNull();
+
+      progress$.complete();
       fixture.detectChanges();
 
       expect(rows()[0].textContent).toContain('Processing');
       expect(rows()[0].querySelector('td.actions button')).toBeNull();
-      TestBed.inject(ActiveUploadsService).remove(1);
+      uploads.discardOnLeave();
     });
 
     it('shows as interrupted and deletable once nothing sends it', () => {
@@ -256,6 +275,20 @@ describe('WorkspaceDataLayersComponent', () => {
       DATA_LAYERS_PAGE_SIZE,
       2 * DATA_LAYERS_PAGE_SIZE
     );
+  });
+
+  it('covers the table with a loader until the next page arrives', () => {
+    const next$ = new Subject<Pagination<WorkspaceDataLayer>>();
+    service.listDataLayers.and.returnValue(next$);
+    const loader = () => fixture.nativeElement.querySelector('.table-loader');
+
+    component.goToPage(2);
+    fixture.detectChanges();
+    expect(loader()).toBeTruthy();
+
+    next$.next(page([layer(2)], DATA_LAYERS_PAGE_SIZE + 1));
+    fixture.detectChanges();
+    expect(loader()).toBeNull();
   });
 
   it('steps back a page when the current one empties', () => {

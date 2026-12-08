@@ -3,7 +3,6 @@ import re
 from typing import List, Optional  # noqa
 
 import markdown
-from core.flags import feature_enabled
 from datasets.models import (
     DataLayer,
     DataLayerStatus,
@@ -916,17 +915,12 @@ class TreatmentGoalUsageListSerializer(serializers.ListSerializer):
     def to_representation(self, data):
         if isinstance(data, models.manager.BaseManager):
             data = data.all()
-        improved = feature_enabled("IMPROVED_TREATMENT_GOAL")
         if isinstance(data, models.QuerySet) and data._result_cache is None:
-            if improved:
-                data = data.select_related(
-                    "datalayer", "datalayer__category", "datalayer__dataset"
-                ).prefetch_related("datalayer__styles")
-            else:
-                data = data.select_related("datalayer")
+            data = data.select_related(
+                "datalayer", "datalayer__category", "datalayer__dataset"
+            ).prefetch_related("datalayer__styles")
         usages = list(data)
-        if improved:
-            hydrate_category_ancestors(usage.datalayer.category for usage in usages)
+        hydrate_category_ancestors(usage.datalayer.category for usage in usages)
         return super().to_representation(usages)
 
 
@@ -944,9 +938,7 @@ class TreatmentGoalUsageSerializer(serializers.ModelSerializer):
         return parse_threshold_expression(instance.threshold)
 
     def get_datalayer(self, instance):
-        if feature_enabled("IMPROVED_TREATMENT_GOAL"):
-            return DataLayerEmbedSerializer(instance.datalayer, context=self.context).data
-        return instance.datalayer.name
+        return DataLayerEmbedSerializer(instance.datalayer, context=self.context).data
 
     class Meta:
         model = TreatmentGoalUsesDataLayer

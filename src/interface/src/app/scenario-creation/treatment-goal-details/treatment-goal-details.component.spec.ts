@@ -153,18 +153,6 @@ describe('TreatmentGoalDetailsComponent', () => {
     expect(groupLabels()).toEqual(['Priority Objective']);
   });
 
-  it('skips a usage that arrived as a bare layer name', async () => {
-    await renderWith(
-      goalWith([
-        { usage_type: 'PRIORITY', datalayer: FIRE_SEVERITY },
-        { usage_type: 'SECONDARY_METRIC', datalayer: 'Total Live Tree Volume' },
-      ])
-    );
-
-    expect(groupLabels()).toEqual(['Priority Objective']);
-    expect(layerNames()).toEqual([FIRE_SEVERITY.name]);
-  });
-
   it('says nothing about preview layers when the goal has none', async () => {
     await renderWith(goalWith([]));
 

@@ -25,10 +25,7 @@ const PREVIEW_GROUPS: { usageType: string; label: string }[] = [
 
 function rowsOf(usages: UsageType[], usageType: string): PreviewRow[] {
   return usages
-    .filter(
-      (usage): usage is UsageType & { datalayer: EmbeddedDataLayer } =>
-        usage.usage_type === usageType && typeof usage.datalayer !== 'string'
-    )
+    .filter((usage) => usage.usage_type === usageType)
     .map((usage) => ({
       key: `${usageType}:${usage.datalayer.id}`,
       layer: usage.datalayer,

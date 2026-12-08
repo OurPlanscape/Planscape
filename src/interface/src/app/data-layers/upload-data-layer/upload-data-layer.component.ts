@@ -1,5 +1,5 @@
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
-import { DecimalPipe, NgIf, PercentPipe } from '@angular/common';
+import { Component, OnDestroy, inject } from '@angular/core';
+import { NgIf } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -8,7 +8,6 @@ import {
 } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
-  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -24,11 +23,9 @@ import {
   MimeType,
   UploadStatus,
 } from '@styleguide/file-upload-field/file-upload-field.component';
-import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { WorkspaceDataLayer } from '@types';
-import { EMPTY, filter, merge, Subscription, switchMap, tap } from 'rxjs';
-import { ActiveUploadsService } from './active-uploads.service';
+import { DataLayerUploadsService } from './data-layer-uploads.service';
 
 export interface UploadDataLayerData {
   workspaceId: number;
@@ -46,8 +43,6 @@ const SUPPORTED_TYPES: MimeType[] = [
   standalone: true,
   imports: [
     NgIf,
-    DecimalPipe,
-    PercentPipe,
     ReactiveFormsModule,
     MatDialogModule,
     ModalComponent,
@@ -67,9 +62,8 @@ export class UploadDataLayerComponent implements OnDestroy {
     inject<MatDialogRef<UploadDataLayerComponent, WorkspaceDataLayer>>(
       MatDialogRef
     );
-  private dialog = inject(MatDialog);
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
-  private activeUploads = inject(ActiveUploadsService);
+  private uploads = inject(DataLayerUploadsService);
 
   form = new FormGroup({
     name: new FormControl('', {
@@ -81,64 +75,13 @@ export class UploadDataLayerComponent implements OnDestroy {
   file: File | null = null;
   fileStatus: UploadStatus = 'default';
   error: string | null = null;
-  uploading = false;
-  progress = 0;
+  starting = false;
 
   private suggestedName = '';
-  private _pendingLayer: WorkspaceDataLayer | null = null;
   private cancelled = false;
-  private upload?: Subscription;
-  private confirmRef?: MatDialogRef<ConfirmationDialogComponent, boolean>;
-
-  constructor() {
-    // Backdrop and Escape must go through the "Cancel upload?" check
-    this.dialogRef.disableClose = true;
-    merge(
-      this.dialogRef.backdropClick(),
-      this.dialogRef
-        .keydownEvents()
-        .pipe(filter((event) => event.key === 'Escape'))
-    ).subscribe(() => this.close());
-  }
-
-  private get pendingLayer() {
-    return this._pendingLayer;
-  }
-
-  private set pendingLayer(layer: WorkspaceDataLayer | null) {
-    if (this._pendingLayer) {
-      this.activeUploads.remove(this._pendingLayer.id);
-    }
-    if (layer) {
-      this.activeUploads.add(layer.id);
-    }
-    this._pendingLayer = layer;
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  warnBeforeLeaving(event: BeforeUnloadEvent) {
-    if (this.uploading) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  }
-
-  // The page is going away, so a regular request would be aborted with it
-  @HostListener('window:pagehide')
-  discardOnLeave() {
-    if (!this.uploading || !this.pendingLayer) {
-      return;
-    }
-    this.workspaceDataLayersService.discardOnUnload(
-      this.data.workspaceId,
-      this.pendingLayer.id
-    );
-    this.pendingLayer = null;
-    this.uploading = false;
-  }
 
   get canSubmit() {
-    return !!this.file && this.form.valid && !this.uploading;
+    return !!this.file && this.form.valid && !this.starting;
   }
 
   handleFile(file: File | undefined) {
@@ -163,6 +106,8 @@ export class UploadDataLayerComponent implements OnDestroy {
     }
   }
 
+  // Creates the layer here, so name errors show in the form; the file itself
+  // is sent in the background.
   submit() {
     const file = this.file;
     if (!file || !this.canSubmit) {
@@ -170,107 +115,58 @@ export class UploadDataLayerComponent implements OnDestroy {
     }
     this.error = null;
     this.cancelled = false;
-    this.uploading = true;
-    this.progress = 0;
+    this.starting = true;
     this.form.disable();
 
-    this.upload = this.workspaceDataLayersService
-      .createUpload(this.data.workspaceId, {
+    const workspaceId = this.data.workspaceId;
+    this.workspaceDataLayersService
+      .createUpload(workspaceId, {
         name: this.form.getRawValue().name.trim(),
         original_name: file.name,
         size: file.size,
       })
-      .pipe(
-        tap(({ datalayer }) => (this.pendingLayer = datalayer)),
-        switchMap(({ upload_to }) => {
-          if (this.cancelled) {
-            this.discardPendingLayer();
-            return EMPTY;
-          }
-          return this.workspaceDataLayersService.uploadFile(
-            upload_to.url,
-            file
-          );
-        })
-      )
       .subscribe({
-        next: (progress) => (this.progress = progress),
-        error: (error: HttpErrorResponse) =>
-          this.cancelled ? undefined : this.handleError(error),
-        complete: () => (this.cancelled ? undefined : this.finish()),
+        next: ({ datalayer, upload_to }) => {
+          if (this.cancelled) {
+            this.workspaceDataLayersService
+              .deleteDataLayer(workspaceId, datalayer.id)
+              .subscribe({ error: () => undefined });
+            return;
+          }
+          this.starting = false;
+          this.uploads.start(workspaceId, datalayer, upload_to.url, file);
+          this.dialogRef.close(datalayer);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (!this.cancelled) {
+            this.handleError(error);
+          }
+        },
       });
   }
 
   close() {
-    if (!this.uploading) {
-      this.dialogRef.close();
-      return;
-    }
-    if (this.confirmRef) {
-      return;
-    }
-    this.confirmRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: {
-        title: 'Cancel upload?',
-        body: "The file hasn't finished uploading. If you cancel, the layer won't be added.",
-        primaryCta: 'Cancel upload',
-        secondaryCta: 'Keep uploading',
-      },
-    });
-    this.confirmRef.afterClosed().subscribe((confirmed) => {
-      this.confirmRef = undefined;
-      if (confirmed && this.uploading) {
-        this.cancelUpload();
-        this.dialogRef.close();
-      }
-    });
+    this.cancel();
+    this.dialogRef.close();
   }
 
   ngOnDestroy() {
-    if (this.uploading) {
-      this.cancelUpload();
-    }
-    this.confirmRef?.close();
+    this.cancel();
   }
 
-  private finish() {
-    const layer = this._pendingLayer ?? undefined;
-    // Stays in active uploads: the layer is PENDING until the server picks up the file.
-    this._pendingLayer = null;
-    this.uploading = false;
-    this.confirmRef?.close();
-    this.dialogRef.close(layer);
-  }
-
-  private cancelUpload() {
-    this.cancelled = true;
-    this.uploading = false;
-    // While the layer is still being created, aborting the request could
-    // leave it behind on the server; let it finish and discard it then.
-    if (this.pendingLayer) {
-      this.upload?.unsubscribe();
-      this.discardPendingLayer();
+  // While the layer is still being created, aborting the request could
+  // leave it behind on the server; let it finish and discard it then.
+  private cancel() {
+    if (this.starting) {
+      this.cancelled = true;
+      this.starting = false;
     }
   }
 
   private handleError(error: HttpErrorResponse) {
-    const uploadStarted = !!this.pendingLayer;
-    this.discardPendingLayer();
-    this.uploading = false;
-    this.progress = 0;
+    this.starting = false;
     this.form.enable();
-    this.error = errorMessage(error, uploadStarted);
-  }
-
-  // Without this the PENDING layer would hold on to its name until it expires
-  private discardPendingLayer() {
-    if (!this.pendingLayer) {
-      return;
-    }
-    this.workspaceDataLayersService
-      .deleteDataLayer(this.data.workspaceId, this.pendingLayer.id)
-      .subscribe({ error: () => undefined });
-    this.pendingLayer = null;
+    this.error = errorMessage(error);
   }
 }
 
@@ -291,10 +187,7 @@ function fileProblem(file: File): string | null {
   return null;
 }
 
-function errorMessage(error: HttpErrorResponse, uploadStarted: boolean) {
-  if (uploadStarted) {
-    return 'The upload failed. Check your connection and try again.';
-  }
+function errorMessage(error: HttpErrorResponse) {
   const fieldErrors = error.error?.errors;
   if (error.status === 400 && fieldErrors) {
     const first = Object.values(fieldErrors).flat()[0];

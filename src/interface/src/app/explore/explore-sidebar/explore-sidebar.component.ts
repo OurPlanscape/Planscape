@@ -6,6 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { AsyncPipe, NgIf } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '@styleguide';
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { MapTabsComponent } from '@explore/map-tabs/map-tabs.component';
@@ -18,20 +19,16 @@ import { SidebarTabs } from '@explore/sidebar-tabs';
 import { DataLayersRegistryService } from '@explore/data-layers-registry';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
-import { UploadDataModalComponent } from '@data-layers/upload-data-modal/upload-data-modal.component';
 import { FeatureService } from '@features/feature.service';
 import { FeaturesModule } from '@features/features.module';
+import { canManageDataLayers } from '@app/workspaces/data-layer-access';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import {
   UploadDataLayerComponent,
   UploadDataLayerData,
 } from '@data-layers/upload-data-layer/upload-data-layer.component';
-import { SNACK_NOTICE_CONFIG } from '@shared';
-import { WorkspaceDataLayer } from '@types';
 import {
   asapScheduler,
   catchError,
@@ -61,8 +58,8 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
     FeaturesModule,
     MapTabsComponent,
     MatIconModule,
-    MatSnackBarModule,
     MatTooltipModule,
+    RouterLink,
     SidebarIconRailComponent,
   ],
   templateUrl: './explore-sidebar.component.html',
@@ -97,9 +94,7 @@ export class ExploreSidebarComponent {
     private dataLayersRegistry: DataLayersRegistryService,
     private featureService: FeatureService,
     private workspaceState: WorkspaceState,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private router: Router
+    private dialog: MatDialog
   ) {}
 
   canUpload$ = this.featureService.isFeatureEnabled('DATA_UPLOAD')
@@ -109,49 +104,35 @@ export class ExploreSidebarComponent {
       )
     : of(false);
 
+  manageLayersLink$ = this.workspaceState.currentWorkspace$.pipe(
+    map((workspace) =>
+      canManageDataLayers(workspace, this.featureService)
+        ? ['/workspace', workspace.id, 'datalayers']
+        : null
+    ),
+    catchError(() => of(null))
+  );
+
   openUpload(trigger: HTMLElement) {
     // The dialog aria-hides the page before it takes focus
     trigger.blur();
-    if (this.featureService.isFeatureEnabled('FRONTEND_UPLOAD')) {
-      this.uploadInApp(trigger);
-    } else {
-      this.dialog
-        .open(UploadDataModalComponent, { restoreFocus: false })
-        .afterClosed()
-        .subscribe(() => trigger.focus());
-    }
-  }
-
-  private uploadInApp(trigger: HTMLElement) {
+    // The file uploads in the background; the uploads tray shows its progress
     this.workspaceState.currentWorkspace$
       .pipe(
         take(1),
         switchMap((workspace) =>
           this.dialog
-            .open<
+            .open<UploadDataLayerComponent, UploadDataLayerData>(
               UploadDataLayerComponent,
-              UploadDataLayerData,
-              WorkspaceDataLayer
-            >(UploadDataLayerComponent, {
-              data: { workspaceId: workspace.id },
-              restoreFocus: false,
-            })
+              {
+                data: { workspaceId: workspace.id },
+                restoreFocus: false,
+              }
+            )
             .afterClosed()
-            .pipe(map((layer) => ({ layer, workspaceId: workspace.id })))
         )
       )
-      .subscribe(({ layer, workspaceId }) => {
-        if (!layer) {
-          trigger.focus();
-          return;
-        }
-        this.router.navigate(['/workspace', workspaceId, 'datalayers']);
-        this.snackBar.open(
-          `"${layer.name}" uploaded. We'll let you know when it's ready.`,
-          'Dismiss',
-          SNACK_NOTICE_CONFIG
-        );
-      });
+      .subscribe(() => trigger.focus());
   }
 
   goBack() {

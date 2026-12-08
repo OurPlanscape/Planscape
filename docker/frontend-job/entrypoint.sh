@@ -86,6 +86,12 @@ if [ "${PLANSCAPE_FRONTEND_UPLOAD_SOURCEMAPS:-false}" != "true" ]; then
   find dist/out -name '*.map' -delete
 fi
 
+# Storybook is only published in the dev environment. It is built inside
+# dist/out so the rsync below uploads it (and `-d` removes it elsewhere).
+if [ "$PLANSCAPE_FRONTEND_ENVIRONMENT" = "dev" ]; then
+  npm run build-storybook -- --output-dir=dist/out/storybook
+fi
+
 destination="gs://${PLANSCAPE_FRONTEND_BUCKET}"
 if [ -n "$PLANSCAPE_FRONTEND_BUCKET_PREFIX" ]; then
   destination="${destination}/${PLANSCAPE_FRONTEND_BUCKET_PREFIX#/}"
@@ -95,3 +101,7 @@ destination="${destination%/}"
 gsutil -m rsync -r -d dist/out "$destination"
 gsutil -m setmeta -h "Cache-Control:public, max-age=604800" "${destination}/**"
 gsutil setmeta -h "Cache-Control:no-store, must-revalidate" "${destination}/index.html"
+if [ "$PLANSCAPE_FRONTEND_ENVIRONMENT" = "dev" ]; then
+  gsutil setmeta -h "Cache-Control:no-store, must-revalidate" \
+    "${destination}/storybook/index.html" "${destination}/storybook/iframe.html"
+fi

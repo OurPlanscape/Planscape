@@ -1,0 +1,77 @@
+<ng-container *ngIf="uploads$ | async as uploads">
+  <section *ngIf="uploads.length" class="tray" aria-label="Data layer uploads">
+    <header class="header">
+      <span class="title">{{ title(uploads) }}</span>
+      <button
+        mat-icon-button
+        class="toggle"
+        [attr.aria-label]="collapsed ? 'Show uploads' : 'Hide uploads'"
+        [attr.aria-expanded]="!collapsed"
+        (click)="collapsed = !collapsed">
+        <mat-icon>{{ collapsed ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+    </header>
+
+    <ul class="list" *ngIf="!collapsed">
+      <li
+        *ngFor="let upload of uploads; trackBy: trackById"
+        class="item"
+        [class.failed]="upload.state === 'failed'">
+        <div class="row">
+          <mat-icon class="material-symbols-outlined file-icon"
+            >upload_file</mat-icon
+          >
+          <span class="name" [title]="upload.name">{{ upload.name }}</span>
+          <span class="status">
+            <ng-container *ngIf="upload.state === 'uploading'">
+              {{ upload.progress | percent }}
+            </ng-container>
+            <ng-container *ngIf="upload.state === 'processing'">
+              Processing
+            </ng-container>
+            <ng-container *ngIf="upload.state === 'failed'">
+              <mat-icon class="failed-icon">error</mat-icon>
+            </ng-container>
+          </span>
+          <button
+            *ngIf="upload.state === 'uploading'; else dismissButton"
+            mat-icon-button
+            class="action"
+            [attr.aria-label]="'Cancel upload of ' + upload.name"
+            (click)="cancel(upload)">
+            <mat-icon>close</mat-icon>
+          </button>
+          <ng-template #dismissButton>
+            <button
+              *ngIf="upload.state === 'failed'"
+              mat-icon-button
+              class="action"
+              [attr.aria-label]="'Dismiss ' + upload.name"
+              (click)="dismiss(upload)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </ng-template>
+        </div>
+
+        <div
+          *ngIf="upload.state === 'uploading'"
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-label]="'Upload progress of ' + upload.name"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="(upload.progress * 100).toFixed(0)">
+          <div
+            class="progress-fill"
+            [style.width.%]="upload.progress * 100"></div>
+        </div>
+        <p class="note" *ngIf="upload.state === 'failed'">
+          {{
+            upload.failureReason ??
+              'The upload failed. Check your connection and try again.'
+          }}
+        </p>
+      </li>
+    </ul>
+  </section>
+</ng-container>

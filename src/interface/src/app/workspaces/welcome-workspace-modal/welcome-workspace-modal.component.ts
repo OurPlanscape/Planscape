@@ -3,6 +3,7 @@ import { NgFor } from '@angular/common';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '@styleguide';
+import { FeatureService } from '@features/feature.service';
 
 interface WelcomeHighlight {
   icon: string;
@@ -24,6 +25,8 @@ export class WelcomeWorkspaceModalComponent {
   readonly dialogRef =
     inject<MatDialogRef<WelcomeWorkspaceModalComponent>>(MatDialogRef);
 
+  private featureService = inject(FeatureService);
+
   readonly highlights: WelcomeHighlight[] = [
     {
       icon: 'image',
@@ -31,7 +34,9 @@ export class WelcomeWorkspaceModalComponent {
     },
     {
       icon: 'map',
-      text: 'View, organize, and upload data in the Map Viewer (upload data coming soon!)',
+      text: this.featureService.isFeatureEnabled('DATA_UPLOAD')
+        ? 'View, organize, and upload data in the Map Viewer'
+        : 'View, organize, and upload data in the Map Viewer (upload data coming soon!)',
     },
     {
       icon: 'groups',
