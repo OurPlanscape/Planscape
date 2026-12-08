@@ -7,20 +7,6 @@
   gap: 24px;
 }
 
-.custom-toggle {
-  padding: 16px 0;
-}
-
-.toggle-text {
-  display: flex;
-  flex-direction: column;
-  margin-left: 8px;
-}
-
-.toggle-label {
-  font-weight: 600;
-}
-
 .hint {
   @include small-paragraph();
   color: $color-md-gray;

@@ -47,8 +47,6 @@ import { ScenarioErrorModalComponent } from '@scenario/scenario-error-modal/scen
 import { NewScenarioState } from './new-scenario.state';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
-import { FeaturesModule } from '@features/features.module';
-import { FeatureService } from '@features/feature.service';
 import { TreatmentTargetComponent } from '@scenario-creation/treatment-target/treatment-target.component';
 import { filter } from 'rxjs/operators';
 import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
@@ -77,7 +75,6 @@ import { ForsysService } from '@services/forsys.service';
 import { MapModuleService } from '@services/map-module.service';
 import { PlanState } from '@plan/plan.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
-import { TreatmentGoalStepComponent } from '@scenario-creation/treatment-goal-step/treatment-goal-step.component';
 import { ImprovedTreatmentGoalStepComponent } from '@scenario-creation/improved-treatment-goal-step/improved-treatment-goal-step.component';
 import { Step1WithOverviewComponent } from '@scenario-creation/step1-with-overview/step1-with-overview.component';
 import { SubUnitsTreatmentTargetComponent } from './sub-units-treatment-target/sub-units-treatment-target.component';
@@ -116,7 +113,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     CustomCobenefitsComponent,
     CustomPriorityObjectivesComponent,
     ExcludeAreasSelectorComponent,
-    FeaturesModule,
     ImprovedTreatmentGoalStepComponent,
     IncludeAreasSelectorComponent,
     NavBarComponent,
@@ -133,7 +129,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     StepsNavComponent,
     SubUnitSelectorComponent,
     SubUnitsTreatmentTargetComponent,
-    TreatmentGoalStepComponent,
     TreatmentTargetComponent,
   ],
   templateUrl: './scenario-creation.component.html',
@@ -177,11 +172,11 @@ export class ScenarioCreationComponent implements OnInit {
   );
 
   showSharedSummary$ = this.newScenarioState.currentStep$.pipe(
-    map((s) => (s?.hasMap ?? false) && !this.isImprovedTreatmentGoalStep(s))
+    map((s) => (s?.hasMap ?? false) && !this.isTreatmentGoalStep(s))
   );
 
   showMapLayerControls$ = this.newScenarioState.currentStep$.pipe(
-    map((s) => !this.isImprovedTreatmentGoalStep(s))
+    map((s) => !this.isTreatmentGoalStep(s))
   );
 
   standSize$ = this.newScenarioState.scenarioConfig$.pipe(
@@ -234,34 +229,15 @@ export class ScenarioCreationComponent implements OnInit {
         config.planning_approach &&
         isPlanningApproachSubUnits(config.planning_approach);
 
-      const steps =
-        subUnitsPrioritized && !hasParent
-          ? [SUB_UNITS_STEP, ...baseSteps]
-          : baseSteps;
-
-      return this.withImprovedTreatmentGoal(steps);
+      return subUnitsPrioritized && !hasParent
+        ? [SUB_UNITS_STEP, ...baseSteps]
+        : baseSteps;
     }),
     shareReplay(1)
   );
 
-  private isImprovedTreatmentGoalStep(step: ScenarioStepConfig | null) {
-    return (
-      step?.label === TREATMENT_GOAL_STEP_LABEL &&
-      this.featureService.isFeatureEnabled('IMPROVED_TREATMENT_GOAL')
-    );
-  }
-
-  private withImprovedTreatmentGoal(
-    steps: ScenarioStepConfig[]
-  ): ScenarioStepConfig[] {
-    if (!this.featureService.isFeatureEnabled('IMPROVED_TREATMENT_GOAL')) {
-      return steps;
-    }
-    return steps.map((step) =>
-      step.label === TREATMENT_GOAL_STEP_LABEL
-        ? { ...step, hasMap: true }
-        : step
-    );
+  private isTreatmentGoalStep(step: ScenarioStepConfig | null) {
+    return step?.label === TREATMENT_GOAL_STEP_LABEL;
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -322,7 +298,6 @@ export class ScenarioCreationComponent implements OnInit {
     private dataLayersStateService: DataLayersStateService,
     private forsysService: ForsysService,
     private workspaceState: WorkspaceState,
-    private featureService: FeatureService,
     private cdr: ChangeDetectorRef
   ) {
     // Pre load goals
@@ -551,7 +526,7 @@ export class ScenarioCreationComponent implements OnInit {
   }
 
   handleStepChangeEvent(event: StepperSelectionEvent) {
-    if (this.crossesImprovedTreatmentGoalStep(event)) {
+    if (this.crossesTreatmentGoalStep(event)) {
       this.clearViewedDataLayer();
     }
 
@@ -565,12 +540,11 @@ export class ScenarioCreationComponent implements OnInit {
     return cdkIndex === 0 ? null : (this.steps[cdkIndex - 1] ?? null);
   }
 
-  private crossesImprovedTreatmentGoalStep(event: StepperSelectionEvent) {
+  private crossesTreatmentGoalStep(event: StepperSelectionEvent) {
     return (
-      this.isImprovedTreatmentGoalStep(
+      this.isTreatmentGoalStep(
         this.stepConfigAt(event.previouslySelectedIndex)
-      ) ||
-      this.isImprovedTreatmentGoalStep(this.stepConfigAt(event.selectedIndex))
+      ) || this.isTreatmentGoalStep(this.stepConfigAt(event.selectedIndex))
     );
   }
 

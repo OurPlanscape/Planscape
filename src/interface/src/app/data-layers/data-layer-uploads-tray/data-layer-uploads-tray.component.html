@@ -26,8 +26,8 @@
             <ng-container *ngIf="upload.state === 'uploading'">
               {{ upload.progress | percent }}
             </ng-container>
-            <ng-container *ngIf="upload.state === 'done'">
-              <mat-icon class="done-icon">check_circle</mat-icon>
+            <ng-container *ngIf="upload.state === 'processing'">
+              Processing
             </ng-container>
             <ng-container *ngIf="upload.state === 'failed'">
               <mat-icon class="failed-icon">error</mat-icon>

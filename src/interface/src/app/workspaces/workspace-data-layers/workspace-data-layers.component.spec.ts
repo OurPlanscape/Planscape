@@ -147,10 +147,13 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(rows()[0].textContent).toContain('2.0 KB');
   });
 
-  it('points the breadcrumb back to the workspace', () => {
+  it('points the breadcrumb back to the map viewer', () => {
     expect(
       TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({ label: 'North Fork', backUrl: '/workspace/7' });
+    ).toHaveBeenCalledWith({
+      label: 'Map Viewer',
+      backUrl: '/map-viewer/workspace/7',
+    });
   });
 
   it('shows processing and failed layers with the failure reason', () => {
@@ -272,6 +275,20 @@ describe('WorkspaceDataLayersComponent', () => {
       DATA_LAYERS_PAGE_SIZE,
       2 * DATA_LAYERS_PAGE_SIZE
     );
+  });
+
+  it('covers the table with a loader until the next page arrives', () => {
+    const next$ = new Subject<Pagination<WorkspaceDataLayer>>();
+    service.listDataLayers.and.returnValue(next$);
+    const loader = () => fixture.nativeElement.querySelector('.table-loader');
+
+    component.goToPage(2);
+    fixture.detectChanges();
+    expect(loader()).toBeTruthy();
+
+    next$.next(page([layer(2)], DATA_LAYERS_PAGE_SIZE + 1));
+    fixture.detectChanges();
+    expect(loader()).toBeNull();
   });
 
   it('steps back a page when the current one empties', () => {

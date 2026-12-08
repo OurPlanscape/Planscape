@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, fromEvent, Subscription, timer } from 'rxjs';
+import { BehaviorSubject, fromEvent, Subscription } from 'rxjs';
 import { WebSocketService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import {
@@ -8,7 +8,7 @@ import {
   WorkspaceDataLayer,
 } from '@types';
 
-export type DataLayerUploadState = 'uploading' | 'done' | 'failed';
+export type DataLayerUploadState = 'uploading' | 'processing' | 'failed';
 
 export interface DataLayerUpload {
   layerId: number;
@@ -18,8 +18,6 @@ export interface DataLayerUpload {
   state: DataLayerUploadState;
   failureReason?: string;
 }
-
-export const DONE_UPLOAD_LINGER_MS = 5000;
 
 /** Sends data layer files in the background, so the user can keep working. */
 @Injectable({ providedIn: 'root' })
@@ -39,12 +37,16 @@ export class DataLayerUploadsService {
       this.warnBeforeLeaving(event)
     );
     fromEvent(window, 'pagehide').subscribe(() => this.discardOnLeave());
-    // Small files can fail processing while their row still shows
     this.webSocketService
       .on<DataLayerUploadPayload>(DATALAYER_STATUS_EVENT)
       .subscribe((event) => {
         const layerId = event.object?.id;
-        if (event.data?.status === 'FAILED' && layerId !== undefined) {
+        if (layerId === undefined) {
+          return;
+        }
+        if (event.data?.status === 'READY') {
+          this.remove(layerId);
+        } else if (event.data?.status === 'FAILED') {
           this.update(layerId, {
             state: 'failed',
             failureReason: event.data.failure_reason ?? undefined,
@@ -95,12 +97,7 @@ export class DataLayerUploadsService {
         complete: () => {
           this.requests.delete(layerId);
           this.sent.add(layerId);
-          this.update(layerId, { progress: 1, state: 'done' });
-          timer(DONE_UPLOAD_LINGER_MS).subscribe(() => {
-            if (this.find(layerId)?.state === 'done') {
-              this.remove(layerId);
-            }
-          });
+          this.update(layerId, { progress: 1, state: 'processing' });
         },
       });
     if (!request.closed) {

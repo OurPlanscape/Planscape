@@ -212,7 +212,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(
       TestBed.inject(BreadcrumbService).updateBreadCrumb
     ).toHaveBeenCalledWith({
-      label: 'Data Layers',
+      label: 'Manage Data Layers',
       backUrl: '/workspace/7/datalayers',
     });
   });
@@ -246,12 +246,10 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(snackBar).toHaveBeenCalled();
   });
 
-  it('does not call the API when nothing changed', () => {
-    component.form.markAsDirty();
+  it('saves even when nothing changed', () => {
     component.save();
 
-    expect(service.updateDataLayer).not.toHaveBeenCalled();
-    expect(component.form.pristine).toBeTrue();
+    expect(service.updateDataLayer).toHaveBeenCalledWith(7, 5, {});
   });
 
   it('shows the field error from the API', () => {
@@ -278,14 +276,14 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(component.form.valid).toBeTrue();
   });
 
-  it('goes back to the list', () => {
-    component.cancel();
+  it('offers only Save on the details tab', () => {
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.form-actions button'
+      ) as NodeListOf<HTMLButtonElement>
+    ).map((b) => b.textContent?.trim());
 
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([
-      '/workspace',
-      7,
-      'datalayers',
-    ]);
+    expect(labels).toEqual(['Save']);
   });
 
   it('does not offer the form for layers that are not ready', () => {
@@ -336,9 +334,15 @@ describe('WorkspaceDataLayerEditComponent', () => {
       dataLayersState.previewStyle.calls.reset();
     }
 
+    const resetButton = (): HTMLButtonElement | undefined =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '.form-actions button'
+        ) as NodeListOf<HTMLButtonElement>
+      ).find((b) => b.textContent?.trim() === 'Reset to defaults');
+
     it('fills the style editor from the layer', () => {
-      expect(component.styleForm.controls.custom.value).toBeFalse();
-      expect(component.styleForm.controls.entries.disabled).toBeTrue();
+      expect(component.styleForm.controls.entries.enabled).toBeTrue();
       expect(component.styleForm.getRawValue().entries.length).toBe(2);
       expect(component.range).toEqual({ min: 0, max: 50 });
     });
@@ -353,8 +357,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
       });
     });
 
-    it('sends the custom style once turned on and edited', () => {
-      component.styleForm.controls.custom.setValue(true);
+    it('sends the custom style once edited', () => {
       component.styleForm.controls.entries
         .at(0)
         .controls.color.setValue('#123456');
@@ -377,8 +380,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
         of(detail({ custom_style: true, style: CUSTOM }))
       );
       component.load();
-      component.styleForm.controls.custom.setValue(false);
-      component.styleForm.markAsDirty();
+      component.resetStyle();
       component.save();
 
       expect(service.updateDataLayer).toHaveBeenCalledWith(7, 5, {
@@ -386,24 +388,16 @@ describe('WorkspaceDataLayerEditComponent', () => {
       });
     });
 
-    it('can save with only a style change', () => {
-      component.styleForm.controls.custom.setValue(true);
-      component.styleForm.markAsDirty();
-
-      expect(component.canSave).toBeTrue();
-    });
-
     it('cannot save an invalid custom style', () => {
-      component.styleForm.controls.custom.setValue(true);
       component.styleForm.controls.entries.at(1).controls.value.setValue(-1);
       component.styleForm.markAsDirty();
+      component.save();
 
-      expect(component.canSave).toBeFalse();
+      expect(service.updateDataLayer).not.toHaveBeenCalled();
     });
 
     it('previews the draft on the map while editing', fakeAsync(() => {
       createOnFakeClock();
-      component.styleForm.controls.custom.setValue(true);
       component.styleForm.controls.entries
         .at(0)
         .controls.color.setValue('#123456');
@@ -417,18 +411,33 @@ describe('WorkspaceDataLayerEditComponent', () => {
       expect(draft.no_data).toEqual(AUTOMATIC.no_data);
     }));
 
-    it('previews the automatic style when a custom one is turned off', fakeAsync(() => {
+    it('previews the automatic style after a reset to defaults', fakeAsync(() => {
       service.getDataLayer.and.returnValue(
         of(detail({ custom_style: true, style: CUSTOM }))
       );
       createOnFakeClock();
-      component.styleForm.controls.custom.setValue(false);
-      component.styleForm.markAsDirty();
-      component.styleForm.updateValueAndValidity();
+      component.resetStyle();
       tick(250);
 
       expect(dataLayersState.previewStyle).toHaveBeenCalledWith(AUTOMATIC);
     }));
+
+    it('resets a custom style to the defaults from the style tab', () => {
+      service.getDataLayer.and.returnValue(
+        of(detail({ custom_style: true, style: CUSTOM }))
+      );
+      component.load();
+      component.selectTab('style');
+      fixture.detectChanges();
+
+      resetButton()!.click();
+      fixture.detectChanges();
+
+      expect(component.styleForm.getRawValue().entries[0].color).toBe(
+        '#7a0403'
+      );
+      expect(component.styleForm.dirty).toBeTrue();
+    });
 
     it('switches between the details and style tabs', () => {
       component.selectTab('style');

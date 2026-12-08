@@ -33,11 +33,27 @@
         *ngIf="loadState === 'loaded' && (detail$ | async) as detail">
         <header class="page-header">
           <h3>{{ detail.name }}</h3>
-          <p class="secondary">
-            {{ detail.original_name }} · Uploaded
-            {{ detail.created_at | date: 'mediumDate' }} by
-            {{ detail.creator_name }}
-          </p>
+          <div class="details">
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
+              <span class="detail-label">File:</span>
+              {{ detail.original_name }}
+            </span>
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined"
+                >person_outline</mat-icon
+              >
+              <span class="detail-label">Uploaded by:</span>
+              {{ detail.creator_name }}
+            </span>
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined"
+                >calendar_month</mat-icon
+              >
+              <span class="detail-label">Uploaded date:</span>
+              {{ detail.created_at | date: 'mediumDate' }}
+            </span>
+          </div>
         </header>
 
         <div class="columns">
@@ -131,23 +147,23 @@
             <app-upload-style-editor
               *ngIf="tab === 'style'"
               [form]="styleForm"
-              [range]="range"
-              [automaticStyle]="detail.default_style"></app-upload-style-editor>
+              [range]="range"></app-upload-style-editor>
 
             <div class="form-actions">
               <button
+                *ngIf="tab === 'style'"
                 sg-button
                 type="button"
                 variant="ghost"
-                (click)="cancel()">
-                Back
+                (click)="resetStyle()">
+                Reset to defaults
               </button>
               <button
                 sg-button
                 type="submit"
                 variant="primary"
                 [loading]="saving"
-                [disabled]="!canSave">
+                [disabled]="saving">
                 Save
               </button>
             </div>

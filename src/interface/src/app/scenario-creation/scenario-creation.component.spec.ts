@@ -189,18 +189,10 @@ describe('ScenarioCreationComponent', () => {
       expect(isShown()).toBeFalse();
     });
 
-    it('leaves the treatment goal step to itself once the flag is on', async () => {
-      await setUpOnStep({ label: TREATMENT_GOAL_STEP_LABEL, hasMap: true }, [
-        'IMPROVED_TREATMENT_GOAL',
-      ]);
-
-      expect(isShown()).toBeFalse();
-    });
-
-    it('still covers the treatment goal step while the flag is off', async () => {
+    it('leaves the treatment goal step to itself', async () => {
       await setUpOnStep({ label: TREATMENT_GOAL_STEP_LABEL, hasMap: true });
 
-      expect(isShown()).toBeTrue();
+      expect(isShown()).toBeFalse();
     });
   });
 
@@ -242,19 +234,10 @@ describe('ScenarioCreationComponent', () => {
     });
 
     it('leaves both out of the step that has its own layer toggles', async () => {
-      await setUpOnStep({ label: TREATMENT_GOAL_STEP_LABEL, hasMap: true }, [
-        'IMPROVED_TREATMENT_GOAL',
-      ]);
+      await setUpOnStep({ label: TREATMENT_GOAL_STEP_LABEL, hasMap: true });
 
       expect(hasClearMapButton()).toBeFalse();
       expect(mapShowsLayerName()).toBeFalse();
-    });
-
-    it('keeps both on the treatment goal step while the flag is off', async () => {
-      await setUpOnStep({ label: TREATMENT_GOAL_STEP_LABEL, hasMap: true });
-
-      expect(hasClearMapButton()).toBeTrue();
-      expect(mapShowsLayerName()).toBeTrue();
     });
 
     it('offers no Clear Map when no layer is drawn', async () => {
@@ -454,11 +437,10 @@ describe('ScenarioCreationComponent', () => {
           );
         }
 
-        // setUpComponent rebuilds the TestBed, so the flagged runs have to be
+        // setUpComponent rebuilds the TestBed, so these runs have to be
         // handed the same subjects the surrounding describe drives
-        function setUpWithFlag() {
+        function setUpShell() {
           return setUpComponent({
-            flags: ['IMPROVED_TREATMENT_GOAL'],
             currentScenario$: currentScenarioSubject.asObservable(),
             scenarioConfig$: scenarioConfigSubject.asObservable(),
           });
@@ -472,17 +454,11 @@ describe('ScenarioCreationComponent', () => {
           } as ScenarioV3Config);
         }
 
-        it('is drawn once IMPROVED_TREATMENT_GOAL is on', async () => {
-          await setUpWithFlag();
+        it('is drawn beside the step', async () => {
+          await setUpShell();
           configurePresetScenario();
 
           expect(treatmentGoalStep()?.hasMap).toBeTrue();
-        });
-
-        it('is left out while the flag is off', () => {
-          configurePresetScenario();
-
-          expect(treatmentGoalStep()?.hasMap).toBeFalse();
         });
 
         describe('the layer previewed from its tooltip', () => {
@@ -510,7 +486,7 @@ describe('ScenarioCreationComponent', () => {
           }
 
           beforeEach(async () => {
-            await setUpWithFlag();
+            await setUpShell();
             configurePresetScenario();
             dataLayersState().selectDataLayer(previewed as DataLayer);
           });
@@ -544,7 +520,7 @@ describe('ScenarioCreationComponent', () => {
         });
 
         it('leaves every other step as it was', async () => {
-          await setUpWithFlag();
+          await setUpShell();
           configurePresetScenario();
 
           const untouched = component.steps.filter(

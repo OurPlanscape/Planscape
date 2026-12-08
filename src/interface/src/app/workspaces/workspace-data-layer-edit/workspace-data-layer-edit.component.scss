@@ -32,15 +32,33 @@
 }
 
 .page-header {
+  margin-bottom: 8px;
+
   h3 {
-    margin: 0 0 4px;
+    margin: 0 0 12px;
   }
 }
 
-.secondary {
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.detail {
   @include small-paragraph();
-  margin: 0;
-  color: $color-md-gray;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $color-dark-gray;
+
+  mat-icon {
+    color: $color-standard-blue;
+  }
+}
+
+.detail-label {
+  font-weight: 500;
 }
 
 .columns {
