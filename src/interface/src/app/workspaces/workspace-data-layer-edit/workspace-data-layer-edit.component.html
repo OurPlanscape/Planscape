@@ -147,23 +147,23 @@
             <app-upload-style-editor
               *ngIf="tab === 'style'"
               [form]="styleForm"
-              [range]="range"
-              [automaticStyle]="detail.default_style"></app-upload-style-editor>
+              [range]="range"></app-upload-style-editor>
 
             <div class="form-actions">
               <button
+                *ngIf="tab === 'style'"
                 sg-button
                 type="button"
                 variant="ghost"
-                (click)="cancel()">
-                Back
+                (click)="resetStyle()">
+                Reset to defaults
               </button>
               <button
                 sg-button
                 type="submit"
                 variant="primary"
                 [loading]="saving"
-                [disabled]="!canSave">
+                [disabled]="saving">
                 Save
               </button>
             </div>

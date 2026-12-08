@@ -1,18 +1,5 @@
 <div class="editor" [formGroup]="form">
-  <sg-toggle formControlName="custom" size="large" class="custom-toggle">
-    <span class="toggle-text">
-      <span class="toggle-label">Custom style</span>
-      <span class="hint">
-        {{
-          custom
-            ? 'Pick the colors and breaks used on the map and legend.'
-            : 'Using the automatic color scale. Turn this on to edit it.'
-        }}
-      </span>
-    </span>
-  </sg-toggle>
-
-  <div class="style-fields" *ngIf="custom">
+  <div class="style-fields">
     <mat-form-field
       appearance="outline"
       class="map-type"
@@ -35,7 +22,6 @@
           class="palette"
           [class.active]="isActivePalette(palette)"
           [attr.aria-pressed]="isActivePalette(palette)"
-          [disabled]="!custom"
           [attr.aria-label]="'Use the ' + palette.name + ' palette'"
           [matTooltip]="palette.name"
           (click)="applyPalette(palette)">
@@ -50,15 +36,6 @@
       <div class="section-header">
         <div class="section-label">Breaks</div>
         <div class="section-actions">
-          <button
-            *ngIf="automaticStyle"
-            sg-button
-            type="button"
-            variant="text"
-            matTooltip="Reset breaks and go back to the default palette"
-            (click)="reset()">
-            Reset
-          </button>
           <button
             *ngIf="range"
             sg-button
@@ -118,14 +95,14 @@
                 variant="icon-only"
                 icon="close"
                 [attr.aria-label]="'Remove break ' + (i + 1)"
-                [disabled]="!custom || entries.length <= minEntries"
+                [disabled]="entries.length <= minEntries"
                 (click)="removeEntry(i)"></button>
             </td>
           </tr>
         </tbody>
       </table>
 
-      <div class="error" *ngIf="custom && orderError">{{ orderError }}</div>
+      <div class="error" *ngIf="orderError">{{ orderError }}</div>
 
       <button
         sg-button
@@ -133,7 +110,7 @@
         variant="text"
         icon="add"
         class="add-entry"
-        [disabled]="!custom || entries.length >= maxEntries"
+        [disabled]="entries.length >= maxEntries"
         (click)="addEntry()">
         Add break
       </button>

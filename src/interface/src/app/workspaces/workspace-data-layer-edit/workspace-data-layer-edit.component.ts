@@ -7,7 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -58,7 +58,8 @@ import {
   createStyleForm,
   draftStyle,
   fillStyleForm,
-  setCustomStyle,
+  matchesStyle,
+  resetStyleForm,
   stylePayload,
 } from './upload-style-editor/upload-style-form';
 import { canManageDataLayers } from '../data-layer-access';
@@ -108,7 +109,6 @@ const EDITABLE_FIELDS: EditableField[] = [
 })
 export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
   private breadcrumbService = inject(BreadcrumbService);
@@ -162,9 +162,6 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   constructor() {
     inject(MapConfigService).initialize();
-    this.styleForm.controls.custom.valueChanges
-      .pipe(untilDestroyed(this))
-      .subscribe((custom) => setCustomStyle(this.styleForm, custom));
     // a reset (load/save) isn't an edit: the saved style replaces the draft
     // once the refreshed layer is drawn
     this.styleForm.valueChanges
@@ -176,13 +173,9 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       .subscribe(() => this.previewDraft());
   }
 
-  get canSave() {
-    return (
-      (this.form.dirty || this.styleForm.dirty) &&
-      this.form.valid &&
-      this.styleForm.valid &&
-      !this.saving
-    );
+  get isDefaultStyle() {
+    const detail = this.detail$.value;
+    return !detail || matchesStyle(this.styleForm, detail.default_style);
   }
 
   selectTab(tab: string) {
@@ -231,11 +224,6 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
     if (!detail || this.form.invalid || this.styleForm.invalid || this.saving) {
       return;
     }
-    if (Object.keys(changes).length === 0) {
-      this.form.markAsPristine();
-      this.styleForm.markAsPristine();
-      return;
-    }
     this.saving = true;
     this.error = null;
     this.workspaceDataLayersService
@@ -255,8 +243,11 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       });
   }
 
-  cancel() {
-    this.router.navigate(['/workspace', this.workspaceId, 'datalayers']);
+  resetStyle() {
+    const detail = this.detail$.value;
+    if (detail) {
+      resetStyleForm(this.styleForm, detail.default_style);
+    }
   }
 
   mapLoaded(map: MapLibreMap) {
@@ -269,7 +260,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   private show(detail: WorkspaceDataLayerDetail) {
     this.detail$.next(detail);
     this.form.reset(pickEditable(detail));
-    fillStyleForm(this.styleForm, detail.style, detail.custom_style);
+    fillStyleForm(this.styleForm, detail.style);
   }
 
   private changedFields(): WorkspaceDataLayerUpdate {
@@ -283,7 +274,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       }
     }
     if (detail && this.styleForm.dirty) {
-      if (this.styleForm.controls.custom.value) {
+      if (!this.isDefaultStyle) {
         changes.style = stylePayload(this.styleForm);
       } else if (detail.custom_style) {
         changes.style = null;
@@ -298,7 +289,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
     if (!detail) {
       return;
     }
-    if (!this.styleForm.controls.custom.value) {
+    if (this.isDefaultStyle) {
       this.dataLayersState.previewStyle(
         detail.custom_style ? detail.default_style : null
       );

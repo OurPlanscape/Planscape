@@ -4,7 +4,7 @@ import {
   createStyleForm,
   draftStyle,
   fillStyleForm,
-  setCustomStyle,
+  matchesStyle,
   stylePayload,
 } from './upload-style-form';
 import {
@@ -26,10 +26,9 @@ const STYLE: StyleJson = {
 describe('upload style form', () => {
   it('fills from a saved style', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
 
     expect(form.getRawValue()).toEqual({
-      custom: true,
       map_type: 'RAMP',
       entries: [
         { value: 0, color: '#000000', label: '0.0' },
@@ -40,32 +39,9 @@ describe('upload style form', () => {
     expect(form.pristine).toBeTrue();
   });
 
-  it('disables the editor while the custom style is off', () => {
-    const form = createStyleForm();
-    fillStyleForm(form, STYLE, false);
-
-    expect(form.controls.entries.disabled).toBeTrue();
-    expect(form.controls.map_type.disabled).toBeTrue();
-    expect(form.controls.custom.enabled).toBeTrue();
-
-    setCustomStyle(form, true);
-    expect(form.controls.entries.enabled).toBeTrue();
-  });
-
-  it('keeps edits when turned off and on again', () => {
-    const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
-    form.controls.entries.at(0).controls.color.setValue('#123456');
-
-    setCustomStyle(form, false);
-    setCustomStyle(form, true);
-
-    expect(form.controls.entries.at(0).controls.color.value).toBe('#123456');
-  });
-
   it('requires values from lowest to highest for ramps', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
     form.controls.entries.at(2).controls.value.setValue(1);
 
     expect(form.hasError('unorderedValues')).toBeTrue();
@@ -73,7 +49,7 @@ describe('upload style form', () => {
 
   it('requires unique values for VALUES, in any order', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
     form.controls.map_type.setValue('VALUES');
     form.controls.entries.at(2).controls.value.setValue(1);
     expect(form.valid).toBeTrue();
@@ -84,7 +60,7 @@ describe('upload style form', () => {
 
   it('needs 2 breaks for ramps but takes a single value', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
     form.controls.entries.clear();
     form.controls.entries.push(createStyleEntry(1, '#000000'));
 
@@ -93,18 +69,9 @@ describe('upload style form', () => {
     expect(form.valid).toBeTrue();
   });
 
-  it('is valid while off, whatever the editor holds', () => {
-    const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
-    form.controls.entries.at(2).controls.value.setValue(-1);
-    setCustomStyle(form, false);
-
-    expect(form.valid).toBeTrue();
-  });
-
   it('builds the API payload and the draft the map draws', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
 
     expect(stylePayload(form).entries[1]).toEqual({
       value: 5,
@@ -121,9 +88,22 @@ describe('upload style form', () => {
     });
   });
 
+  it('tells whether it holds a given style', () => {
+    const form = createStyleForm();
+    fillStyleForm(form, { ...STYLE, entries: [...STYLE.entries] });
+    expect(matchesStyle(form, STYLE)).toBeTrue();
+
+    form.controls.entries.at(1).controls.color.setValue('#777778');
+    expect(matchesStyle(form, STYLE)).toBeFalse();
+
+    form.controls.entries.at(1).controls.color.setValue('#777777');
+    form.controls.map_type.setValue('INTERVALS');
+    expect(matchesStyle(form, STYLE)).toBeFalse();
+  });
+
   it('keeps empty labels empty', () => {
     const form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
     form.controls.entries.at(1).controls.label.setValue('');
 
     expect(stylePayload(form).entries[1].label).toBe('');
