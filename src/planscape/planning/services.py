@@ -169,7 +169,7 @@ def create_planning_area(
     planning_area.capabilities = compute_planning_area_capabilities(planning_area)
     planning_area.save(update_fields=["capabilities"])
     acres = get_acreage(planning_area.geometry)
-    if acres >= settings.OVERSIZE_PLANNING_AREA_ACRES:
+    if acres > settings.OVERSIZE_PLANNING_AREA_ACRES:
         planning_area.map_status = PlanningAreaMapStatus.OVERSIZE
         planning_area.save(update_fields=["map_status"])
         action.send(user, verb="created", action_object=planning_area)
@@ -931,7 +931,7 @@ _THRESHOLD_IN_RE = re.compile(r"^value\s*%in%\s*c\((.*)\)$")
 _THRESHOLD_NIN_RE = re.compile(r"^!\(\s*value\s*%in%\s*c\((.*)\)\s*\)$")
 
 
-def _parse_threshold_literal(raw: str) -> Union[int, float, str]:
+def _parse_threshold_literal(raw: str) -> int | float | str:
     raw = raw.strip()
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
         return raw[1:-1]
@@ -949,8 +949,8 @@ def _parse_threshold_list(raw: str) -> str:
 
 
 def parse_threshold_expression(
-    expression: Optional[str],
-) -> Optional[List[Dict[str, Any]]]:
+    expression: str | None,
+) -> list[dict[str, Any]] | None:
     """
     Converts an R-like threshold expression (e.g. `value >= 60 & value <= 61`)
     into a list of constraint-like conditions, e.g.
@@ -2269,7 +2269,7 @@ def get_constrained_stands(
 def get_intersection_from_sub_units(
     planning_area: PlanningArea,
     datalayer: DataLayer,
-) -> Optional[GEOSGeometry]:
+) -> GEOSGeometry | None:
     geometry = planning_area.geometry
     DynamicModel = model_from_fiona(datalayer)
 

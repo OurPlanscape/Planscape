@@ -163,9 +163,7 @@ DATABASES = {
         "PORT": PLANSCAPE_DATABASE_PORT,
         # Pooling and CONN_MAX_AGE are mutually exclusive in Django.
         "CONN_MAX_AGE": (
-            0
-            if PLANSCAPE_DATABASE_POOL_ENABLED
-            else PLANSCAPE_DATABASE_CONN_MAX_AGE
+            0 if PLANSCAPE_DATABASE_POOL_ENABLED else PLANSCAPE_DATABASE_CONN_MAX_AGE
         ),
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": (
@@ -487,7 +485,7 @@ if SENTRY_DSN is not None:
 
 # Planning area settings
 OVERSIZE_PLANNING_AREA_ACRES = config(
-    "OVERSIZE_PLANNING_AREA_ACRES", 3_000_000, cast=int
+    "OVERSIZE_PLANNING_AREA_ACRES", 13_000_000, cast=int
 )
 
 # Scenario planning settings
