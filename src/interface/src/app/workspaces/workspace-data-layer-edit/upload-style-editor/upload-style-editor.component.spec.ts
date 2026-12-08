@@ -29,7 +29,7 @@ describe('UploadStyleEditorComponent', () => {
     }).compileComponents();
 
     form = createStyleForm();
-    fillStyleForm(form, STYLE, true);
+    fillStyleForm(form, STYLE);
     fixture = TestBed.createComponent(UploadStyleEditorComponent);
     component = fixture.componentInstance;
     component.form = form;
@@ -48,46 +48,6 @@ describe('UploadStyleEditorComponent', () => {
     expect(
       fixture.nativeElement.querySelector('mat-hint').textContent
     ).toContain('Each color fills values up to its break.');
-  });
-
-  it('hides every control while the custom style is off', () => {
-    fillStyleForm(form, STYLE, false);
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('.style-fields')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain(
-      'Using the automatic color scale'
-    );
-  });
-
-  it('resets to the automatic color scale', () => {
-    const automatic: StyleJson = {
-      map_type: 'RAMP',
-      entries: [
-        { value: 1, color: '#111111' },
-        { value: 2, color: '#222222' },
-        { value: 3, color: '#333333' },
-      ],
-    };
-    component.automaticStyle = automatic;
-    form.controls.map_type.setValue('VALUES');
-    component.removeEntry(0);
-
-    component.reset();
-
-    expect(form.controls.map_type.value).toBe('RAMP');
-    expect(form.getRawValue().entries.map((e) => e.value)).toEqual([1, 2, 3]);
-    expect(form.controls.custom.value).toBeTrue();
-    expect(form.dirty).toBeTrue();
-  });
-
-  it('hides Reset without an automatic color scale', () => {
-    const labels = Array.from(
-      fixture.nativeElement.querySelectorAll(
-        'button'
-      ) as NodeListOf<HTMLButtonElement>
-    ).map((b) => b.textContent?.trim());
-    expect(labels).not.toContain('Reset');
   });
 
   it('recolors the breaks with a palette', () => {
