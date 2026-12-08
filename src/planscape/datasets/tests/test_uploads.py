@@ -47,6 +47,7 @@ from modules.base import MODULE_HANDLERS, filter_datalayers, get_module
 from planning.models import TreatmentGoalUsageType
 from planscape.tests.factories import UserFactory
 from rasterio.errors import RasterioIOError
+from stands.services import get_datalayer_metric
 
 ASSETS = Path(__file__).parent / "assets"
 BUCKET = "test-bucket"
@@ -136,6 +137,25 @@ class CreateWorkspaceDataLayerTest(APITestCase):
             size=self.payload["size"],
             origin="http://localhost:4200",
         )
+
+    def test_create_with_metric_column(self, upload_url):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            self.url, {**self.payload, "metric_column": "majority"}, format="json"
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        datalayer = DataLayer.objects.get(pk=response.json()["datalayer"]["id"])
+        self.assertEqual(
+            datalayer.metadata["modules"]["forsys"],
+            {**UPLOAD_MODULES["forsys"], "metric_column": "majority"},
+        )
+
+    def test_create_rejects_unknown_metric_column(self, upload_url):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            self.url, {**self.payload, "metric_column": "mean"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
 
     def test_unknown_origin_is_not_passed(self, upload_url):
         self.client.force_authenticate(self.owner)
@@ -814,6 +834,45 @@ class EditWorkspaceDataLayerTest(APITestCase):
         self.assertEqual(
             self.client.patch(url, {"units": "x"}, format="json").status_code, 404
         )
+
+    def test_retrieve_defaults_metric_column_to_avg(self):
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.get(self.url).json()["metric_column"], "avg")
+
+    def test_patch_metric_column_writes_forsys_module(self):
+        self.datalayer.metadata = {"modules": deepcopy(UPLOAD_MODULES)}
+        self.datalayer.save()
+        self.client.force_authenticate(self.owner)
+        response = self.client.patch(
+            self.url, {"metric_column": "max"}, format="json"
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["metric_column"], "max")
+
+        self.datalayer.refresh_from_db()
+        modules = self.datalayer.metadata["modules"]
+        self.assertEqual(
+            modules["forsys"], {**UPLOAD_MODULES["forsys"], "metric_column": "max"}
+        )
+        self.assertEqual(modules["map"], UPLOAD_MODULES["map"])
+        self.assertEqual(get_datalayer_metric(self.datalayer), "max")
+
+    def test_patch_metric_column_keeps_other_metadata(self):
+        self.client.force_authenticate(self.owner)
+        self.client.patch(self.url, {"units": "Percent"}, format="json")
+        response = self.client.patch(
+            self.url, {"metric_column": "median"}, format="json"
+        )
+        self.assertEqual(response.json()["units"], "Percent")
+        self.assertEqual(response.json()["metric_column"], "median")
+
+    def test_patch_rejects_unknown_metric_column(self):
+        self.client.force_authenticate(self.owner)
+        for value in ("mean", "geometry", ""):
+            response = self.client.patch(
+                self.url, {"metric_column": value}, format="json"
+            )
+            self.assertEqual(response.status_code, 400, value)
 
     def test_put_is_not_allowed(self):
         self.client.force_authenticate(self.owner)
