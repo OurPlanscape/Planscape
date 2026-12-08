@@ -14,7 +14,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from modules.base import compute_scenario_capabilities
 from rest_framework import status
@@ -815,28 +815,6 @@ class ScenarioDetailTest(APITestCase):
         self.assertEqual(data.get("usage_types"), [])
 
     def test_detail_scenario_v2_with_usage_types(self):
-        self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
-        self.scenario.save()
-
-        self.client.force_authenticate(self.owner_user)
-        response = self.client.get(
-            reverse(
-                "api:planning:scenarios-detail",
-                kwargs={
-                    "pk": self.scenario.pk,
-                },
-            ),
-            content_type="application/json",
-        )
-        data = response.json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(data.get("usage_types")), 3)
-        for entry in data.get("usage_types"):
-            self.assertIn("usage_type", entry)
-            self.assertIn("datalayer", entry)
-
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_detail_scenario_v2_with_improved_usage_types(self):
         self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
         self.scenario.save()
         expected_ids = set(
@@ -3929,13 +3907,6 @@ class ScenarioUsageTypesQueryCountTest(TestCase):
         return data
 
     def test_v2_usage_types_constant_queries(self):
-        self._assert_constant_queries(ScenarioV2Serializer)
-
-    def test_v3_usage_types_constant_queries(self):
-        self._assert_constant_queries(ScenarioV3Serializer)
-
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_v2_improved_usage_types_constant_queries(self):
         data = self._assert_constant_queries(ScenarioV2Serializer)
         nested = next(
             u["datalayer"]
@@ -3948,8 +3919,7 @@ class ScenarioUsageTypesQueryCountTest(TestCase):
         self.assertTrue(any(u["datalayer"]["styles"] for u in data["usage_types"]))
         self._assert_embedded_datasets(data)
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_v3_improved_usage_types_constant_queries(self):
+    def test_v3_usage_types_constant_queries(self):
         data = self._assert_constant_queries(ScenarioV3Serializer)
         self.assertTrue(all(isinstance(u["datalayer"], dict) for u in data["usage_types"]))
         self._assert_embedded_datasets(data)

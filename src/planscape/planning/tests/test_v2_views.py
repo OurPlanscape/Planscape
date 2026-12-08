@@ -8,7 +8,6 @@ from datasets.tests.factories import DataLayerFactory, DatasetFactory, StyleFact
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon
-from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.renderers import JSONRenderer
@@ -1412,7 +1411,14 @@ class TreatmentGoalViewSetTest(APITestCase):
             TreatmentGoalGroup(self.first_treatment_goal.group).label,
         )
         self.assertCountEqual(
-            first_treatment_goal["usage_types"],
+            [
+                {
+                    "usage_type": u["usage_type"],
+                    "datalayer": u["datalayer"]["name"],
+                    "threshold": u["threshold"],
+                }
+                for u in first_treatment_goal["usage_types"]
+            ],
             [
                 {"usage_type": "PRIORITY", "datalayer": "Layer 1", "threshold": None},
                 {
@@ -1426,8 +1432,7 @@ class TreatmentGoalViewSetTest(APITestCase):
             ],
         )
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_usage_types(self):
+    def test_list_treatment_goals_usage_types(self):
         self.client.force_authenticate(self.user)
         response = self.client.get(
             reverse("api:planning:treatment-goals-list"),
@@ -1472,8 +1477,7 @@ class TreatmentGoalViewSetTest(APITestCase):
                 },
             )
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_detail_treatment_goal_improved_usage_types_dataset(self):
+    def test_detail_treatment_goal_usage_types_dataset(self):
         self.client.force_authenticate(self.user)
         response = self.client.get(
             reverse(
@@ -1630,17 +1634,6 @@ class TreatmentGoalViewSetTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         return len(ctx.captured_queries), response.json()
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_constant_queries(self):
-        self.client.force_authenticate(self.user)
-        self._add_goals_with_nested_datalayers(2)
-        baseline, _ = self._count_list_queries()
-
-        self._add_goals_with_nested_datalayers(5)
-        after, _ = self._count_list_queries()
-
-        self.assertEqual(baseline, after)
-
     def test_list_treatment_goals_constant_queries(self):
         self.client.force_authenticate(self.user)
         self._add_goals_with_nested_datalayers(2)
@@ -1651,8 +1644,7 @@ class TreatmentGoalViewSetTest(APITestCase):
 
         self.assertEqual(baseline, after)
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_matches_unoptimized_output(self):
+    def test_list_treatment_goals_matches_unoptimized_output(self):
         self.client.force_authenticate(self.user)
         self._add_goals_with_nested_datalayers(3)
         _, data = self._count_list_queries()

@@ -274,6 +274,20 @@ describe('WorkspaceDataLayersComponent', () => {
     );
   });
 
+  it('covers the table with a loader until the next page arrives', () => {
+    const next$ = new Subject<Pagination<WorkspaceDataLayer>>();
+    service.listDataLayers.and.returnValue(next$);
+    const loader = () => fixture.nativeElement.querySelector('.table-loader');
+
+    component.goToPage(2);
+    fixture.detectChanges();
+    expect(loader()).toBeTruthy();
+
+    next$.next(page([layer(2)], DATA_LAYERS_PAGE_SIZE + 1));
+    fixture.detectChanges();
+    expect(loader()).toBeNull();
+  });
+
   it('steps back a page when the current one empties', () => {
     component.goToPage(2);
     service.listDataLayers.and.returnValue(of(page([], DATA_LAYERS_PAGE_SIZE)));
