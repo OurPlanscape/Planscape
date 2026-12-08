@@ -9,29 +9,26 @@
   background-color: $color-light-gray;
 }
 
-.scroll-area {
+.page {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.page {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: 24px;
-  box-sizing: border-box;
 
   @include on-small() {
+    overflow-y: auto;
     padding: 16px;
   }
 }
 
 .page-header {
+  flex: none;
   margin-bottom: 8px;
 
   h3 {
@@ -62,17 +59,25 @@
 }
 
 .columns {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(320px, 2fr) 3fr;
+  grid-template-columns: 434px 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 24px;
-  align-items: start;
+  max-height: 1024px;
 
   @include on-small() {
+    flex: none;
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    max-height: none;
   }
 }
 
-.details-form {
+.form-card {
+  box-sizing: border-box;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -81,9 +86,29 @@
   border: 1px solid $color-soft-gray;
   border-radius: 8px;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
+
+  @include on-small() {
+    height: auto;
+  }
+}
+
+.tab-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 -16px;
+  padding: 0 16px;
+
+  @include on-small() {
+    overflow: visible;
+  }
 }
 
 .tabs {
+  flex: none;
   margin: 0 -16px;
   max-width: none;
 
@@ -160,10 +185,9 @@
 
 .preview {
   position: relative;
-  height: 520px;
+  min-height: 0;
   overflow: hidden;
   background: $color-white;
-  border: 1px solid $color-soft-gray;
   border-radius: 8px;
 
   mgl-map {

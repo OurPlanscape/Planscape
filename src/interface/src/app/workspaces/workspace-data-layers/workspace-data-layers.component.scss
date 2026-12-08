@@ -1,6 +1,7 @@
 @import 'colors';
 @import 'mixins';
 @import 'media';
+@import 'variables';
 
 :host {
   display: flex;
@@ -21,7 +22,7 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: 1200px;
+  max-width: $layout-max-width;
   margin: 0 auto;
   padding: 24px;
   box-sizing: border-box;
