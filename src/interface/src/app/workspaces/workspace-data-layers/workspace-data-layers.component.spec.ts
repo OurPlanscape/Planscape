@@ -147,10 +147,13 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(rows()[0].textContent).toContain('2.0 KB');
   });
 
-  it('points the breadcrumb back to the workspace', () => {
+  it('points the breadcrumb back to the map viewer', () => {
     expect(
       TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({ label: 'North Fork', backUrl: '/workspace/7' });
+    ).toHaveBeenCalledWith({
+      label: 'Map Viewer',
+      backUrl: '/map-viewer/workspace/7',
+    });
   });
 
   it('shows processing and failed layers with the failure reason', () => {

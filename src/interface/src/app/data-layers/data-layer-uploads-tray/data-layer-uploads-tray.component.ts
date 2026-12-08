@@ -7,6 +7,7 @@ import { filter } from 'rxjs';
 import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
 import {
   DataLayerUpload,
+  DataLayerUploadState,
   DataLayerUploadsService,
 } from '../upload-data-layer/data-layer-uploads.service';
 
@@ -32,13 +33,23 @@ export class DataLayerUploadsTrayComponent {
   collapsed = false;
 
   title(uploads: DataLayerUpload[]) {
-    const inProgress = uploads.filter((u) => u.state === 'uploading').length;
-    if (inProgress === 0) {
-      return 'Uploads finished';
+    const uploading = this.count(uploads, 'uploading');
+    if (uploading) {
+      return `Uploading ${this.layers(uploading)}`;
     }
-    return inProgress === 1
-      ? 'Uploading 1 layer'
-      : `Uploading ${inProgress} layers`;
+    const processing = this.count(uploads, 'processing');
+    if (processing) {
+      return `Processing ${this.layers(processing)}`;
+    }
+    return 'Uploads finished';
+  }
+
+  private count(uploads: DataLayerUpload[], state: DataLayerUploadState) {
+    return uploads.filter((u) => u.state === state).length;
+  }
+
+  private layers(count: number) {
+    return count === 1 ? '1 layer' : `${count} layers`;
   }
 
   cancel(upload: DataLayerUpload) {

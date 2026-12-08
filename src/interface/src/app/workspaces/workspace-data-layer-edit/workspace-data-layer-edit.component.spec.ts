@@ -212,7 +212,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(
       TestBed.inject(BreadcrumbService).updateBreadCrumb
     ).toHaveBeenCalledWith({
-      label: 'Data Layers',
+      label: 'Manage Data Layers',
       backUrl: '/workspace/7/datalayers',
     });
   });
