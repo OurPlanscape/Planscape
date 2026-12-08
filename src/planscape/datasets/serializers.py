@@ -31,7 +31,11 @@ from django.core.validators import URLValidator
 from organizations.models import Organization
 from rest_framework import serializers
 from rest_framework_gis import serializers as gis_serializers
+from stands.services import MODEL_AGGREGATION_MAP, get_datalayer_metric
 from workspaces.models import Workspace
+
+# the StandMetric column ForSys and the constraints read for an upload
+METRIC_COLUMN_CHOICES = list(MODEL_AGGREGATION_MAP)
 
 
 def get_available_workspaces_for_request(request: Any):
@@ -834,6 +838,9 @@ class CreateWorkspaceDataLayerSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=256)
     original_name = serializers.CharField(max_length=1024)
     size = serializers.IntegerField(min_value=1)
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES, required=False
+    )
 
     def validate_original_name(self, value: str) -> str:
         if not value.lower().endswith(UPLOAD_EXTENSIONS):
@@ -888,6 +895,7 @@ class WorkspaceDataLayerDetailSerializer(WorkspaceDataLayerSerializer):
     def to_representation(self, instance: DataLayer) -> Dict[str, Any]:
         data = super().to_representation(instance)
         data.update(read_upload_metadata(instance.metadata))
+        data["metric_column"] = get_datalayer_metric(instance)
         data["bbox"] = list(instance.geometry.extent) if instance.geometry else None
         custom_style = get_upload_style(instance)
         default_style = get_default_raster_style_for(instance)["data"]
@@ -959,6 +967,9 @@ class UpdateWorkspaceDataLayerSerializer(serializers.Serializer):
     )
 
     style = UploadStyleSerializer(required=False, allow_null=True)
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES, required=False
+    )
 
     def validate_name(self, value: str) -> str:
         datalayer = self.context["datalayer"]
