@@ -52,35 +52,33 @@
   </div>
 
   <div class="entries" formArrayName="entries">
+    <div class="entry-header" aria-hidden="true">
+      <span class="field-label">Value</span>
+      <span class="field-label">Color</span>
+      <span class="field-label">Label</span>
+    </div>
     <div
       class="entry"
       *ngFor="let entry of entries.controls; let i = index"
       [formGroupName]="i">
-      <label class="field">
-        <span class="field-label">Value</span>
-        <input
-          type="number"
-          step="any"
-          formControlName="value"
-          [attr.aria-label]="'Value ' + (i + 1)"
-          [class.invalid]="entry.controls.value.invalid" />
-      </label>
-      <label class="field">
-        <span class="field-label">Color</span>
-        <input
-          class="color-input"
-          type="color"
-          formControlName="color"
-          [attr.aria-label]="'Color ' + (i + 1)" />
-      </label>
-      <label class="field">
-        <span class="field-label">Label</span>
-        <input
-          type="text"
-          formControlName="label"
-          maxlength="64"
-          [attr.aria-label]="'Label ' + (i + 1)" />
-      </label>
+      <input
+        #valueInput
+        type="number"
+        step="any"
+        formControlName="value"
+        (wheel)="valueInput.blur()"
+        [attr.aria-label]="'Value ' + (i + 1)"
+        [class.invalid]="entry.controls.value.invalid" />
+      <input
+        class="color-input"
+        type="color"
+        formControlName="color"
+        [attr.aria-label]="'Color ' + (i + 1)" />
+      <input
+        type="text"
+        formControlName="label"
+        maxlength="64"
+        [attr.aria-label]="'Label ' + (i + 1)" />
       <button
         sg-button
         type="button"
