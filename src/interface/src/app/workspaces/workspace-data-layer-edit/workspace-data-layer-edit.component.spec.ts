@@ -72,6 +72,7 @@ function detail(
     vintage: '2023',
     geographic_coverage: '',
     source_url: '',
+    metric_column: 'avg',
     bbox: [-121, 38, -120, 39],
     custom_style: false,
     style: AUTOMATIC,
@@ -198,6 +199,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
       vintage: '2023',
       geographic_coverage: '',
       source_url: '',
+      metric_column: 'avg',
     });
     expect(component.form.pristine).toBeTrue();
   });
@@ -244,6 +246,15 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(component.form.controls.units.value).toBe('Percent');
     expect(dataLayersState.selectDataLayer).toHaveBeenCalled();
     expect(snackBar).toHaveBeenCalled();
+  });
+
+  it('saves the stand metric calculation when it changes', () => {
+    component.form.patchValue({ metric_column: 'majority' });
+    component.save();
+
+    expect(service.updateDataLayer).toHaveBeenCalledWith(7, 5, {
+      metric_column: 'majority',
+    });
   });
 
   it('saves even when nothing changed', () => {
