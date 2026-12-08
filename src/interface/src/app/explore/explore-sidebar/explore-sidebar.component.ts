@@ -6,6 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { AsyncPipe, NgIf } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '@styleguide';
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { MapTabsComponent } from '@explore/map-tabs/map-tabs.component';
@@ -20,6 +21,7 @@ import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { FeatureService } from '@features/feature.service';
 import { FeaturesModule } from '@features/features.module';
+import { canManageDataLayers } from '@app/workspaces/data-layer-access';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
@@ -57,6 +59,7 @@ const PANEL_BY_RAIL_ITEM: Record<string, SidebarTabs> = {
     MapTabsComponent,
     MatIconModule,
     MatTooltipModule,
+    RouterLink,
     SidebarIconRailComponent,
   ],
   templateUrl: './explore-sidebar.component.html',
@@ -100,6 +103,15 @@ export class ExploreSidebarComponent {
         catchError(() => of(false))
       )
     : of(false);
+
+  manageLayersLink$ = this.workspaceState.currentWorkspace$.pipe(
+    map((workspace) =>
+      canManageDataLayers(workspace, this.featureService)
+        ? ['/workspace', workspace.id, 'datalayers']
+        : null
+    ),
+    catchError(() => of(null))
+  );
 
   openUpload(trigger: HTMLElement) {
     // The dialog aria-hides the page before it takes focus

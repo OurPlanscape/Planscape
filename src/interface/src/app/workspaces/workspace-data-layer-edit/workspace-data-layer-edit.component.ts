@@ -191,7 +191,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.breadcrumbService.updateBreadCrumb({
-      label: 'Data Layers',
+      label: 'Manage Data Layers',
       backUrl: `/workspace/${this.workspaceId}/datalayers`,
     });
     this.load();

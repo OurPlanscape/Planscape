@@ -47,7 +47,6 @@ import {
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 export const DATA_LAYERS_PAGE_SIZE = 20;
 
@@ -71,7 +70,6 @@ const INTERRUPTED_CHIP = {
   label: 'Upload interrupted',
 };
 
-@UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layers',
   standalone: true,
@@ -171,12 +169,10 @@ export class WorkspaceDataLayersComponent implements OnInit {
   );
 
   ngOnInit() {
-    this.currentWorkspace$.pipe(untilDestroyed(this)).subscribe((workspace) =>
-      this.breadcrumbService.updateBreadCrumb({
-        label: workspace.name,
-        backUrl: `/workspace/${workspace.id}`,
-      })
-    );
+    this.breadcrumbService.updateBreadCrumb({
+      label: 'Map Viewer',
+      backUrl: `/map-viewer/workspace/${this.workspaceId}`,
+    });
   }
 
   canManage(workspace: Workspace) {
