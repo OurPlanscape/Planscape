@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: $color-light-gray;
+  background-color: $color-white;
 }
 
 .scroll-area {
@@ -36,6 +36,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 8px;
 
   h3 {
     margin: 0 0 4px;
@@ -45,14 +46,26 @@
 .page-description {
   @include regular-paragraph();
   margin: 0;
-  color: $color-dark-gray;
+  color: $color-md-gray;
 }
 
 .table-wrapper {
+  position: relative;
   overflow-x: auto;
   background: $color-white;
   border: 1px solid $color-soft-gray;
   border-radius: 8px;
+}
+
+.table-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  background-color: rgba($color-white, 0.7);
 }
 
 table {
@@ -61,38 +74,34 @@ table {
   text-align: left;
 }
 
-// the status chip's height, so every cell's first line shares a centre
-$row-line: 32px;
-
 th,
 td {
+  @include small-paragraph();
+  line-height: 18px;
   padding: 16px;
-  vertical-align: top;
+  vertical-align: middle;
+  color: $color-black;
+
+  & + & {
+    border-left: 1px solid $color-soft-gray;
+  }
 }
 
 th {
-  @include small-paragraph();
-  line-height: $row-line;
-  font-weight: 600;
-  color: $color-dark-gray;
+  font-weight: 500;
+  background-color: $color-light-gray;
   border-bottom: 1px solid $color-soft-gray;
   white-space: nowrap;
 }
 
-td {
-  @include regular-paragraph();
-  line-height: $row-line;
-  color: $color-dark-gray;
-}
+tbody tr {
+  & + tr td {
+    border-top: 1px solid $color-soft-gray;
+  }
 
-tbody tr + tr td {
-  border-top: 1px solid $color-soft-gray;
-}
-
-.layer-name {
-  @include regular-paragraph();
-  line-height: $row-line;
-  font-weight: 600;
+  &:hover td {
+    background-color: $color-light-gray;
+  }
 }
 
 .layer-link {
@@ -105,12 +114,8 @@ tbody tr + tr td {
   }
 }
 
-.secondary,
-.failure-reason {
-  @include small-paragraph();
-}
-
 .secondary {
+  margin-top: 4px;
   color: $color-md-gray;
 }
 
@@ -120,14 +125,23 @@ tbody tr + tr td {
   color: $color-error;
 }
 
-.right {
-  text-align: right;
+.nowrap {
   white-space: nowrap;
 }
 
 .actions {
   width: 1%;
-  padding: 14px 8px 0;
+  text-align: center;
+  white-space: nowrap;
+
+  [sg-button] {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  a {
+    color: $color-black;
+  }
 }
 
 .loading-row {
