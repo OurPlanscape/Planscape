@@ -350,7 +350,7 @@ describe('WorkspaceDataLayerEditComponent', () => {
         fixture.nativeElement.querySelectorAll(
           '.form-actions button'
         ) as NodeListOf<HTMLButtonElement>
-      ).find((b) => b.textContent?.trim() === 'Reset to defaults');
+      ).find((b) => b.textContent?.trim() === 'Reset To Default');
 
     it('fills the style editor from the layer', () => {
       expect(component.styleForm.controls.entries.enabled).toBeTrue();
