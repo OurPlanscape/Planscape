@@ -6,14 +6,15 @@ from collaboration.models import UserObjectRole, Role
 from collaboration.tests.factories import UserObjectRoleFactory
 from planning.models import PlanningArea
 from planscape.tests.factories import UserFactory
+from workspaces.tests.factories import WorkspaceFactory
 
 
 class CreateSharedLinkTest(APITestCase):
     def setUp(self):
         self.user1 = UserFactory(username="testuser1")
         self.user2 = UserFactory(username="testuser2")
-        self.pa1 = PlanningArea.objects.create(user=self.user1, region_name="foo")
-        self.pa2 = PlanningArea.objects.create(user=self.user2, region_name="foo")
+        self.pa1 = PlanningArea.objects.create(user=self.user1, workspace=WorkspaceFactory.create(created_by=self.user1), region_name="foo")
+        self.pa2 = PlanningArea.objects.create(user=self.user2, workspace=WorkspaceFactory.create(created_by=self.user2), region_name="foo")
 
     @mock.patch(
         "collaboration.services.send_invitation.delay",
@@ -80,8 +81,8 @@ class GetInvitationsTest(APITestCase):
     def setUp(self):
         self.user1 = UserFactory(username="testuser1")
         self.user2 = UserFactory(username="testuser2")
-        self.pa1 = PlanningArea.objects.create(user=self.user1, region_name="foo")
-        self.pa2 = PlanningArea.objects.create(user=self.user2, region_name="foo")
+        self.pa1 = PlanningArea.objects.create(user=self.user1, workspace=WorkspaceFactory.create(created_by=self.user1), region_name="foo")
+        self.pa2 = PlanningArea.objects.create(user=self.user2, workspace=WorkspaceFactory.create(created_by=self.user2), region_name="foo")
 
     def test_returns_all_invites(self):
         self.client.force_authenticate(self.user1)
@@ -127,7 +128,8 @@ class UpdateCollaboratorRoleTest(APITestCase):
         self.invitee = UserFactory()
 
         self.planningarea = PlanningArea.objects.create(
-            user=self.owner, region_name="foo"
+            user=self.owner,
+            workspace=WorkspaceFactory.create(created_by=self.owner), region_name="foo"
         )
 
         self.user_object_role = UserObjectRoleFactory(
@@ -244,7 +246,8 @@ class DeleteInviteTest(APITestCase):
         self.invitee = UserFactory()
 
         self.planningarea = PlanningArea.objects.create(
-            user=self.owner, region_name="foo"
+            user=self.owner,
+            workspace=WorkspaceFactory.create(created_by=self.owner), region_name="foo"
         )
         self.user_object_role_collab = UserObjectRoleFactory(
             inviter=self.owner,

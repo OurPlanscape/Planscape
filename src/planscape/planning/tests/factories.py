@@ -1,5 +1,6 @@
 import factory
 import factory.fuzzy
+from collaboration.models import Role
 from datasets.tests.factories import DataLayerFactory
 from django.conf import settings
 from django.contrib.gis.geos import MultiPolygon, Polygon
@@ -24,6 +25,22 @@ from planning.models import (
     TreatmentGoalUsageType,
     TreatmentGoalUsesDataLayer,
 )
+
+
+def share_planning_area(planning_area, user, role):
+    """Gives `user` the planning-area `role` (collaboration `Role`) through the
+    planning area's workspace."""
+    workspace_role = {
+        Role.OWNER: WorkspaceRole.OWNER,
+        Role.COLLABORATOR: WorkspaceRole.COLLABORATOR,
+        Role.VIEWER: WorkspaceRole.VIEWER,
+    }[role]
+    access, _ = UserAccessWorkspace.objects.update_or_create(
+        user=user,
+        workspace=planning_area.workspace,
+        defaults={"role": workspace_role, "email": user.email},
+    )
+    return access
 
 
 def _add_to_workspace(planning_area, users, role):

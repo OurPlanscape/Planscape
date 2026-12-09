@@ -200,8 +200,8 @@ class MigratePlanningAreaWorkspacesCommandTest(TestCase):
 
         unshared_planning_area.refresh_from_db()
         shared_planning_area.refresh_from_db()
-        self.assertIsNone(unshared_planning_area.workspace)
-        self.assertIsNone(shared_planning_area.workspace)
+        self.assertIsNone(unshared_planning_area.workspace_id)
+        self.assertIsNone(shared_planning_area.workspace_id)
         self.assertEqual(planning_workspaces().count(), 0)
         self.assertEqual(
             UserAccessWorkspace.objects.exclude(workspace__created_by=None).count(),
@@ -220,7 +220,7 @@ class MigratePlanningAreaWorkspacesCommandTest(TestCase):
         planning_area1.refresh_from_db()
         planning_area2.refresh_from_db()
         self.assertIsNotNone(planning_area1.workspace)
-        self.assertIsNone(planning_area2.workspace)
+        self.assertIsNone(planning_area2.workspace_id)
 
     def test_deleted_planning_areas_move_to_the_default_workspace(self):
         planning_area = LegacyPlanningAreaFactory.create()

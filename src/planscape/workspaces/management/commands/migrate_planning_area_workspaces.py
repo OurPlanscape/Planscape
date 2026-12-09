@@ -48,8 +48,10 @@ class Command(BaseCommand):
         dry_run: bool = options["dry_run"]
         planning_area_id: int | None = options.get("planning_area_id")
 
-        # deleted planning areas need a workspace too, or the column can't be NOT NULL
-        planning_areas = PlanningArea.dead_or_alive.select_related("user", "workspace")
+        # deleted planning areas need a workspace too, or the column can't be NOT NULL.
+        # No select_related("workspace"): the field is NOT NULL in the model, so it
+        # would INNER JOIN and drop the very rows that have no workspace.
+        planning_areas = PlanningArea.dead_or_alive.select_related("user")
         if planning_area_id is not None:
             planning_areas = planning_areas.filter(pk=planning_area_id)
 
@@ -70,7 +72,12 @@ class Command(BaseCommand):
         for planning_area in planning_areas.iterator():
             # deleted planning areas don't need their shares carried over
             shares = [] if planning_area.deleted_at else self._shares_of(planning_area)
-            workspace = planning_area.workspace
+            # reading planning_area.workspace raises when it is missing (NOT NULL field)
+            workspace = (
+                Workspace.dead_or_alive.get(pk=planning_area.workspace_id)
+                if planning_area.workspace_id
+                else None
+            )
 
             if workspace:
                 skipped += 1
