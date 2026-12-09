@@ -155,6 +155,7 @@ class AsyncPreForsysProcessTest(TestCase):
             configuration=configuration,
             type=ScenarioType.PRESET,
             planning_approach=ScenarioPlanningApproach.OPTIMIZE_PROJECT_AREAS,
+            treatable_area=self.planning_area.geometry,
         )
 
     def test_async_pre_forsys_process(self):
@@ -227,6 +228,7 @@ class AsyncPreForsysProcessTest(TestCase):
             treatment_goal=None,
             type=ScenarioType.CUSTOM,
             configuration=configuration,
+            treatable_area=self.planning_area.geometry,
         )
 
         async_pre_forsys_process(scenario.pk)

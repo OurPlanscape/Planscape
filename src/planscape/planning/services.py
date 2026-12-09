@@ -25,7 +25,6 @@ from actstream import action
 from cacheops import cached
 from celery import chord, group
 from collaboration.permissions import PlanningAreaPermission, ScenarioPermission
-from core.flags import feature_enabled
 from core.gcs import upload_file_via_cli
 from datasets.dynamic_models import model_from_fiona
 from datasets.models import DataLayer, DataLayerType
@@ -2085,8 +2084,7 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
         publish_scenario_event("planning.scenario.geopackage_status_changed", scenario)
 
         export_planning_area_to_geopackage(scenario.planning_area, temp_file)
-        if feature_enabled("ADD_INCLUDES"):
-            export_treatable_area_to_geopackage(scenario, temp_file)
+        export_treatable_area_to_geopackage(scenario, temp_file)
         stand_inputs = export_scenario_inputs_to_geopackage(scenario, temp_file)
 
         if scenario.result_status == ScenarioResultStatus.SUCCESS:
@@ -2330,11 +2328,7 @@ def get_available_stands(
     planning_area_geometry = PlanningArea.objects.filter(pk=planning_area.pk).values(
         "geometry"
     )
-    uses_treatable_area = (
-        feature_enabled("ADD_INCLUDES")
-        and scenario.treatable_area is not None
-        and sub_unit is None
-    )
+    uses_treatable_area = scenario.treatable_area is not None and sub_unit is None
     if uses_treatable_area:
         geometry = Scenario.objects.filter(pk=scenario.pk).values("treatable_area")
     else:
@@ -2475,10 +2469,8 @@ def get_available_stand_ids(
                 stand_size=stand_size,
             )
         )
-    elif feature_enabled("ADD_INCLUDES"):
-        stands = scenario.get_treatable_area_stands(stand_size=stand_size)
     else:
-        stands = planning_area.get_stands(stand_size=stand_size)
+        stands = scenario.get_treatable_area_stands(stand_size=stand_size)
 
     if (
         not is_project_areas_child(scenario)
