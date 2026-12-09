@@ -779,7 +779,7 @@ class FindAnythingSerializer(SearchTabSerializer):
         choices=SearchGroupBy.choices,
         required=False,
         help_text="Group results by simple category or by dataset. "
-        "Defaults to simple category when DATA_ORGANIZATION is on.",
+        "Defaults to simple category.",
     )
 
     geometry = GeometryTypeField(
