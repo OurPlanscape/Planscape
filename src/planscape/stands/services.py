@@ -2,7 +2,6 @@ import json
 import logging
 from typing import Any, Collection, Dict
 
-import rasterio
 from core.requests import RequestSessionWrap
 from datasets.dynamic_models import qualify_for_django
 from datasets.models import DataLayer, DataLayerType
@@ -10,8 +9,6 @@ from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry
 from django.db import connection
 from django.db.models import QuerySet
-from gis.info import get_gdal_env
-from rasterstats import zonal_stats
 
 from stands.models import Stand, StandMetric, StandSizeChoices
 
@@ -55,20 +52,6 @@ def to_geojson(stand: Stand) -> Dict[str, Any]:
         },
         "geometry": json.loads(geometry),
     }
-
-
-def to_stand_metric(
-    stats_result: Dict[str, Any],
-    datalayer: DataLayer,
-    aggregations: Collection[str],
-) -> StandMetric:
-    properties = stats_result.get("properties", {}) or {}
-    stand_metric_data = {
-        AGGREGATION_MODEL_MAP[agg]: properties.get(agg) for agg in aggregations
-    }
-    return StandMetric(
-        stand_id=stats_result.get("id"), datalayer_id=datalayer.pk, **stand_metric_data
-    )
 
 
 def from_api_to_metric(
@@ -201,57 +184,6 @@ def calculate_stand_zonal_stats_api(
                 aggregations=aggregations,
             ),
             data,
-        )
-    )
-    StandMetric.objects.bulk_create(
-        results,
-        batch_size=100,
-        update_conflicts=True,
-        unique_fields=["stand_id", "datalayer_id"],
-        update_fields="min avg median max sum count majority minority".split(),
-    )
-
-    log.info(f"Created/Updated {len(results)} stand metrics.")
-
-
-def calculate_stand_zonal_stats(
-    stands: QuerySet["Stand"],
-    datalayer: DataLayer,
-    aggregations: Collection[str] = DEFAULT_AGGREGATIONS,
-) -> None:
-    """This function calculates zonal stats for
-    a collection of stands. This function skips
-    recalculating metrics for already calculated
-    stands.
-
-    """
-    if datalayer.type == DataLayerType.VECTOR:
-        raise ValueError("Cannot calculate zonal stats for vector layers.")
-
-    if datalayer.url is None:
-        raise ValueError("Cannot calculate zonal stats for empty urls.")
-
-    missing_stands = stands.with_webmercator()
-    stand_geojson = list(map(to_geojson, missing_stands))
-    nodata = datalayer.info.get("nodata", 0) or 0 if datalayer.info else 0
-    with rasterio.Env(**get_gdal_env()):
-        stats = zonal_stats(
-            raster=datalayer.url,
-            vectors=stand_geojson,
-            stats=aggregations,
-            nodata=nodata,
-            geojson_out=True,
-            band=1,
-        )
-
-    results = list(
-        map(
-            lambda r: to_stand_metric(
-                stats_result=r,
-                datalayer=datalayer,
-                aggregations=aggregations,
-            ),
-            stats,
         )
     )
     StandMetric.objects.bulk_create(
