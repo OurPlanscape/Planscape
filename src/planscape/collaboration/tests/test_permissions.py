@@ -6,9 +6,10 @@ from collaboration.permissions import (
     ScenarioPermission,
 )
 from collaboration.models import Role
-from collaboration.tests.factories import UserObjectRoleFactory
 from planning.models import PlanningArea, Scenario
 from planning.tests.factories import PlanningAreaFactory
+from workspaces.access import PLANNING_AREA_ROLES
+from workspaces.tests.factories import UserAccessWorkspaceFactory, WorkspaceFactory
 
 
 class PermissionsTest(TestCase):
@@ -21,6 +22,7 @@ class PermissionsTest(TestCase):
         # create planning area
         self.planning_area = PlanningArea.objects.create(
             user=self.user,
+            workspace=WorkspaceFactory.create(created_by=self.user),
             name="Test Planning Area",
             region_name="sierra-nevada",
             geometry=None,
@@ -41,12 +43,14 @@ class PermissionsTest(TestCase):
         return user
 
     def create_collaborator_record(self, role: Role):
-        UserObjectRoleFactory(
-            inviter=self.user,
-            collaborator=self.invitee,
-            email=self.invitee.email,
-            role=role,
-            associated_model=self.planning_area,
+        workspace_role = {
+            planning_area_role: workspace_role
+            for workspace_role, planning_area_role in PLANNING_AREA_ROLES.items()
+        }[role]
+        UserAccessWorkspaceFactory(
+            user=self.invitee,
+            workspace=self.planning_area.workspace,
+            role=workspace_role,
         )
 
     # Viewing Planning Area

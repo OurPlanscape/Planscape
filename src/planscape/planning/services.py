@@ -64,6 +64,7 @@ from stands.models import (
 )
 from stands.services import get_datalayer_metric, get_stand_grid_key_search_precision
 from utils.geometry import to_multi
+from workspaces.models import Workspace
 
 from planning.events import (
     publish_planning_area_deleted,
@@ -137,10 +138,10 @@ def get_truncated_stands_grid_keys(
 def create_planning_area(
     user: User,
     name: str,
+    workspace: Workspace,
     region_name: str | None = None,
     geometry: Any = None,
     notes: str | None = None,
-    workspace: Any = None,
 ) -> PlanningArea:
     from planning.tasks import (
         async_create_stands,
@@ -169,7 +170,7 @@ def create_planning_area(
     planning_area.capabilities = compute_planning_area_capabilities(planning_area)
     planning_area.save(update_fields=["capabilities"])
     acres = get_acreage(planning_area.geometry)
-    if acres >= settings.OVERSIZE_PLANNING_AREA_ACRES:
+    if acres > settings.OVERSIZE_PLANNING_AREA_ACRES:
         planning_area.map_status = PlanningAreaMapStatus.OVERSIZE
         planning_area.save(update_fields=["map_status"])
         action.send(user, verb="created", action_object=planning_area)
@@ -236,18 +237,12 @@ def delete_planning_area(
             f"User does not have permission to delete planning area {planning_area.pk}.",
         )
 
-    right_now = now()
     action.send(user, verb="deleted", action_object=planning_area)
     planning_area.delete()
     publish_planning_area_deleted(planning_area, actor=user)
-    Scenario.objects.filter(planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
-    )
-    ScenarioResult.objects.filter(scenario__planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
-    )
-    ProjectArea.objects.filter(scenario__planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
+    soft_delete_planning_areas(
+        PlanningArea.dead_or_alive.filter(pk=planning_area.pk),
+        planning_area.deleted_at,
     )
     track_event(
         name="planning.planning_area.deleted",
@@ -258,6 +253,26 @@ def delete_planning_area(
         user_id=user.pk,
     )
     return (True, "deleted")
+
+
+def soft_delete_planning_areas(
+    planning_areas: QuerySet[PlanningArea],
+    deleted_at: datetime | None = None,
+) -> None:
+    """Soft-deletes the planning areas along with their scenarios, scenario
+    results and project areas. No permission checks or events."""
+    deleted_at = deleted_at or now()
+    ids = list(planning_areas.values_list("pk", flat=True))
+    PlanningArea.dead_or_alive.filter(pk__in=ids, deleted_at=None).update(
+        deleted_at=deleted_at
+    )
+    Scenario.objects.filter(planning_area_id__in=ids).update(deleted_at=deleted_at)
+    ScenarioResult.objects.filter(scenario__planning_area_id__in=ids).update(
+        deleted_at=deleted_at
+    )
+    ProjectArea.objects.filter(scenario__planning_area_id__in=ids).update(
+        deleted_at=deleted_at
+    )
 
 
 def get_treatment_goal_from_configuration(
@@ -931,7 +946,7 @@ _THRESHOLD_IN_RE = re.compile(r"^value\s*%in%\s*c\((.*)\)$")
 _THRESHOLD_NIN_RE = re.compile(r"^!\(\s*value\s*%in%\s*c\((.*)\)\s*\)$")
 
 
-def _parse_threshold_literal(raw: str) -> Union[int, float, str]:
+def _parse_threshold_literal(raw: str) -> int | float | str:
     raw = raw.strip()
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
         return raw[1:-1]
@@ -949,8 +964,8 @@ def _parse_threshold_list(raw: str) -> str:
 
 
 def parse_threshold_expression(
-    expression: Optional[str],
-) -> Optional[List[Dict[str, Any]]]:
+    expression: str | None,
+) -> list[dict[str, Any]] | None:
     """
     Converts an R-like threshold expression (e.g. `value >= 60 & value <= 61`)
     into a list of constraint-like conditions, e.g.
@@ -2269,7 +2284,7 @@ def get_constrained_stands(
 def get_intersection_from_sub_units(
     planning_area: PlanningArea,
     datalayer: DataLayer,
-) -> Optional[GEOSGeometry]:
+) -> GEOSGeometry | None:
     geometry = planning_area.geometry
     DynamicModel = model_from_fiona(datalayer)
 

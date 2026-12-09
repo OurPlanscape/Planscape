@@ -66,14 +66,6 @@ class PlanningEventsTest(APITestCase):
 
         self.assertEqual(self.published(send), [])
 
-    def test_legacy_planning_area_without_workspace_is_silent(self, send):
-        legacy = PlanningAreaFactory.create(map_status=PlanningAreaMapStatus.PENDING)
-
-        with self.captureOnCommitCallbacks(execute=True):
-            async_set_planning_area_status(legacy.pk, PlanningAreaMapStatus.DONE)
-
-        self.assertEqual(self.published(send), [])
-
     def test_rename_sends_updated(self, send):
         self.client.force_authenticate(self.user)
 
