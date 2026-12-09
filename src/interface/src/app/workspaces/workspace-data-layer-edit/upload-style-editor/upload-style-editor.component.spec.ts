@@ -38,16 +38,16 @@ describe('UploadStyleEditorComponent', () => {
   });
 
   it('shows a row per break', () => {
-    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('.entry').length).toBe(2);
   });
 
-  it('explains the selected map type', () => {
+  it('shows the selected map type', () => {
     component.form.controls.map_type.setValue('INTERVALS');
     fixture.detectChanges();
 
     expect(
-      fixture.nativeElement.querySelector('mat-hint').textContent
-    ).toContain('Each color fills values up to its break.');
+      fixture.nativeElement.querySelector('.map-type').textContent
+    ).toContain('Intervals (color up to each value)');
   });
 
   it('recolors the breaks with a palette', () => {
@@ -77,7 +77,7 @@ describe('UploadStyleEditorComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(
-      'Values in this layer range from 5 to 23,652.'
+      'Values in this layer range from 5 to 23,652'
     );
   });
 

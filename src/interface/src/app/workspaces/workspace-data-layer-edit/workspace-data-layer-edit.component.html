@@ -13,68 +13,65 @@
     <app-resource-unavailable resource="data layer"></app-resource-unavailable>
   </div>
 
-  <div
-    class="scroll-area"
-    *ngIf="canManage(workspace) && loadState !== 'not-found'">
-    <main class="page">
-      <div class="loading-row" *ngIf="loadState === 'loading'">
-        <mat-spinner diameter="40"></mat-spinner>
-      </div>
+  <main class="page" *ngIf="canManage(workspace) && loadState !== 'not-found'">
+    <div class="loading-row" *ngIf="loadState === 'loading'">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
 
-      <sg-empty-state
-        *ngIf="loadState === 'error'"
-        icon="error"
-        title="We couldn't load this data layer"
-        description="Something went wrong. Please try again.">
-        <button sg-button variant="primary" (click)="load()">Try Again</button>
-      </sg-empty-state>
+    <sg-empty-state
+      *ngIf="loadState === 'error'"
+      icon="error"
+      title="We couldn't load this data layer"
+      description="Something went wrong. Please try again.">
+      <button sg-button variant="primary" (click)="load()">Try Again</button>
+    </sg-empty-state>
 
-      <ng-container
-        *ngIf="loadState === 'loaded' && (detail$ | async) as detail">
-        <header class="page-header">
-          <h3>{{ detail.name }}</h3>
-          <div class="details">
-            <span class="detail">
-              <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
-              <span class="detail-label">File:</span>
-              {{ detail.original_name }}
-            </span>
-            <span class="detail">
-              <mat-icon class="material-symbols-outlined"
-                >person_outline</mat-icon
-              >
-              <span class="detail-label">Uploaded by:</span>
-              {{ detail.creator_name }}
-            </span>
-            <span class="detail">
-              <mat-icon class="material-symbols-outlined"
-                >calendar_month</mat-icon
-              >
-              <span class="detail-label">Uploaded date:</span>
-              {{ detail.created_at | date: 'mediumDate' }}
-            </span>
-          </div>
-        </header>
+    <ng-container *ngIf="loadState === 'loaded' && (detail$ | async) as detail">
+      <header class="page-header">
+        <h3>{{ detail.name }}</h3>
+        <div class="details">
+          <span class="detail">
+            <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
+            <span class="detail-label">File:</span>
+            {{ detail.original_name }}
+          </span>
+          <span class="detail">
+            <mat-icon class="material-symbols-outlined"
+              >person_outline</mat-icon
+            >
+            <span class="detail-label">Uploaded by:</span>
+            {{ detail.creator_name }}
+          </span>
+          <span class="detail">
+            <mat-icon class="material-symbols-outlined"
+              >calendar_month</mat-icon
+            >
+            <span class="detail-label">Uploaded date:</span>
+            {{ detail.created_at | date: 'mediumDate' }}
+          </span>
+        </div>
+      </header>
 
-        <div class="columns">
-          <form
-            class="details-form"
-            [formGroup]="form"
-            (ngSubmit)="save()"
-            *ngIf="detail.status === 'READY'; else notReady">
-            <mat-tab-group
-              class="tabs"
-              mat-stretch-tabs="false"
-              mat-align-tabs="start"
-              animationDuration="0ms"
-              [selectedIndex]="tab === 'style' ? 1 : 0"
-              (selectedIndexChange)="
-                selectTab($event === 1 ? 'style' : 'details')
-              ">
-              <mat-tab label="Details"></mat-tab>
-              <mat-tab label="Style"></mat-tab>
-            </mat-tab-group>
+      <div class="columns">
+        <form
+          class="form-card"
+          [formGroup]="form"
+          (ngSubmit)="save()"
+          *ngIf="detail.status === 'READY'; else notReady">
+          <mat-tab-group
+            class="tabs"
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            animationDuration="0ms"
+            [selectedIndex]="tab === 'style' ? 1 : 0"
+            (selectedIndexChange)="
+              selectTab($event === 1 ? 'style' : 'details')
+            ">
+            <mat-tab label="Details"></mat-tab>
+            <mat-tab label="Style"></mat-tab>
+          </mat-tab-group>
 
+          <div class="tab-content">
             <sg-modal-info
               *ngIf="error"
               leadingIcon="error"
@@ -148,79 +145,79 @@
               *ngIf="tab === 'style'"
               [form]="styleForm"
               [range]="range"></app-upload-style-editor>
+          </div>
 
-            <div class="form-actions">
-              <button
-                *ngIf="tab === 'style'"
-                sg-button
-                type="button"
-                variant="ghost"
-                (click)="resetStyle()">
-                Reset to defaults
-              </button>
-              <button
-                sg-button
-                type="submit"
-                variant="primary"
-                [loading]="saving"
-                [disabled]="saving">
-                Save
-              </button>
-            </div>
-          </form>
+          <div class="form-actions">
+            <button
+              *ngIf="tab === 'style'"
+              sg-button
+              type="button"
+              variant="ghost"
+              (click)="resetStyle()">
+              Reset To Default
+            </button>
+            <button
+              sg-button
+              type="submit"
+              variant="primary"
+              [loading]="saving"
+              [disabled]="saving">
+              Save
+            </button>
+          </div>
+        </form>
 
-          <ng-template #notReady>
+        <ng-template #notReady>
+          <sg-empty-state
+            class="not-ready"
+            icon="hourglass_top"
+            [outlined]="true"
+            title="This layer isn't ready yet"
+            description="You can edit it once processing has finished.">
+          </sg-empty-state>
+        </ng-template>
+
+        <section class="preview" aria-label="Map preview">
+          <mgl-map
+            *ngIf="bounds(detail) as bounds; else noExtent"
+            [style]="(baseLayerUrl$ | async) || ''"
+            [transformRequest]="transformRequest"
+            [minZoom]="minZoom"
+            [maxZoom]="maxZoom"
+            [dragRotate]="false"
+            [attributionControl]="false"
+            [fitBounds]="bounds"
+            [fitBoundsOptions]="{ padding: 24 }"
+            (mapLoad)="mapLoaded($event)">
+            <mgl-layer
+              type="background"
+              id="bottom-layer"
+              [layout]="{ visibility: 'none' }"></mgl-layer>
+            <app-map-data-layer
+              *ngIf="mapLibreMap"
+              [mapLibreMap]="mapLibreMap"></app-map-data-layer>
+            <mgl-control position="top-left">
+              <app-map-layer-color-legend
+                size="compact"></app-map-layer-color-legend>
+            </mgl-control>
+          </mgl-map>
+          <div
+            *ngIf="bounds(detail)"
+            class="map-loader"
+            [class.visible]="layerLoading$ | async"
+            [attr.aria-hidden]="(layerLoading$ | async) !== true">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+          <ng-template #noExtent>
             <sg-empty-state
-              class="details-form"
-              icon="hourglass_top"
+              icon="map"
               [outlined]="true"
-              title="This layer isn't ready yet"
-              description="You can edit it once processing has finished.">
+              title="No preview available"
+              description="This layer has no extent to show yet.">
             </sg-empty-state>
           </ng-template>
-
-          <section class="preview" aria-label="Map preview">
-            <mgl-map
-              *ngIf="bounds(detail) as bounds; else noExtent"
-              [style]="(baseLayerUrl$ | async) || ''"
-              [transformRequest]="transformRequest"
-              [minZoom]="minZoom"
-              [maxZoom]="maxZoom"
-              [dragRotate]="false"
-              [attributionControl]="false"
-              [fitBounds]="bounds"
-              [fitBoundsOptions]="{ padding: 24 }"
-              (mapLoad)="mapLoaded($event)">
-              <mgl-layer
-                type="background"
-                id="bottom-layer"
-                [layout]="{ visibility: 'none' }"></mgl-layer>
-              <app-map-data-layer
-                *ngIf="mapLibreMap"
-                [mapLibreMap]="mapLibreMap"></app-map-data-layer>
-              <mgl-control position="top-left">
-                <app-map-layer-color-legend
-                  size="compact"></app-map-layer-color-legend>
-              </mgl-control>
-            </mgl-map>
-            <div
-              *ngIf="bounds(detail)"
-              class="map-loader"
-              [class.visible]="layerLoading$ | async"
-              [attr.aria-hidden]="(layerLoading$ | async) !== true">
-              <mat-spinner diameter="32"></mat-spinner>
-            </div>
-            <ng-template #noExtent>
-              <sg-empty-state
-                icon="map"
-                [outlined]="true"
-                title="No preview available"
-                description="This layer has no extent to show yet.">
-              </sg-empty-state>
-            </ng-template>
-          </section>
-        </div>
-      </ng-container>
-    </main>
-  </div>
+        </section>
+      </div>
+    </ng-container>
+  </main>
 </ng-container>
