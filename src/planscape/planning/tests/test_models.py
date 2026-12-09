@@ -1,5 +1,4 @@
-from collaboration.models import Role, UserObjectRole
-from collaboration.services import get_content_type
+from collaboration.models import Role
 from datasets.models import DataLayerType
 from datasets.tests.factories import DataLayerFactory
 from django.db.utils import IntegrityError
@@ -9,6 +8,7 @@ from workspaces.tests.factories import PlanningWorkspaceFactory
 
 from planning.models import PlanningArea, RegionChoices, ScenarioType
 from planning.tests.factories import (
+    share_planning_area,
     PlanningAreaFactory,
     ScenarioFactory,
     TreatmentGoalFactory,
@@ -36,13 +36,6 @@ class PlanningAreaModelTest(TestCase):
 
         self.assertEqual(2, PlanningArea.objects.filter(name="foo").count())
 
-    def test_same_name_without_workspace(self):
-        user = UserFactory()
-        PlanningAreaFactory(name="foo", user=user)
-        PlanningArea.objects.create(user=user, name="foo")
-
-        self.assertEqual(2, PlanningArea.objects.filter(name="foo").count())
-
     def test_use_name_of_a_deleted_planning_area(self):
         try:
             user = UserFactory()
@@ -52,7 +45,10 @@ class PlanningAreaModelTest(TestCase):
             deleted_planning_area.delete()
 
             PlanningArea.objects.create(
-                user=user, name="foo", region_name=RegionChoices.SIERRA_NEVADA
+                user=user,
+                name="foo",
+                region_name=RegionChoices.SIERRA_NEVADA,
+                workspace=deleted_planning_area.workspace,
             )
         except Exception as e:
             self.fail(f"Test failed {e}.")
@@ -62,15 +58,7 @@ class PlanningAreaModelTest(TestCase):
         user2 = UserFactory()
         _ = PlanningAreaFactory(user=user1)
         planning_area2 = PlanningAreaFactory(user=user2)
-        content_type = get_content_type("planningarea")
-        _ = UserObjectRole.objects.create(
-            inviter=user2,
-            email=user1.email,
-            content_type=content_type,
-            role=Role.OWNER,
-            object_pk=planning_area2.pk,
-            collaborator=user1,
-        )
+        _ = share_planning_area(planning_area2, user1, Role.OWNER)
 
         planning_areas = PlanningArea.objects.list_for_api(user1)
         self.assertEqual(planning_areas.count(), 2)
