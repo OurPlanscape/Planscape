@@ -155,9 +155,21 @@ export interface WorkspaceDataLayerMetadata {
   source_url: string;
 }
 
+// how a stand's value is aggregated from the raster pixels it covers
+export type StandMetricColumn =
+  | 'min'
+  | 'avg'
+  | 'median'
+  | 'max'
+  | 'sum'
+  | 'count'
+  | 'majority'
+  | 'minority';
+
 export interface WorkspaceDataLayerDetail
   extends WorkspaceDataLayer,
     WorkspaceDataLayerMetadata {
+  metric_column: StandMetricColumn;
   // [west, south, east, north] in lon/lat
   bbox: [number, number, number, number] | null;
   custom_style: boolean;
@@ -172,7 +184,10 @@ export interface WorkspaceDataLayerStylePayload {
 }
 
 export type WorkspaceDataLayerUpdate = Partial<
-  WorkspaceDataLayerMetadata & { name: string }
+  WorkspaceDataLayerMetadata & {
+    name: string;
+    metric_column: StandMetricColumn;
+  }
 > & {
   // null goes back to the automatic style
   style?: WorkspaceDataLayerStylePayload | null;

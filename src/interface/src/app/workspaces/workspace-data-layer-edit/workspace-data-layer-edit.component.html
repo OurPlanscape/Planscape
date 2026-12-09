@@ -115,6 +115,34 @@
                 </sg-input-field>
               </div>
 
+              <div class="select-field">
+                <div class="field-label-row">
+                  <label class="field-label" id="metricColumnLabel"
+                    >Stand metric calculation</label
+                  >
+                  <a
+                    class="help-link"
+                    [href]="standMetricHelpUrl"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Learn about stand metric calculation">
+                    <mat-icon class="material-symbols-outlined">help</mat-icon>
+                  </a>
+                </div>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-select
+                    formControlName="metric_column"
+                    panelClass="metric-column-options"
+                    aria-labelledby="metricColumnLabel">
+                    <mat-option
+                      *ngFor="let metric of metricColumns"
+                      [value]="metric.value">
+                      {{ metric.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
               <sg-input-field size="full" label="Geographic coverage">
                 <input
                   sgInput

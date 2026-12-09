@@ -135,7 +135,8 @@
   gap: 8px;
 }
 
-.textarea-field {
+.textarea-field,
+.select-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -171,6 +172,36 @@
       border-color: $color-standard-blue;
     }
   }
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.help-link {
+  display: flex;
+  color: $color-standard-blue;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.select-field {
+  gap: 8px;
+}
+
+.select-field mat-form-field {
+  width: 100%;
+  --mat-select-trigger-text-size: 14px;
+}
+
+::ng-deep .metric-column-options .mat-mdc-option {
+  --mat-option-label-text-size: 14px;
 }
 
 .form-actions {
