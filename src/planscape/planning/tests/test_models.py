@@ -36,13 +36,6 @@ class PlanningAreaModelTest(TestCase):
 
         self.assertEqual(2, PlanningArea.objects.filter(name="foo").count())
 
-    def test_same_name_without_workspace(self):
-        user = UserFactory()
-        PlanningAreaFactory(name="foo", user=user)
-        PlanningArea.objects.create(user=user, name="foo")
-
-        self.assertEqual(2, PlanningArea.objects.filter(name="foo").count())
-
     def test_use_name_of_a_deleted_planning_area(self):
         try:
             user = UserFactory()
@@ -52,7 +45,10 @@ class PlanningAreaModelTest(TestCase):
             deleted_planning_area.delete()
 
             PlanningArea.objects.create(
-                user=user, name="foo", region_name=RegionChoices.SIERRA_NEVADA
+                user=user,
+                name="foo",
+                region_name=RegionChoices.SIERRA_NEVADA,
+                workspace=deleted_planning_area.workspace,
             )
         except Exception as e:
             self.fail(f"Test failed {e}.")

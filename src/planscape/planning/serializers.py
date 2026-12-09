@@ -170,14 +170,10 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
     )
     workspace = serializers.PrimaryKeyRelatedField(
         queryset=Workspace.objects.all(),
-        required=False,
-        allow_null=True,
-        help_text="Optional Workspace to create the Planning Area in.",
+        help_text="Workspace to create the Planning Area in.",
     )
 
     def validate_workspace(self, workspace):
-        if workspace is None:
-            return workspace
         user = self.context["request"].user
         if not WorkspacePermission.can_add(user, workspace):
             raise serializers.ValidationError(
@@ -186,14 +182,10 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
         return workspace
 
     def validate(self, attrs):
-        workspace = attrs.get("workspace")
-        if (
-            workspace is not None
-            and PlanningArea.objects.filter(
-                workspace=workspace,
-                name=attrs["name"],
-            ).exists()
-        ):
+        if PlanningArea.objects.filter(
+            workspace=attrs["workspace"],
+            name=attrs["name"],
+        ).exists():
             raise serializers.ValidationError(
                 {"name": "A planning area with this name already exists."}
             )
@@ -246,8 +238,7 @@ class UpdatePlanningAreaSerializer(serializers.ModelSerializer):
             )
         instance = self.instance
         if (
-            instance.workspace_id is not None
-            and PlanningArea.objects.filter(
+            PlanningArea.objects.filter(
                 workspace_id=instance.workspace_id,
                 name=attrs["name"],
             )

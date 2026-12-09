@@ -686,15 +686,16 @@ class CreatePlanningAreaTest(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_create_without_workspace_allows_taken_name(self):
-        PlanningAreaFactory.create(user=self.user, name=self.valid_data["name"])
+    def test_create_without_workspace_fails(self):
         self.client.force_authenticate(self.user)
+        data = {k: v for k, v in self.valid_data.items() if k != "workspace"}
         response = self.client.post(
             reverse("api:planning:planningareas-list"),
-            self.valid_data,
+            data,
             format="json",
         )
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("workspace", response.json()["errors"])
 
 
 class CreatePlanningAreaNoRegionV2Test(APITestCase):
@@ -942,7 +943,7 @@ class UpdatePlanningAreaTest(APITestCase):
         self.planning_area.refresh_from_db()
         self.assertEqual(self.planning_area.name, "Another Area")
 
-    def test_rename_without_workspace_allows_taken_name(self):
+    def test_rename_allows_name_taken_in_another_workspace(self):
         PlanningAreaFactory.create(user=self.creator, name="Another Area")
         self.client.force_authenticate(self.creator)
         response = self.client.patch(
