@@ -11,8 +11,6 @@ The name and value of the flag will be shared by frontend and backend.
 
 ## Current flags
 
-`API_ZONAL_STATS`: Calculate Zonal Status using Stand-Metrics API
-
 `DATA_ORGANIZATION`: Enables Data Organization
 
 `DATA_UPLOAD`: Enables the user to upload data

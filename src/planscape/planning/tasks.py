@@ -1,7 +1,6 @@
 import logging
 from datetime import timedelta
 
-import rasterio
 from celery import chord, group
 from core.flags import feature_enabled
 from datasets.models import DataLayer, DataLayerType
@@ -13,13 +12,11 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
-from gis.core import get_storage_session
 from planscape.celery import app
 from planscape.exceptions import ForsysException, ForsysTimeoutException
 from stands.models import Stand, StandSizeChoices
 from stands.services import (
     calculate_stand_vector_stats_with_stand_list,
-    calculate_stand_zonal_stats,
     calculate_stand_zonal_stats_api,
     create_stands_for_geometry,
     get_missing_stand_ids_for_datalayer_within_geometry,
@@ -225,11 +222,7 @@ def async_calculate_stand_metrics_with_stand_list(
     try:
         stands = Stand.objects.filter(id__in=stand_ids).order_by("grid_key")
         datalayer: DataLayer = DataLayer.objects.get(pk=datalayer_id)
-        if feature_enabled("API_ZONAL_STATS"):
-            calculate_stand_zonal_stats_api(stands, datalayer)
-        else:
-            with rasterio.Env(get_storage_session()):
-                calculate_stand_zonal_stats(stands, datalayer)
+        calculate_stand_zonal_stats_api(stands, datalayer)
     except DataLayer.DoesNotExist:
         log.warning(f"DataLayer with id {datalayer_id} does not exist.")
         return

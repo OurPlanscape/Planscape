@@ -22,10 +22,10 @@ from fiona.crs import to_string
 from stands.models import Stand, StandSizeChoices
 from stands.services import calculate_stand_vector_stats_with_stand_list
 from stands.tests.factories import StandFactory, StandMetricFactory
+from workspaces.tests.factories import PlanningWorkspaceFactory
 
 from planning.models import (
     GeoPackageStatus,
-    PlanningArea,
     PlanningAreaMapStatus,
     Scenario,
     ScenarioPlanningApproach,
@@ -379,7 +379,7 @@ class ValidateScenarioTreatmentRatioTest(TestCase):
         # Test Polygon is 12165389.42118729 spherical acres
 
         self.test_poly = GEOSGeometry("POLYGON ((0 0, 0 2, 2 2, 2 0, 0 0))", srid=4269)
-        self.test_area = PlanningArea.objects.create(
+        self.test_area = PlanningAreaFactory.create(
             region_name="sierra-nevada",
             name="mytest",
             geometry=MultiPolygon([self.test_poly]),
@@ -1573,7 +1573,6 @@ class TestRemoveExcludes(TestCase):
         self.assertEqual(17, len(stands))
         self.assertEqual(len(stand_ids), len(stands))
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_ids_add_includes(self):
         stand_ids = get_available_stand_ids(self.scenario, StandSizeChoices.LARGE)
         stands = self.planning_area.get_stands(StandSizeChoices.LARGE)
@@ -1704,7 +1703,6 @@ class TestRemoveExcludes(TestCase):
             ],
         }
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area(self):
         kwargs = self._setup_treatable_area_with_constraints()
         result = get_available_stands(self.scenario, **kwargs)
@@ -1726,7 +1724,6 @@ class TestRemoveExcludes(TestCase):
         self.assertAlmostEqual(6525.0144014207135, summary["unavailable_area"])
         self.assertEqual(1, summary["treatable_stand_count"])
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_does_not_send_geometry_in_queries(self):
         kwargs = self._setup_treatable_area_with_constraints()
         with CaptureQueriesContext(connection) as context:
@@ -1760,7 +1757,6 @@ class TestRemoveExcludes(TestCase):
                 )
         return result["summary"]["total_area"]
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_and_scenario_sub_unit_uses_treatable_area(
         self,
     ):
@@ -1789,7 +1785,6 @@ class TestRemoveExcludes(TestCase):
             {stand_to_remove.pk}, set(result["unavailable"]["by_exclusions"])
         )
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_and_explicit_sub_unit_uses_planning_area(
         self,
     ):
@@ -1818,7 +1813,6 @@ class TestRemoveExcludes(TestCase):
         self.assertAlmostEqual(expected_total_area, result["summary"]["total_area"])
         self.assertIn(stand_to_remove.pk, result["unavailable"]["by_exclusions"])
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_without_sub_unit_uses_treatable_area(
         self,
     ):
@@ -2493,6 +2487,7 @@ class CreateScenarioGuardTest(TestCase):
 class CreatePlanningAreaOversizeTest(TestCase):
     def setUp(self):
         self.user = UserFactory.create()
+        self.workspace = PlanningWorkspaceFactory.create(created_by=self.user)
         self.geom = GEOSGeometry(
             "MULTIPOLYGON (((0 0, 0 2, 2 2, 2 0, 0 0)))", srid=4269
         )
@@ -2501,6 +2496,7 @@ class CreatePlanningAreaOversizeTest(TestCase):
     def test_oversize_planning_area_sets_status_oversize(self, _mock_get_acreage):
         pa = create_planning_area(
             user=self.user,
+            workspace=self.workspace,
             name="Oversize PA",
             region_name="sierra-nevada",
             geometry=self.geom,
@@ -2513,6 +2509,7 @@ class CreatePlanningAreaOversizeTest(TestCase):
     def test_planning_area_above_previous_limit_is_pending(self, _mock_get_acreage):
         pa = create_planning_area(
             user=self.user,
+            workspace=self.workspace,
             name="Large PA",
             region_name="sierra-nevada",
             geometry=self.geom,
@@ -2525,6 +2522,7 @@ class CreatePlanningAreaOversizeTest(TestCase):
     def test_planning_area_equal_to_limit_is_pending(self, _mock_get_acreage):
         pa = create_planning_area(
             user=self.user,
+            workspace=self.workspace,
             name="Maximum Size PA",
             region_name="sierra-nevada",
             geometry=self.geom,

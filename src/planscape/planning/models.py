@@ -4,7 +4,6 @@ import uuid
 from pathlib import Path
 from typing import Collection, Optional
 
-from collaboration.models import UserObjectRole
 from core.gcs import create_download_url
 from core.models import (
     AliveObjectsManager,
@@ -16,7 +15,6 @@ from core.models import (
 from datasets.models import DataLayer, DataLayerType
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.contenttypes.models import ContentType
 from django.contrib.gis.db import models
 from django.contrib.gis.db.models import Union as UnionOp
 from django.contrib.gis.geos import GEOSGeometry
@@ -42,7 +40,6 @@ class ScenarioCapability(models.TextChoices):
 
 class PlanningAreaManager(AliveObjectsManager):
     def list_by_user(self, user: User) -> QuerySet:
-        content_type_pk = ContentType.objects.get(model="planningarea").pk
         qs = super().get_queryset()
 
         ids = (
@@ -50,13 +47,6 @@ class PlanningAreaManager(AliveObjectsManager):
                 Q(user=user)
                 | Q(workspace__user_access__user=user)
                 | Q(workspace__created_by=user)
-                # planning areas outside workspaces still use planning-area sharing
-                | Q(
-                    workspace__isnull=True,
-                    pk__in=UserObjectRole.objects.filter(
-                        collaborator_id=user, content_type_id=content_type_pk
-                    ).values_list("object_pk", flat=True),
-                )
             )
             .values_list("id", flat=True)
             .distinct("id")
@@ -102,9 +92,7 @@ class PlanningArea(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model)
     workspace = models.ForeignKey(
         "workspaces.Workspace",
         related_name="planning_areas",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
+        on_delete=models.CASCADE,
         help_text="Workspace this Planning Area belongs to.",
     )
 
@@ -160,7 +148,6 @@ class PlanningArea(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model)
             )
         ]
         constraints = [
-            # NULL workspaces are distinct, so areas outside a workspace can repeat names
             models.UniqueConstraint(
                 fields=[
                     "workspace",

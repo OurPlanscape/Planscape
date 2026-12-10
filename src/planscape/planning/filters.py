@@ -73,15 +73,10 @@ class PlanningAreaFilter(filters.FilterSet):
         field_name="workspace_id",
         help_text="Only Planning Areas belonging to this Workspace.",
     )
-    without_workspace = filters.BooleanFilter(
-        field_name="workspace_id",
-        lookup_expr="isnull",
-        help_text="Only Planning Areas that do not belong to any Workspace.",
-    )
 
     class Meta:
         model = PlanningArea
-        fields = ["name", "region_name", "creator", "workspace", "without_workspace"]
+        fields = ["name", "region_name", "creator", "workspace"]
 
 
 def get_planning_areas_for_filter(request: Optional[Request]) -> QuerySet:

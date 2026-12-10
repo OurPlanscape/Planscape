@@ -1,12 +1,13 @@
 import factory
 import factory.fuzzy
 from collaboration.models import Role
-from collaboration.tests.factories import UserObjectRoleFactory
 from datasets.tests.factories import DataLayerFactory
 from django.conf import settings
 from django.contrib.gis.geos import MultiPolygon, Polygon
 from django.db import connection
 from planscape.tests.factories import UserFactory
+from workspaces.models import UserAccessWorkspace, WorkspaceRole
+from workspaces.tests.factories import WorkspaceFactory
 
 from planning.models import (
     PlanningArea,
@@ -26,11 +27,40 @@ from planning.models import (
 )
 
 
+def share_planning_area(planning_area, user, role):
+    """Gives `user` the planning-area `role` (collaboration `Role`) through the
+    planning area's workspace."""
+    workspace_role = {
+        Role.OWNER: WorkspaceRole.OWNER,
+        Role.COLLABORATOR: WorkspaceRole.COLLABORATOR,
+        Role.VIEWER: WorkspaceRole.VIEWER,
+    }[role]
+    access, _ = UserAccessWorkspace.objects.update_or_create(
+        user=user,
+        workspace=planning_area.workspace,
+        defaults={"role": workspace_role, "email": user.email},
+    )
+    return access
+
+
+def _add_to_workspace(planning_area, users, role):
+    """Shares the planning area by adding the users to its workspace."""
+    for user in users:
+        UserAccessWorkspace.objects.update_or_create(
+            user=user,
+            workspace=planning_area.workspace,
+            defaults={"role": role, "email": user.email},
+        )
+
+
 class PlanningAreaFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = PlanningArea
 
     user = factory.SubFactory(UserFactory)
+    workspace = factory.SubFactory(
+        WorkspaceFactory, created_by=factory.SelfAttribute("..user")
+    )
     region_name = factory.Iterator(
         [
             "sierra-nevada",
@@ -44,45 +74,20 @@ class PlanningAreaFactory(factory.django.DjangoModelFactory):
 
     @factory.post_generation
     def owners(self, create, extracted, **kwargs):
-        if not create or not extracted:
-            return
-
-        for owner_user in extracted:
-            UserObjectRoleFactory(
-                inviter=self.user,
-                collaborator=owner_user,
-                email=owner_user.email,
-                role=Role.OWNER,
-                associated_model=self,
-            )
+        if create and extracted:
+            _add_to_workspace(self, extracted, WorkspaceRole.OWNER)
 
     @factory.post_generation
     def collaborators(self, create, extracted, **kwargs):
-        if not create or not extracted:
-            return
-
-        for collab_user in extracted:
-            UserObjectRoleFactory(
-                inviter=self.user,
-                collaborator=collab_user,
-                email=collab_user.email,
-                role=Role.COLLABORATOR,
-                associated_model=self,
+        if create and extracted:
+            _add_to_workspace(
+                self, extracted, WorkspaceRole.COLLABORATOR
             )
 
     @factory.post_generation
     def viewers(self, create, extracted, **kwargs):
-        if not create or not extracted:
-            return
-
-        for viewer_user in extracted:
-            UserObjectRoleFactory(
-                inviter=self.user,
-                collaborator=viewer_user,
-                email=viewer_user.email,
-                role=Role.VIEWER,
-                associated_model=self,
-            )
+        if create and extracted:
+            _add_to_workspace(self, extracted, WorkspaceRole.VIEWER)
 
     @factory.post_generation
     def with_stands(self, create, extracted, **kwargs):
