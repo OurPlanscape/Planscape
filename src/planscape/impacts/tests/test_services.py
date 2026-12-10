@@ -18,6 +18,7 @@ from planning.models import GeoPackageStatus
 from stands.models import STAND_AREA_ACRES, Stand, StandSizeChoices
 from stands.calculator import calculate_delta
 from stands.tests.factories import StandFactory
+from stands.tests.factories import fake_zonal_stats_api
 
 from impacts.models import (
     AVAILABLE_YEARS,
@@ -423,6 +424,7 @@ class GetCalculationMetricsWoActionTest(TestCase):
         self.assertEqual(len(matrix), total_records)
 
 
+@mock.patch("impacts.services.calculate_stand_zonal_stats_api", new=fake_zonal_stats_api)
 class CalculateImpactsTest(TestCase):
     def load_stands(self):
         with open("impacts/tests/test_data/stands.geojson") as fp:
@@ -619,6 +621,7 @@ class CalculateImpactsTest(TestCase):
             )
 
 
+@mock.patch("impacts.services.calculate_stand_zonal_stats_api", new=fake_zonal_stats_api)
 class CalculateImpactsForUntreatedStandsTest(TestCase):
     def load_stands(self):
         with open("impacts/tests/test_data/stands.geojson") as fp:

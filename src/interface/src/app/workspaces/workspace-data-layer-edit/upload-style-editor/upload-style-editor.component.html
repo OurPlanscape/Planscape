@@ -1,119 +1,106 @@
 <div class="editor" [formGroup]="form">
-  <div class="style-fields">
-    <mat-form-field
-      appearance="outline"
+  <div class="section">
+    <label class="section-label" id="mapTypeLabel">Map type</label>
+    <mat-select
       class="map-type"
-      subscriptSizing="dynamic">
-      <mat-label>Map type</mat-label>
-      <mat-select formControlName="map_type">
-        <mat-option *ngFor="let type of mapTypes" [value]="type.value">
-          {{ type.label }}
-        </mat-option>
-      </mat-select>
-      <mat-hint>{{ mapTypeHint }}</mat-hint>
-    </mat-form-field>
+      formControlName="map_type"
+      aria-labelledby="mapTypeLabel">
+      <mat-select-trigger *ngIf="mapType as type">
+        {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+      </mat-select-trigger>
+      <mat-option *ngFor="let type of mapTypes" [value]="type.value">
+        {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+      </mat-option>
+    </mat-select>
+  </div>
 
-    <div class="section">
-      <div class="section-label">Palette</div>
-      <div class="palettes">
-        <button
-          *ngFor="let palette of palettes"
-          type="button"
-          class="palette"
-          [class.active]="isActivePalette(palette)"
-          [attr.aria-pressed]="isActivePalette(palette)"
-          [attr.aria-label]="'Use the ' + palette.name + ' palette'"
-          [matTooltip]="palette.name"
-          (click)="applyPalette(palette)">
-          <span
-            class="palette-swatch"
-            [style.background]="paletteGradient(palette)"></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-label">Breaks</div>
-        <div class="section-actions">
-          <button
-            *ngIf="range"
-            sg-button
-            type="button"
-            variant="text"
-            (click)="applyEvenBreaks()">
-            Even breaks
-          </button>
-        </div>
-      </div>
-      <p *ngIf="range" class="hint range-hint">
-        Values in this layer range from {{ range.min | number: '1.0-2' }} to
-        {{ range.max | number: '1.0-2' }}.
-      </p>
-
-      <table class="entries" formArrayName="entries">
-        <thead>
-          <tr>
-            <th>Value</th>
-            <th>Color</th>
-            <th>Label</th>
-            <th><span class="cdk-visually-hidden">Remove</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let entry of entries.controls; let i = index"
-            [formGroupName]="i">
-            <td>
-              <input
-                class="value-input"
-                type="number"
-                step="any"
-                formControlName="value"
-                [attr.aria-label]="'Value ' + (i + 1)"
-                [class.invalid]="entry.controls.value.invalid" />
-            </td>
-            <td>
-              <input
-                class="color-input"
-                type="color"
-                formControlName="color"
-                [attr.aria-label]="'Color ' + (i + 1)" />
-            </td>
-            <td>
-              <input
-                class="label-input"
-                type="text"
-                formControlName="label"
-                maxlength="64"
-                [attr.aria-label]="'Label ' + (i + 1)" />
-            </td>
-            <td class="remove">
-              <button
-                sg-button
-                type="button"
-                variant="icon-only"
-                icon="close"
-                [attr.aria-label]="'Remove break ' + (i + 1)"
-                [disabled]="entries.length <= minEntries"
-                (click)="removeEntry(i)"></button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="error" *ngIf="orderError">{{ orderError }}</div>
-
+  <div class="section">
+    <div class="section-label">Palette</div>
+    <div class="palettes">
       <button
-        sg-button
+        *ngFor="let palette of palettes"
         type="button"
-        variant="text"
-        icon="add"
-        class="add-entry"
-        [disabled]="entries.length >= maxEntries"
-        (click)="addEntry()">
-        Add break
+        class="palette"
+        [class.active]="isActivePalette(palette)"
+        [attr.aria-pressed]="isActivePalette(palette)"
+        [attr.aria-label]="'Use the ' + palette.name + ' palette'"
+        [matTooltip]="palette.name"
+        (click)="applyPalette(palette)">
+        <span
+          class="palette-swatch"
+          [style.background]="paletteGradient(palette)"></span>
       </button>
     </div>
   </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Breaks</div>
+      <button
+        *ngIf="range"
+        sg-button
+        type="button"
+        variant="text"
+        (click)="applyEvenBreaks()">
+        Even Breaks
+      </button>
+    </div>
+    <p *ngIf="range" class="hint">
+      Values in this layer range from {{ range.min | number: '1.0-2' }} to
+      {{ range.max | number: '1.0-2' }}
+    </p>
+  </div>
+
+  <div class="entries" formArrayName="entries">
+    <div class="entry-header" aria-hidden="true">
+      <span class="field-label">Value</span>
+      <span class="field-label">Color</span>
+      <span class="field-label">Label</span>
+    </div>
+    <div
+      class="entry"
+      *ngFor="let entry of entries.controls; let i = index"
+      [formGroupName]="i">
+      <input
+        #valueInput
+        type="number"
+        step="any"
+        formControlName="value"
+        (wheel)="valueInput.blur()"
+        [attr.aria-label]="'Value ' + (i + 1)"
+        [class.invalid]="entry.controls.value.invalid" />
+      <input
+        class="color-input"
+        type="color"
+        formControlName="color"
+        [attr.aria-label]="'Color ' + (i + 1)" />
+      <input
+        type="text"
+        formControlName="label"
+        maxlength="64"
+        [attr.aria-label]="'Label ' + (i + 1)" />
+      <button
+        sg-button
+        type="button"
+        variant="icon-only"
+        icon="close"
+        class="remove"
+        [attr.aria-label]="'Remove break ' + (i + 1)"
+        [disabled]="entries.length <= minEntries"
+        (click)="removeEntry(i)"></button>
+    </div>
+  </div>
+
+  <div class="error" *ngIf="orderError">{{ orderError }}</div>
+
+  <button
+    sg-button
+    type="button"
+    variant="text"
+    icon="add"
+    class="add-entry"
+    [disabled]="entries.length >= maxEntries"
+    (click)="addEntry()">
+    Add Break
+  </button>
 </div>

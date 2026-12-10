@@ -6,9 +6,7 @@ from pathlib import Path
 from typing import Any, Collection, Dict, Iterable, List, Optional, Tuple, Union
 
 import fiona
-import rasterio
 from actstream import action as actstream_action
-from core.flags import feature_enabled
 from core.gcs import upload_file_via_cli
 from datasets.models import DataLayer
 from django.conf import settings
@@ -19,7 +17,6 @@ from django.db import transaction
 from django.db.models import Case, Count, F, Sum, When
 from django.db.models.expressions import RawSQL
 from fiona.crs import from_epsg
-from gis.core import get_storage_session
 from impacts.calculator import truncate_result
 from impacts.events import publish_geopackage_status, publish_treatment_plan_event
 from impacts.models import (
@@ -45,7 +42,6 @@ from stands.models import (
     pixels_from_size,
 )
 from stands.services import (
-    calculate_stand_zonal_stats,
     calculate_stand_zonal_stats_api,
     get_missing_stand_ids_for_datalayer_from_stand_list,
 )
@@ -466,21 +462,13 @@ def calculate_impacts(
         stand_ids=prescription_stand_ids, datalayer=baseline_layer
     )
     if len(missing_stand_ids) > 0:
-        if feature_enabled("API_ZONAL_STATS"):
-            batch_size = settings.STAND_METRICS_PAGE_SIZE
-            for i in range(0, len(missing_stand_ids), batch_size):
-                batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
-                missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
-                calculate_stand_zonal_stats_api(
-                    stands=missing_stands, datalayer=baseline_layer
-                )
-        else:
-            missing_stands = Stand.objects.filter(id__in=missing_stand_ids)
-            with rasterio.Env(get_storage_session()):
-                calculate_stand_zonal_stats(
-                    stands=missing_stands,
-                    datalayer=baseline_layer,
-                )
+        batch_size = settings.STAND_METRICS_PAGE_SIZE
+        for i in range(0, len(missing_stand_ids), batch_size):
+            batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
+            missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
+            calculate_stand_zonal_stats_api(
+                stands=missing_stands, datalayer=baseline_layer
+            )
     baseline_metrics = StandMetric.objects.filter(
         stand_id__in=prescription_stand_ids,
         datalayer=baseline_layer,
@@ -496,21 +484,13 @@ def calculate_impacts(
         stand_ids=prescription_stand_ids, datalayer=action_layer
     )
     if len(missing_stand_ids) > 0:
-        if feature_enabled("API_ZONAL_STATS"):
-            batch_size = settings.STAND_METRICS_PAGE_SIZE
-            for i in range(0, len(missing_stand_ids), batch_size):
-                batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
-                missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
-                calculate_stand_zonal_stats_api(
-                    stands=missing_stands, datalayer=action_layer
-                )
-        else:
-            missing_stands = Stand.objects.filter(id__in=missing_stand_ids)
-            with rasterio.Env(get_storage_session()):
-                calculate_stand_zonal_stats(
-                    stands=missing_stands,
-                    datalayer=action_layer,
-                )
+        batch_size = settings.STAND_METRICS_PAGE_SIZE
+        for i in range(0, len(missing_stand_ids), batch_size):
+            batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
+            missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
+            calculate_stand_zonal_stats_api(
+                stands=missing_stands, datalayer=action_layer
+            )
     action_metrics = StandMetric.objects.filter(
         stand_id__in=prescription_stand_ids,
         datalayer=action_layer,
@@ -645,21 +625,13 @@ def calculate_impacts_for_untreated_stands(
         stand_ids=untreated_stand_ids, datalayer=baseline_layer
     )
     if len(missing_stand_ids) > 0:
-        if feature_enabled("API_ZONAL_STATS"):
-            batch_size = settings.STAND_METRICS_PAGE_SIZE
-            for i in range(0, len(missing_stand_ids), batch_size):
-                batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
-                missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
-                calculate_stand_zonal_stats_api(
-                    stands=missing_stands, datalayer=baseline_layer
-                )
-        else:
-            missing_stands = Stand.objects.filter(id__in=missing_stand_ids)
-            with rasterio.Env(get_storage_session()):
-                calculate_stand_zonal_stats(
-                    stands=missing_stands,
-                    datalayer=baseline_layer,
-                )
+        batch_size = settings.STAND_METRICS_PAGE_SIZE
+        for i in range(0, len(missing_stand_ids), batch_size):
+            batch_stand_ids = list(missing_stand_ids)[i : i + batch_size]
+            missing_stands = Stand.objects.filter(id__in=batch_stand_ids)
+            calculate_stand_zonal_stats_api(
+                stands=missing_stands, datalayer=baseline_layer
+            )
     baseline_metrics = StandMetric.objects.filter(
         stand_id__in=untreated_stand_ids,
         datalayer=baseline_layer,

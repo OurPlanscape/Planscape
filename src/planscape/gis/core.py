@@ -1,5 +1,4 @@
 import logging
-from django.conf import settings
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -7,15 +6,13 @@ from uuid import uuid4
 
 import fiona
 import rasterio
-from core.s3 import get_bucket_and_key, is_s3_file, get_aws_session
+from core.s3 import get_bucket_and_key, is_s3_file
 from core.gcs import (
     is_gcs_file,
     get_bucket_and_key as get_gcs_bucket_and_key,
-    get_gcs_session,
 )
 from datasets.models import DataLayerType, GeometryType
 from fiona.errors import DriverError
-from rasterio.session import Session, AWSSession
 from rasterio.errors import RasterioIOError
 
 from gis.errors import InvalidFileFormat, InvalidGeometryType
@@ -109,20 +106,3 @@ def get_layer_info(input_file: str) -> Tuple[DataLayerType, Dict[str, Any]]:
     layer_type = fetch_datalayer_type(input_file)
     fn = info_raster if layer_type == DataLayerType.RASTER else info_vector
     return layer_type, fn(input_file=input_file)
-
-
-def get_storage_session() -> Session:
-    """
-    Returns a rasterio session configured for the storage backend.
-    This session is used for reading and writing raster data.
-
-    Returns:
-        Session: A rasterio session for the configured storage backend.
-    """
-    match settings.PROVIDER:
-        case "aws":
-            return AWSSession(get_aws_session())
-        case "gcp":
-            return get_gcs_session()
-        case _:
-            raise ValueError(f"Unsupported storage provider: {settings.PROVIDER}")
