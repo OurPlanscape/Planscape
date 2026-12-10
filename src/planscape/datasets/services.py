@@ -11,7 +11,6 @@ from uuid import uuid4
 import mmh3
 from actstream import action
 from cacheops import cached, invalidate_model
-from core.flags import feature_enabled
 from core.gcs import create_upload_url as create_upload_url_gcs
 from core.gcs import delete_file as delete_gcs_file
 from core.gcs import is_gcs_file
@@ -664,14 +663,10 @@ def find_anything(
     Given a term, search for anything (datasets / datalayers).
 
     `group_by` picks what datalayers are browsed through: simple categories
-    or datasets. Without it, the DATA_ORGANIZATION flag decides.
+    (the default) or datasets.
     """
     if group_by is None:
-        group_by = (
-            SearchGroupBy.SIMPLE_CATEGORY
-            if feature_enabled("DATA_ORGANIZATION")
-            else SearchGroupBy.DATASET
-        )
+        group_by = SearchGroupBy.SIMPLE_CATEGORY
     datalayers = filter_datalayers(
         DataLayer.objects.all(),
         type=type or DataLayerType.RASTER,
