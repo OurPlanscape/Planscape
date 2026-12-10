@@ -143,6 +143,12 @@ export interface FundingReportResults {
 }
 
 // TODO full interface
+
+export type BurnSimulationStatus = 'SUCCESS'
+    | 'EMPTY'
+    | 'PENDING'
+    | 'RUNNING'
+    | 'FAILED';
 export interface FundingReport {
   status: 'SUCCESS' | 'EMPTY' | 'PENDING' | 'RUNNING' | 'FAILED';
   created_at: string;
@@ -158,12 +164,8 @@ export interface FundingReport {
    * section (the module's water layers are not used there).
    */
   aet_datalayer: number | null;
-  burn_simulation_status?:
-    | 'SUCCESS'
-    | 'EMPTY'
-    | 'PENDING'
-    | 'RUNNING'
-    | 'FAILED';
+  burn_simulation_status?: BurnSimulationStatus;
+
   burn_simulation_datalayer?: number | null; // optional for backward compatibiity
   geopackage_status: null | 'SUCCEEDED' | 'PROCESSING' | 'PENDING' | 'FAILED';
   geopackage_url: null | string;
@@ -174,6 +176,8 @@ export interface FundingReport {
    */
   planning_area_acres: number | null;
 }
+
+
 
 /**
  * Response of the funding-report invite endpoints (`funding-report-invites`,

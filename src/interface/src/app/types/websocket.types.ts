@@ -101,11 +101,14 @@ export const FUNDING_REPORT_STATUS_EVENT =
   'funding_report.report.status_changed';
 export const FUNDING_REPORT_GEOPACKAGE_EVENT =
   'funding_report.report.geopackage_status_changed';
+export const FUNDING_REPORT_BURNPROBABILITY_EVENT =
+  'funding_report.report.burnprobability_status_changed';
 
 export const FUNDING_REPORT_EVENTS = [
   FUNDING_REPORT_CREATED_EVENT,
   FUNDING_REPORT_STATUS_EVENT,
   FUNDING_REPORT_GEOPACKAGE_EVENT,
+  FUNDING_REPORT_BURNPROBABILITY_EVENT
 ];
 
 export const MEMBER_ROLE_CHANGED_EVENT = 'workspace.member.role_changed';

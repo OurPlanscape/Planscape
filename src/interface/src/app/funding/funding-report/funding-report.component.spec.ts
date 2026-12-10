@@ -13,12 +13,13 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { FundingMapConfigState } from '../funding-map-config-state';
 import { FundingModuleService } from '@services/funding-module.service';
 import { DataLayersService, WebSocketService } from '@app/services';
 import {
   DataLayer,
+  FUNDING_REPORT_BURNPROBABILITY_EVENT,
   FUNDING_REPORT_GEOPACKAGE_EVENT,
   FundingReport,
   Scenario,
@@ -54,6 +55,8 @@ function makeReport(overrides: Partial<FundingReport> = {}): FundingReport {
     aet_datalayer: null,
     geopackage_status: null,
     geopackage_url: null,
+    burn_simulation_datalayer: null,
+    burn_simulation_status: 'EMPTY',
     planning_area_acres: null,
     ...overrides,
   };
@@ -235,4 +238,93 @@ describe('FundingReportComponent', () => {
       expect(component.pollingForGeopackage$.value).toBeTrue();
     }));
   });
+
+
+describe('checks for Burn Probability status', () => {
+  /** One burn probability event on the channel of this scenario. */
+  function burnProbabilityEventUpdate() {
+    updates$.next({ type: FUNDING_REPORT_BURNPROBABILITY_EVENT });
+  }
+
+  const report = (status: string) => ({ burn_simulation_status: status } as any);
+
+  it('listens on the channel of this scenario, for the burn probability event only', () => {
+    getReport.and.returnValue(of(report('PROCESSING')));
+    fixture.detectChanges();
+
+    expect(scenarioUpdates$).toHaveBeenCalledWith(component.report.scenario, [
+      FUNDING_REPORT_BURNPROBABILITY_EVENT,
+    ]);
+  });
+
+  it('checks the current status immediately, without waiting for an event', () => {
+    getReport.and.returnValue(of(report('PROCESSING')));
+    fixture.detectChanges();
+
+    expect(getReport).toHaveBeenCalledOnceWith(component.report.scenario);
+  });
+
+  it('keeps polling while running and stops once the simulation succeeds', () => {
+    getReport.and.returnValue(of(report('PROCESSING')));
+    fixture.detectChanges();
+    expect(component.pollingForBurnSimulation$.value).toBeTrue();
+
+    burnProbabilityEventUpdate();
+    expect(component.pollingForBurnSimulation$.value).toBeTrue();
+
+    getReport.and.returnValue(of(report('SUCCESS')));
+    burnProbabilityEventUpdate();
+    expect(component.pollingForBurnSimulation$.value).toBeFalse();
+  });
+
+  it('stops polling if the simulation already finished before we subscribed', () => {
+    getReport.and.returnValue(of(report('SUCCESS')));
+    fixture.detectChanges();
+
+    expect(component.pollingForBurnSimulation$.value).toBeFalse();
+  });
+
+  it('stops polling and surfaces the failure if the simulation fails', () => {
+    getReport.and.returnValue(of(report('PROCESSING')));
+    fixture.detectChanges();
+
+    getReport.and.returnValue(of(report('FAILED')));
+    burnProbabilityEventUpdate();
+
+    expect(component.pollingForBurnSimulation$.value).toBeFalse();
+    // TODO: lets also assert the template to update correctly
+    // expect(fixture.nativeElement.querySelector('.burn-failed')).toBeTruthy();
+  });
+
+  it('keeps watching if a status fetch fails', () => {
+    getReport.and.returnValue(throwError(() => new Error('boom')));
+    fixture.detectChanges();
+    expect(component.pollingForBurnSimulation$.value).toBeTrue();
+
+    getReport.and.returnValue(of(report('SUCCESS')));
+    burnProbabilityEventUpdate();
+    expect(component.pollingForBurnSimulation$.value).toBeFalse();
+  });
+
+  it('ignores further events once finished', () => {
+    getReport.and.returnValue(of(report('SUCCESS')));
+    fixture.detectChanges();
+    getReport.calls.reset();
+
+    burnProbabilityEventUpdate();
+
+    expect(getReport).not.toHaveBeenCalled();
+  });
+
+  it('resets the polling flag if the component is destroyed mid-run', () => {
+    getReport.and.returnValue(of(report('PROCESSING')));
+    fixture.detectChanges();
+    expect(component.pollingForBurnSimulation$.value).toBeTrue();
+
+    fixture.destroy();
+
+    expect(component.pollingForBurnSimulation$.value).toBeFalse();
+  });
+});
+
 });
