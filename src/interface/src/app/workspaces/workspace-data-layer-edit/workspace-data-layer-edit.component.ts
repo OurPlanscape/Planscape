@@ -24,7 +24,15 @@ import {
   Map as MapLibreMap,
   RequestTransformFunction,
 } from 'maplibre-gl';
-import { BehaviorSubject, debounceTime, filter } from 'rxjs';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import {
+  BehaviorSubject,
+  debounceTime,
+  filter,
+  map,
+  Observable,
+  take,
+} from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import {
   ButtonComponent,
@@ -35,6 +43,8 @@ import {
   OverlayLoaderComponent,
 } from '@styleguide';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
+import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
+import { CanComponentDeactivate } from '@services/can-deactivate.guard';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, DataLayersService } from '@services';
@@ -78,6 +88,13 @@ const EDITABLE_FIELDS: EditableField[] = [
   'source_url',
 ];
 
+const EXIT_MODAL_DATA = {
+  title: "Exit 'Edit Data Layers'?",
+  body: 'Are you sure you want to exit "Edit Data Layers"? Any changes you haven\'t saved will be lost.',
+  primaryCta: 'Stay',
+  secondaryCta: 'Discard Changes',
+};
+
 const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
   { value: 'avg', label: 'Average' },
   { value: 'majority', label: 'Majority' },
@@ -97,6 +114,7 @@ const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
     MatIconModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
+    MatDialogModule,
     MapComponent,
     LayerComponent,
     ControlComponent,
@@ -119,8 +137,11 @@ const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
   templateUrl: './workspace-data-layer-edit.component.html',
   styleUrl: './workspace-data-layer-edit.component.scss',
 })
-export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
+export class WorkspaceDataLayerEditComponent
+  implements OnInit, OnDestroy, CanComponentDeactivate
+{
   private route = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
   private breadcrumbService = inject(BreadcrumbService);
@@ -210,6 +231,20 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.dataLayersState.previewStyle(null);
+  }
+
+  canDeactivate(): Observable<boolean> | boolean {
+    if (Object.keys(this.changedFields()).length === 0) {
+      return true;
+    }
+    return this.dialog
+      .open(ConfirmationDialogComponent, { data: EXIT_MODAL_DATA })
+      .afterClosed()
+      .pipe(
+        take(1),
+        // the primary button is "Stay"
+        map((stay) => !stay)
+      );
   }
 
   canManage(workspace: Workspace) {
