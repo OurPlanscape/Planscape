@@ -89,8 +89,8 @@ const EDITABLE_FIELDS: EditableField[] = [
 ];
 
 const EXIT_MODAL_DATA = {
-  title: "Exit 'Edit Data Layers'?",
-  body: 'Are you sure you want to exit "Edit Data Layers"? Any changes you haven\'t saved will be lost.',
+  title: 'Discard unsaved changes?',
+  body: "Are you sure you want to exit? Any changes you haven't saved will be lost.",
   primaryCta: 'Stay',
   secondaryCta: 'Discard Changes',
 };
