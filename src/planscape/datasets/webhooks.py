@@ -11,6 +11,8 @@ from rest_framework.views import APIView
 from datasets.models import DataLayer, DataLayerOrigin, DataLayerStatus
 from datasets.services import workspace_uploads_prefix
 from datasets.tasks import process_uploaded_datalayer
+from planscape.exceptions import CloudRunJobException
+from utils.cloud_run import run_django_command_job
 
 log = logging.getLogger(__name__)
 
@@ -37,6 +39,18 @@ def verify_pubsub_token(request) -> bool:
         claims.get("email_verified")
         and claims.get("email") == settings.GCS_PUSH_SERVICE_ACCOUNT
     )
+
+
+def start_upload_processing(datalayer_id: int) -> None:
+    """
+    Processes uploads on the Django Cloud Run Job, which is sized for big
+    rasters and only runs when there is something to do. Celery remains
+    the fallback for local development.
+    """
+    if settings.DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB:
+        run_django_command_job("process_uploaded_datalayer", str(datalayer_id))
+    else:
+        process_uploaded_datalayer.delay(datalayer_id)
 
 
 class GCSUploadWebhookView(APIView):
@@ -73,5 +87,10 @@ class GCSUploadWebhookView(APIView):
             log.info("No pending upload for %s", gs_url)
             return Response(status=status.HTTP_204_NO_CONTENT)
 
-        process_uploaded_datalayer.delay(datalayer.pk)
+        try:
+            start_upload_processing(datalayer.pk)
+        except CloudRunJobException:
+            # Pub/Sub redelivers on non-2xx; processing is idempotent
+            log.exception("Could not start processing upload %s", datalayer.pk)
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response(status=status.HTTP_204_NO_CONTENT)

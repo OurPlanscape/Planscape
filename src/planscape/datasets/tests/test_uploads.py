@@ -45,6 +45,7 @@ from datasets.upload_metadata import read_upload_metadata, write_upload_metadata
 from datasets.tests.factories import DataLayerFactory
 from modules.base import MODULE_HANDLERS, filter_datalayers, get_module
 from planning.models import TreatmentGoalUsageType
+from planscape.exceptions import CloudRunJobException
 from planscape.tests.factories import UserFactory
 from rasterio.errors import RasterioIOError
 from stands.services import get_datalayer_metric
@@ -395,6 +396,28 @@ class GCSUploadWebhookTest(APITestCase):
         self.datalayer.status = DataLayerStatus.PROCESSING
         self.datalayer.save()
         self.assertEqual(self.push().status_code, 204)
+        delay.assert_not_called()
+
+    @override_settings(DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB=True)
+    @mock.patch("datasets.webhooks.run_django_command_job")
+    def test_starts_cloud_run_job_when_enabled(self, run_job, verify, delay):
+        verify.return_value = self.claims
+        response = self.push()
+        self.assertEqual(response.status_code, 204)
+        run_job.assert_called_once_with(
+            "process_uploaded_datalayer", str(self.datalayer.pk)
+        )
+        delay.assert_not_called()
+
+    @override_settings(DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB=True)
+    @mock.patch(
+        "datasets.webhooks.run_django_command_job",
+        side_effect=CloudRunJobException("boom"),
+    )
+    def test_asks_for_redelivery_when_job_fails_to_start(self, run_job, verify, delay):
+        verify.return_value = self.claims
+        response = self.push()
+        self.assertEqual(response.status_code, 503)
         delay.assert_not_called()
 
 
