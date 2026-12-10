@@ -509,6 +509,20 @@ FORSYS_CLOUD_RUN_JOB_NAME = config("FORSYS_CLOUD_RUN_JOB_NAME", "forsys-dev")
 FORSYS_CLOUD_RUN_REGION = config("FORSYS_CLOUD_RUN_REGION", "us-central1")
 FORSYS_CLOUD_RUN_API_TIMEOUT = config("FORSYS_CLOUD_RUN_API_TIMEOUT", 60, cast=int)
 
+# Cloud Run Job that runs Django management commands
+DJANGO_CLOUD_RUN_JOB_NAME = config(
+    "DJANGO_CLOUD_RUN_JOB_NAME", "planscape-django-cmd-dev"
+)
+DJANGO_CLOUD_RUN_JOB_CONTAINER = config(
+    "DJANGO_CLOUD_RUN_JOB_CONTAINER", "planscape-backend-django"
+)
+DJANGO_CLOUD_RUN_REGION = config("DJANGO_CLOUD_RUN_REGION", "us-central1")
+DJANGO_CLOUD_RUN_API_TIMEOUT = config("DJANGO_CLOUD_RUN_API_TIMEOUT", 60, cast=int)
+# process workspace uploads on the Django Cloud Run Job instead of Celery
+DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB = config(
+    "DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB", False, cast=bool
+)
+
 # TODO: Move this to a conf file that R can read?
 OUTPUT_DIR = config("FORSYS_OUTPUT_DIR", default=BASE_DIR / "output")
 
