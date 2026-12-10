@@ -1,20 +1,14 @@
 """Access to planning areas, and everything under them, through workspaces.
 
-The workspace role decides what a user can do on a planning area that belongs
-to a workspace. Planning areas without a workspace still use planning-area
-sharing (`collaboration.UserObjectRole`) until they're migrated.
+Every planning area belongs to a workspace, and the workspace role decides what
+a user can do on it.
 """
 
 from typing import Optional
 
-from collaboration.models import Permissions, Role, UserObjectRole
-from collaboration.utils import (
-    check_for_owner_permission,
-    check_for_permission,
-    is_creator,
-)
+from collaboration.models import Role
+from collaboration.utils import is_creator
 from django.contrib.auth.models import AbstractUser
-from django.contrib.contenttypes.models import ContentType
 from planning.models import PlanningArea
 
 from workspaces.models import UserAccessWorkspace, Workspace, WorkspaceRole
@@ -85,10 +79,7 @@ def get_workspace_role(
 
 
 def is_workspace_owner(user: AbstractUser, planning_area: PlanningArea) -> bool:
-    return (
-        planning_area.workspace_id is not None
-        and get_workspace_role(user, planning_area.workspace) == WorkspaceRole.OWNER
-    )
+    return get_workspace_role(user, planning_area.workspace) == WorkspaceRole.OWNER
 
 
 def get_planning_area_role(
@@ -103,16 +94,8 @@ def get_planning_area_role(
     if is_creator(user, planning_area):
         return CREATOR_ROLE
 
-    if planning_area.workspace_id is not None:
-        workspace_role = get_workspace_role(user, planning_area.workspace)
-        return PLANNING_AREA_ROLES.get(workspace_role)
-
-    entry = UserObjectRole.objects.filter(
-        collaborator_id=user.pk,
-        content_type=ContentType.objects.get_for_model(planning_area),
-        object_pk=planning_area.pk,
-    ).first()
-    return entry.role if entry else None
+    workspace_role = get_workspace_role(user, planning_area.workspace)
+    return PLANNING_AREA_ROLES.get(workspace_role)
 
 
 def get_workspace_planning_area_access(
@@ -140,12 +123,7 @@ def get_planning_area_permissions(
         role = Role.OWNER
     if role is None:
         return []
-
-    if planning_area.workspace_id is not None:
-        return list(PLANNING_AREA_PERMISSIONS[role])
-    return list(
-        Permissions.objects.filter(role=role).values_list("permission", flat=True)
-    )
+    return list(PLANNING_AREA_PERMISSIONS[role])
 
 
 def has_planning_area_permission(
@@ -155,9 +133,6 @@ def has_planning_area_permission(
 ) -> bool:
     """Whether the user's role on the planning area grants `permission`. Callers
     check the planning area's creator themselves."""
-    if planning_area.workspace_id is None:
-        return check_for_permission(user.pk, planning_area, permission)
-
     workspace_role = get_workspace_role(user, planning_area.workspace)
     role = PLANNING_AREA_ROLES.get(workspace_role)
     return permission in PLANNING_AREA_PERMISSIONS.get(role, [])
@@ -169,7 +144,4 @@ def has_planning_area_owner_permission(
     permission: str,
 ) -> bool:
     """Like `has_planning_area_permission`, but only granted to owners."""
-    if planning_area.workspace_id is None:
-        return check_for_owner_permission(user.pk, planning_area, permission)
-
     return is_workspace_owner(user, planning_area) and permission in OWNER_PERMISSIONS

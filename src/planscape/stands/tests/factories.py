@@ -45,3 +45,28 @@ class StandMetricFactory(factory.django.DjangoModelFactory):
     count = factory.fuzzy.FuzzyInteger(low=1, high=100)
     majority = factory.fuzzy.FuzzyFloat(low=0, high=100)
     minority = factory.fuzzy.FuzzyFloat(low=0, high=100)
+
+
+def fake_zonal_stats_api(stands, datalayer, aggregations=None):
+    """Stands in for `calculate_stand_zonal_stats_api` in tests, writing
+    fixed metrics instead of calling the stand metrics API."""
+    StandMetric.objects.bulk_create(
+        [
+            StandMetric(
+                stand_id=stand_id,
+                datalayer=datalayer,
+                min=1,
+                avg=2,
+                median=2,
+                max=3,
+                sum=10,
+                count=5,
+                majority=2,
+                minority=1,
+            )
+            for stand_id in stands.values_list("id", flat=True)
+        ],
+        update_conflicts=True,
+        unique_fields=["stand_id", "datalayer_id"],
+        update_fields="min avg median max sum count majority minority".split(),
+    )
