@@ -787,6 +787,11 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  get burnSimulationPending() {
+    // TODO: setting to true for debugging
+    return true || this.report.burn_simulation_status === 'PENDING';
+  }
+
   get hasBurnSimulationResults() {
     // Note: PENDING is the default state on the BE,
     // so this will be the case for old FoR reports w/o burn results

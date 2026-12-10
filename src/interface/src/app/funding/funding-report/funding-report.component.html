@@ -179,8 +179,21 @@
         </div>
       </div>
 
+      <div *ngIf="burnSimulationPending"
+        class="top-section-divider">
+        <div class="burn-results-pending">
+          <div class="burn-results-pending-header">
+            <mat-icon>access_time</mat-icon>
+            <h4>Analysis Still Running!</h4>
+          </div>
+          <div class="">We're still running the avoided catastrophic wildfire analysis for your planning area. The rest of your report is ready to view. Results will appear here once the analysis is done.</div>
+        </div>
+      </div>
+
+
+
       <ng-container *appFeatureFlag="'CATASTROPHIC_REDUCTION'">
-        <div *ngIf="hasBurnSimulationResults">
+        <div *ngIf="hasBurnSimulationResults && !burnSimulationPending">
           <h5>
             Catastrophic Wildfire Reduction
             <sg-popover
