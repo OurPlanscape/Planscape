@@ -1573,7 +1573,6 @@ class TestRemoveExcludes(TestCase):
         self.assertEqual(17, len(stands))
         self.assertEqual(len(stand_ids), len(stands))
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_ids_add_includes(self):
         stand_ids = get_available_stand_ids(self.scenario, StandSizeChoices.LARGE)
         stands = self.planning_area.get_stands(StandSizeChoices.LARGE)
@@ -1704,7 +1703,6 @@ class TestRemoveExcludes(TestCase):
             ],
         }
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area(self):
         kwargs = self._setup_treatable_area_with_constraints()
         result = get_available_stands(self.scenario, **kwargs)
@@ -1726,7 +1724,6 @@ class TestRemoveExcludes(TestCase):
         self.assertAlmostEqual(6525.0144014207135, summary["unavailable_area"])
         self.assertEqual(1, summary["treatable_stand_count"])
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_does_not_send_geometry_in_queries(self):
         kwargs = self._setup_treatable_area_with_constraints()
         with CaptureQueriesContext(connection) as context:
@@ -1760,7 +1757,6 @@ class TestRemoveExcludes(TestCase):
                 )
         return result["summary"]["total_area"]
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_and_scenario_sub_unit_uses_treatable_area(
         self,
     ):
@@ -1789,7 +1785,6 @@ class TestRemoveExcludes(TestCase):
             {stand_to_remove.pk}, set(result["unavailable"]["by_exclusions"])
         )
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_and_explicit_sub_unit_uses_planning_area(
         self,
     ):
@@ -1818,7 +1813,6 @@ class TestRemoveExcludes(TestCase):
         self.assertAlmostEqual(expected_total_area, result["summary"]["total_area"])
         self.assertIn(stand_to_remove.pk, result["unavailable"]["by_exclusions"])
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area_without_sub_unit_uses_treatable_area(
         self,
     ):
