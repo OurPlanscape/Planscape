@@ -12,6 +12,7 @@ from planning.tests.factories import (
     ScenarioFactory,
 )
 from stands.models import Stand
+from stands.tests.factories import fake_zonal_stats_api
 
 from impacts.models import (
     ProjectAreaTreatmentResult,
@@ -96,6 +97,7 @@ class BatchStandIdsTest(TestCase):
             batch_stand_ids([1], batch_size=0)
 
 
+@mock.patch("impacts.services.calculate_stand_zonal_stats_api", new=fake_zonal_stats_api)
 class AsyncGetOrCalculatePersistImpactsTestCase(TestCase):
     def load_stands(self):
         with open("impacts/tests/test_data/stands.geojson") as fp:
