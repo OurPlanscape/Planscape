@@ -4,8 +4,7 @@ from unittest import mock
 from urllib.parse import urlencode
 
 from asgiref.sync import async_to_sync
-from collaboration.models import Permissions, Role, UserObjectRole
-from collaboration.services import get_content_type
+from collaboration.models import Permissions, Role
 from datasets.models import DataLayerType
 from datasets.tests.factories import DataLayerFactory
 from django.contrib.auth import get_user_model
@@ -13,6 +12,7 @@ from django.forms.models import model_to_dict
 from django.urls import reverse
 from django.utils import timezone
 from planning.tests.factories import (
+    share_planning_area,
     PlanningAreaFactory,
     ProjectAreaFactory,
     ScenarioFactory,
@@ -83,14 +83,7 @@ class TxPlanViewSetTest(APITestCase):
         _ = Permissions.objects.get_or_create(
             role=Role.COLLABORATOR, permission="add_tx_plan"
         )
-        _ = UserObjectRole.objects.create(
-            email=collaborator.email,
-            inviter=self.scenario.user,
-            collaborator=collaborator,
-            role=Role.COLLABORATOR,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=self.scenario.planning_area.pk,
-        )
+        _ = share_planning_area(self.scenario.planning_area, collaborator, Role.COLLABORATOR)
 
         payload = {"scenario": str(self.scenario.pk), "name": "my cool name"}
         response = self.client.post(
@@ -114,14 +107,7 @@ class TxPlanViewSetTest(APITestCase):
         _ = Permissions.objects.get_or_create(
             role=Role.VIEWER, permission="view_tx_plan"
         )
-        _ = UserObjectRole.objects.create(
-            email=viewer.email,
-            inviter=self.scenario.user,
-            collaborator=viewer,
-            role=Role.VIEWER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=self.scenario.planning_area.pk,
-        )
+        _ = share_planning_area(self.scenario.planning_area, viewer, Role.VIEWER)
 
         payload = {"scenario": str(self.scenario.pk), "name": "my cool name"}
         response = self.client.post(
@@ -354,14 +340,7 @@ class TxPlanViewSetTest(APITestCase):
         _ = Permissions.objects.get_or_create(
             role=Role.OWNER, permission="view_tx_plan"
         )
-        _ = UserObjectRole.objects.create(
-            email=self.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=self.scenario.user,
-            role=Role.OWNER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        _ = share_planning_area(tx_plan.scenario.planning_area, self.scenario.user, Role.OWNER)
         response = self.client.get(
             reverse("api:impacts:tx-plans-detail", kwargs={"pk": tx_plan.pk}),
             content_type="application/json",
@@ -392,14 +371,7 @@ class TxPlanViewSetTest(APITestCase):
         _ = Permissions.objects.get_or_create(
             role=Role.OWNER, permission="edit_tx_plan"
         )
-        _ = UserObjectRole.objects.create(
-            email=self.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=self.scenario.user,
-            role=Role.OWNER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        _ = share_planning_area(tx_plan.scenario.planning_area, self.scenario.user, Role.OWNER)
 
         payload = {"name": "lets see how it works out"}
         response = self.client.patch(
@@ -442,14 +414,7 @@ class TxPlanViewSetTest(APITestCase):
         _ = Permissions.objects.get_or_create(
             role=Role.OWNER, permission="edit_tx_plan"
         )
-        _ = UserObjectRole.objects.create(
-            email=self.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=self.scenario.user,
-            role=Role.OWNER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        _ = share_planning_area(tx_plan.scenario.planning_area, self.scenario.user, Role.OWNER)
 
         payload = {"created_by_id": other_user.pk, "scenario": new_scenario.pk}
         response = self.client.patch(

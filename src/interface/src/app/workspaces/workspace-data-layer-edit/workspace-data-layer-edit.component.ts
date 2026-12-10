@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, NgIf } from '@angular/common';
+import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import {
   ControlComponent,
   LayerComponent,
@@ -45,8 +47,9 @@ import { MapDataLayerComponent } from '@maplibre-map/map-data-layer/map-data-lay
 import { MapLayerColorLegendComponent } from '@maplibre-map/map-layer-color-legend/map-layer-color-legend.component';
 import { addRequestHeaders } from '@maplibre-map/maplibre.helper';
 import { FrontendConstants } from '@map/map.constants';
-import { SNACK_NOTICE_CONFIG } from '@shared';
+import { SNACK_NOTICE_CONFIG, STAND_METRIC_HELP_URL } from '@shared';
 import {
+  StandMetricColumn,
   Workspace,
   WorkspaceDataLayerDetail,
   WorkspaceDataLayerMetadata,
@@ -75,6 +78,12 @@ const EDITABLE_FIELDS: EditableField[] = [
   'source_url',
 ];
 
+const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
+  { value: 'avg', label: 'Average' },
+  { value: 'majority', label: 'Majority' },
+  { value: 'sum', label: 'Sum' },
+];
+
 @UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layer-edit',
@@ -82,6 +91,7 @@ const EDITABLE_FIELDS: EditableField[] = [
   imports: [
     AsyncPipe,
     DatePipe,
+    NgFor,
     NgIf,
     ReactiveFormsModule,
     MatIconModule,
@@ -101,6 +111,8 @@ const EDITABLE_FIELDS: EditableField[] = [
     MapDataLayerComponent,
     MapLayerColorLegendComponent,
     MatTabsModule,
+    MatFormFieldModule,
+    MatSelectModule,
     UploadStyleEditorComponent,
   ],
   providers: [DataLayersStateService, MapConfigState, MapConfigService],
@@ -152,7 +164,13 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       nonNullable: true,
       validators: [Validators.pattern(/^\s*(https?:\/\/\S+)?\s*$/i)],
     }),
+    metric_column: new FormControl<StandMetricColumn>('avg', {
+      nonNullable: true,
+    }),
   });
+
+  readonly metricColumns = METRIC_COLUMNS;
+  readonly standMetricHelpUrl = STAND_METRIC_HELP_URL;
 
   styleForm = createStyleForm();
   // the raster's value range, for even breaks
@@ -273,6 +291,9 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
         changes[field] = value;
       }
     }
+    if (detail && values.metric_column !== detail.metric_column) {
+      changes.metric_column = values.metric_column;
+    }
     if (detail && this.styleForm.dirty) {
       if (!this.isDefaultStyle) {
         changes.style = stylePayload(this.styleForm);
@@ -319,9 +340,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   }
 }
 
-function pickEditable(
-  detail: WorkspaceDataLayerDetail
-): Record<EditableField, string> {
+function pickEditable(detail: WorkspaceDataLayerDetail) {
   const metadata: WorkspaceDataLayerMetadata = {
     description: detail.description,
     units: detail.units,
@@ -329,7 +348,11 @@ function pickEditable(
     geographic_coverage: detail.geographic_coverage,
     source_url: detail.source_url,
   };
-  return { name: detail.name, ...metadata };
+  return {
+    name: detail.name,
+    ...metadata,
+    metric_column: detail.metric_column,
+  };
 }
 
 function errorMessage(error: HttpErrorResponse) {
