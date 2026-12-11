@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { NgClass, NgForOf } from '@angular/common';
+import { NgClass } from '@angular/common';
 
 export interface OverviewStep {
   icon: string;
@@ -9,8 +9,7 @@ export interface OverviewStep {
 
 @Component({
   selector: 'sg-process-overview',
-  standalone: true,
-  imports: [NgForOf, NgClass],
+  imports: [NgClass],
   templateUrl: './process-overview.component.html',
   styleUrl: './process-overview.component.scss',
 })

@@ -1,5 +1,5 @@
-import { AsyncPipe, NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BaseLayersComponent } from '@app/base-layers/base-layers/base-layers.component';
@@ -46,10 +46,8 @@ import { FUNDING_REPORT_INFO_URL } from '@shared';
  */
 @Component({
   selector: 'app-funding-report-view',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
     BaseLayersComponent,
     DataLayersComponent,
     DataLayersRailComponent,
@@ -75,6 +73,8 @@ import { FUNDING_REPORT_INFO_URL } from '@shared';
   styleUrl: './funding-report-view.component.scss',
 })
 export class FundingReportViewComponent {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+
   private readonly _report$ = new BehaviorSubject<FundingReport | null>(null);
 
   /** The report to render. `null` shows a loading spinner. */
@@ -155,8 +155,6 @@ export class FundingReportViewComponent {
   ];
   currentView = 'report';
   tabIndex = 0;
-
-  constructor(private fundingMapConfigState: FundingMapConfigState) {}
 
   handleToggleSelection(selection: string): void {
     this.currentView = selection;

@@ -35,20 +35,22 @@
       <!-- Map -->
       <div class="map-container">
         <div class="map-preview">
-          <mgl-map
-            *ngIf="bounds$ | async as bounds"
-            [style]="(baseLayerUrl$ | async) || ''"
-            [transformRequest]="transformRequest"
-            [maxZoom]="maxZoom"
-            [minZoom]="minZoom"
-            [dragRotate]="false"
-            [fitBoundsOptions]="{ padding: 20 }"
-            [fitBounds]="bounds"
-            [interactive]="false"
-            (mapLoad)="mapLoaded($event)">
-            <app-planning-area-layer
-              *ngIf="mapLibreMap"></app-planning-area-layer>
-          </mgl-map>
+          @if (bounds$ | async; as bounds) {
+            <mgl-map
+              [style]="(baseLayerUrl$ | async) || ''"
+              [transformRequest]="transformRequest"
+              [maxZoom]="maxZoom"
+              [minZoom]="minZoom"
+              [dragRotate]="false"
+              [fitBoundsOptions]="{ padding: 20 }"
+              [fitBounds]="bounds"
+              [interactive]="false"
+              (mapLoad)="mapLoaded($event)">
+              @if (mapLibreMap) {
+                <app-planning-area-layer></app-planning-area-layer>
+              }
+            </mgl-map>
+          }
         </div>
       </div>
     </div>
@@ -70,31 +72,36 @@
     </div>
 
     <div class="analysis-content">
-      <div *ngIf="!hasRuns" class="no-analyses">
-        <div class="empty-state-icon">
-          <img src="/assets/svg/icons/analytics.svg" />
+      @if (!hasRuns) {
+        <div class="no-analyses">
+          <div class="empty-state-icon">
+            <img src="/assets/svg/icons/analytics.svg" />
+          </div>
+          <div class="no-analyses-text">
+            <h4>No Analyses Yet</h4>
+            <p>
+              You haven't created any analyses yet. Kick things off by clicking
+              the "Start Analysis" button to explore insights and make
+              data-driven decisions.
+            </p>
+          </div>
         </div>
-        <div class="no-analyses-text">
-          <h4>No Analyses Yet</h4>
-          <p>
-            You haven't created any analyses yet. Kick things off by clicking
-            the "Start Analysis" button to explore insights and make data-driven
-            decisions.
-          </p>
-        </div>
-      </div>
+      }
 
-      <div *ngIf="hasRuns" class="analyses-list">
-        <app-climate-foresight-run-card
-          *ngFor="let run of runs"
-          [run]="run"
-          [canCopy]="canRun"
-          [canDelete]="canDelete"
-          (delete)="deleteRun($event)"
-          (copyRun)="copyRun($event)"
-          (openRun)="openRun($event)">
-        </app-climate-foresight-run-card>
-      </div>
+      @if (hasRuns) {
+        <div class="analyses-list">
+          @for (run of runs; track run.id) {
+            <app-climate-foresight-run-card
+              [run]="run"
+              [canCopy]="canRun"
+              [canDelete]="canDelete"
+              (delete)="deleteRun($event)"
+              (copyRun)="copyRun($event)"
+              (openRun)="openRun($event)">
+            </app-climate-foresight-run-card>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>

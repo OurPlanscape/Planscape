@@ -26,7 +26,7 @@ describe('DirectImpactsMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DirectImpactsMapComponent],
+      imports: [DirectImpactsMapComponent, MockDeclarations(MapComponent)],
       providers: [
         MockProviders(
           MapConfigState,
@@ -40,7 +40,6 @@ describe('DirectImpactsMapComponent', () => {
         }),
         { provide: ActivatedRoute, useValue: fakeRoute },
       ],
-      declarations: [MockDeclarations(MapComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DirectImpactsMapComponent);

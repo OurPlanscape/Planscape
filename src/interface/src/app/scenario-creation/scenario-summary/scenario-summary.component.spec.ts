@@ -11,8 +11,11 @@ describe('ScenarioSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MockDeclaration(SectionComponent)],
-      imports: [ScenarioSummaryComponent, NoopAnimationsModule],
+      imports: [
+        ScenarioSummaryComponent,
+        NoopAnimationsModule,
+        MockDeclaration(SectionComponent),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioSummaryComponent);
@@ -25,7 +28,7 @@ describe('ScenarioSummaryComponent', () => {
   });
 
   it('names the planning approach rather than showing its key', () => {
-    component.planningApproach = 'PRIORITIZE_SUB_UNITS';
+    fixture.componentRef.setInput('planningApproach', 'PRIORITIZE_SUB_UNITS');
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;

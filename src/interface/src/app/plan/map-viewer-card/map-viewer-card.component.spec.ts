@@ -4,8 +4,12 @@ import { Map } from 'maplibre-gl';
 import { AuthService } from '@services';
 import { MapConfigService } from '@maplibre-map/map-config.service';
 import { MockProvider, MockProviders } from 'ng-mocks';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('MapViewerCardComponent', () => {
   let component: MapViewerCardComponent;
@@ -13,12 +17,14 @@ describe('MapViewerCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MapViewerCardComponent],
+      imports: [MapViewerCardComponent],
       providers: [
         MockProviders(MapConfigService, AuthService),
         MockProvider(ActivatedRoute, {
           snapshot: { data: { planId: 24 } } as any,
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

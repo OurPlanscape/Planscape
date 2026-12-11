@@ -1,12 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ViewScenarioComponent } from './view-scenario.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MockDeclarations, MockProvider, MockProviders } from 'ng-mocks';
+import {
+  MockComponent,
+  MockComponents,
+  MockProvider,
+  MockProviders,
+} from 'ng-mocks';
 import { ScenarioState } from '../scenario.state';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { MOCK_PLAN, MOCK_SCENARIO } from '@services/mocks';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
+import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { BehaviorSubject, of, ReplaySubject, Subject } from 'rxjs';
 import {
   Plan,
@@ -76,26 +84,46 @@ describe('ViewScenarioComponent', () => {
     loadMapModule = jasmine.createSpy('loadMapModule').and.returnValue(of({}));
 
     await TestBed.configureTestingModule({
-      declarations: [
-        MockDeclarations(DataLayersComponent, BaseLayersComponent),
-      ],
       imports: [
         MatDialogModule,
         RouterTestingModule,
-        ScenarioResultsComponent,
+        MockComponent(ScenarioResultsComponent),
         TreatmentsTabComponent,
         ViewScenarioComponent,
       ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         MockProvider(PlanState, { currentPlanOrNull$ }),
         MockProviders(ScenarioService),
         MockProvider(MapModuleService, { loadMapModule }),
-        MockProvider(DataLayersStateService, { paths$: of([]) }),
+        MockProvider(DataLayersStateService, {
+          paths$: of([]),
+          favoritesEnabled$: of(false),
+          selection$: of(null),
+        }),
         MockProvider(WebSocketService, { scenarioUpdates$ }),
         { provide: ActivatedRoute, useValue: routeStub },
         { provide: ScenarioState, useValue: scenarioStateSpy },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ViewScenarioComponent, {
+        remove: {
+          imports: [
+            DataLayersComponent,
+            DataLayersRailComponent,
+            BaseLayersComponent,
+          ],
+        },
+        add: {
+          imports: MockComponents(
+            DataLayersComponent,
+            DataLayersRailComponent,
+            BaseLayersComponent
+          ),
+        },
+      })
+      .compileComponents();
 
     TestBed.overrideComponent(ViewScenarioComponent, {});
   });

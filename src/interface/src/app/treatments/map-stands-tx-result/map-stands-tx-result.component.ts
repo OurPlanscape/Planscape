@@ -1,6 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 
-import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 
 import {
   LayerComponent,
@@ -20,20 +20,21 @@ import { MARTIN_SOURCES } from '../map.sources';
 @UntilDestroy()
 @Component({
   selector: 'app-map-stands-tx-result',
-  standalone: true,
   imports: [
     AsyncPipe,
     LayerComponent,
     VectorSourceComponent,
     PopupComponent,
-    NgFor,
-    NgIf,
     DecimalPipe,
   ],
   templateUrl: './map-stands-tx-result.component.html',
   styleUrl: './map-stands-tx-result.component.scss',
 })
 export class MapStandsTxResultComponent implements OnInit {
+  private treatmentsState = inject(TreatmentsState);
+  private mapConfigState = inject(MapConfigState);
+  private directImpactsStateService = inject(DirectImpactsStateService);
+
   /**
    * The instance of mapLibreMap used with this component.
    * Must be provided while using this component.
@@ -46,12 +47,6 @@ export class MapStandsTxResultComponent implements OnInit {
 
   readonly resultsVectorSourceName = 'stands_by_tx_result';
   readonly treatmentStandsSourceName = 'treatment_stands';
-
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private mapConfigState: MapConfigState,
-    private directImpactsStateService: DirectImpactsStateService
-  ) {}
 
   readonly STAND_SELECTED_PAINT = SINGLE_STAND_SELECTED;
   readonly SINGLE_STAND_HOVER = SINGLE_STAND_HOVER;

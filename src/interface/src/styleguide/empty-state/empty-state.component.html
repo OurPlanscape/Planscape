@@ -1,15 +1,20 @@
-<mat-icon
-  *ngIf="icon"
-  class="empty-state-icon"
-  [class.material-symbols-outlined]="outlined"
-  >{{ icon }}
-</mat-icon>
+@if (icon) {
+  <mat-icon
+    class="empty-state-icon"
+    [class.material-symbols-outlined]="outlined"
+    >{{ icon }}
+  </mat-icon>
+}
 
-<div class="empty-state-title" *ngIf="title">{{ title }}</div>
+@if (title) {
+  <div class="empty-state-title">{{ title }}</div>
+}
 
-<div class="empty-state-description" *ngIf="description">
-  {{ description }}
-</div>
+@if (description) {
+  <div class="empty-state-description">
+    {{ description }}
+  </div>
+}
 
 <div class="empty-state-actions">
   <ng-content></ng-content>

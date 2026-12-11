@@ -10,7 +10,6 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SingleOpenMenuDirective } from './single-open-menu.directive';
 
 @Component({
-  standalone: true,
   imports: [MatMenuModule, SingleOpenMenuDirective],
   template: `
     <button
@@ -57,12 +56,14 @@ describe('SingleOpenMenuDirective', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     host = fixture.componentInstance;
   });
 
   function open(trigger: MatMenuTrigger) {
     trigger.openMenu();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     flush();
   }
@@ -95,6 +96,7 @@ describe('SingleOpenMenuDirective', () => {
   it('forgets a menu that closed, so the next one stays open', fakeAsync(() => {
     open(host.first);
     host.first.closeMenu();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     flush();
 

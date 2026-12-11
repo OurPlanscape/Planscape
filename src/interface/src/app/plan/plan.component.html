@@ -1,24 +1,28 @@
-<sg-overlay-loader *ngIf="loadingPlan"></sg-overlay-loader>
-<div class="no-plan" *ngIf="planNotFound">
-  <app-resource-unavailable
-    *ngIf="planNotFound"
-    resource="plan"></app-resource-unavailable>
-</div>
+@if (loadingPlan) {
+  <sg-overlay-loader></sg-overlay-loader>
+}
+@if (planNotFound) {
+  <div class="no-plan">
+    @if (planNotFound) {
+      <app-resource-unavailable resource="plan"></app-resource-unavailable>
+    }
+  </div>
+}
 
-<ng-container *ngIf="currentPlan$ | async as plan">
+@if (currentPlan$ | async; as plan) {
   <sg-dashboard-layout layoutVariant="disable-right-scroll" class="layout">
     <div header>
       <app-nav-bar area="SCENARIOS"></app-nav-bar>
     </div>
     <div left-column class="plan-overview-column">
-      <ng-container *ngIf="currentPlan$ | async as plan">
+      @if (currentPlan$ | async; as plan) {
         <sg-details-card
           cardTitle="Planning Area Overview"
           [creator]="plan.creator"
           [acres]="plan.area_acres"
           [created_at]="plan.created_at"
           [subtitle]="plan?.name || ''"></sg-details-card>
-      </ng-container>
+      }
       <app-map-viewer-card height="extra-tall"></app-map-viewer-card>
       <app-planning-analytics-tools
         [planningAreaCapabilities]="
@@ -30,4 +34,4 @@
       <app-scenarios-list></app-scenarios-list>
     </div>
   </sg-dashboard-layout>
-</ng-container>
+}

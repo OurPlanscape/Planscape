@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -87,12 +87,9 @@ const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
 @UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layer-edit',
-  standalone: true,
   imports: [
     AsyncPipe,
     DatePipe,
-    NgFor,
-    NgIf,
     ReactiveFormsModule,
     MatIconModule,
     MatProgressSpinnerModule,

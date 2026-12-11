@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, ScenarioService, WebSocketService } from '@services';
 import {
@@ -33,11 +33,10 @@ import { BannerComponent, ButtonComponent } from '@styleguide';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { ProjectAreasEmptyListComponent } from '@app/scenario/project-areas-empty-list/project-areas-empty-list.component';
 import { ScenariosCardListComponent } from '../scenarios-card-list/scenarios-card-list.component';
-import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/success-dialog.component';
 import { ScenariosEmptyListComponent } from '../scenarios-empty-list/scenarios-empty-list.component';
 
 export type ScenarioListMode = 'plan' | 'project-area';
@@ -50,25 +49,32 @@ export interface ScenarioRow extends Scenario {
 @UntilDestroy()
 @Component({
   selector: 'app-scenarios-list',
-  standalone: true,
   imports: [
     BannerComponent,
     ButtonComponent,
     MatMenuModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    NgFor,
-    NgIf,
     MatIconModule,
     ProjectAreasEmptyListComponent,
     ScenariosCardListComponent,
     ScenariosEmptyListComponent,
-    SuccessDialogComponent,
   ],
   templateUrl: './scenarios-list.component.html',
   styleUrl: './scenarios-list.component.scss',
 })
 export class ScenariosListComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private snackbar = inject(MatSnackBar);
+  private scenarioService = inject(ScenarioService);
+  private dialog = inject(MatDialog);
+  private treatmentsService = inject(TreatmentsService);
+  private breadcrumbService = inject(BreadcrumbService);
+  private planState = inject(PlanState);
+  private webSocketService = inject(WebSocketService);
+
   planId: number | null = null;
   plan: Plan | null = null;
   user$ = this.authService.loggedInUser$;
@@ -85,19 +91,6 @@ export class ScenariosListComponent implements OnInit {
   @Input() projectAreaId?: number;
 
   private manualFetch$ = new Subject<void>();
-
-  constructor(
-    private route: ActivatedRoute,
-    private authService: AuthService,
-    private router: Router,
-    private snackbar: MatSnackBar,
-    private scenarioService: ScenarioService,
-    private dialog: MatDialog,
-    private treatmentsService: TreatmentsService,
-    private breadcrumbService: BreadcrumbService,
-    private planState: PlanState,
-    private webSocketService: WebSocketService
-  ) {}
 
   ngOnInit(): void {
     if (this.mode === 'project-area' && this.projectAreaId == null) {

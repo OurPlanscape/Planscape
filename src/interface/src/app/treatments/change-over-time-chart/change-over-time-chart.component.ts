@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ChartConfiguration } from 'chart.js';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { NgChartsModule } from 'ng2-charts';
 import { map } from 'rxjs';
 import { ImpactsMetricSlot, SLOT_COLORS, SLOT_PALETTES } from '../metrics';
@@ -14,13 +14,12 @@ import {
 @UntilDestroy()
 @Component({
   selector: 'app-change-over-time-chart',
-  standalone: true,
-  imports: [NgChartsModule, AsyncPipe, NgIf],
+  imports: [NgChartsModule, AsyncPipe],
   templateUrl: './change-over-time-chart.component.html',
   styleUrl: './change-over-time-chart.component.scss',
 })
 export class ChangeOverTimeChartComponent {
-  constructor(public chartService: ChangeOverTimeChartService) {}
+  chartService = inject(ChangeOverTimeChartService);
 
   baseOptions = getBasicChartOptions();
 

@@ -35,13 +35,13 @@ describe('ScenariosEmptyListComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(ScenariosEmptyListComponent);
       component = fixture.componentInstance;
-      component.plan = plan;
+      fixture.componentRef.setInput('plan', plan);
       fixture.detectChanges();
     });
 
     it('returns true when the plan permits adding scenarios', () => {
       const planThatAllows: Plan = { ...plan, permissions: ['add_scenario'] };
-      component.plan = planThatAllows;
+      fixture.componentRef.setInput('plan', planThatAllows);
       expect(component.canAddScenarios).toBe(true);
     });
 
@@ -50,7 +50,7 @@ describe('ScenariosEmptyListComponent', () => {
         ...plan,
         permissions: ['nothing_relevant_here'],
       };
-      component.plan = planThatBlocks;
+      fixture.componentRef.setInput('plan', planThatBlocks);
       expect(component.canAddScenarios).toBe(false);
     });
 

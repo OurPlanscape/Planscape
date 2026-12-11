@@ -2,7 +2,7 @@
   [items]="railItems"
   [activeId]="expanded ? activeItemId : null"
   (itemSelected)="selectItem($event)">
-  <ng-container *ngIf="canUpload$ | async">
+  @if (canUpload$ | async) {
     <button
       type="button"
       class="upload-button"
@@ -14,53 +14,51 @@
       <mat-icon class="material-symbols-outlined">upload</mat-icon>
     </button>
     <hr class="upload-divider" />
-  </ng-container>
+  }
 </app-sidebar-icon-rail>
 
-<div class="panel" *ngIf="expanded">
-  <div class="panel-header">
-    <ng-container
-      *ngIf="
-        browsesLayers && (dataLayersSelection$ | async);
-        else title;
-        let selection
-      ">
+@if (expanded) {
+  <div class="panel">
+    <div class="panel-header">
+      @if (browsesLayers && (dataLayersSelection$ | async); as selection) {
+        <button
+          sg-button
+          variant="icon-only"
+          icon="arrow_back"
+          class="back-button"
+          aria-label="Back"
+          (click)="goBack()"></button>
+        <h4 class="selection-title">{{ selection.name }}</h4>
+      } @else {
+        <h4>{{ activeItem?.label }}</h4>
+      }
       <button
         sg-button
         variant="icon-only"
-        icon="arrow_back"
-        class="back-button"
-        aria-label="Back"
-        (click)="goBack()"></button>
-      <h4 class="selection-title">{{ selection.name }}</h4>
-    </ng-container>
-    <ng-template #title>
-      <h4>{{ activeItem?.label }}</h4>
-    </ng-template>
-    <button
-      sg-button
-      variant="icon-only"
-      icon="close_fullscreen"
-      (click)="expandedChange.emit(false)"></button>
+        icon="close_fullscreen"
+        (click)="expandedChange.emit(false)"></button>
+    </div>
+    <div class="panel-content">
+      @if (selectedTab === SidebarTabs.DATA_LAYERS) {
+        <app-map-tabs></app-map-tabs>
+      }
+      @if (selectedTab === SidebarTabs.FAVORITES) {
+        <app-map-tabs panel="favorites"></app-map-tabs>
+      }
+      @if (selectedTab === SidebarTabs.UPLOADED) {
+        <app-map-tabs panel="uploaded"></app-map-tabs>
+      }
+      @if (selectedTab === SidebarTabs.BASE_LAYERS) {
+        <app-base-layers></app-base-layers>
+      }
+    </div>
+    @if (
+      selectedTab === SidebarTabs.UPLOADED && (manageLayersLink$ | async);
+      as link
+    ) {
+      <div class="panel-footer">
+        <a sg-button [routerLink]="link">Manage Layers</a>
+      </div>
+    }
   </div>
-  <div class="panel-content">
-    <app-map-tabs
-      *ngIf="selectedTab === SidebarTabs.DATA_LAYERS"></app-map-tabs>
-    <app-map-tabs
-      panel="favorites"
-      *ngIf="selectedTab === SidebarTabs.FAVORITES"></app-map-tabs>
-    <app-map-tabs
-      panel="uploaded"
-      *ngIf="selectedTab === SidebarTabs.UPLOADED"></app-map-tabs>
-    <app-base-layers
-      *ngIf="selectedTab === SidebarTabs.BASE_LAYERS"></app-base-layers>
-  </div>
-  <div
-    class="panel-footer"
-    *ngIf="
-      selectedTab === SidebarTabs.UPLOADED &&
-      (manageLayersLink$ | async) as link
-    ">
-    <a sg-button [routerLink]="link">Manage Layers</a>
-  </div>
-</div>
+}

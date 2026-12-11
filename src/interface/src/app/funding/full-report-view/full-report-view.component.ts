@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScenarioState } from '@app/scenario/scenario.state';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
@@ -35,12 +35,18 @@ import { isPlanningApproachSubUnits } from '@app/scenario/scenario-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-full-report-view',
-  standalone: true,
   imports: [AsyncPipe, FundingReportViewComponent],
   templateUrl: './full-report-view.component.html',
   styleUrl: './full-report-view.component.scss',
 })
 export class FullReportViewComponent implements OnInit {
+  private breadcrumbService = inject(BreadcrumbService);
+  private scenarioState = inject(ScenarioState);
+  private scenarioService = inject(ScenarioService);
+  private fundingReportService = inject(FundingReportService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   currentScenario$ = this.scenarioState.currentScenario$;
 
   allAvailableProjectAreas$: Observable<ProjectArea[]> =
@@ -108,15 +114,6 @@ export class FullReportViewComponent implements OnInit {
   updatingWaterAvailability = false;
   /** Water % entered; `switchMap` cancels any in-flight request when a new one arrives. */
   private waterRequest$ = new Subject<number>();
-
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private scenarioState: ScenarioState,
-    private scenarioService: ScenarioService,
-    private fundingReportService: FundingReportService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   ngOnInit(): void {
     this.redirectIfScenarioUnavailable();

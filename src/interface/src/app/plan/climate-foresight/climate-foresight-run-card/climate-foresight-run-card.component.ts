@@ -8,7 +8,6 @@ import { ClimateForesightRun } from '@types';
 
 @Component({
   selector: 'app-climate-foresight-run-card',
-  standalone: true,
   imports: [
     CommonModule,
     MatCardModule,

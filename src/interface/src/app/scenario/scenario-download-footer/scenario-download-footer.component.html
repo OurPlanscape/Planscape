@@ -10,27 +10,29 @@
 </button>
 <mat-menu #popoverMenu="matMenu" class="scenario-config-overlay">
   <!-- Preventing modal to be closed if you click on the content-->
-  <div
-    matMenuContent
-    (click)="$event.stopPropagation()"
-    *ngIf="displayScenarioConfigOverlay$ | async">
-    <app-scenario-config-list-overlay> </app-scenario-config-list-overlay>
-  </div>
+  @if (displayScenarioConfigOverlay$ | async) {
+    <div matMenuContent (click)="$event.stopPropagation()">
+      <app-scenario-config-list-overlay> </app-scenario-config-list-overlay>
+    </div>
+  }
 </mat-menu>
 
 <div class="download-container">
-  <mat-spinner diameter="24" *ngIf="downloadingScenario"></mat-spinner>
-  <button
-    sg-button
-    *ngIf="geoPackageStatus"
-    variant="primary"
-    class="footer-button"
-    [disabled]="
-      downloadingScenario ||
-      geoPackageStatus === 'PENDING' ||
-      geoPackageStatus === 'PROCESSING'
-    "
-    (click)="handleButton()">
-    {{ buttonLabels[geoPackageStatus] || 'Generating GeoPackage' }}
-  </button>
+  @if (downloadingScenario) {
+    <mat-spinner diameter="24"></mat-spinner>
+  }
+  @if (geoPackageStatus) {
+    <button
+      sg-button
+      variant="primary"
+      class="footer-button"
+      [disabled]="
+        downloadingScenario ||
+        geoPackageStatus === 'PENDING' ||
+        geoPackageStatus === 'PROCESSING'
+      "
+      (click)="handleButton()">
+      {{ buttonLabels[geoPackageStatus] || 'Generating GeoPackage' }}
+    </button>
+  }
 </div>

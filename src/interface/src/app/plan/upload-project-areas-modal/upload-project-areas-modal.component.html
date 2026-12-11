@@ -17,11 +17,12 @@
   </sg-modal-info>
   <div modalBodyContent>
     <form [formGroup]="uploadProjectsForm!" class="upload-scenario-form">
-      <sg-modal-info
-        leadingIcon="error"
-        infoType="error"
-        *ngIf="uploadFormError"
-        [message]="uploadFormError"></sg-modal-info>
+      @if (uploadFormError) {
+        <sg-modal-info
+          leadingIcon="error"
+          infoType="error"
+          [message]="uploadFormError"></sg-modal-info>
+      }
 
       <div class="field-row">
         <div class="field-label-required">

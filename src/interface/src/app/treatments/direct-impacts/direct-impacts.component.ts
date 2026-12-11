@@ -1,5 +1,5 @@
-import { Component, Injector, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { Component, Injector, OnDestroy, OnInit, inject } from '@angular/core';
+import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { LANDSCAPE_OUTPUTS_URL, SharedModule } from '@shared';
 import { TreatmentsState } from '../treatments.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -49,7 +49,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 @UntilDestroy()
 @Component({
   selector: 'app-direct-impacts',
-  standalone: true,
   imports: [
     AsyncPipe,
     SharedModule,
@@ -57,8 +56,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
     PanelComponent,
     MatIconModule,
     MatSelectModule,
-    NgIf,
-    NgFor,
     ButtonComponent,
     DatePipe,
     FormsModule,
@@ -86,6 +83,20 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
   styleUrl: './direct-impacts.component.scss',
 })
 export class DirectImpactsComponent implements OnInit, OnDestroy {
+  private treatmentsState = inject(TreatmentsState);
+  private treatmentsService = inject(TreatmentsService);
+  private treatedStandsState = inject(TreatedStandsState);
+  private mapConfigState = inject(MapConfigState);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private directImpactsStateService = inject(DirectImpactsStateService);
+  private changeOverTimeChartService = inject(ChangeOverTimeChartService);
+  private fileSaverService = inject(FileSaverService);
+  private dialog = inject(MatDialog);
+  private injector = inject(Injector);
+  private scenarioState = inject(ScenarioState);
+  private breadcrumbService = inject(BreadcrumbService);
+
   loading = false;
   downloadingShapefile = false;
   standSizeScenarioValue$ = this.scenarioState.currentScenario$.pipe(
@@ -100,21 +111,7 @@ export class DirectImpactsComponent implements OnInit, OnDestroy {
 
   public readonly LANDSCAPE_OUTPUTS_URL = LANDSCAPE_OUTPUTS_URL;
 
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private treatmentsService: TreatmentsService,
-    private treatedStandsState: TreatedStandsState,
-    private mapConfigState: MapConfigState,
-    private route: ActivatedRoute,
-    private router: Router,
-    private directImpactsStateService: DirectImpactsStateService,
-    private changeOverTimeChartService: ChangeOverTimeChartService,
-    private fileSaverService: FileSaverService,
-    private dialog: MatDialog,
-    private injector: Injector,
-    private scenarioState: ScenarioState,
-    private breadcrumbService: BreadcrumbService
-  ) {
+  constructor() {
     const data = getMergedRouteData(this.route.snapshot);
     this.loading = true;
     this.treatmentsState

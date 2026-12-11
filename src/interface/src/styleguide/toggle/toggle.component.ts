@@ -9,7 +9,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'sg-toggle',
-  standalone: true,
   imports: [],
   templateUrl: './toggle.component.html',
   styleUrl: './toggle.component.scss',

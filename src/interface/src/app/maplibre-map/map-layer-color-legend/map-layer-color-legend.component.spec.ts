@@ -1,10 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapService } from '@maplibre/ngx-maplibre-gl';
 import { MapLayerColorLegendComponent } from './map-layer-color-legend.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('MapLayerColorLegendComponent', () => {
   let component: MapLayerColorLegendComponent;
@@ -12,12 +16,14 @@ describe('MapLayerColorLegendComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MapLayerColorLegendComponent],
+      imports: [MapLayerColorLegendComponent],
       providers: [
         MapService,
         MockProvider(DataLayersStateService, {
           colorLegendInfo$: of(null),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

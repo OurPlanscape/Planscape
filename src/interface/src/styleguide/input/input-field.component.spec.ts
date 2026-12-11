@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
   template: ` <sg-input-field>
     <input sgInput />
   </sg-input-field>`,
+  imports: [CommonModule, MatIconModule, InputDirective, InputFieldComponent],
 })
 class TestHostComponent {}
 
@@ -19,12 +20,12 @@ describe('InputFieldComponent without sgInput directive', () => {
   beforeEach(async () => {
     // Override the template before compiling components
     TestBed.configureTestingModule({
-      declarations: [TestHostComponent],
       imports: [
         CommonModule,
         MatIconModule,
         InputDirective,
         InputFieldComponent,
+        TestHostComponent,
       ],
     });
 
@@ -50,17 +51,18 @@ describe('InputFieldComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TestHostComponent],
       imports: [
         CommonModule,
         MatIconModule,
         InputDirective,
         InputFieldComponent,
+        TestHostComponent,
       ],
     }).compileComponents();
 
     hostFixture = TestBed.createComponent(TestHostComponent);
     hostComponent = hostFixture.componentInstance;
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
   });
 
@@ -82,6 +84,7 @@ describe('InputFieldComponent', () => {
     inputComponent.disabled = true;
     inputComponent.error = true;
     inputComponent.highlighted = true;
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
 
     expect(inputComponent.isDisabled).toBeTrue();
@@ -96,14 +99,17 @@ describe('InputFieldComponent', () => {
     inputComponent.error = true;
     inputComponent.supportMessage = 'some message';
     inputComponent.showSupportMessage = 'on-error';
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     expect(inputComponent.displaysSupportMessage).toBeTrue();
 
     inputComponent.showSupportMessage = 'always';
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     expect(inputComponent.displaysSupportMessage).toBeTrue();
 
     inputComponent.showSupportMessage = false;
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     expect(inputComponent.displaysSupportMessage).toBeFalse();
   });
@@ -113,6 +119,7 @@ describe('InputFieldComponent', () => {
       By.directive(InputFieldComponent)
     ).componentInstance as InputFieldComponent;
 
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     expect(inputComponent.displaysSupportMessage).toBeFalse();
   });

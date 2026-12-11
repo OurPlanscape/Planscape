@@ -7,36 +7,41 @@
   [ngClass]="filterStyles">
   <div class="button-content">
     <div class="icon-label-box" [ngClass]="filterStyles">
-      <mat-icon class="trigger-icon" *ngIf="leadingIcon">{{
-        leadingIcon
-      }}</mat-icon>
-      <div
-        class="label-box"
-        *ngIf="selectedItems.length === 0 && noSelectionsLabel">
-        {{ noSelectionsLabel }}
-      </div>
-      <div
-        class="label-box"
-        *ngIf="selectedItems.length === 0 && !noSelectionsLabel">
-        {{ menuLabel }}
-      </div>
-      <div class="label-box" *ngIf="selectedItems.length">
-        {{ menuLabel }}{{ selectionText }}
-      </div>
+      @if (leadingIcon) {
+        <mat-icon class="trigger-icon">{{ leadingIcon }}</mat-icon>
+      }
+      @if (selectedItems.length === 0 && noSelectionsLabel) {
+        <div class="label-box">
+          {{ noSelectionsLabel }}
+        </div>
+      }
+      @if (selectedItems.length === 0 && !noSelectionsLabel) {
+        <div class="label-box">
+          {{ menuLabel }}
+        </div>
+      }
+      @if (selectedItems.length) {
+        <div class="label-box">{{ menuLabel }}{{ selectionText }}</div>
+      }
     </div>
     <div class="right-items-box">
-      <div *ngIf="hasSelections()" class="more-items-box">
-        <div *ngIf="showCountChip" class="selected-count-chip">
-          {{ selectedItems.length }}
+      @if (hasSelections()) {
+        <div class="more-items-box">
+          @if (showCountChip) {
+            <div class="selected-count-chip">
+              {{ selectedItems.length }}
+            </div>
+          }
         </div>
-      </div>
-      <mat-icon *ngIf="!hasSelections()">keyboard_arrow_down</mat-icon>
-      <mat-icon
-        *ngIf="hasSelections()"
-        class="close-icon"
-        (click)="clearAndConfirmSelections($event)"
-        >close
-      </mat-icon>
+      }
+      @if (!hasSelections()) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if (hasSelections()) {
+        <mat-icon class="close-icon" (click)="clearAndConfirmSelections($event)"
+          >close
+        </mat-icon>
+      }
     </div>
   </div>
 </button>
@@ -45,41 +50,40 @@
   #multiSelectMenu="matMenu"
   class="filtermenu"
   (closed)="handleClosedMenu($event)">
-  <div
-    class="search-section"
-    *ngIf="hasSearch"
-    (click)="$event.stopPropagation()">
-    <sg-search-bar
-      [debounceInterval]="0"
-      searchPlaceholder="Search for {{ menuLabel }}"
-      [searchValue]="searchTerm"
-      (searchString)="filterSearch($event)"></sg-search-bar>
-  </div>
+  @if (hasSearch) {
+    <div class="search-section" (click)="$event.stopPropagation()">
+      <sg-search-bar
+        [debounceInterval]="0"
+        searchPlaceholder="Search for {{ menuLabel }}"
+        [searchValue]="searchTerm"
+        (searchString)="filterSearch($event)"></sg-search-bar>
+    </div>
+  }
   <div class="options-section">
-    <button
-      *ngFor="let item of displayedItems"
-      mat-menu-item
-      role="menuitemcheckbox"
-      (click)="toggleSelection($event, item)">
-      <div class="menu-item-content">
-        <span class="menu-item-text">{{
-          displayField ? item[displayField] : item
-        }}</span>
-        <mat-checkbox
-          [color]="'primary'"
-          [checked]="isInSelection(item)"></mat-checkbox>
-      </div>
-    </button>
+    @for (item of displayedItems; track item) {
+      <button
+        mat-menu-item
+        role="menuitemcheckbox"
+        (click)="toggleSelection($event, item)">
+        <div class="menu-item-content">
+          <span class="menu-item-text">{{
+            displayField ? item[displayField] : item
+          }}</span>
+          <mat-checkbox
+            [color]="'primary'"
+            [checked]="isInSelection(item)"></mat-checkbox>
+        </div>
+      </button>
+    }
   </div>
   <div class="bottom-section">
     <div class="bottom-content">
       <div class="clear-all-area">
-        <button
-          *ngIf="hasSelections()"
-          class="clear-all-text"
-          (click)="clearSelections($event)">
-          Clear All
-        </button>
+        @if (hasSelections()) {
+          <button class="clear-all-text" (click)="clearSelections($event)">
+            Clear All
+          </button>
+        }
       </div>
       <div class="button-box">
         <button sg-button variant="ghost" (click)="handleCancel()">

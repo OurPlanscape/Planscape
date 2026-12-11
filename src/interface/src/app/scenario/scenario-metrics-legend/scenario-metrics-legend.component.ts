@@ -1,5 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  inject,
+} from '@angular/core';
+
 import { getGroupedAttainment, usageTypeLayerName } from '@app/chart-helper';
 import { ScenarioResult, UsageType } from '@types';
 import {
@@ -12,12 +19,13 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-metrics-legend',
-  standalone: true,
-  imports: [NgFor, NgIf, MatCheckboxModule],
+  imports: [MatCheckboxModule],
   templateUrl: './scenario-metrics-legend.component.html',
   styleUrl: './scenario-metrics-legend.component.scss',
 })
 export class ScenarioMetricsLegendComponent implements OnInit {
+  private chartService = inject(ScenarioResultsChartsService);
+
   @Input() scenarioResult!: ScenarioResult;
   @Input() scenarioId!: number;
   @Input() usageTypes: UsageType[] | null = [];
@@ -32,8 +40,6 @@ export class ScenarioMetricsLegendComponent implements OnInit {
   priorities: string[] = [];
   cobenefits: string[] = [];
   priorityWeights: { [name: string]: number } = {};
-
-  constructor(private chartService: ScenarioResultsChartsService) {}
 
   ngOnInit() {
     this.assignedColors = this.chartService.getAssignedColors();

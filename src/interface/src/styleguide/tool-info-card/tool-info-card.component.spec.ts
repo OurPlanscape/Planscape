@@ -26,7 +26,7 @@ describe('ToolInfoCardComponent', () => {
       url: 'https://partner.example',
       logo: 'logo.png',
     };
-    component.partners = [partner];
+    fixture.componentRef.setInput('partners', [partner]);
     fixture.detectChanges();
     const emitted: unknown[] = [];
     component.clickPartner.subscribe((p) => emitted.push(p));
@@ -41,7 +41,7 @@ describe('ToolInfoCardComponent', () => {
   });
 
   it('renders nothing in the partners section without partners', () => {
-    component.partners = [];
+    fixture.componentRef.setInput('partners', []);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.partners')).toBeNull();

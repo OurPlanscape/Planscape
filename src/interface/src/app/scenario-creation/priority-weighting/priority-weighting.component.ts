@@ -20,7 +20,6 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { NgForOf } from '@angular/common';
 
 interface WeightedItem {
   id: number;
@@ -44,13 +43,11 @@ const MAX_WEIGHT = 100;
 
 @Component({
   selector: 'app-priority-weighting',
-  standalone: true,
   imports: [
     BannerComponent,
     ButtonComponent,
     ModalComponent,
     ReactiveFormsModule,
-    NgForOf,
     InputDirective,
     InputFieldComponent,
   ],

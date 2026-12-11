@@ -9,7 +9,7 @@ import { FundingReportComponent } from './funding-report.component';
 import { ActivatedRoute } from '@angular/router';
 import { MockProvider } from 'ng-mocks';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
@@ -28,6 +28,10 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { ScenarioState } from '@scenario/scenario.state';
 import { FundingReportService } from '@app/services/funding-report.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 /** Matches the component's own pause after the last keystroke. */
 const WATER_DEBOUNCE_MS = 300;
@@ -87,7 +91,6 @@ describe('FundingReportComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         FundingReportComponent,
-        HttpClientTestingModule,
         MatSnackBarModule,
         NoopAnimationsModule,
       ],
@@ -113,17 +116,18 @@ describe('FundingReportComponent', () => {
         MockProvider(FundingReportService, { getReport }),
         MockProvider(DataLayersService, { getDataLayerById }),
         MockProvider(WebSocketService, { scenarioUpdates$ }),
-
         MockProvider(MatDialog),
         MockProvider(ScenarioState, {
           currentScenario$: of({ name: 'Test Scenario' } as Scenario),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FundingReportComponent);
     component = fixture.componentInstance;
-    component.report = makeReport();
+    fixture.componentRef.setInput('report', makeReport());
   });
 
   it('should create', () => {
@@ -132,7 +136,7 @@ describe('FundingReportComponent', () => {
   });
 
   it("builds the water section's layer from the report's aet_datalayer with a hardcoded name", () => {
-    component.report = makeReport({ aet_datalayer: 42 });
+    fixture.componentRef.setInput('report', makeReport({ aet_datalayer: 42 }));
     fixture.detectChanges();
 
     expect(component.sectionLayers['water']).toEqual([
@@ -141,14 +145,17 @@ describe('FundingReportComponent', () => {
   });
 
   it('leaves the water section empty when the report has no aet_datalayer', () => {
-    component.report = makeReport({ aet_datalayer: null });
+    fixture.componentRef.setInput(
+      'report',
+      makeReport({ aet_datalayer: null })
+    );
     fixture.detectChanges();
 
     expect(component.sectionLayers['water']).toEqual([]);
   });
 
   it('fetches the AET layer by id and shows it when the water layer is selected', () => {
-    component.report = makeReport({ aet_datalayer: 42 });
+    fixture.componentRef.setInput('report', makeReport({ aet_datalayer: 42 }));
     fixture.detectChanges();
 
     component.onLayerSelected({ id: 42, name: AET_LAYER_NAME });

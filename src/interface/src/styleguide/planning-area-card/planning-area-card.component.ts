@@ -10,7 +10,6 @@ import { SelectableLinkDirective } from '@styleguide/selectable-link/selectable-
 
 @Component({
   selector: 'sg-planning-area-card',
-  standalone: true,
   imports: [
     MatIconModule,
     MatMenuModule,

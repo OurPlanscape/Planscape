@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { TreatmentPlan, TreatmentSummary } from '@types';
@@ -9,9 +9,9 @@ import { PrescriptionAction } from '@treatments/prescriptions';
   providedIn: 'root',
 })
 export class TreatmentsService {
-  readonly baseUrl = environment.backend_endpoint + '/v2/treatment_plans/';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  readonly baseUrl = environment.backend_endpoint + '/v2/treatment_plans/';
 
   createTreatmentPlan(
     scenarioId: number,

@@ -1,4 +1,3 @@
-import { NgForOf, NgIf } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,8 +10,7 @@ export interface ToolInfoCardPartner {
 
 @Component({
   selector: 'sg-tool-info-card',
-  standalone: true,
-  imports: [MatButtonModule, MatIconModule, NgIf, NgForOf],
+  imports: [MatButtonModule, MatIconModule],
   templateUrl: './tool-info-card.component.html',
   styleUrl: './tool-info-card.component.scss',
 })

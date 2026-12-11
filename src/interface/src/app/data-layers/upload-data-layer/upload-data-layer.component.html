@@ -17,11 +17,12 @@
         to use.
       </p>
 
-      <sg-modal-info
-        *ngIf="error"
-        leadingIcon="error"
-        infoType="error"
-        [message]="error"></sg-modal-info>
+      @if (error) {
+        <sg-modal-info
+          leadingIcon="error"
+          infoType="error"
+          [message]="error"></sg-modal-info>
+      }
 
       <sg-file-upload
         fieldLabel="GeoTIFF file"

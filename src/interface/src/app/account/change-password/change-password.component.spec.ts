@@ -13,8 +13,7 @@ describe('ChangePasswordComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ChangePasswordComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, ChangePasswordComponent],
       providers: [
         MockProvider(AuthService, {
           loggedInUser$: new BehaviorSubject<User | null | undefined>(

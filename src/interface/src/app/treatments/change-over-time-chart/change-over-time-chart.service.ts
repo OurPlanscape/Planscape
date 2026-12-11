@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   BehaviorSubject,
   combineLatest,
@@ -32,11 +32,9 @@ export interface ChangeOverTimeChartItem {
 
 @Injectable()
 export class ChangeOverTimeChartService {
-  constructor(
-    private stateService: DirectImpactsStateService,
-    private treatmentsState: TreatmentsState,
-    private treatmentsService: TreatmentsService
-  ) {}
+  private stateService = inject(DirectImpactsStateService);
+  private treatmentsState = inject(TreatmentsState);
+  private treatmentsService = inject(TreatmentsService);
 
   private _hasChartData$ = new BehaviorSubject<boolean | null>(null);
   public hasChartData$ = this._hasChartData$.asObservable();
