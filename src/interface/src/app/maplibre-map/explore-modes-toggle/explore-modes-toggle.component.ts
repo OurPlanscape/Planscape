@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -18,14 +18,12 @@ import { getPlanPath } from '@plan/plan-helpers';
 
 @Component({
   selector: 'app-explore-modes-selection-toggle',
-  standalone: true,
   imports: [
     AsyncPipe,
     MatDividerModule,
     MatIconModule,
     MatTooltipModule,
     NgClass,
-    NgIf,
     UploadPlanningAreaBoxComponent,
     ButtonComponent,
     MatMenuModule,
@@ -34,18 +32,18 @@ import { getPlanPath } from '@plan/plan-helpers';
   styleUrl: './explore-modes-toggle.component.scss',
 })
 export class ExploreModesToggleComponent {
+  private mapConfigState = inject(MapConfigState);
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private dialog = inject(MatDialog);
+  private drawService = inject(DrawService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @Output() scenarioUpload = new EventEmitter<void>();
 
   mapInteractionMode$ = this.mapConfigState.mapInteractionMode$;
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private multiMapConfigState: MultiMapConfigState,
-    private dialog: MatDialog,
-    private drawService: DrawService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.checkForDrawPlanningArea();
   }
 
@@ -80,7 +78,9 @@ export class ExploreModesToggleComponent {
     this.showUploadForm = false;
     this.drawService.setMode('select');
     const bbox = this.drawService.getBboxFromUploadedShape();
-    this.mapConfigState.updateMapCenter(bbox);
+    if (bbox) {
+      this.mapConfigState.updateMapCenter(bbox);
+    }
   }
 
   handleCancelButton() {

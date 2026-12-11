@@ -1,251 +1,255 @@
-<sg-overlay-loader *ngIf="isWorkspaceLoading$ | async"></sg-overlay-loader>
+@if (isWorkspaceLoading$ | async) {
+  <sg-overlay-loader></sg-overlay-loader>
+}
 
-<div class="unavailable" *ngIf="workspaceNotFound$ | async">
-  <app-resource-unavailable resource="workspace"></app-resource-unavailable>
-</div>
-
-<ng-container *ngIf="currentWorkspace$ | async as workspace">
-  <app-nav-bar area="SCENARIO"></app-nav-bar>
-
-  <div
-    class="unavailable"
-    *ngIf="!canManage(workspace) || loadState === 'not-found'">
-    <app-resource-unavailable resource="data layer"></app-resource-unavailable>
+@if (workspaceNotFound$ | async) {
+  <div class="unavailable">
+    <app-resource-unavailable resource="workspace"></app-resource-unavailable>
   </div>
+}
 
-  <main class="page" *ngIf="canManage(workspace) && loadState !== 'not-found'">
-    <div class="loading-row" *ngIf="loadState === 'loading'">
-      <mat-spinner diameter="40"></mat-spinner>
+@if (currentWorkspace$ | async; as workspace) {
+  <app-nav-bar area="SCENARIO"></app-nav-bar>
+  @if (!canManage(workspace) || loadState === 'not-found') {
+    <div class="unavailable">
+      <app-resource-unavailable
+        resource="data layer"></app-resource-unavailable>
     </div>
-
-    <sg-empty-state
-      *ngIf="loadState === 'error'"
-      icon="error"
-      title="We couldn't load this data layer"
-      description="Something went wrong. Please try again.">
-      <button sg-button variant="primary" (click)="load()">Try Again</button>
-    </sg-empty-state>
-
-    <ng-container *ngIf="loadState === 'loaded' && (detail$ | async) as detail">
-      <header class="page-header">
-        <h3>{{ detail.name }}</h3>
-        <div class="details">
-          <span class="detail">
-            <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
-            <span class="detail-label">File:</span>
-            {{ detail.original_name }}
-          </span>
-          <span class="detail">
-            <mat-icon class="material-symbols-outlined"
-              >person_outline</mat-icon
-            >
-            <span class="detail-label">Uploaded by:</span>
-            {{ detail.creator_name }}
-          </span>
-          <span class="detail">
-            <mat-icon class="material-symbols-outlined"
-              >calendar_month</mat-icon
-            >
-            <span class="detail-label">Uploaded date:</span>
-            {{ detail.created_at | date: 'mediumDate' }}
-          </span>
+  }
+  @if (canManage(workspace) && loadState !== 'not-found') {
+    <main class="page">
+      @if (loadState === 'loading') {
+        <div class="loading-row">
+          <mat-spinner diameter="40"></mat-spinner>
         </div>
-      </header>
-
-      <div class="columns">
-        <form
-          class="form-card"
-          [formGroup]="form"
-          (ngSubmit)="save()"
-          *ngIf="detail.status === 'READY'; else notReady">
-          <mat-tab-group
-            class="tabs"
-            mat-stretch-tabs="false"
-            mat-align-tabs="start"
-            animationDuration="0ms"
-            [selectedIndex]="tab === 'style' ? 1 : 0"
-            (selectedIndexChange)="
-              selectTab($event === 1 ? 'style' : 'details')
-            ">
-            <mat-tab label="Details"></mat-tab>
-            <mat-tab label="Style"></mat-tab>
-          </mat-tab-group>
-
-          <div class="tab-content">
-            <sg-modal-info
-              *ngIf="error"
-              leadingIcon="error"
-              infoType="error"
-              [message]="error"></sg-modal-info>
-
-            <div class="tab-panel" *ngIf="tab === 'details'">
-              <sg-input-field size="full" label="Data layer name">
-                <input
-                  sgInput
-                  id="layerName"
-                  required="true"
-                  formControlName="name" />
-              </sg-input-field>
-
-              <div class="textarea-field">
-                <label class="field-label" for="layerDescription"
-                  >Description</label
-                >
-                <textarea
-                  id="layerDescription"
-                  rows="5"
-                  formControlName="description"
-                  placeholder="What the layer shows and how it was made"></textarea>
-              </div>
-
-              <div class="field-row">
-                <sg-input-field size="full" label="Units">
-                  <input
-                    sgInput
-                    id="layerUnits"
-                    formControlName="units"
-                    placeholder="e.g. Percent" />
-                </sg-input-field>
-                <sg-input-field size="full" label="Date">
-                  <input
-                    sgInput
-                    id="layerVintage"
-                    formControlName="vintage"
-                    placeholder="e.g. 2024" />
-                </sg-input-field>
-              </div>
-
-              <div class="select-field">
-                <div class="field-label-row">
-                  <label class="field-label" id="metricColumnLabel"
-                    >Stand metric calculation</label
-                  >
-                  <a
-                    class="help-link"
-                    [href]="standMetricHelpUrl"
-                    target="_blank"
-                    rel="noopener"
-                    aria-label="Learn about stand metric calculation">
-                    <mat-icon class="material-symbols-outlined">help</mat-icon>
-                  </a>
-                </div>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-select
-                    formControlName="metric_column"
-                    panelClass="metric-column-options"
-                    aria-labelledby="metricColumnLabel">
-                    <mat-option
-                      *ngFor="let metric of metricColumns"
-                      [value]="metric.value">
-                      {{ metric.label }}
-                    </mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
-
-              <sg-input-field size="full" label="Geographic coverage">
-                <input
-                  sgInput
-                  id="layerCoverage"
-                  formControlName="geographic_coverage"
-                  placeholder="e.g. California" />
-              </sg-input-field>
-
-              <sg-input-field
-                size="full"
-                label="Source URL"
-                [error]="form.controls.source_url.invalid"
-                [supportMessage]="
-                  form.controls.source_url.invalid
-                    ? 'Enter a link starting with http:// or https://'
-                    : ''
+      }
+      @if (loadState === 'error') {
+        <sg-empty-state
+          icon="error"
+          title="We couldn't load this data layer"
+          description="Something went wrong. Please try again.">
+          <button sg-button variant="primary" (click)="load()">
+            Try Again
+          </button>
+        </sg-empty-state>
+      }
+      @if (loadState === 'loaded' && (detail$ | async); as detail) {
+        <header class="page-header">
+          <h3>{{ detail.name }}</h3>
+          <div class="details">
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
+              <span class="detail-label">File:</span>
+              {{ detail.original_name }}
+            </span>
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined"
+                >person_outline</mat-icon
+              >
+              <span class="detail-label">Uploaded by:</span>
+              {{ detail.creator_name }}
+            </span>
+            <span class="detail">
+              <mat-icon class="material-symbols-outlined"
+                >calendar_month</mat-icon
+              >
+              <span class="detail-label">Uploaded date:</span>
+              {{ detail.created_at | date: 'mediumDate' }}
+            </span>
+          </div>
+        </header>
+        <div class="columns">
+          @if (detail.status === 'READY') {
+            <form class="form-card" [formGroup]="form" (ngSubmit)="save()">
+              <mat-tab-group
+                class="tabs"
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                animationDuration="0ms"
+                [selectedIndex]="tab === 'style' ? 1 : 0"
+                (selectedIndexChange)="
+                  selectTab($event === 1 ? 'style' : 'details')
                 ">
-                <input
-                  sgInput
-                  id="layerSource"
-                  type="url"
-                  formControlName="source_url"
-                  placeholder="https://" />
-              </sg-input-field>
-            </div>
-
-            <app-upload-style-editor
-              *ngIf="tab === 'style'"
-              [form]="styleForm"
-              [range]="range"></app-upload-style-editor>
-          </div>
-
-          <div class="form-actions">
-            <button
-              *ngIf="tab === 'style'"
-              sg-button
-              type="button"
-              variant="ghost"
-              (click)="resetStyle()">
-              Reset To Default
-            </button>
-            <button
-              sg-button
-              type="submit"
-              variant="primary"
-              [loading]="saving"
-              [disabled]="saving">
-              Save
-            </button>
-          </div>
-        </form>
-
-        <ng-template #notReady>
-          <sg-empty-state
-            class="not-ready"
-            icon="hourglass_top"
-            [outlined]="true"
-            title="This layer isn't ready yet"
-            description="You can edit it once processing has finished.">
-          </sg-empty-state>
-        </ng-template>
-
-        <section class="preview" aria-label="Map preview">
-          <mgl-map
-            *ngIf="bounds(detail) as bounds; else noExtent"
-            [style]="(baseLayerUrl$ | async) || ''"
-            [transformRequest]="transformRequest"
-            [minZoom]="minZoom"
-            [maxZoom]="maxZoom"
-            [dragRotate]="false"
-            [attributionControl]="false"
-            [fitBounds]="bounds"
-            [fitBoundsOptions]="{ padding: 24 }"
-            (mapLoad)="mapLoaded($event)">
-            <mgl-layer
-              type="background"
-              id="bottom-layer"
-              [layout]="{ visibility: 'none' }"></mgl-layer>
-            <app-map-data-layer
-              *ngIf="mapLibreMap"
-              [mapLibreMap]="mapLibreMap"></app-map-data-layer>
-            <mgl-control position="top-left">
-              <app-map-layer-color-legend
-                size="compact"></app-map-layer-color-legend>
-            </mgl-control>
-          </mgl-map>
-          <div
-            *ngIf="bounds(detail)"
-            class="map-loader"
-            [class.visible]="layerLoading$ | async"
-            [attr.aria-hidden]="(layerLoading$ | async) !== true">
-            <mat-spinner diameter="32"></mat-spinner>
-          </div>
-          <ng-template #noExtent>
+                <mat-tab label="Details"></mat-tab>
+                <mat-tab label="Style"></mat-tab>
+              </mat-tab-group>
+              <div class="tab-content">
+                @if (error) {
+                  <sg-modal-info
+                    leadingIcon="error"
+                    infoType="error"
+                    [message]="error"></sg-modal-info>
+                }
+                @if (tab === 'details') {
+                  <div class="tab-panel">
+                    <sg-input-field size="full" label="Data layer name">
+                      <input
+                        sgInput
+                        id="layerName"
+                        required="true"
+                        formControlName="name" />
+                    </sg-input-field>
+                    <div class="textarea-field">
+                      <label class="field-label" for="layerDescription"
+                        >Description</label
+                      >
+                      <textarea
+                        id="layerDescription"
+                        rows="5"
+                        formControlName="description"
+                        placeholder="What the layer shows and how it was made"></textarea>
+                    </div>
+                    <div class="field-row">
+                      <sg-input-field size="full" label="Units">
+                        <input
+                          sgInput
+                          id="layerUnits"
+                          formControlName="units"
+                          placeholder="e.g. Percent" />
+                      </sg-input-field>
+                      <sg-input-field size="full" label="Date">
+                        <input
+                          sgInput
+                          id="layerVintage"
+                          formControlName="vintage"
+                          placeholder="e.g. 2024" />
+                      </sg-input-field>
+                    </div>
+                    <div class="select-field">
+                      <div class="field-label-row">
+                        <label class="field-label" id="metricColumnLabel"
+                          >Stand metric calculation</label
+                        >
+                        <a
+                          class="help-link"
+                          [href]="standMetricHelpUrl"
+                          target="_blank"
+                          rel="noopener"
+                          aria-label="Learn about stand metric calculation">
+                          <mat-icon class="material-symbols-outlined"
+                            >help</mat-icon
+                          >
+                        </a>
+                      </div>
+                      <mat-form-field
+                        appearance="outline"
+                        subscriptSizing="dynamic">
+                        <mat-select
+                          formControlName="metric_column"
+                          panelClass="metric-column-options"
+                          aria-labelledby="metricColumnLabel">
+                          @for (metric of metricColumns; track metric.value) {
+                            <mat-option [value]="metric.value">
+                              {{ metric.label }}
+                            </mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <sg-input-field size="full" label="Geographic coverage">
+                      <input
+                        sgInput
+                        id="layerCoverage"
+                        formControlName="geographic_coverage"
+                        placeholder="e.g. California" />
+                    </sg-input-field>
+                    <sg-input-field
+                      size="full"
+                      label="Source URL"
+                      [error]="form.controls.source_url.invalid"
+                      [supportMessage]="
+                        form.controls.source_url.invalid
+                          ? 'Enter a link starting with http:// or https://'
+                          : ''
+                      ">
+                      <input
+                        sgInput
+                        id="layerSource"
+                        type="url"
+                        formControlName="source_url"
+                        placeholder="https://" />
+                    </sg-input-field>
+                  </div>
+                }
+                @if (tab === 'style') {
+                  <app-upload-style-editor
+                    [form]="styleForm"
+                    [range]="range"></app-upload-style-editor>
+                }
+              </div>
+              <div class="form-actions">
+                @if (tab === 'style') {
+                  <button
+                    sg-button
+                    type="button"
+                    variant="ghost"
+                    (click)="resetStyle()">
+                    Reset To Default
+                  </button>
+                }
+                <button
+                  sg-button
+                  type="submit"
+                  variant="primary"
+                  [loading]="saving"
+                  [disabled]="saving">
+                  Save
+                </button>
+              </div>
+            </form>
+          } @else {
             <sg-empty-state
-              icon="map"
+              class="not-ready"
+              icon="hourglass_top"
               [outlined]="true"
-              title="No preview available"
-              description="This layer has no extent to show yet.">
+              title="This layer isn't ready yet"
+              description="You can edit it once processing has finished.">
             </sg-empty-state>
-          </ng-template>
-        </section>
-      </div>
-    </ng-container>
-  </main>
-</ng-container>
+          }
+          <section class="preview" aria-label="Map preview">
+            @if (bounds(detail); as bounds) {
+              <mgl-map
+                [style]="(baseLayerUrl$ | async) || ''"
+                [transformRequest]="transformRequest"
+                [minZoom]="minZoom"
+                [maxZoom]="maxZoom"
+                [dragRotate]="false"
+                [attributionControl]="false"
+                [fitBounds]="bounds"
+                [fitBoundsOptions]="{ padding: 24 }"
+                (mapLoad)="mapLoaded($event)">
+                <mgl-layer
+                  type="background"
+                  id="bottom-layer"
+                  [layout]="{ visibility: 'none' }"></mgl-layer>
+                @if (mapLibreMap) {
+                  <app-map-data-layer
+                    [mapLibreMap]="mapLibreMap"></app-map-data-layer>
+                }
+                <mgl-control position="top-left">
+                  <app-map-layer-color-legend
+                    size="compact"></app-map-layer-color-legend>
+                </mgl-control>
+              </mgl-map>
+            } @else {
+              <sg-empty-state
+                icon="map"
+                [outlined]="true"
+                title="No preview available"
+                description="This layer has no extent to show yet.">
+              </sg-empty-state>
+            }
+            @if (bounds(detail)) {
+              <div
+                class="map-loader"
+                [class.visible]="layerLoading$ | async"
+                [attr.aria-hidden]="(layerLoading$ | async) !== true">
+                <mat-spinner diameter="32"></mat-spinner>
+              </div>
+            }
+          </section>
+        </div>
+      }
+    </main>
+  }
+}

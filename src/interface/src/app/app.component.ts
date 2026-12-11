@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { combineLatest, distinctUntilChanged, map, take } from 'rxjs';
 import { AuthService, WebSocketService } from '@services';
 import { OverlayLoaderService } from '@services/overlay-loader.service';
@@ -11,31 +11,41 @@ import { PlanDeletedListenerService } from '@plan/plan-deleted-listener.service'
 import { WorkspaceDeletedListenerService } from '@app/workspaces/workspace-deleted-listener.service';
 import { DataLayerUploadListenerService } from '@app/workspaces/data-layer-upload-listener.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
+import { RouterOutlet } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { OverlayLoaderComponent } from '@styleguide';
+import { TopBarComponent } from '@shared/top-bar/top-bar.component';
+import { DataLayerUploadsTrayComponent } from '@app/data-layers/data-layer-uploads-tray/data-layer-uploads-tray.component';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  imports: [
+    TopBarComponent,
+    RouterOutlet,
+    DataLayerUploadsTrayComponent,
+    OverlayLoaderComponent,
+    AsyncPipe,
+  ],
 })
 export class AppComponent implements OnInit {
+  private authService = inject(AuthService);
+  private overlayLoaderService = inject(OverlayLoaderService);
+  private forsysService = inject(ForsysService);
+  private mapModuleService = inject(MapModuleService);
+  private productAnalyticsService = inject(ProductAnalyticsService);
+  private webSocketService = inject(WebSocketService);
+  private workspaceState = inject(WorkspaceState);
+  private workspaceDeletedListener = inject(WorkspaceDeletedListenerService);
+  private planDeletedListener = inject(PlanDeletedListenerService);
+  private dataLayerUploadListener = inject(DataLayerUploadListenerService);
+
   sidebarOpen = false;
 
   readonly isCatalogEnvironment =
     (environment as typeof environment & { isCatalogEnvironment?: boolean })
       .isCatalogEnvironment ?? false;
-
-  constructor(
-    private authService: AuthService,
-    private overlayLoaderService: OverlayLoaderService,
-    private forsysService: ForsysService,
-    private mapModuleService: MapModuleService,
-    private productAnalyticsService: ProductAnalyticsService,
-    private webSocketService: WebSocketService,
-    private workspaceState: WorkspaceState,
-    private workspaceDeletedListener: WorkspaceDeletedListenerService,
-    private planDeletedListener: PlanDeletedListenerService,
-    private dataLayerUploadListener: DataLayerUploadListenerService
-  ) {}
 
   isLoading$ = this.overlayLoaderService.isLoading$;
 

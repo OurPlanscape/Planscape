@@ -80,7 +80,7 @@ fs.writeFileSync(
 );
 EOF
 
-npm run build -- --configuration production --output-path=dist/out
+npm run build -- --configuration production
 
 if [ "${PLANSCAPE_FRONTEND_UPLOAD_SOURCEMAPS:-false}" != "true" ]; then
   find dist/out -name '*.map' -delete

@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { FilterDropdownComponent } from '@styleguide';
 import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 
@@ -24,12 +24,13 @@ export interface FilterProjectFormat {
  */
 @Component({
   selector: 'app-funding-project-areas-selector',
-  standalone: true,
   imports: [AsyncPipe, FilterDropdownComponent],
   templateUrl: './funding-project-areas-selector.component.html',
   styleUrl: './funding-project-areas-selector.component.scss',
 })
 export class FundingProjectAreasSelectorComponent {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+
   private readonly _menuItems$ = new BehaviorSubject<FilterProjectFormat[]>([]);
 
   /** Selectable project areas shown in the dropdown. */
@@ -48,8 +49,6 @@ export class FundingProjectAreasSelectorComponent {
         return available.filter((area) => selectedIds.includes(area.id));
       })
     );
-
-  constructor(private fundingMapConfigState: FundingMapConfigState) {}
 
   handleFilterSelection(selectedAreas: FilterProjectFormat[]): void {
     const ids = selectedAreas.map((a) => a.id);

@@ -36,18 +36,21 @@
   [paint]="SINGLE_STAND_HOVER"
   [sourceLayer]="standsByTxPlanSource.sources.standsByTxPlan"></mgl-layer>
 
-<mgl-popup
-  *ngIf="tooltipLongLat"
-  [lngLat]="tooltipLongLat"
-  [closeButton]="false"
-  maxWidth="500px"
-  className="treatment-tooltip black-tooltip">
-  <div class="tooltip-content">
-    <div class="tooltip-title">{{ projectAreaData.name }}:</div>
-    <div>{{ projectAreaData.acres | number: '1.0-0' }} Acres</div>
-    <div class="tooltip-title">Applied Treatment:</div>
-    <div>
-      <div *ngFor="let tx of appliedTreatment" class="no-wrap">{{ tx }}</div>
+@if (tooltipLongLat) {
+  <mgl-popup
+    [lngLat]="tooltipLongLat"
+    [closeButton]="false"
+    maxWidth="500px"
+    className="treatment-tooltip black-tooltip">
+    <div class="tooltip-content">
+      <div class="tooltip-title">{{ projectAreaData.name }}:</div>
+      <div>{{ projectAreaData.acres | number: '1.0-0' }} Acres</div>
+      <div class="tooltip-title">Applied Treatment:</div>
+      <div>
+        @for (tx of appliedTreatment; track tx) {
+          <div class="no-wrap">{{ tx }}</div>
+        }
+      </div>
     </div>
-  </div>
-</mgl-popup>
+  </mgl-popup>
+}

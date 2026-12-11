@@ -1,5 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -16,42 +15,30 @@ import {
 } from '@app/shared';
 import { DeleteDialogComponent } from '@app/standalone/delete-dialog/delete-dialog.component';
 import { Plan } from '@app/types';
-import {
-  ExpandedPanelComponent,
-  ModalComponent,
-  NotesPanelState,
-} from '@styleguide';
+import { ExpandedPanelComponent, NotesPanelState } from '@styleguide';
 import { NotesPanelComponent } from '@styleguide';
 import { take } from 'rxjs';
 
 @Component({
   selector: 'app-notes-expanded-panel',
-  standalone: true,
-  imports: [
-    AsyncPipe,
-    ExpandedPanelComponent,
-    ModalComponent,
-    NgIf,
-    NotesPanelComponent,
-  ],
+  imports: [ExpandedPanelComponent, NotesPanelComponent],
   templateUrl: './notes-expanded-panel.component.html',
   styleUrl: './notes-expanded-panel.component.scss',
 })
 export class NotesExpandedPanelComponent {
+  dialogRef = inject<MatDialogRef<NotesExpandedPanelComponent>>(MatDialogRef);
+  private notesService = inject(PlanNotesService);
+  private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  data = inject<{
+    plan: Plan;
+  }>(MAT_DIALOG_DATA);
+
   notes: Note[] = [];
   notesPanelState: NotesPanelState = 'INITIAL';
   plan!: Plan;
 
-  constructor(
-    public dialogRef: MatDialogRef<NotesExpandedPanelComponent>,
-    private notesService: PlanNotesService,
-    private snackbar: MatSnackBar,
-    private dialog: MatDialog,
-    @Inject(MAT_DIALOG_DATA)
-    public data: {
-      plan: Plan;
-    }
-  ) {
+  constructor() {
     this.plan = this.data.plan;
     this.loadNotes();
   }

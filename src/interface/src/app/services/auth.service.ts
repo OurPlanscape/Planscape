@@ -47,6 +47,15 @@ export interface PasswordResetToken {
   providedIn: 'root',
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private cookieService = inject(CookieService);
+  private snackbar = inject(MatSnackBar);
+  private redirectService = inject(RedirectService);
+  private loginRedirectStorageService = inject(LoginRedirectStorageService);
+  private homeParametersStorageService = inject(HomeParametersStorageService);
+  private multiMapsStorageService = inject(MultiMapsStorageService);
+  private exploreStorageService = inject(ExploreStorageService);
+
   private readonly authTokenKey = 'my-app-auth';
   private readonly authTokenRefreshKey = 'my-refresh-token';
   loggedInStatus$ = new BehaviorSubject<boolean | null>(null);
@@ -54,17 +63,6 @@ export class AuthService {
   loggedInUser$ = new BehaviorSubject<User | null | undefined>(undefined);
 
   private readonly API_ROOT = environment.backend_endpoint + '/dj-rest-auth/';
-
-  constructor(
-    private http: HttpClient,
-    private cookieService: CookieService,
-    private snackbar: MatSnackBar,
-    private redirectService: RedirectService,
-    private loginRedirectStorageService: LoginRedirectStorageService,
-    private homeParametersStorageService: HomeParametersStorageService,
-    private multiMapsStorageService: MultiMapsStorageService,
-    private exploreStorageService: ExploreStorageService
-  ) {}
 
   currentUser() {
     return this.loggedInUser$.value;
@@ -393,11 +391,9 @@ export class AuthService {
   providedIn: 'root',
 })
 export class AuthGuard {
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private redirectService: RedirectService
-  ) {}
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private redirectService = inject(RedirectService);
 
   canActivate(
     route?: ActivatedRouteSnapshot,

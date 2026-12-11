@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { DataLayersService, ScenarioService } from '@services';
 import {
   BaseLayer,
@@ -40,6 +40,13 @@ export interface PriorityWithLayer {
 
 @Injectable()
 export class NewScenarioState {
+  private scenarioService = inject(ScenarioService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private snackbar = inject(MatSnackBar);
+  private forsysService = inject(ForsysService);
+  private dataLayersService = inject(DataLayersService);
+
   scenarioId = this.route.snapshot.data['scenarioId'];
 
   private _scenarioConfig$ = new BehaviorSubject<Partial<ScenarioV3Config>>({});
@@ -312,14 +319,7 @@ export class NewScenarioState {
 
   private readonly planId = this.route.snapshot.data['planId'];
 
-  constructor(
-    private scenarioService: ScenarioService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private snackbar: MatSnackBar,
-    private forsysService: ForsysService,
-    private dataLayersService: DataLayersService
-  ) {
+  constructor() {
     this.forsysService.forsysData$.subscribe((forsys) => {
       this.slopeId = forsys.thresholds.slope.id;
       this.distanceToRoadsId = forsys.thresholds.distance_from_roads.id;

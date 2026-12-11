@@ -20,9 +20,11 @@
       #searchHistory="matAutocomplete"
       panel="acpanel"
       (optionSelected)="onHistorySelection($event)">
-      <div class="autocomplete-label" *ngIf="historyItems.length">
-        {{ autocompleteTitle }}
-      </div>
+      @if (historyItems.length) {
+        <div class="autocomplete-label">
+          {{ autocompleteTitle }}
+        </div>
+      }
       @for (historyItem of displayedHistory; track historyItem) {
         <mat-option [value]="historyItem" class="autocomplete-option">
           <mat-icon class="history-icon">schedule </mat-icon>
@@ -30,12 +32,13 @@
         </mat-option>
       }
     </mat-autocomplete>
-    <button
-      *ngIf="showCloseButton && searchValue.length"
-      class="close-button"
-      sg-button
-      variant="icon-only"
-      icon="close"
-      (click)="handleClear()"></button>
+    @if (showCloseButton && searchValue.length) {
+      <button
+        class="close-button"
+        sg-button
+        variant="icon-only"
+        icon="close"
+        (click)="handleClear()"></button>
+    }
   </sg-input-field>
 </div>

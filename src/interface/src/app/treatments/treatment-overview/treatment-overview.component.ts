@@ -1,6 +1,5 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, DecimalPipe, NgIf } from '@angular/common';
-import { TreatmentMapComponent } from '@treatments/treatment-map/treatment-map.component';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { TreatmentPlanTabsComponent } from '@treatments/treatment-plan-tabs/treatment-plan-tabs.component';
 import {
   ButtonComponent,
@@ -20,19 +19,14 @@ import { PlanState } from '@plan/plan.state';
 
 @Component({
   selector: 'app-treatment-overview',
-  standalone: true,
   imports: [
     AsyncPipe,
-    TreatmentMapComponent,
     TreatmentPlanNotesComponent,
     MatCheckboxModule,
     TreatmentPlanTabsComponent,
     ButtonComponent,
     DebounceInputComponent,
-    NgIf,
     FeaturesModule,
-
-    DecimalPipe,
     AcresTreatedComponent,
     TreatmentSummaryButtonComponent,
   ],
@@ -40,10 +34,8 @@ import { PlanState } from '@plan/plan.state';
   styleUrl: './treatment-overview.component.scss',
 })
 export class TreatmentOverviewComponent {
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private planState: PlanState
-  ) {}
+  private treatmentsState = inject(TreatmentsState);
+  private planState = inject(PlanState);
 
   nameFieldStatus$ = new BehaviorSubject<DebounceEditState>('INITIAL');
   errorSavingName: string | null = null;

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -17,7 +17,6 @@ import { BaseLayersStateService } from '@app/base-layers/base-layers.state.servi
 
 @Component({
   selector: 'app-include-areas-selector',
-  standalone: true,
   imports: [
     CommonModule,
     MatCheckboxModule,
@@ -35,13 +34,13 @@ export class IncludeAreasSelectorComponent
   extends StepDirective<ScenarioDraftConfiguration>
   implements OnInit
 {
-  constructor(
-    private newScenarioState: NewScenarioState,
-    private forsysService: ForsysService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
-    baseLayersStateService.enableBaseLayerHover(false);
+  private newScenarioState = inject(NewScenarioState);
+  private forsysService = inject(ForsysService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
+  constructor() {
     super();
+    this.baseLayersStateService.enableBaseLayerHover(false);
   }
 
   form = new FormGroup({

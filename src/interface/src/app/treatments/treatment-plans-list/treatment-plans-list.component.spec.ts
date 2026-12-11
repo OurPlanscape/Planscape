@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TreatmentPlansListComponent } from './treatment-plans-list.component';
 import { ActivatedRoute } from '@angular/router';
 import { MockProvider } from 'ng-mocks';
@@ -14,6 +14,10 @@ import {
 } from '@app/types';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule } from '@angular/material/dialog';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentPlansListComponent', () => {
   let component: TreatmentPlansListComponent;
@@ -42,7 +46,6 @@ describe('TreatmentPlansListComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         MatDialogModule,
         MatSnackBarModule,
         TreatmentPlansListComponent,
@@ -52,6 +55,8 @@ describe('TreatmentPlansListComponent', () => {
         MockProvider(TreatmentsService, { listTreatmentPlans }),
         MockProvider(WebSocketService, { scenarioUpdates$ }),
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

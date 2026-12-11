@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SubUnitSelectorComponent } from './sub-unit-selector.component';
 import { FormControl, FormGroup } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { NewScenarioState } from '../new-scenario.state';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -13,16 +16,13 @@ describe('SubUnitSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        BrowserAnimationsModule,
-        HttpClientModule,
-        SubUnitSelectorComponent,
-      ],
+      imports: [BrowserAnimationsModule, SubUnitSelectorComponent],
       providers: [
         MockProvider(NewScenarioState, {
           scenarioConfig$: of({}),
           priorityObjectivesDetails$: of([]),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
       ],
     }).compileComponents();
 

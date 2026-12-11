@@ -27,7 +27,6 @@ export interface WorkspaceModalData {
  */
 @Component({
   selector: 'app-create-workspace-modal',
-  standalone: true,
   imports: [
     ModalComponent,
     ReactiveFormsModule,

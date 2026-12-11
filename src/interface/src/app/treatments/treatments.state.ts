@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { TreatmentsService } from '@services/treatments.service';
 import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.state';
 import {
@@ -37,13 +37,11 @@ import { getPlanPath } from '@plan/plan-helpers';
  */
 @Injectable()
 export class TreatmentsState {
-  constructor(
-    private treatmentsService: TreatmentsService,
-    private treatedStandsState: TreatedStandsState,
-    private mapConfigState: MapConfigState,
-    private route: ActivatedRoute,
-    private directImpactsState: DirectImpactsStateService
-  ) {}
+  private treatmentsService = inject(TreatmentsService);
+  private treatedStandsState = inject(TreatedStandsState);
+  private mapConfigState = inject(MapConfigState);
+  private route = inject(ActivatedRoute);
+  private directImpactsState = inject(DirectImpactsStateService);
 
   private _treatmentPlanId: number | undefined = undefined;
 

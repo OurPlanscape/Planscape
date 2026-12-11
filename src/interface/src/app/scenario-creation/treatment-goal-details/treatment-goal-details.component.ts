@@ -1,5 +1,4 @@
-import { NgFor, NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { ButtonComponent, ToggleComponent } from '@styleguide';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
@@ -36,12 +35,13 @@ function rowsOf(usages: UsageType[], usageType: string): PreviewRow[] {
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-goal-details',
-  standalone: true,
-  imports: [ButtonComponent, NgFor, NgIf, ToggleComponent],
+  imports: [ButtonComponent, ToggleComponent],
   templateUrl: './treatment-goal-details.component.html',
   styleUrl: './treatment-goal-details.component.scss',
 })
 export class TreatmentGoalDetailsComponent {
+  private dataLayersStateService = inject(DataLayersStateService);
+
   private _goal!: ScenarioGoal;
 
   @Input({ required: true })
@@ -63,7 +63,7 @@ export class TreatmentGoalDetailsComponent {
 
   previewedRow: PreviewRow | null = null;
 
-  constructor(private dataLayersStateService: DataLayersStateService) {
+  constructor() {
     this.dataLayersStateService.viewedDataLayer$
       .pipe(untilDestroyed(this))
       .subscribe((layer) => this.followMap(layer));

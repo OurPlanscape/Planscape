@@ -1,116 +1,120 @@
 <app-map-nav-bar>
-  <sg-opacity-slider
-    *ngIf="showOpacitySlider$ | async"
-    class="navbar-slider"
-    [minValue]="0"
-    [maxValue]="1"
-    [step]="0.01"
-    [sliderValue]="(opacity$ | async) ?? 0.5"
-    (valueChange)="handleOpacityChange($event)"
-    [tooltip]="(opacityTooltip$ | async) || ''"></sg-opacity-slider>
+  @if (showOpacitySlider$ | async) {
+    <sg-opacity-slider
+      class="navbar-slider"
+      [minValue]="0"
+      [maxValue]="1"
+      [step]="0.01"
+      [sliderValue]="(opacity$ | async) ?? 0.5"
+      (valueChange)="handleOpacityChange($event)"
+      [tooltip]="(opacityTooltip$ | async) || ''"></sg-opacity-slider>
+  }
 
-  <app-sub-unit-toggle
-    *ngIf="subUnitToggleLayer$ | async as layer"
-    [layer]="layer"></app-sub-unit-toggle>
+  @if (subUnitToggleLayer$ | async; as layer) {
+    <app-sub-unit-toggle [layer]="layer"></app-sub-unit-toggle>
+  }
 
-  <app-treated-stands-toggle
-    *ngIf="showSubUnitToggleOnResults$ | async"></app-treated-stands-toggle>
+  @if (showSubUnitToggleOnResults$ | async) {
+    <app-treated-stands-toggle></app-treated-stands-toggle>
+  }
 
   <ng-container>
-    <app-all-treatable-stands-toggle
-      *ngIf="showAllTreatableStandsToggleOnResults$ | async">
-    </app-all-treatable-stands-toggle>
+    @if (showAllTreatableStandsToggleOnResults$ | async) {
+      <app-all-treatable-stands-toggle> </app-all-treatable-stands-toggle>
+    }
   </ng-container>
 </app-map-nav-bar>
 
-<mgl-map
-  *ngIf="bounds$ | async as bounds"
-  [style]="(baseLayerUrl$ | async) || ''"
-  [transformRequest]="transformRequest"
-  [maxZoom]="maxZoom"
-  [minZoom]="minZoom"
-  [dragRotate]="false"
-  [fitBoundsOptions]="{ padding: { top: 70, bottom: 40, left: 20, right: 20 } }"
-  [fitBounds]="bounds"
-  (mapLoad)="mapLoaded($event)"
-  (mapError)="onMapError($event)">
-  <app-map-zoom-control
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"
-    controlsPosition="bottom-right"></app-map-zoom-control>
-
-  <!-- This *ngIf="true" is a hack to fix the issue where the planning area was displayed on top of the project areas when moving back and forward. -->
-  <app-planning-area-layer *ngIf="true"></app-planning-area-layer>
-
-  <app-map-data-layer
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"></app-map-data-layer>
-
-  <app-map-base-layers
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"></app-map-base-layers>
-
-  <mgl-layer
-    type="background"
-    id="bottom-layer"
-    [layout]="{ visibility: 'none' }">
-  </mgl-layer>
-
-  <ng-container *ngIf="showProjectAreas$ | async">
-    <app-map-project-areas
-      *ngIf="projectAreaCount$ | async as projectAreasCount"
-      [projectAreasCount]="projectAreasCount"
-      [showHoveredProjectAreas]="false"
-      [mapLibreMap]="mapLibreMap"
-      [labelField]="'rank'"
-      [planningApproach]="
-        (planningApproach$ | async) || 'OPTIMIZE_PROJECT_AREAS'
-      ">
-    </app-map-project-areas>
-  </ng-container>
-  <mgl-control position="bottom-left" *ngIf="showDataLayerName">
-    <app-data-layer-name [showClearButton]="true"></app-data-layer-name>
-  </mgl-control>
-
-  <ng-container *ngIf="showScenarioStands$ | async">
-    <app-stands
-      *ngIf="mapLibreMap"
-      [hasParent]="(hasParent$ | async) ?? false"
-      [mapLibreMap]="mapLibreMap"></app-stands>
-
-    <ng-container *ngIf="(hasParent$ | async) === true">
-      <app-map-project-areas
-        [showHoveredProjectAreas]="false"
+@if (bounds$ | async; as bounds) {
+  <mgl-map
+    [style]="(baseLayerUrl$ | async) || ''"
+    [transformRequest]="transformRequest"
+    [maxZoom]="maxZoom"
+    [minZoom]="minZoom"
+    [dragRotate]="false"
+    [fitBoundsOptions]="{
+      padding: { top: 70, bottom: 40, left: 20, right: 20 },
+    }"
+    [fitBounds]="bounds"
+    (mapLoad)="mapLoaded($event)"
+    (mapError)="onMapError($event)">
+    @if (mapLibreMap) {
+      <app-map-zoom-control
         [mapLibreMap]="mapLibreMap"
-        [hasParent]="true"
-        [labelField]="''"
-        [planningApproach]="
-          (planningApproach$ | async) || 'PRIORITIZE_SUB_UNITS'
-        ">
-      </app-map-project-areas>
-    </ng-container>
-  </ng-container>
-
-  <ng-container *ngIf="showTreatedStands$ | async">
-    <app-treated-stands
-      *ngIf="mapLibreMap"
-      [mapLibreMap]="mapLibreMap"></app-treated-stands>
-  </ng-container>
-
-  <ng-container *ngIf="showAllTreatableStands$ | async">
-    <app-all-treatable-stands
-      *ngIf="mapLibreMap"
-      [mapLibreMap]="mapLibreMap"></app-all-treatable-stands>
-  </ng-container>
-
-  <mgl-control position="top-left">
-    <app-map-layer-color-legend></app-map-layer-color-legend>
-  </mgl-control>
-
-  <mgl-control position="top-right" *ngIf="showScenarioStands$ | async">
-    <app-scenario-legend></app-scenario-legend>
-  </mgl-control>
-</mgl-map>
+        controlsPosition="bottom-right"></app-map-zoom-control>
+    }
+    <!-- This *ngIf="true" is a hack to fix the issue where the planning area was displayed on top of the project areas when moving back and forward. -->
+    @if (true) {
+      <app-planning-area-layer></app-planning-area-layer>
+    }
+    @if (mapLibreMap) {
+      <app-map-data-layer [mapLibreMap]="mapLibreMap"></app-map-data-layer>
+    }
+    @if (mapLibreMap) {
+      <app-map-base-layers [mapLibreMap]="mapLibreMap"></app-map-base-layers>
+    }
+    <mgl-layer
+      type="background"
+      id="bottom-layer"
+      [layout]="{ visibility: 'none' }">
+    </mgl-layer>
+    @if (showProjectAreas$ | async) {
+      @if (projectAreaCount$ | async; as projectAreasCount) {
+        <app-map-project-areas
+          [projectAreasCount]="projectAreasCount"
+          [showHoveredProjectAreas]="false"
+          [mapLibreMap]="mapLibreMap"
+          [labelField]="'rank'"
+          [planningApproach]="
+            (planningApproach$ | async) || 'OPTIMIZE_PROJECT_AREAS'
+          ">
+        </app-map-project-areas>
+      }
+    }
+    @if (showDataLayerName) {
+      <mgl-control position="bottom-left">
+        <app-data-layer-name [showClearButton]="true"></app-data-layer-name>
+      </mgl-control>
+    }
+    @if (showScenarioStands$ | async) {
+      @if (mapLibreMap) {
+        <app-stands
+          [hasParent]="(hasParent$ | async) ?? false"
+          [mapLibreMap]="mapLibreMap"></app-stands>
+      }
+      @if ((hasParent$ | async) === true) {
+        <app-map-project-areas
+          [showHoveredProjectAreas]="false"
+          [mapLibreMap]="mapLibreMap"
+          [hasParent]="true"
+          [labelField]="''"
+          [planningApproach]="
+            (planningApproach$ | async) || 'PRIORITIZE_SUB_UNITS'
+          ">
+        </app-map-project-areas>
+      }
+    }
+    @if (showTreatedStands$ | async) {
+      @if (mapLibreMap) {
+        <app-treated-stands [mapLibreMap]="mapLibreMap"></app-treated-stands>
+      }
+    }
+    @if (showAllTreatableStands$ | async) {
+      @if (mapLibreMap) {
+        <app-all-treatable-stands
+          [mapLibreMap]="mapLibreMap"></app-all-treatable-stands>
+      }
+    }
+    <mgl-control position="top-left">
+      <app-map-layer-color-legend></app-map-layer-color-legend>
+    </mgl-control>
+    @if (showScenarioStands$ | async) {
+      <mgl-control position="top-right">
+        <app-scenario-legend></app-scenario-legend>
+      </mgl-control>
+    }
+  </mgl-map>
+}
 
 <div
   class="loader"

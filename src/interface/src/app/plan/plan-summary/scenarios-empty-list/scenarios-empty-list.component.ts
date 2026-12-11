@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { ScenarioSetupModalComponent } from '@app/scenario/scenario-setup-modal/scenario-setup-modal.component';
 import { Plan, SCENARIO_TYPE } from '@app/types';
 import { ActionCardComponent } from '@styleguide';
@@ -9,15 +9,14 @@ import { canAddScenario } from '@app/plan/permissions';
 
 @Component({
   selector: 'app-scenarios-empty-list',
-  standalone: true,
   imports: [ActionCardComponent, MatIconModule],
   templateUrl: './scenarios-empty-list.component.html',
   styleUrl: './scenarios-empty-list.component.scss',
 })
 export class ScenariosEmptyListComponent {
-  @Input({ required: true }) plan!: Plan;
+  private dialog = inject(MatDialog);
 
-  constructor(private dialog: MatDialog) {}
+  @Input({ required: true }) plan!: Plan;
 
   get canAddScenarios(): boolean {
     return canAddScenario(this.plan);

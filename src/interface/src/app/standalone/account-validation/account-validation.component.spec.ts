@@ -2,9 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccountValidationComponent } from './account-validation.component';
 import { AuthService } from '@services';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('AccountValidationComponent', () => {
   let component: AccountValidationComponent;
@@ -26,11 +30,13 @@ describe('AccountValidationComponent', () => {
       }
     );
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, AccountValidationComponent],
       declarations: [],
+      imports: [AccountValidationComponent],
       providers: [
         { provide: AuthService, useValue: fakeAuthService },
         { provide: ActivatedRoute, useValue: fakeRoute },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(AccountValidationComponent);

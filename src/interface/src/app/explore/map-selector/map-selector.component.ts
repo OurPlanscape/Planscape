@@ -1,28 +1,21 @@
-import { AsyncPipe, NgClass, NgFor, NgIf } from '@angular/common';
-import { Component } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { ButtonComponent } from '@styleguide';
 import { delay, map, startWith } from 'rxjs';
-import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { DynamicDataLayersComponent } from '@explore/dynamic-data-layers/dynamic-data-layers.component';
 import { DataLayersRegistryService } from '../data-layers-registry';
 
 @Component({
   selector: 'app-map-selector',
-  standalone: true,
-  imports: [
-    NgFor,
-    NgIf,
-    NgClass,
-    AsyncPipe,
-    ButtonComponent,
-    DataLayersComponent,
-    DynamicDataLayersComponent,
-  ],
+  imports: [AsyncPipe, ButtonComponent, DynamicDataLayersComponent],
   templateUrl: './map-selector.component.html',
   styleUrl: './map-selector.component.scss',
 })
 export class MapSelectorComponent {
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private dataLayersRegistryService = inject(DataLayersRegistryService);
+
   layoutMode$ = this.multiMapConfigState.layoutMode$;
   mapsArray$ = this.dataLayersRegistryService.size$.pipe(
     startWith(0),
@@ -33,11 +26,6 @@ export class MapSelectorComponent {
   );
 
   selectedMapId$ = this.multiMapConfigState.selectedMapId$;
-
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    private dataLayersRegistryService: DataLayersRegistryService
-  ) {}
 
   setSelectedMap(id: number) {
     this.multiMapConfigState.setSelectedMap(id);

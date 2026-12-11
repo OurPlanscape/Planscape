@@ -44,9 +44,9 @@ describe('DataLayerTooltipComponent', () => {
     fixture = TestBed.createComponent(DataLayerTooltipComponent);
     component = fixture.componentInstance;
     component.layer = layer as DataLayer;
-    component.searchText = searchText;
-    component.showAllData = showAllData;
-    component.showDownload = showDownload;
+    fixture.componentRef.setInput('searchText', searchText);
+    fixture.componentRef.setInput('showAllData', showAllData);
+    fixture.componentRef.setInput('showDownload', showDownload);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }

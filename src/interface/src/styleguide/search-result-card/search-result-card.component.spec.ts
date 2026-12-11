@@ -46,8 +46,8 @@ describe('SearchResultCardComponent', () => {
 
     fixture = TestBed.createComponent(SearchResultCardComponent);
     component = fixture.componentInstance;
-    component.projectArea = projectArea;
-    component.searchString = 'fire';
+    fixture.componentRef.setInput('projectArea', projectArea);
+    fixture.componentRef.setInput('searchString', 'fire');
   });
 
   it('should create', () => {
@@ -86,7 +86,7 @@ describe('SearchResultCardComponent', () => {
     );
     expect(component.singleRxMatches(singleRx)).toBeTrue();
 
-    component.searchString = 'mastica';
+    fixture.componentRef.setInput('searchString', 'mastica');
     expect(component.singleRxMatches(singleRx)).toBeFalse();
   });
 
@@ -97,12 +97,12 @@ describe('SearchResultCardComponent', () => {
     expect(attributes.length).toBeGreaterThan(0);
     expect(attributes[0].description).toContain('Thin');
 
-    component.searchString = 'burn';
+    fixture.componentRef.setInput('searchString', 'burn');
     expect(
       component.sequenceDescriptionMatches(attributes[0].description)
     ).toBeTrue();
 
-    component.searchString = 'masticate';
+    fixture.componentRef.setInput('searchString', 'masticate');
     expect(
       component.sequenceDescriptionMatches(attributes[0].description)
     ).toBeFalse();

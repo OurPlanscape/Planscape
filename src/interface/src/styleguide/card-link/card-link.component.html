@@ -1,12 +1,18 @@
 <ng-content select="[cardContent]"></ng-content>
-<div *ngIf="showFooter" class="overlay-navigation" (click)="navigate.emit()">
-  <div class="label-section" *ngIf="label">
-    <div class="label">
-      {{ label }}
-    </div>
-    <div class="sub-label" *ngIf="subLabel">
-      {{ subLabel }}
-    </div>
+@if (showFooter) {
+  <div class="overlay-navigation" (click)="navigate.emit()">
+    @if (label) {
+      <div class="label-section">
+        <div class="label">
+          {{ label }}
+        </div>
+        @if (subLabel) {
+          <div class="sub-label">
+            {{ subLabel }}
+          </div>
+        }
+      </div>
+    }
+    <mat-icon>chevron_right</mat-icon>
   </div>
-  <mat-icon>chevron_right</mat-icon>
-</div>
+}

@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ClickOutsideDirective } from './click-outside.directive';
 
 @Component({
-  standalone: true,
   imports: [ClickOutsideDirective],
   template: `
     <div appClickOutside (clickOutside)="handleOutside()" class="host">
@@ -31,6 +30,7 @@ describe('ClickOutsideDirective', () => {
 
     fixture = TestBed.createComponent(TestHostComponent);
     component = fixture.componentInstance;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
 

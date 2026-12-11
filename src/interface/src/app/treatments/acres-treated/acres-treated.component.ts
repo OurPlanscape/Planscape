@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
-import { AsyncPipe, DecimalPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, DecimalPipe, NgClass } from '@angular/common';
 import { TreatmentsState } from '../treatments.state';
 import { distinctUntilChanged, filter, of, switchMap } from 'rxjs';
 import { TreatmentSummary } from '@types';
@@ -8,12 +8,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-acres-treated',
-  standalone: true,
-  imports: [DecimalPipe, AsyncPipe, NgIf, MatProgressSpinnerModule, NgClass],
+  imports: [DecimalPipe, AsyncPipe, MatProgressSpinnerModule, NgClass],
   templateUrl: './acres-treated.component.html',
   styleUrl: './acres-treated.component.scss',
 })
 export class AcresTreatedComponent {
+  private treatmentsState = inject(TreatmentsState);
+
   summary$ = this.treatmentsState.summary$.pipe(
     filter((ts): ts is TreatmentSummary => !!ts)
   );
@@ -29,6 +30,4 @@ export class AcresTreatedComponent {
   );
 
   reloading$ = this.treatmentsState.reloadingSummary$;
-
-  constructor(private treatmentsState: TreatmentsState) {}
 }

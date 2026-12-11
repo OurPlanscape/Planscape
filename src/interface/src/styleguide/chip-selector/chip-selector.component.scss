@@ -1,140 +1,135 @@
-@import "mixins";
-@import "colors";
+@import 'mixins';
+@import 'colors';
 
 :host {
-    .chip-row {
-        @include xs-label();
-        --mdc-chip-container-height: 14px;
-        --mdc-chip-elevated-container-color: $color-white;
-        --mdc-chip-label-text-weight: 600;
-        --mdc-chip-label-text-color: #{$color-brand-green};
-        --mdc-chip-container-shape-radius: 4px;
-        --mdc-chip-focus-state-layer-color:#{$color-brand-green};
-        background-color: $color-brand-soft-green;
-        font-weight: 600;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 0;
-        padding-left: 0px;
-        padding-right: 0px;
-        padding-top: 8px;
-        padding-bottom: 8px;
+  .chip-row {
+    @include xs-label();
+    --mat-chip-container-height: 14px;
+    --mat-chip-elevated-container-color: $color-white;
+    --mat-chip-label-text-weight: 600;
+    --mat-chip-label-text-color: #{$color-brand-green};
+    --mat-chip-container-shape-radius: 4px;
+    --mat-chip-focus-state-layer-color: #{$color-brand-green};
+    background-color: $color-brand-soft-green;
+    font-weight: 600;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding-left: 0px;
+    padding-right: 0px;
+    padding-top: 8px;
+    padding-bottom: 8px;
 
-        &.truncate {
-            max-width: 100%;
+    &.truncate {
+      max-width: 100%;
 
-            .chip-label {
-                display: block;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
+      .chip-label {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
-            ::ng-deep {
-                .mdc-evolution-chip__action,
-                .mat-mdc-chip-action-label {
-                    min-width: 0;
-                    overflow: hidden;
-                }
-            }
+      ::ng-deep {
+        .mdc-evolution-chip__action,
+        .mat-mdc-chip-action-label {
+          min-width: 0;
+          overflow: hidden;
         }
+      }
+    }
 
-        .mat-chip-remove {
-            opacity: 1;
-            color: black;
+    .mat-chip-remove {
+      opacity: 1;
+      color: black;
+    }
+
+    .mat-mdc-chip-remove {
+      opacity: 1;
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+
+    &.is-hoverable {
+      pointer-events: auto;
+      cursor: pointer;
+
+      &:hover {
+        background-color: $color-brand-teal;
+        --mat-chip-label-text-color: #{$color-white};
+        --mat-chip-with-icon-icon-color: #fff;
+
+        ::ng-deep {
+          .mat-mdc-chip-remove {
+            color: $color-white;
+          }
         }
+      }
+    }
 
+    &.selected-chip {
+      background-color: $color-brand-teal;
+      --mat-chip-label-text-color: #{$color-white};
+      --mat-chip-with-icon-icon-color: #{$color-white};
+      ::ng-deep {
         .mat-mdc-chip-remove {
-            opacity: 1;
-            width: 16px;
-            height: 16px;
-            font-size: 16px;
+          color: $color-white;
         }
+      }
+    }
+  }
 
-        &.is-hoverable {
-            pointer-events: auto;
-            cursor: pointer;
+  ::ng-deep {
+    .chip-row.mat-mdc-standard-chip {
+      --mat-chip-selected-container-color: transparent;
 
-            &:hover {
-                background-color: $color-brand-teal;
-                --mdc-chip-label-text-color: #{$color-white};
-                --mdc-chip-with-icon-icon-color: #fff;
-
-                ::ng-deep {
-                    .mat-mdc-chip-remove {
-                        color: $color-white;
-
-                        ;
-                    }
-                }
-            }
-        }
-
-        &.selected-chip {
-            background-color: $color-brand-teal;
-            --mdc-chip-label-text-color: #{$color-white};
-            --mdc-chip-with-icon-icon-color: #{$color-white};
-            ;
-
-            ::ng-deep {
-                .mat-mdc-chip-remove {
-                    color: $color-white;
-                    ;
-                }
-            }
-        }
+      .mdc-evolution-chip__action--primary::before,
+      .mdc-evolution-chip__action--primary::after,
+      .mat-mdc-chip-focus-overlay {
+        display: none;
+      }
     }
 
-    ::ng-deep {
-        .chip-row.mat-mdc-standard-chip {
-            --mdc-chip-selected-container-color: transparent;
+    .chip-button.mat-mdc-chip-remove {
+      position: relative;
 
-            .mdc-evolution-chip__action--primary::before,
-            .mdc-evolution-chip__action--primary::after,
-            .mat-mdc-chip-focus-overlay {
-                display: none;
-            }
-        }
+      &::before {
+        background-color: $color-brand-soft-green;
+        border-radius: 16px;
+        opacity: 0;
+        display: block;
+      }
 
-        .chip-button.mat-mdc-chip-remove {
-            position: relative;
+      &:hover::before {
+        opacity: 1;
+      }
 
-            &::before {
-                background-color: $color-brand-soft-green;
-                border-radius: 16px;
-                opacity: 0;
-                display: block;
-            }
+      &:active::before {
+        opacity: 1;
+        filter: brightness(0.6);
+      }
 
-            &:hover::before {
-                opacity: 1;
-            }
+      &:hover mat-icon,
+      &:active mat-icon {
+        color: $color-dark-gray;
+        position: relative;
+      }
 
-            &:active::before {
-                opacity: 1;
-                filter: brightness(0.6);
-            }
-
-            &:hover mat-icon,
-            &:active mat-icon {
-                color: $color-dark-gray;
-                position: relative;
-            }
-
-            .mat-mdc-chip-state-layer {
-                display: none;
-            }
-        }
+      .mat-mdc-chip-state-layer {
+        display: none;
+      }
     }
+  }
 }
 
 .trailing-link {
-    height: 30px;
-    margin: 8px;
+  height: 30px;
+  margin: 8px;
 }
 
 .expand-link {
-    @include standard-link();
-    line-height: 24px;
+  @include standard-link();
+  line-height: 24px;
 }

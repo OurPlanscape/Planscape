@@ -4,7 +4,9 @@ import { CreateTreatmentDialogComponent } from './create-treatment-dialog.compon
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('CreateTreatmentDialogComponent', () => {
@@ -22,7 +24,9 @@ describe('CreateTreatmentDialogComponent', () => {
         BrowserAnimationsModule,
         CommonModule,
         CreateTreatmentDialogComponent,
-        LegacyMaterialModule,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatSelectModule,
         ReactiveFormsModule,
       ],
       providers: [

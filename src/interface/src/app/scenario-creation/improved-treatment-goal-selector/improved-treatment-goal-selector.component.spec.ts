@@ -67,7 +67,7 @@ describe('ImprovedTreatmentGoalSelectorComponent', () => {
     fixture = TestBed.createComponent(ImprovedTreatmentGoalSelectorComponent);
     component = fixture.componentInstance;
     control = new FormControl<number | null>(null, Validators.required);
-    component.control = control;
+    fixture.componentRef.setInput('control', control);
     fixture.detectChanges();
   }
 

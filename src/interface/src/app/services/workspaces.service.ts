@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
@@ -21,9 +21,9 @@ export interface ListWorkspacesOptions {
   providedIn: 'root',
 })
 export class WorkspacesService {
-  readonly v2Path = environment.backend_endpoint + '/v2/workspaces/';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  readonly v2Path = environment.backend_endpoint + '/v2/workspaces/';
 
   listWorkspaces(
     options: ListWorkspacesOptions = {}

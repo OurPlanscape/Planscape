@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -14,18 +14,15 @@ import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/con
 
 @Component({
   selector: 'app-treatment-navbar-menu',
-  standalone: true,
   imports: [MatIconModule, MatMenuModule, ButtonComponent],
   templateUrl: './treatment-navbar-menu.component.html',
   styleUrl: './treatment-navbar-menu.component.scss',
 })
 export class TreatmentNavbarMenuComponent {
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private treatmentsService: TreatmentsService,
-    private dialog: MatDialog,
-    private matSnackBar: MatSnackBar
-  ) {}
+  private treatmentsState = inject(TreatmentsState);
+  private treatmentsService = inject(TreatmentsService);
+  private dialog = inject(MatDialog);
+  private matSnackBar = inject(MatSnackBar);
 
   @Input() treatmentPlanName = '';
   @Output() treatmentPlanDeleted = new EventEmitter();

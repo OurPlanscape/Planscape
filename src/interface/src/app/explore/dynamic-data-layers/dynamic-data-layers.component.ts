@@ -16,14 +16,12 @@ import { DataLayersComponent } from '@data-layers/data-layers/data-layers.compon
 import { FavoriteDataLayersComponent } from '@data-layers/favorite-data-layers/favorite-data-layers.component';
 import { DataLayersRegistryService } from '../data-layers-registry';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { NgIf } from '@angular/common';
 
 export type DataLayersPanel = 'browse' | 'favorites' | 'uploaded';
 
 @Component({
   selector: 'app-dynamic-data-layers',
-  standalone: true,
-  imports: [NgIf],
+  imports: [],
   template: ` <ng-template #outlet></ng-template>`,
 })
 export class DynamicDataLayersComponent

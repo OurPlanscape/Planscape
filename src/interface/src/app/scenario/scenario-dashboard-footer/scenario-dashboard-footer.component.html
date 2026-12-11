@@ -10,60 +10,63 @@
 </button>
 <mat-menu #popoverMenu="matMenu" class="scenario-config-overlay">
   <!-- Preventing modal to be closed if you click on the content-->
-  <div
-    matMenuContent
-    (click)="$event.stopPropagation()"
-    *ngIf="displayScenarioConfigOverlay$ | async">
-    <app-scenario-config-list-overlay> </app-scenario-config-list-overlay>
-  </div>
+  @if (displayScenarioConfigOverlay$ | async) {
+    <div matMenuContent (click)="$event.stopPropagation()">
+      <app-scenario-config-list-overlay> </app-scenario-config-list-overlay>
+    </div>
+  }
 </mat-menu>
 <div class="right-buttons">
-  <button
-    *ngIf="scenario.geopackage_status"
-    sg-button
-    variant="ghost"
-    class="footer-button"
-    icon="download"
-    [disabled]="
-      downloadingScenario ||
-      scenario.geopackage_status === 'PENDING' ||
-      scenario.geopackage_status === 'PROCESSING'
-    "
-    [outlined]="true"
-    (click)="handleButton()">
-    {{ buttonLabels[scenario.geopackage_status] || 'Generating GeoPackage' }}
-  </button>
-
-  <button
-    *ngIf="!scenarioHasFailed(scenario)"
-    sg-button
-    variant="primary"
-    class="footer-button"
-    icon="open_in_full"
-    [outlined]="true"
-    (click)="navigateToScenario()">
-    Open Full View
-  </button>
-
-  <ng-container *ngIf="scenarioHasFailed(scenario)">
+  @if (scenario.geopackage_status) {
     <button
-      *ngIf="scenario.scenario_result?.status !== 'PANIC'"
+      sg-button
+      variant="ghost"
+      class="footer-button"
+      icon="download"
+      [disabled]="
+        downloadingScenario ||
+        scenario.geopackage_status === 'PENDING' ||
+        scenario.geopackage_status === 'PROCESSING'
+      "
+      [outlined]="true"
+      (click)="handleButton()">
+      {{ buttonLabels[scenario.geopackage_status] || 'Generating GeoPackage' }}
+    </button>
+  }
+
+  @if (!scenarioHasFailed(scenario)) {
+    <button
       sg-button
       variant="primary"
       class="footer-button"
-      icon="file_copy"
+      icon="open_in_full"
       [outlined]="true"
-      (click)="copyScenario.emit()">
-      Copy Scenario & Edit
+      (click)="navigateToScenario()">
+      Open Full View
     </button>
-    <button
-      *ngIf="scenario.scenario_result?.status === 'PANIC'"
-      sg-button
-      variant="primary"
-      class="footer-button"
-      [outlined]="true"
-      (click)="handleFeedback()">
-      Submit Feedback
-    </button>
-  </ng-container>
+  }
+
+  @if (scenarioHasFailed(scenario)) {
+    @if (scenario.scenario_result?.status !== 'PANIC') {
+      <button
+        sg-button
+        variant="primary"
+        class="footer-button"
+        icon="file_copy"
+        [outlined]="true"
+        (click)="copyScenario.emit()">
+        Copy Scenario & Edit
+      </button>
+    }
+    @if (scenario.scenario_result?.status === 'PANIC') {
+      <button
+        sg-button
+        variant="primary"
+        class="footer-button"
+        [outlined]="true"
+        (click)="handleFeedback()">
+        Submit Feedback
+      </button>
+    }
+  }
 </div>

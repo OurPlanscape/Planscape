@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   SimpleChanges,
+  inject,
 } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { generateColorFunction } from '@data-layers/utilities';
@@ -31,18 +32,17 @@ const LAYER_ID = 'funding-image-layer';
 @UntilDestroy()
 @Component({
   selector: 'app-funding-data-layer',
-  standalone: true,
   imports: [],
   template: '',
 })
 export class FundingDataLayerComponent implements OnInit, OnChanges, OnDestroy {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+
   @Input() mapLibreMap!: MapLibreMap;
   @Input() dataLayer!: DataLayer;
 
   tileSize: number = FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_TILESIZE;
   cogUrl: string | null = null;
-
-  constructor(private fundingMapConfigState: FundingMapConfigState) {}
 
   ngOnInit(): void {
     this.addListeners();

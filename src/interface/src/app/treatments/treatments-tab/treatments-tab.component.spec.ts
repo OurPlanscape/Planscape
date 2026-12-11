@@ -15,9 +15,12 @@ describe('ProjectAreaTreatmentsTabComponent', () => {
     await TestBed.configureTestingModule({
       imports: [BrowserAnimationsModule, ProjectAreaTreatmentsTabComponent],
       providers: [
-        MockProviders(MapConfigState, TreatmentsState, SelectedStandsState),
+        MockProviders(MapConfigState, SelectedStandsState),
         MockProvider(TreatmentsState, {
+          summary$: of(null),
+          projectAreaId$: of(undefined),
           activeProjectArea$: of(undefined),
+          reloadingSummary$: of(false),
         }),
       ],
     }).compileComponents();

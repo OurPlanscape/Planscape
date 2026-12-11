@@ -1,4 +1,4 @@
-<ng-container *ngIf="layoutMode$ | async as views">
+@if (layoutMode$ | async; as views) {
   <button
     type="button"
     [ngClass]="{ active: views === 1 }"
@@ -37,4 +37,4 @@
       <span class="square"></span>
     </span>
   </button>
-</ng-container>
+}

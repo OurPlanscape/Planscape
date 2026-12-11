@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   ControlComponent,
   LayerComponent,
@@ -30,7 +30,6 @@ import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-climate-foresight-map',
-  standalone: true,
   imports: [
     CommonModule,
     CommonModule,
@@ -52,12 +51,12 @@ import { FeaturesModule } from '@features/features.module';
   styleUrl: './climate-foresight-map.component.scss',
 })
 export class ClimateForesightMapComponent {
-  constructor(
-    private mapConfigState: MapConfigState,
-    private authService: AuthService,
-    private planState: PlanState,
-    private mapConfigService: MapConfigService
-  ) {
+  private mapConfigState = inject(MapConfigState);
+  private authService = inject(AuthService);
+  private planState = inject(PlanState);
+  private mapConfigService = inject(MapConfigService);
+
+  constructor() {
     this.mapConfigService.initialize();
   }
 

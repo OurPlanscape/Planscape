@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { PLANNING_APPROACH, ScenarioResult, UsageType } from '@types';
 import { ChartData, ChartOptions } from 'chart.js';
@@ -21,12 +21,13 @@ import { isPlanningApproachSubUnits } from '@scenario/scenario-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-opportunity-chart',
-  standalone: true,
   imports: [AsyncPipe, NgChartsModule, ChartComponent],
   templateUrl: './treatment-opportunity-chart.component.html',
   styleUrl: './treatment-opportunity-chart.component.scss',
 })
 export class TreatmentOpportunityChartComponent implements OnInit {
+  private chartService = inject(ScenarioResultsChartsService);
+
   @Input() scenarioResult!: ScenarioResult;
   @Input() usageTypes: UsageType[] | null = [];
   @Input() planningApproach: PLANNING_APPROACH = 'OPTIMIZE_PROJECT_AREAS';
@@ -96,8 +97,6 @@ export class TreatmentOpportunityChartComponent implements OnInit {
       },
     },
   };
-
-  constructor(private chartService: ScenarioResultsChartsService) {}
 
   ngOnInit(): void {
     const chartDatasets = getChartDatasetsFromFeatures(

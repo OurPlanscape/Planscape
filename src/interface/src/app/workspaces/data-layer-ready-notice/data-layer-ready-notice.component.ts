@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {
@@ -13,8 +12,7 @@ export interface DataLayerReadyNoticeData {
 
 @Component({
   selector: 'app-data-layer-ready-notice',
-  standalone: true,
-  imports: [MatIconModule, NgIf],
+  imports: [MatIconModule],
   templateUrl: './data-layer-ready-notice.component.html',
   styleUrls: ['./data-layer-ready-notice.component.scss'],
 })

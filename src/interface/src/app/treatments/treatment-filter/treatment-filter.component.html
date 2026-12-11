@@ -11,18 +11,21 @@
       <div class="label-box">Treatment Type{{ selectionText }}</div>
     </div>
     <div class="right-items-box">
-      <div *ngIf="hasSelections()" class="more-items-box">
-        <div class="selected-count-chip">
-          {{ unconfirmedSelection.length }}
+      @if (hasSelections()) {
+        <div class="more-items-box">
+          <div class="selected-count-chip">
+            {{ unconfirmedSelection.length }}
+          </div>
         </div>
-      </div>
-      <mat-icon *ngIf="!hasSelections()">keyboard_arrow_down</mat-icon>
-      <mat-icon
-        *ngIf="hasSelections()"
-        class="close-icon"
-        (click)="clearAndConfirmSelections($event)"
-        >close
-      </mat-icon>
+      }
+      @if (!hasSelections()) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if (hasSelections()) {
+        <mat-icon class="close-icon" (click)="clearAndConfirmSelections($event)"
+          >close
+        </mat-icon>
+      }
     </div>
   </div>
 </button>
@@ -32,60 +35,59 @@
   class="filtermenu"
   (closed)="handleClosedMenu($event)">
   <div class="options-section">
-    <ng-container *ngIf="singleTypeOptions$ | async as singleOptions">
-      <details
-        class="expander"
-        open
-        (click)="$event.stopPropagation()"
-        *ngIf="(singleOptions ?? []).length > 0">
-        <summary>Single Activity</summary>
-        <div *ngFor="let key of singleOptions">
-          <button
-            mat-menu-item
-            role="menuitemcheckbox"
-            (click)="toggleSelection($event, key)">
-            <div class="menu-item-content">
-              <span class="menu-item-text">{{ getActionLabel(key) }}</span>
-              <mat-checkbox
-                [color]="'primary'"
-                [checked]="isInSelection(key)"></mat-checkbox>
+    @if (singleTypeOptions$ | async; as singleOptions) {
+      @if ((singleOptions ?? []).length > 0) {
+        <details class="expander" open (click)="$event.stopPropagation()">
+          <summary>Single Activity</summary>
+          @for (key of singleOptions; track key) {
+            <div>
+              <button
+                mat-menu-item
+                role="menuitemcheckbox"
+                (click)="toggleSelection($event, key)">
+                <div class="menu-item-content">
+                  <span class="menu-item-text">{{ getActionLabel(key) }}</span>
+                  <mat-checkbox
+                    [color]="'primary'"
+                    [checked]="isInSelection(key)"></mat-checkbox>
+                </div>
+              </button>
             </div>
-          </button>
-        </div>
-      </details>
-    </ng-container>
-    <ng-container *ngIf="sequenceTypeOptions$ | async as sequenceOptions">
-      <details
-        class="expander"
-        open
-        (click)="$event.stopPropagation()"
-        *ngIf="(sequenceOptions ?? []).length > 0">
-        <summary>Sequenced Activity</summary>
-        <div *ngFor="let key of sequenceOptions">
-          <button
-            mat-menu-item
-            role="menuitemcheckbox"
-            (click)="toggleSelection($event, key)">
-            <div class="menu-item-content">
-              <span class="menu-item-text">{{ getActionLabel(key) }}</span>
-              <mat-checkbox
-                [color]="'primary'"
-                [checked]="isInSelection(key)"></mat-checkbox>
+          }
+        </details>
+      }
+    }
+    @if (sequenceTypeOptions$ | async; as sequenceOptions) {
+      @if ((sequenceOptions ?? []).length > 0) {
+        <details class="expander" open (click)="$event.stopPropagation()">
+          <summary>Sequenced Activity</summary>
+          @for (key of sequenceOptions; track key) {
+            <div>
+              <button
+                mat-menu-item
+                role="menuitemcheckbox"
+                (click)="toggleSelection($event, key)">
+                <div class="menu-item-content">
+                  <span class="menu-item-text">{{ getActionLabel(key) }}</span>
+                  <mat-checkbox
+                    [color]="'primary'"
+                    [checked]="isInSelection(key)"></mat-checkbox>
+                </div>
+              </button>
             </div>
-          </button>
-        </div>
-      </details>
-    </ng-container>
+          }
+        </details>
+      }
+    }
   </div>
   <div class="bottom-section">
     <div class="bottom-content">
       <div class="clear-all-area">
-        <button
-          *ngIf="hasSelections()"
-          class="clear-all-text"
-          (click)="clearSelections($event)">
-          Clear All
-        </button>
+        @if (hasSelections()) {
+          <button class="clear-all-text" (click)="clearSelections($event)">
+            Clear All
+          </button>
+        }
       </div>
       <div class="button-box">
         <button sg-button variant="ghost" (click)="handleCancel()">

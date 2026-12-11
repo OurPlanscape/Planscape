@@ -1,11 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadProjectAreasModalComponent } from './upload-project-areas-modal.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   MatDialogModule,
   MatDialogRef,
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('UploadProjectAreasModalComponent', () => {
   let component: UploadProjectAreasModalComponent;
@@ -13,11 +17,7 @@ describe('UploadProjectAreasModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MatDialogModule,
-        UploadProjectAreasModalComponent,
-      ],
+      imports: [MatDialogModule, UploadProjectAreasModalComponent],
       providers: [
         {
           provide: MAT_DIALOG_DATA,
@@ -27,6 +27,8 @@ describe('UploadProjectAreasModalComponent', () => {
           provide: MatDialogRef,
           useValue: {},
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

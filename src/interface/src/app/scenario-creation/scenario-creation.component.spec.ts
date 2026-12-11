@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { NgxMaskModule } from 'ngx-mask';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -50,6 +50,10 @@ import { PlanState } from '@plan/plan.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { SHOW_FAVORITE_STAR } from '@data-layers/favorite-star/favorite-star.token';
 import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-constraints/adv-stand-level-constraints.component';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 const SLOPE_LAYER_ID = 11;
 const DISTANCE_FROM_ROADS_LAYER_ID = 12;
@@ -91,7 +95,6 @@ describe('ScenarioCreationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         FeatureService,
-        HttpClientTestingModule,
         ScenarioCreationComponent,
         NgxMaskModule.forRoot(),
         NoopAnimationsModule,
@@ -132,6 +135,8 @@ describe('ScenarioCreationComponent', () => {
           currentPlanWorkspaceId$,
           currentPlan$: EMPTY,
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

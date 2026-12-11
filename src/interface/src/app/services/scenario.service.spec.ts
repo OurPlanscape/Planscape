@@ -3,13 +3,17 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ScenarioService } from './scenario.service';
 import { Scenario, ScenarioConfig } from '@types';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { PlanService } from './plan.service';
 import { of } from 'rxjs';
 import { MockProvider } from 'ng-mocks';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ScenarioService', () => {
   let service: ScenarioService;
@@ -17,7 +21,7 @@ describe('ScenarioService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
         {
           provide: PlanService,
@@ -32,6 +36,8 @@ describe('ScenarioService', () => {
           },
         },
         MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     });
     service = TestBed.inject(ScenarioService);

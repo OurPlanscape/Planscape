@@ -1,4 +1,4 @@
-<ng-container *ngIf="tilesUrl$ | async as tilesUrl">
+@if (tilesUrl$ | async; as tilesUrl) {
   <mgl-vector-source [id]="sourceName" [tiles]="[tilesUrl]"></mgl-vector-source>
   <mgl-layer
     id="planning-area-polygon"
@@ -8,4 +8,4 @@
     [paint]="linePaint"
     [before]="before">
   </mgl-layer>
-</ng-container>
+}

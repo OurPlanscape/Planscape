@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import {
@@ -17,14 +17,11 @@ import { MapConfigState } from '@maplibre-map/map-config.state';
  */
 @Component({
   selector: 'app-treatment-legend',
-  standalone: true,
   imports: [
     MatDividerModule,
     MatExpansionModule,
     MatIconModule,
     ModalComponent,
-    NgIf,
-    NgFor,
     SequenceIconComponent,
     TreatmentTypeIconComponent,
   ],
@@ -32,6 +29,8 @@ import { MapConfigState } from '@maplibre-map/map-config.state';
   styleUrl: './treatment-legend.component.scss',
 })
 export class TreatmentLegendComponent {
+  private mapConfigState = inject(MapConfigState);
+
   readonly singleRxTypes: { type: PrescriptionAction; value: string }[] =
     Object.entries(PRESCRIPTIONS.SINGLE).map(([key, value]) => ({
       type: key as PrescriptionAction,
@@ -46,8 +45,6 @@ export class TreatmentLegendComponent {
 
   @Input() defaultExpanded = true;
   @Input() appliedTreatments: PrescriptionAction[] | null = null;
-
-  constructor(private mapConfigState: MapConfigState) {}
 
   originalOrder = (): number => {
     return 0;

@@ -1,5 +1,5 @@
-import { DecimalPipe, NgFor, NgIf, NgStyle } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { DecimalPipe, NgStyle } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { ButtonComponent } from '@styleguide';
@@ -32,22 +32,19 @@ export interface FundingLegendData {
 
 @Component({
   selector: 'app-funding-acreage-legend',
-  standalone: true,
   imports: [
     ButtonComponent,
     DecimalPipe,
     MatIconModule,
     MatMenuModule,
     MatTooltipModule,
-    NgFor,
-    NgIf,
     NgStyle,
   ],
   templateUrl: './funding-acreage-legend.component.html',
   styleUrl: './funding-acreage-legend.component.scss',
 })
 export class FundingAcreageLegendComponent {
-  constructor(private fundingMapConfig: FundingMapConfigState) {}
+  private fundingMapConfig = inject(FundingMapConfigState);
 
   @Input() legendData!: FundingLegendData;
 

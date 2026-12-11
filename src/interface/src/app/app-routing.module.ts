@@ -1,4 +1,4 @@
-import { Injectable, NgModule } from '@angular/core';
+import { Injectable, NgModule, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import {
   RouterModule,
@@ -270,9 +270,7 @@ const routes: Routes = [
 
 @Injectable({ providedIn: 'root' })
 export class PlanscapeTitleStrategy extends TitleStrategy {
-  constructor(private readonly title: Title) {
-    super();
-  }
+  private readonly title = inject(Title);
 
   override updateTitle(routerState: RouterStateSnapshot) {
     const title = this.buildTitle(routerState);

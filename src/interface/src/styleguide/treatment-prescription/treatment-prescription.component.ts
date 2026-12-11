@@ -5,7 +5,7 @@ import {
   PrescriptionSingleAction,
   SequenceAttributes,
 } from '@treatments/prescriptions';
-import { DecimalPipe, NgForOf, NgIf, PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 
 import { TreatmentTypeIconComponent } from '@styleguide/treatment-type-icon/treatment-type-icon.component';
 import { SequenceIconComponent } from '@styleguide/sequence-icon/sequence-icon.component';
@@ -13,12 +13,9 @@ import { HighlighterDirective } from '@styleguide/highlighter/highlighter.direct
 
 @Component({
   selector: 'sg-treatment-prescription',
-  standalone: true,
   imports: [
-    NgIf,
     SequenceIconComponent,
     TreatmentTypeIconComponent,
-    NgForOf,
     HighlighterDirective,
     PercentPipe,
     DecimalPipe,

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -16,8 +16,11 @@ import {
   SharedModule,
 } from '@shared';
 import { FormMessageType } from '@types';
-import { CommonModule } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { AboutComponent } from '@standalone/about/about.component';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -25,16 +28,22 @@ import { MatDialog } from '@angular/material/dialog';
   selector: 'app-forget-password',
   templateUrl: './forget-password.component.html',
   styleUrls: ['./forget-password.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     SharedModule,
   ],
 })
 export class ForgetPasswordComponent {
+  private authService = inject(AuthService);
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+
   readonly resetText: string = `
     Enter the email address associated with your account, and we'll email you a link to reset your password.
   `;
@@ -44,12 +53,7 @@ export class ForgetPasswordComponent {
   form: FormGroup;
   FormMessageType = FormMessageType;
 
-  constructor(
-    private authService: AuthService,
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private readonly dialog: MatDialog
-  ) {
+  constructor() {
     this.form = this.formBuilder.group({
       email: this.formBuilder.control('', [
         Validators.required,

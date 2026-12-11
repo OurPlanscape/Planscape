@@ -3,6 +3,7 @@ import {
   EnvironmentInjector,
   Injectable,
   Injector,
+  inject,
 } from '@angular/core';
 import html2canvas from 'html2canvas';
 import { Map as MapLibreMap } from 'maplibre-gl';
@@ -49,17 +50,15 @@ export interface MapCaptureOptions {
  */
 @Injectable()
 export class FundingReportCaptureService {
+  private authService = inject(AuthService);
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private injector = inject(EnvironmentInjector);
+  private dataLayerStateService = inject(DataLayersStateService);
+
   private static readonly MAP_WIDTH = 1600;
   private static readonly MAP_HEIGHT = 1066;
   private static readonly PIXEL_RATIO = 1;
   private static readonly TIMEOUT_MS = 20000;
-
-  constructor(
-    private authService: AuthService,
-    private fundingMapConfigState: FundingMapConfigState,
-    private injector: EnvironmentInjector,
-    private dataLayerStateService: DataLayersStateService
-  ) {}
 
   /** Renders the snapshot in a hidden, resized map and returns a copy of its canvas. */
   async captureMap(

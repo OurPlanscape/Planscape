@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FullReportViewComponent } from './full-report-view.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MockProvider } from 'ng-mocks';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,6 +16,10 @@ import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { FundingReportService } from '@services/funding-report.service';
 import { FundingReport, FundingReportAETSummary } from '@types';
 import { FEATURES_JSON } from '@app/features/features-config';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FullReportViewComponent', () => {
   let component: FullReportViewComponent;
@@ -26,7 +30,6 @@ describe('FullReportViewComponent', () => {
       imports: [
         NoopAnimationsModule,
         FullReportViewComponent,
-        HttpClientTestingModule,
         MatSnackBarModule,
       ],
       providers: [
@@ -57,6 +60,8 @@ describe('FullReportViewComponent', () => {
           useValue: jasmine.createSpyObj('Router', ['navigate']),
         },
         { provide: FEATURES_JSON, useValue: {} },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
@@ -150,7 +155,6 @@ describe('FullReportViewComponent recalculations', () => {
       imports: [
         NoopAnimationsModule,
         FullReportViewComponent,
-        HttpClientTestingModule,
         MatSnackBarModule,
       ],
       providers: [
@@ -188,6 +192,8 @@ describe('FullReportViewComponent recalculations', () => {
           useValue: jasmine.createSpyObj('Router', ['navigate']),
         },
         { provide: FEATURES_JSON, useValue: {} },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

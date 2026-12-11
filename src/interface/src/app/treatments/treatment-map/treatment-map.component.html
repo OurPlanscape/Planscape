@@ -7,103 +7,96 @@
     [sliderValue]="(opacity$ | async) || 0"
     (valueChange)="handleOpacityChange($event)"
     tooltip="Treated Area Opacity"></sg-opacity-slider>
-  <app-rx-selection-toggle
-    *ngIf="
-      (showMapControls$ | async) && userCanEditStands
-    "></app-rx-selection-toggle>
+  @if ((showMapControls$ | async) && userCanEditStands) {
+    <app-rx-selection-toggle></app-rx-selection-toggle>
+  }
 </app-map-nav-bar>
 
-<mgl-map
-  *ngIf="mapExtent$ | async; let bounds"
-  (mapLoad)="mapLoaded($event)"
-  (mapMouseDown)="onMapMouseDown($event)"
-  (mapMouseMove)="onMapMouseMove($event)"
-  (mapMouseOut)="onMapMouseOut()"
-  (mapMouseUp)="onMapMouseUp()"
-  [boxZoom]="false"
-  [doubleClickZoom]="(standSelectionEnabled$ | async) === false"
-  [dragPan]="(standSelectionEnabled$ | async) === false"
-  [dragRotate]="false"
-  [fitBoundsOptions]="boundOptions"
-  [fitBounds]="bounds"
-  [interactive]="true"
-  [maxZoom]="maxZoom"
-  [minZoom]="minZoom"
-  [pitchWithRotate]="false"
-  [style]="(baseLayerUrl$ | async) || ''"
-  [transformRequest]="transformRequest">
-  <app-map-data-layer
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"></app-map-data-layer>
-
-  <app-map-base-layers
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"
-    before="planning-area-polygon"></app-map-base-layers>
-
-  <app-map-zoom-control
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"
-    controlsPosition="bottom-right">
-  </app-map-zoom-control>
-
-  <app-action-button
-    *ngIf="
+@if (mapExtent$ | async; as bounds) {
+  <mgl-map
+    (mapLoad)="mapLoaded($event)"
+    (mapMouseDown)="onMapMouseDown($event)"
+    (mapMouseMove)="onMapMouseMove($event)"
+    (mapMouseOut)="onMapMouseOut()"
+    (mapMouseUp)="onMapMouseUp()"
+    [boxZoom]="false"
+    [doubleClickZoom]="(standSelectionEnabled$ | async) === false"
+    [dragPan]="(standSelectionEnabled$ | async) === false"
+    [dragRotate]="false"
+    [fitBoundsOptions]="boundOptions"
+    [fitBounds]="bounds"
+    [interactive]="true"
+    [maxZoom]="maxZoom"
+    [minZoom]="minZoom"
+    [pitchWithRotate]="false"
+    [style]="(baseLayerUrl$ | async) || ''"
+    [transformRequest]="transformRequest">
+    @if (mapLibreMap) {
+      <app-map-data-layer [mapLibreMap]="mapLibreMap"></app-map-data-layer>
+    }
+    @if (mapLibreMap) {
+      <app-map-base-layers
+        [mapLibreMap]="mapLibreMap"
+        before="planning-area-polygon"></app-map-base-layers>
+    }
+    @if (mapLibreMap) {
+      <app-map-zoom-control
+        [mapLibreMap]="mapLibreMap"
+        controlsPosition="bottom-right">
+      </app-map-zoom-control>
+    }
+    @if (
       (standSelectionEnabled$ | async) === false &&
       (showLegend$ | async) === false
-    "
-    (clickedActionButton)="openTreatmentLegend()"
-    tooltipContent="Treatment Legend">
-  </app-action-button>
-
-  <mgl-layer
-    type="background"
-    id="bottom-layer"
-    [layout]="{ visibility: 'none' }">
-  </mgl-layer>
-
-  <app-planning-area-layer before="middle-layer"></app-planning-area-layer>
-
-  <app-map-stands
-    *ngIf="mapLibreMap"
-    [userCanEditStands]="userCanEditStands"
-    [mapLibreMap]="mapLibreMap"
-    [selectStart]="mouseStart ? mouseStart.point : null"
-    [selectEnd]="mouseEnd ? mouseEnd.point : null"
-    (standsLoaded)="afterStandsLoaded()"
-    before="middle-layer"></app-map-stands>
-
-  <mgl-layer
-    type="background"
-    id="middle-layer"
-    [layout]="{ visibility: 'none' }">
-  </mgl-layer>
-
-  <app-map-project-areas
-    [mapLibreMap]="mapLibreMap"
-    [visible]="(showMapProjectAreas$ | async) || false"
-    (selectProjectArea)="selectProjectArea($event)"
-    (changeMouseLngLat)="setMouseLngLat($event)"
-    (changeHoveredProjectAreaId)="
-      setHoveredProjectAreaId($event)
-    "></app-map-project-areas>
-
-  <app-map-rectangle
-    [mapLibreMap]="mapLibreMap"
-    [start]="mouseStart ? mouseStart.lngLat : null"
-    [end]="mouseEnd ? mouseEnd.lngLat : null"></app-map-rectangle>
-
-  <app-map-tooltip
-    [lngLat]="treatmentTooltipLngLat"
-    *ngIf="treatmentTooltipLngLat">
-    click to apply treatment on single stand or drag to apply on multiple stands
-  </app-map-tooltip>
-
-  <mgl-control position="bottom-left">
-    <app-data-layer-name></app-data-layer-name>
-  </mgl-control>
-
-  <mgl-control position="top-left">
-    <app-map-layer-color-legend></app-map-layer-color-legend>
-  </mgl-control>
-</mgl-map>
+    ) {
+      <app-action-button
+        (clickedActionButton)="openTreatmentLegend()"
+        tooltipContent="Treatment Legend">
+      </app-action-button>
+    }
+    <mgl-layer
+      type="background"
+      id="bottom-layer"
+      [layout]="{ visibility: 'none' }">
+    </mgl-layer>
+    <app-planning-area-layer before="middle-layer"></app-planning-area-layer>
+    @if (mapLibreMap) {
+      <app-map-stands
+        [userCanEditStands]="userCanEditStands"
+        [mapLibreMap]="mapLibreMap"
+        [selectStart]="mouseStart ? mouseStart.point : null"
+        [selectEnd]="mouseEnd ? mouseEnd.point : null"
+        (standsLoaded)="afterStandsLoaded()"
+        before="middle-layer"></app-map-stands>
+    }
+    <mgl-layer
+      type="background"
+      id="middle-layer"
+      [layout]="{ visibility: 'none' }">
+    </mgl-layer>
+    <app-map-project-areas
+      [mapLibreMap]="mapLibreMap"
+      [visible]="(showMapProjectAreas$ | async) || false"
+      (selectProjectArea)="selectProjectArea($event)"
+      (changeMouseLngLat)="setMouseLngLat($event)"
+      (changeHoveredProjectAreaId)="
+        setHoveredProjectAreaId($event)
+      "></app-map-project-areas>
+    <app-map-rectangle
+      [mapLibreMap]="mapLibreMap"
+      [start]="mouseStart ? mouseStart.lngLat : null"
+      [end]="mouseEnd ? mouseEnd.lngLat : null"></app-map-rectangle>
+    @if (treatmentTooltipLngLat) {
+      <app-map-tooltip [lngLat]="treatmentTooltipLngLat">
+        click to apply treatment on single stand or drag to apply on multiple
+        stands
+      </app-map-tooltip>
+    }
+    <mgl-control position="bottom-left">
+      <app-data-layer-name></app-data-layer-name>
+    </mgl-control>
+    <mgl-control position="top-left">
+      <app-map-layer-color-legend></app-map-layer-color-legend>
+    </mgl-control>
+  </mgl-map>
+}

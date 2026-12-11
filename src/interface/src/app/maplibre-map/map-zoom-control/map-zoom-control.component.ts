@@ -1,5 +1,4 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
 import { ControlComponent } from '@maplibre/ngx-maplibre-gl';
 import { MatIconModule } from '@angular/material/icon';
 import { ControlPosition, Map as MapLibreMap } from 'maplibre-gl';
@@ -8,8 +7,7 @@ import { FrontendConstants } from '@map/map.constants';
 
 @Component({
   selector: 'app-map-zoom-control',
-  standalone: true,
-  imports: [AsyncPipe, ControlComponent, MatIconModule, MatTooltipModule, NgIf],
+  imports: [ControlComponent, MatIconModule, MatTooltipModule],
   templateUrl: './map-zoom-control.component.html',
   styleUrl: './map-zoom-control.component.scss',
 })

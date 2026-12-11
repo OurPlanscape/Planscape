@@ -1188,24 +1188,34 @@ class ScenarioV3Serializer(ListScenarioSerializer, serializers.ModelSerializer):
             ids = [*priority_ids, *cobenefit_ids]
             if not ids:
                 return []
-            names = dict(DataLayer.objects.filter(pk__in=ids).values_list("id", "name"))
+            datalayers = (
+                DataLayer.objects.filter(pk__in=ids)
+                .select_related("dataset", "category")
+                .prefetch_related("styles")
+                .in_bulk()
+            )
+            hydrate_category_ancestors(dl.category for dl in datalayers.values())
+
+            def embed(datalayer: DataLayer) -> dict:
+                return DataLayerEmbedSerializer(datalayer, context=self.context).data
+
             return [
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.PRIORITY,
-                        "datalayer": names[pid],
+                        "datalayer": embed(datalayers[pid]),
                         "weight": weight,
                     }
                     for pid, weight in priority_entries
-                    if names.get(pid)
+                    if pid in datalayers
                 ),
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.SECONDARY_METRIC,
-                        "datalayer": name,
+                        "datalayer": embed(datalayers[cid]),
                     }
-                    for name in (names.get(i) for i in cobenefit_ids)
-                    if name
+                    for cid in cobenefit_ids
+                    if cid in datalayers
                 ),
             ]
         if scenario.treatment_goal:

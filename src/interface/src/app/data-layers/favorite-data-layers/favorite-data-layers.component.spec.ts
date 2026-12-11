@@ -15,7 +15,6 @@ const layer = (id: number, name: string) => ({ id, name }) as DataLayer;
 
 /** Stands in for the map viewer, which puts its map tabs under the search. */
 @Component({
-  standalone: true,
   imports: [FavoriteDataLayersComponent],
   template: `
     <app-favorite-data-layers
@@ -64,7 +63,7 @@ describe('FavoriteDataLayersComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FavoriteDataLayersComponent, NoopAnimationsModule],
       providers: [
-        MockProvider(DataLayersService),
+        MockProvider(DataLayersService, { getPublicUrl: () => of('') }),
         {
           provide: DataLayersStateService,
           useValue: {
