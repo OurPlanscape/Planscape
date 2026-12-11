@@ -8,6 +8,9 @@
     <div class="legend-line">
       <div class="legend-name">
         {{ metric }}
+        <span *ngIf="metricColumns[metric] as column" class="metric-column">
+          ({{ column }})
+        </span>
         <span *ngIf="priorities.length > 1" class="priority-weight">
           ({{ priorityWeights[metric] }}x)
         </span>
@@ -26,7 +29,12 @@
     class="chart-legend-selection"
     (change)="handleCheckboxChange($event)">
     <div class="legend-line">
-      <div class="legend-name">{{ metric }}</div>
+      <div class="legend-name">
+        {{ metric }}
+        <span *ngIf="metricColumns[metric] as column" class="metric-column">
+          ({{ column }})
+        </span>
+      </div>
       <div
         class="legend-color"
         [style.backgroundColor]="assignedColors[metric]"></div>

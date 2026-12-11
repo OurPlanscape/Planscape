@@ -80,5 +80,28 @@ describe('ScenarioMetricsLegendComponent', () => {
       expect(component.priorities).toEqual([]);
       expect(component.cobenefits).toEqual(['X', 'Y']);
     });
+
+    it('shows the metric column of a layer next to its name', () => {
+      renderWith([
+        {
+          usage_type: 'PRIORITY',
+          datalayer: {
+            ...layer(1, 'X'),
+            metadata: {
+              modules: {
+                forsys: { capabilities: [], metric_column: 'majority' },
+              },
+            },
+          },
+        },
+        { usage_type: 'SECONDARY_METRIC', datalayer: layer(2, 'Y') },
+      ]);
+      fixture.detectChanges();
+
+      const columns = fixture.nativeElement.querySelectorAll('.metric-column');
+      expect(component.metricColumns).toEqual({ X: 'majority' });
+      expect(columns.length).toBe(1);
+      expect(columns[0].textContent.trim()).toBe('(majority)');
+    });
   });
 });

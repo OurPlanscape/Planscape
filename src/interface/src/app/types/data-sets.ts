@@ -66,7 +66,7 @@ export interface Metadata {
   modules?: {
     map?: any;
     toc?: any;
-    forsys?: { capabilities: string[] };
+    forsys?: { capabilities: string[]; metric_column?: StandMetricColumn };
   };
   map?: {
     arcgis?: any;
