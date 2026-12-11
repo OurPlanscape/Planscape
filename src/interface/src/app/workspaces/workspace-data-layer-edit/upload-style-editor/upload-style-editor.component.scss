@@ -19,6 +19,12 @@
   justify-content: space-between;
 }
 
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .section-label,
 .field-label {
   font-size: 16px;
