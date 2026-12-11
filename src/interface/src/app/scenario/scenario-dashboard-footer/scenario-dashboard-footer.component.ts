@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { FileSaverService } from '@app/services';
 import { Scenario } from '@app/types';
 import { ButtonComponent } from '@styleguide';
@@ -17,7 +17,6 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-dashboard-footer',
-  standalone: true,
   imports: [
     CommonModule,
     ButtonComponent,
@@ -29,6 +28,13 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
   styleUrl: './scenario-dashboard-footer.component.scss',
 })
 export class ScenarioDashboardFooterComponent {
+  private scenarioState = inject(ScenarioState);
+  private fileSaverService = inject(FileSaverService);
+  private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @Input() scenario!: Scenario;
   @Output() copyScenario = new EventEmitter();
 
@@ -36,15 +42,6 @@ export class ScenarioDashboardFooterComponent {
   displayScenarioConfigOverlay$ = this.scenarioState.displayConfigOverlay$;
 
   buttonLabels = GEO_PACKAGE_LABELS;
-
-  constructor(
-    private scenarioState: ScenarioState,
-    private fileSaverService: FileSaverService,
-    private snackbar: MatSnackBar,
-    private dialog: MatDialog,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   handleButton() {
     if (this.scenario?.geopackage_status === 'SUCCEEDED') {

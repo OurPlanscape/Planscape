@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { generateColorFunction, styleHasColors } from '@data-layers/utilities';
@@ -21,11 +21,14 @@ import { StyleJson } from '@types';
 @UntilDestroy()
 @Component({
   selector: 'app-map-data-layer',
-  standalone: true,
   imports: [],
   template: '',
 })
 export class MapDataLayerComponent implements OnInit, OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private matSnackBar = inject(MatSnackBar);
+
   @Input() mapLibreMap!: MapLibreMap;
   /**
    * Id of a data layer that should render *above* the funding treatment layer
@@ -50,11 +53,9 @@ export class MapDataLayerComponent implements OnInit, OnDestroy {
 
   errorCount = 0;
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private dataLayersStateService: DataLayersStateService,
-    private matSnackBar: MatSnackBar
-  ) {
+  constructor() {
+    const dataLayersStateService = this.dataLayersStateService;
+
     // a draft style only recolors: the URL isn't fetched again
     combineLatest([
       dataLayersStateService.dataLayerWithUrl$,

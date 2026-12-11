@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Clipboard } from '@angular/cdk/clipboard';
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
@@ -36,20 +36,17 @@ export interface ShareFundingReportDialogData {
 
 @Component({
   selector: 'app-share-funding-report-dialog',
-  standalone: true,
   imports: [CommonModule, ShareDialogComponent],
   templateUrl: './share-funding-report-dialog.component.html',
 })
 export class ShareFundingReportDialogComponent {
-  constructor(
-    private matSnackBar: MatSnackBar,
-    private dialogRef: MatDialogRef<ShareFundingReportDialogComponent>,
-    private fundingReportService: FundingReportService,
-    private clipboard: Clipboard,
-    private productAnalyticsService: ProductAnalyticsService,
-    @Inject(MAT_DIALOG_DATA)
-    public data: ShareFundingReportDialogData
-  ) {}
+  private matSnackBar = inject(MatSnackBar);
+  private dialogRef =
+    inject<MatDialogRef<ShareFundingReportDialogComponent>>(MatDialogRef);
+  private fundingReportService = inject(FundingReportService);
+  private clipboard = inject(Clipboard);
+  private productAnalyticsService = inject(ProductAnalyticsService);
+  data = inject<ShareFundingReportDialogData>(MAT_DIALOG_DATA);
 
   emails: string[] = [];
   submitting = false;

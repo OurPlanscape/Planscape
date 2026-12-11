@@ -1,48 +1,67 @@
 <div class="heading">
-  <div class="title-label" *ngIf="titleLabel">{{ titleLabel }}</div>
-  <div class="title" *ngIf="cardTitle">
-    <span class="title-text">{{ cardTitle }}</span>
-    <div class="share-button" *ngIf="canShare">
-      <button sg-button icon="share" (click)="share.emit()">Share</button>
+  @if (titleLabel) {
+    <div class="title-label">{{ titleLabel }}</div>
+  }
+  @if (cardTitle) {
+    <div class="title">
+      <span class="title-text">{{ cardTitle }}</span>
+      @if (canShare) {
+        <div class="share-button">
+          <button sg-button icon="share" (click)="share.emit()">Share</button>
+        </div>
+      }
     </div>
-  </div>
-  <div class="name" *ngIf="subtitle">{{ subtitle }}</div>
+  }
+  @if (subtitle) {
+    <div class="name">{{ subtitle }}</div>
+  }
 </div>
 <div class="details">
-  <mat-spinner diameter="20" *ngIf="loading" class="card-spinner"></mat-spinner>
-  <ng-container *ngIf="!loading">
-    <div class="detail-line" *ngIf="planning_area_name">
-      <div class="detail-icon">
-        <mat-icon class="material-symbols-outlined">activity_zone</mat-icon>
+  @if (loading) {
+    <mat-spinner diameter="20" class="card-spinner"></mat-spinner>
+  }
+  @if (!loading) {
+    @if (planning_area_name) {
+      <div class="detail-line">
+        <div class="detail-icon">
+          <mat-icon class="material-symbols-outlined">activity_zone</mat-icon>
+        </div>
+        Planning area: {{ planning_area_name }}
       </div>
-      Planning area: {{ planning_area_name }}
-    </div>
-    <div class="detail-line" *ngIf="creator">
-      <div class="detail-icon">
-        <mat-icon class="material-symbols-outlined">person_outline</mat-icon>
+    }
+    @if (creator) {
+      <div class="detail-line">
+        <div class="detail-icon">
+          <mat-icon class="material-symbols-outlined">person_outline</mat-icon>
+        </div>
+        Creator: {{ creator }}
       </div>
-      Creator: {{ creator }}
-    </div>
-    <div class="detail-line" *ngIf="acres">
-      <div class="detail-icon">
-        <mat-icon class="material-symbols-outlined">crop_landscape</mat-icon>
+    }
+    @if (acres) {
+      <div class="detail-line">
+        <div class="detail-icon">
+          <mat-icon class="material-symbols-outlined">crop_landscape</mat-icon>
+        </div>
+        Acres: {{ acres | number: '1.0-0' }}
       </div>
-      Acres: {{ acres | number: '1.0-0' }}
-    </div>
-    <div class="detail-line" *ngIf="created_at">
-      <div class="detail-icon">
-        <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
+    }
+    @if (created_at) {
+      <div class="detail-line">
+        <div class="detail-icon">
+          <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
+        </div>
+        Created Date: {{ created_at | date: 'mediumDate' }}
       </div>
-      Created Date: {{ created_at | date: 'mediumDate' }}
-    </div>
-
+    }
     <!-- Dynamic list -->
-    <div class="detail-line" *ngFor="let d of details">
-      <div class="detail-icon">
-        <mat-icon class="material-symbols-outlined">{{ d.icon }}</mat-icon>
+    @for (d of details; track $index) {
+      <div class="detail-line">
+        <div class="detail-icon">
+          <mat-icon class="material-symbols-outlined">{{ d.icon }}</mat-icon>
+        </div>
+        {{ d.label }}: {{ d.value }}
       </div>
-      {{ d.label }}: {{ d.value }}
-    </div>
+    }
     <ng-content></ng-content>
-  </ng-container>
+  }
 </div>

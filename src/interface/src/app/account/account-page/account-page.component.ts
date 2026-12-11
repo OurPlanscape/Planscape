@@ -1,13 +1,16 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { MenuComponent } from '../menu/menu.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-account-page',
   templateUrl: './account-page.component.html',
   styleUrls: ['./account-page.component.scss'],
+  imports: [MenuComponent, RouterOutlet, AsyncPipe],
 })
 export class AccountPageComponent {
-  constructor(private route: ActivatedRoute) {}
+  private route = inject(ActivatedRoute);
 
   title$ = this.route.firstChild?.title;
 }

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -54,9 +53,7 @@ export interface SharePrimaryEvent {
  */
 @Component({
   selector: 'sg-share-dialog',
-  standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ChipInputComponent,
     BannerComponent,

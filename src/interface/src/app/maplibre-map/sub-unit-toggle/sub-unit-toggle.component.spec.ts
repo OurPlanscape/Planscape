@@ -27,7 +27,7 @@ describe('SubUnitToggleComponent', () => {
 
     fixture = TestBed.createComponent(SubUnitToggleComponent);
     component = fixture.componentInstance;
-    component.layer = mockLayer;
+    fixture.componentRef.setInput('layer', mockLayer);
     fixture.detectChanges();
   });
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,7 +11,6 @@ import { PlanState } from '@app/plan/plan.state';
 import { ScenarioState } from '@app/scenario/scenario.state';
 import { MapModuleService } from '@app/services/map-module.service';
 import {
-  ButtonComponent,
   PopoverComponent,
   SectionComponent,
   StepDirective,
@@ -87,12 +86,10 @@ function toConstraintValue(value: unknown): string | null {
 @UntilDestroy()
 @Component({
   selector: 'app-adv-stand-level-constraints',
-  standalone: true,
   providers: [
     { provide: StepDirective, useExisting: AdvStandLevelConstraintsComponent },
   ],
   imports: [
-    ButtonComponent,
     ChipSelectorComponent,
     CommonModule,
     DataLayersComponent,
@@ -119,6 +116,16 @@ export class AdvStandLevelConstraintsComponent
   extends StepDirective<ScenarioDraftConfiguration>
   implements OnInit, OnDestroy
 {
+  private dialog = inject(MatDialog);
+  private mapModuleService = inject(MapModuleService);
+  private moduleService = inject(ModuleService);
+  private scenarioState = inject(ScenarioState);
+  private planState = inject(PlanState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private newScenarioState = inject(NewScenarioState);
+  private forsysService = inject(ForsysService);
+  private dataLayersService = inject(DataLayersService);
+
   protected readonly ASLC_INFO_URL = ASLC_INFO_URL;
   protected readonly maxDistanceFromRoads = MAX_DISTANCE_FROM_ROADS_MILES;
 
@@ -244,17 +251,7 @@ export class AdvStandLevelConstraintsComponent
       });
   }
 
-  constructor(
-    private dialog: MatDialog,
-    private mapModuleService: MapModuleService,
-    private moduleService: ModuleService,
-    private scenarioState: ScenarioState,
-    private planState: PlanState,
-    private dataLayersStateService: DataLayersStateService,
-    private newScenarioState: NewScenarioState,
-    private forsysService: ForsysService,
-    private dataLayersService: DataLayersService
-  ) {
+  constructor() {
     super();
 
     this.scenarioState.currentScenario$

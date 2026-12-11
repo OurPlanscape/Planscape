@@ -8,7 +8,7 @@ describe('FieldAlertComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FieldAlertComponent],
+      imports: [FieldAlertComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FieldAlertComponent);

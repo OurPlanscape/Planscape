@@ -38,8 +38,8 @@ describe('MapRectangleComponent', () => {
   });
 
   it('updates geometry when start and end are set', () => {
-    component.start = new LngLat(1, 2);
-    component.end = new LngLat(3, 4);
+    fixture.componentRef.setInput('start', new LngLat(1, 2));
+    fixture.componentRef.setInput('end', new LngLat(3, 4));
 
     component.ngOnChanges({
       start: new SimpleChange(null, component.start, false),
@@ -60,8 +60,8 @@ describe('MapRectangleComponent', () => {
   });
 
   it('clears geometry when both start and end are null after initial change', () => {
-    component.start = null;
-    component.end = null;
+    fixture.componentRef.setInput('start', null);
+    fixture.componentRef.setInput('end', null);
 
     component.ngOnChanges({
       start: new SimpleChange(new LngLat(1, 2), null, false),
@@ -74,8 +74,8 @@ describe('MapRectangleComponent', () => {
   });
 
   it('does not update geometry when start or end is missing', () => {
-    component.start = new LngLat(1, 2);
-    component.end = null;
+    fixture.componentRef.setInput('start', new LngLat(1, 2));
+    fixture.componentRef.setInput('end', null);
 
     component.ngOnChanges({
       start: new SimpleChange(null, component.start, false),

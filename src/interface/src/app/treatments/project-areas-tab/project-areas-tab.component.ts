@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TreatmentsState } from '../treatments.state';
 import { Prescription, TreatmentSummary } from '@types';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,12 +20,8 @@ import {
 
 @Component({
   selector: 'app-project-areas-tab',
-  standalone: true,
   imports: [
-    NgForOf,
-    NgIf,
     MatIconModule,
-    RouterLink,
     AsyncPipe,
     SearchBarComponent,
     ProjectAreaExpanderComponent,
@@ -36,18 +32,16 @@ import {
   styleUrl: './project-areas-tab.component.scss',
 })
 export class ProjectAreasTabComponent {
+  private treatmentsState = inject(TreatmentsState);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   summary$ = this.treatmentsState.summary$;
   projectAreas$ = this.summary$?.pipe(
     map((summary: TreatmentSummary | null) => summary?.project_areas)
   );
   filteredProjectAreas$ = this.projectAreas$;
   searchString: string = '';
-
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   // this just returns a boolean for whether or not the prescriptions have a match
   //  the text highlighting happens as these expanders are rendered

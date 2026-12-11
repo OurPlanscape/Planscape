@@ -6,6 +6,7 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
+  inject,
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -27,7 +28,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layer-selection',
-  standalone: true,
   imports: [
     AsyncPipe,
     ChipSelectorComponent,
@@ -48,6 +48,10 @@ export class DataLayerSelectionComponent
   extends StepDirective<any>
   implements OnChanges
 {
+  private climateForesightService = inject(ClimateForesightService);
+  private dataLayersState = inject(DataLayersStateService);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() plan: Plan | null = null;
   @Input() run: ClimateForesightRun | null = null;
   // eslint-disable-next-line @angular-eslint/no-output-native
@@ -66,11 +70,7 @@ export class DataLayerSelectionComponent
 
   selectedDataLayers$ = this.dataLayersState.selectedDataLayers$;
 
-  constructor(
-    private climateForesightService: ClimateForesightService,
-    private dataLayersState: DataLayersStateService,
-    private cdr: ChangeDetectorRef
-  ) {
+  constructor() {
     super();
 
     // Saving datalayers on the form so we can send to the parent on save

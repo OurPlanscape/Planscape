@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { AsyncPipe, NgClass, NgFor, NgIf, NgStyle } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
+import { AsyncPipe, NgClass, NgStyle } from '@angular/common';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { ColorLegendInfo, LayerStyleEntry, RasterColorType } from '@types';
 import { tap } from 'rxjs';
@@ -7,13 +7,12 @@ import { scaleLinear } from 'd3-scale';
 
 @Component({
   selector: 'app-map-layer-color-legend',
-  standalone: true,
-  imports: [AsyncPipe, NgClass, NgFor, NgIf, NgStyle],
+  imports: [AsyncPipe, NgClass, NgStyle],
   templateUrl: './map-layer-color-legend.component.html',
   styleUrl: './map-layer-color-legend.component.scss',
 })
 export class MapLayerColorLegendComponent {
-  constructor(private dataLayerState: DataLayersStateService) {}
+  private dataLayerState = inject(DataLayersStateService);
 
   @Input() size: 'compact' | 'full' = 'full';
   gradientLabels: string[] = [];

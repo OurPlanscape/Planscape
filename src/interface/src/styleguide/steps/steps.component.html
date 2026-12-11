@@ -1,31 +1,36 @@
 <div class="step" cdkScrollable>
   <ng-content select="[sharedHeading]"></ng-content>
-  <ng-container
-    *ngIf="selected"
-    [ngTemplateOutlet]="selected.content"></ng-container>
+  @if (selected) {
+    <ng-container [ngTemplateOutlet]="selected.content"></ng-container>
+  }
 </div>
 
-<div class="actions" *ngIf="showActions">
-  <div class="step-count" *ngIf="showStepIndex">
-    Step {{ selectedIndex + 1 }} of {{ steps.length }}
+@if (showActions) {
+  <div class="actions">
+    @if (showStepIndex) {
+      <div class="step-count">
+        Step {{ selectedIndex + 1 }} of {{ steps.length }}
+      </div>
+    }
+    @if (showStepIndex === false && showClearButton) {
+      <button
+        class="clear-btn"
+        sg-button
+        (click)="clearClick.emit()"
+        variant="text">
+        Clear Map
+      </button>
+    }
+    <button sg-button [disabled]="selectedIndex === 0" (click)="goBack()">
+      {{ backLabel }}
+    </button>
+    <button
+      sg-button
+      (click)="goNext()"
+      variant="primary"
+      [disabled]="savingStep || disabled"
+      [loading]="savingStep">
+      {{ isLastStep ? finishLabel : continueLabel }}
+    </button>
   </div>
-  <button
-    class="clear-btn"
-    *ngIf="showStepIndex === false && showClearButton"
-    sg-button
-    (click)="clearClick.emit()"
-    variant="text">
-    Clear Map
-  </button>
-  <button sg-button [disabled]="selectedIndex === 0" (click)="goBack()">
-    {{ backLabel }}
-  </button>
-  <button
-    sg-button
-    (click)="goNext()"
-    variant="primary"
-    [disabled]="savingStep || disabled"
-    [loading]="savingStep">
-    {{ isLastStep ? finishLabel : continueLabel }}
-  </button>
-</div>
+}

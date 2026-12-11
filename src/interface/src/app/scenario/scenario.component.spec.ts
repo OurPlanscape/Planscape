@@ -14,11 +14,13 @@ describe('ScenarioComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
+        ScenarioComponent,
+        RouterTestingModule,
+        SharedModule,
         MockComponents(ScenarioMapComponent),
         MockDeclarations(NavBarComponent),
       ],
-      imports: [ScenarioComponent, RouterTestingModule, SharedModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioComponent);

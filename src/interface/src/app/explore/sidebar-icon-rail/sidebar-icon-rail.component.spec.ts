@@ -22,7 +22,7 @@ describe('SidebarIconRailComponent', () => {
 
     fixture = TestBed.createComponent(SidebarIconRailComponent);
     component = fixture.componentInstance;
-    component.items = items;
+    fixture.componentRef.setInput('items', items);
     fixture.detectChanges();
   });
 
@@ -35,7 +35,7 @@ describe('SidebarIconRailComponent', () => {
   });
 
   it('marks the active item', () => {
-    component.activeId = 'data-layers';
+    fixture.componentRef.setInput('activeId', 'data-layers');
     fixture.detectChanges();
 
     expect(railButtons()[0].nativeElement.classList).toContain('active');
@@ -58,7 +58,6 @@ describe('SidebarIconRailComponent', () => {
 });
 
 @Component({
-  standalone: true,
   imports: [SidebarIconRailComponent],
   template: `
     <app-sidebar-icon-rail [items]="items">

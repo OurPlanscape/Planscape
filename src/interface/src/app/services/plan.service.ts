@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   CreatePlanPayload,
@@ -23,9 +23,9 @@ export type ScenarioUploadOptions = {
   providedIn: 'root',
 })
 export class PlanService {
-  readonly v2basePath = environment.backend_endpoint + '/v2/planningareas/';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  readonly v2basePath = environment.backend_endpoint + '/v2/planningareas/';
 
   /** Makes a request to the backend to create a plan and updates state. */
   createPlan(payload: CreatePlanPayload): Observable<Plan> {

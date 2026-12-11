@@ -31,9 +31,9 @@ describe('SelectableListComponent', () => {
     fixture = TestBed.createComponent(SelectableListComponent<DemoItem>);
     component = fixture.componentInstance;
 
-    component.items = [A, B, C];
-    component.selectedItems = [];
-    component.viewedItems = [];
+    fixture.componentRef.setInput('items', [A, B, C]);
+    fixture.componentRef.setInput('selectedItems', []);
+    fixture.componentRef.setInput('viewedItems', []);
 
     fixture.detectChanges();
   });
@@ -43,8 +43,8 @@ describe('SelectableListComponent', () => {
       const copyB: DemoItem = { id: 2, name: 'B copy', color: 'blue' };
       const copyC: DemoItem = { id: 3, name: 'C copy', color: 'green' };
 
-      component.selectedItems = [copyB];
-      component.viewedItems = [copyC];
+      fixture.componentRef.setInput('selectedItems', [copyB]);
+      fixture.componentRef.setInput('viewedItems', [copyC]);
 
       expect(component.isSelected(B)).toBeTrue();
       expect(component.isViewed(C)).toBeTrue();
@@ -70,7 +70,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('removes when present and emits `selectedItemsChanged` with the new array', () => {
-      component.selectedItems = [A, B];
+      fixture.componentRef.setInput('selectedItems', [A, B]);
       const emitSpy = spyOn(component.selectedItemsChanged, 'emit');
 
       const prevRef = component.selectedItems;
@@ -83,7 +83,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('toggles OFF when called with a different object that has the same id', () => {
-      component.selectedItems = [A];
+      fixture.componentRef.setInput('selectedItems', [A]);
       const emitSpy = spyOn(component.selectedItemsChanged, 'emit');
       const sameIdDifferentRef: DemoItem = {
         id: 1,
@@ -134,7 +134,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('removes when present and emits the new array', () => {
-      component.viewedItems = [B, C];
+      fixture.componentRef.setInput('viewedItems', [B, C]);
       const emitSpy = spyOn(component.viewedItemsChanged, 'emit');
 
       const prevRef = component.viewedItems;
@@ -147,7 +147,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('toggles OFF when called with a different ref that has the same id (viewItem)', () => {
-      component.viewedItems = [C];
+      fixture.componentRef.setInput('viewedItems', [C]);
       const emitSpy = spyOn(component.viewedItemsChanged, 'emit');
       const sameIdDifferentRef: DemoItem = {
         id: 3,
@@ -185,7 +185,7 @@ describe('SelectableListComponent', () => {
   describe('getColor', () => {
     beforeEach(() => {
       component.defaultColor = 'transparent';
-      component.colorPath = undefined;
+      fixture.componentRef.setInput('colorPath', undefined);
     });
 
     it('returns defaultColor when colorPath is not set', () => {
@@ -194,14 +194,14 @@ describe('SelectableListComponent', () => {
     });
 
     it('reads top-level color when colorPath="color"', () => {
-      component.colorPath = 'color';
+      fixture.componentRef.setInput('colorPath', 'color');
       const color = component.getColor(A);
       expect(color).toBe('red');
     });
 
     it('reads nested color when colorPath="styles.color"', () => {
-      component.items = [A, B, C, D as DemoItem];
-      component.colorPath = 'styles.color';
+      fixture.componentRef.setInput('items', [A, B, C, D as DemoItem]);
+      fixture.componentRef.setInput('colorPath', 'styles.color');
 
       const color = component.getColor(D as DemoItem);
       expect(color).toBe('#123456');
@@ -216,7 +216,7 @@ describe('SelectableListComponent', () => {
         name: 'Eta',
         nested: [{ properties: { color: '#abcdef' } }],
       };
-      component.colorPath = 'nested[0].properties.color';
+      fixture.componentRef.setInput('colorPath', 'nested[0].properties.color');
 
       // Act
       const color = (component as any).getColor(withArray);
@@ -234,7 +234,7 @@ describe('SelectableListComponent', () => {
         name: 'Theta',
         nested: [], // empty
       };
-      component.colorPath = 'nested[0].properties.color';
+      fixture.componentRef.setInput('colorPath', 'nested[0].properties.color');
       component.defaultColor = 'transparent';
 
       const color = (component as any).getColor(withArray);
@@ -247,7 +247,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('logs an error if path is missing/undefined', () => {
-      component.colorPath = 'styles.color';
+      fixture.componentRef.setInput('colorPath', 'styles.color');
       const spyErr = spyOn(console, 'error');
 
       const missing: DemoItemWithNested = { id: 5, name: 'Epsilon' };
@@ -262,7 +262,7 @@ describe('SelectableListComponent', () => {
     });
 
     it('logs error if path is not valid', () => {
-      component.colorPath = 'styles.color';
+      fixture.componentRef.setInput('colorPath', 'styles.color');
       const spyErr = spyOn(console, 'error');
 
       const withStylesButNoColor: DemoItemWithNested = {

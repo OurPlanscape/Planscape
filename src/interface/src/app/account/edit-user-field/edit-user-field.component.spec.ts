@@ -8,7 +8,9 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 
 import { of } from 'rxjs';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatButtonHarness } from '@angular/material/button/testing';
 
@@ -19,12 +21,14 @@ describe('EditFieldComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EditUserFieldComponent],
       providers: [MockProvider(AuthService)],
       imports: [
         ReactiveFormsModule,
-        LegacyMaterialModule,
+        MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
         NoopAnimationsModule,
+        EditUserFieldComponent,
       ],
     }).compileComponents();
 
@@ -43,7 +47,7 @@ describe('EditFieldComponent', () => {
     const newName = 'John';
     spyOn(authService, 'updateUserInfo').and.returnValue(of({}));
 
-    component.userField = 'firstName';
+    fixture.componentRef.setInput('userField', 'firstName');
     component.state = 'editing';
     component.form.get('name')?.setValue(newName);
     fixture.detectChanges();

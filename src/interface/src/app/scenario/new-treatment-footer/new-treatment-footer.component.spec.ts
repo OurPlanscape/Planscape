@@ -1,10 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewTreatmentFooterComponent } from './new-treatment-footer.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule } from '@angular/material/dialog';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('NewTreatmentFooterComponent', () => {
   let component: NewTreatmentFooterComponent;
@@ -22,11 +26,14 @@ describe('NewTreatmentFooterComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         NewTreatmentFooterComponent,
-        HttpClientTestingModule,
         MatSnackBarModule,
         MatDialogModule,
       ],
-      providers: [{ provide: ActivatedRoute, useValue: fakeRoute }],
+      providers: [
+        { provide: ActivatedRoute, useValue: fakeRoute },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NewTreatmentFooterComponent);

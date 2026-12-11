@@ -1,4 +1,6 @@
-<sg-overlay-loader *ngIf="loading" [offsetTop]="48"></sg-overlay-loader>
+@if (loading) {
+  <sg-overlay-loader [offsetTop]="48"></sg-overlay-loader>
+}
 
 <app-nav-bar [area]="($navBarArea$ | async) || 'TREATMENTS'">
   <app-treatment-navbar-menu
@@ -8,44 +10,43 @@
       redirectToNewPlan($event)
     "></app-treatment-navbar-menu>
 </app-nav-bar>
-<section class="treatment" *ngIf="!loading">
-  <div class="left-side">
-    <router-outlet></router-outlet>
-  </div>
-  <div class="right-side">
-    <app-treatment-map></app-treatment-map>
-    <section class="right-side-footer">
-      <ng-container *ngIf="projectAreaId$ | async; else treatment">
-        <a sg-button variant="primary" class="back-btn" routerLink="./">
-          Back To Overview
-        </a>
-      </ng-container>
-      <ng-template #treatment>
-        <div class="right-footer-right-box">
-          <button
-            sg-button
-            variant="text"
-            icon="ios_share"
-            [outlined]="true"
-            (click)="createPDF()"
-            data-id="print">
-            Export Plan to PDF
-          </button>
-          <button
-            sg-button
-            variant="primary"
-            *ngIf="canRunTreatment$ | async"
-            (click)="showReviewDialog()">
-            Run Treatment Analysis
-          </button>
-        </div>
-      </ng-template>
-    </section>
-
-    <app-apply-treatment
-      *ngIf="showApplyTreatments$ | async"></app-apply-treatment>
-
-    <app-treatment-legend
-      *ngIf="(showTreatmentLegend$ | async) || false"></app-treatment-legend>
-  </div>
-</section>
+@if (!loading) {
+  <section class="treatment">
+    <div class="left-side">
+      <router-outlet></router-outlet>
+    </div>
+    <div class="right-side">
+      <app-treatment-map></app-treatment-map>
+      <section class="right-side-footer">
+        @if (projectAreaId$ | async) {
+          <a sg-button variant="primary" class="back-btn" routerLink="./">
+            Back To Overview
+          </a>
+        } @else {
+          <div class="right-footer-right-box">
+            <button
+              sg-button
+              variant="text"
+              icon="ios_share"
+              [outlined]="true"
+              (click)="createPDF()"
+              data-id="print">
+              Export Plan to PDF
+            </button>
+            @if (canRunTreatment$ | async) {
+              <button sg-button variant="primary" (click)="showReviewDialog()">
+                Run Treatment Analysis
+              </button>
+            }
+          </div>
+        }
+      </section>
+      @if (showApplyTreatments$ | async) {
+        <app-apply-treatment></app-apply-treatment>
+      }
+      @if ((showTreatmentLegend$ | async) || false) {
+        <app-treatment-legend></app-treatment-legend>
+      }
+    </div>
+  </section>
+}

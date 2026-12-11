@@ -1,49 +1,59 @@
-<section *ngIf="summary$ | async as summary">
-  <div>
-    <div class="legend icon blue">Total Planning Area Acres:</div>
-    <div>{{ summary.total_area | number: '1.0-0' }} ac</div>
-  </div>
-  <div *ngIf="showPotentialTreatableArea$ | async">
-    <div class="legend icon magenta">
-      <div class="legend-text">
-        Potential Treatable Area:
-        <button
-          sg-button
-          matTooltip="Potential Treatable Area = Included Areas - Excluded Areas"
-          matTooltipClass="legend-tooltip"
-          variant="icon-only"
-          icon="info"
-          class="info-icon"
-          [outlined]="true"></button>
-      </div>
-    </div>
-    <div>{{ summary.available_area | number: '1.0-0' }} ac</div>
-  </div>
-  <div *ngIf="showExcludedStands$ | async">
-    <div class="legend icon dark-gray">Excluded Area</div>
-  </div>
-  <div *ngIf="showConstrainedStands$ | async">
-    <div class="legend icon light-gray">
-      Does not meet Stand-level Constraint
-    </div>
-  </div>
-  <div *ngIf="showAvailablePercent$ | async">
-    <div class="legend">
-      <div class="legend-text">
-        % Treatable:
-        <button
-          sg-button
-          matTooltip="The percentage of the Potential Treatable Area that meets stand-level constraints"
-          matTooltipClass="legend-tooltip"
-          variant="icon-only"
-          icon="info"
-          class="info-icon"
-          [outlined]="true"></button>
-      </div>
-    </div>
+@if (summary$ | async; as summary) {
+  <section>
     <div>
-      {{ treatablePercent$ | async | percent }} of
-      {{ summary.available_area | number: '1.0-0' }} ac
+      <div class="legend icon blue">Total Planning Area Acres:</div>
+      <div>{{ summary.total_area | number: '1.0-0' }} ac</div>
     </div>
-  </div>
-</section>
+    @if (showPotentialTreatableArea$ | async) {
+      <div>
+        <div class="legend icon magenta">
+          <div class="legend-text">
+            Potential Treatable Area:
+            <button
+              sg-button
+              matTooltip="Potential Treatable Area = Included Areas - Excluded Areas"
+              matTooltipClass="legend-tooltip"
+              variant="icon-only"
+              icon="info"
+              class="info-icon"
+              [outlined]="true"></button>
+          </div>
+        </div>
+        <div>{{ summary.available_area | number: '1.0-0' }} ac</div>
+      </div>
+    }
+    @if (showExcludedStands$ | async) {
+      <div>
+        <div class="legend icon dark-gray">Excluded Area</div>
+      </div>
+    }
+    @if (showConstrainedStands$ | async) {
+      <div>
+        <div class="legend icon light-gray">
+          Does not meet Stand-level Constraint
+        </div>
+      </div>
+    }
+    @if (showAvailablePercent$ | async) {
+      <div>
+        <div class="legend">
+          <div class="legend-text">
+            % Treatable:
+            <button
+              sg-button
+              matTooltip="The percentage of the Potential Treatable Area that meets stand-level constraints"
+              matTooltipClass="legend-tooltip"
+              variant="icon-only"
+              icon="info"
+              class="info-icon"
+              [outlined]="true"></button>
+          </div>
+        </div>
+        <div>
+          {{ treatablePercent$ | async | percent }} of
+          {{ summary.available_area | number: '1.0-0' }} ac
+        </div>
+      </div>
+    }
+  </section>
+}

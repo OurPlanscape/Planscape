@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { DatePipe, DecimalPipe, NgIf } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -12,11 +12,9 @@ import { SelectableLinkDirective } from '../selectable-link/selectable-link.dire
  */
 @Component({
   selector: 'sg-workspace-card',
-  standalone: true,
   imports: [
     DatePipe,
     DecimalPipe,
-    NgIf,
     RouterLink,
     SelectableLinkDirective,
     MatIconModule,

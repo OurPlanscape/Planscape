@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import {
   FormBuilder,
   FormGroup,
@@ -40,7 +40,6 @@ export interface DialogData {
   selector: 'app-upload-project-areas-modal',
   templateUrl: './upload-project-areas-modal.component.html',
   styleUrl: './upload-project-areas-modal.component.scss',
-  standalone: true,
   imports: [
     FileUploadFieldComponent,
     InputFieldComponent,
@@ -52,7 +51,6 @@ export interface DialogData {
     MatDialogModule,
     MatSelectModule,
     MatIconModule,
-    NgIf,
     SharedModule,
     ReactiveFormsModule,
     MatMenuModule,
@@ -60,6 +58,9 @@ export interface DialogData {
   ],
 })
 export class UploadProjectAreasModalComponent {
+  private fb = inject(FormBuilder);
+  private planService = inject(PlanService);
+
   uploadProjectsForm!: FormGroup;
   planning_area_name = 'Planning Area';
   file: File | null = null;
@@ -74,10 +75,7 @@ export class UploadProjectAreasModalComponent {
   readonly data = inject<DialogData>(MAT_DIALOG_DATA);
   uploadingData = false;
 
-  constructor(
-    private fb: FormBuilder,
-    private planService: PlanService
-  ) {
+  constructor() {
     this.uploadProjectsForm = this.fb.group({
       scenarioName: this.fb.control('', [Validators.required]),
     });

@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { NotesExpandedPanelComponent } from '@app/notes-expanded-panel/notes-expanded-panel.component';
 import { ButtonComponent } from '@styleguide';
 import { MatDialog } from '@angular/material/dialog';
 import { Plan } from '@app/types';
 import { PlanNotesService } from '@app/services/plan-notes.service';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { PlanState } from '../plan.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { distinctUntilChanged, switchMap } from 'rxjs';
@@ -12,21 +12,20 @@ import { distinctUntilChanged, switchMap } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-notes-expansion-card',
-  standalone: true,
-  imports: [AsyncPipe, ButtonComponent, NgIf],
+  imports: [AsyncPipe, ButtonComponent],
   templateUrl: './notes-expansion-card.component.html',
   styleUrl: './notes-expansion-card.component.scss',
 })
 export class NotesExpansionCardComponent {
+  private dialog = inject(MatDialog);
+  private notesService = inject(PlanNotesService);
+  private planState = inject(PlanState);
+
   plan: Plan | null = null;
 
   notes$ = this.notesService.notes$;
 
-  constructor(
-    private dialog: MatDialog,
-    private notesService: PlanNotesService,
-    private planState: PlanState
-  ) {
+  constructor() {
     this.planState.currentPlan$
       .pipe(untilDestroyed(this))
       .subscribe((plan) => (this.plan = plan));

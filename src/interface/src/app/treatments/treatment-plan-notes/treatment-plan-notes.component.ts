@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 import { NotesPanelComponent, NotesPanelState } from '@styleguide';
@@ -18,19 +18,16 @@ import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.c
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-plan-notes',
-  standalone: true,
   imports: [AsyncPipe, MatTabsModule, NotesPanelComponent],
   providers: [TreatmentPlanNotesService],
   templateUrl: './treatment-plan-notes.component.html',
   styleUrl: './treatment-plan-notes.component.scss',
 })
 export class TreatmentPlanNotesComponent implements OnInit {
-  constructor(
-    private notesService: TreatmentPlanNotesService,
-    private dialog: MatDialog,
-    private snackbar: MatSnackBar,
-    private treatmentsState: TreatmentsState
-  ) {}
+  private notesService = inject(TreatmentPlanNotesService);
+  private dialog = inject(MatDialog);
+  private snackbar = inject(MatSnackBar);
+  private treatmentsState = inject(TreatmentsState);
 
   // notes data
   treatmentPlan$ = this.treatmentsState.treatmentPlan$;

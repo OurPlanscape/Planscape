@@ -9,5 +9,7 @@
   <button class="close" aria-label="Close" (click)="close()">
     <mat-icon>close</mat-icon>
   </button>
-  <button *ngIf="data.canEdit" class="cta" (click)="edit()">Edit Layer</button>
+  @if (data.canEdit) {
+    <button class="cta" (click)="edit()">Edit Layer</button>
+  }
 </div>

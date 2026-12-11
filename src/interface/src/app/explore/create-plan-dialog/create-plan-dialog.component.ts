@@ -1,4 +1,4 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   InputDirective,
   InputFieldComponent,
@@ -21,14 +21,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AnalyticsService } from '@services/analytics.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { NgIf } from '@angular/common';
+
 import type { DrawService } from '@maplibre-map/draw.service';
 
 @Component({
   selector: 'app-create-plan-dialog-component',
-  standalone: true,
   imports: [
-    NgIf,
     MatFormFieldModule,
     ReactiveFormsModule,
     ModalComponent,
@@ -41,14 +39,16 @@ import type { DrawService } from '@maplibre-map/draw.service';
   styleUrl: './create-plan-dialog.component.scss',
 })
 export class CreatePlanDialogComponent implements OnInit {
+  data = inject(MAT_DIALOG_DATA);
+  private planService = inject(PlanService);
+  private matSnackBar = inject(MatSnackBar);
+  private analyticsService = inject(AnalyticsService);
+
   displayError: boolean = false;
 
-  constructor(
-    @Inject(MAT_DIALOG_DATA) public data: any, // Access the passed data
-    private planService: PlanService,
-    private matSnackBar: MatSnackBar,
-    private analyticsService: AnalyticsService
-  ) {
+  constructor() {
+    const data = this.data;
+
     this.drawService = data.drawService;
   }
 

@@ -17,14 +17,14 @@ describe('PaginatorComponent', () => {
   });
 
   it('should create', () => {
-    component.pageCount = 1;
+    fixture.componentRef.setInput('pageCount', 1);
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   it('initializes nav select range and button labels on init', () => {
-    component.pageCount = 5;
-    component.currentPage = 1;
+    fixture.componentRef.setInput('pageCount', 5);
+    fixture.componentRef.setInput('currentPage', 1);
 
     fixture.detectChanges();
 
@@ -35,8 +35,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('shows the trailing spacer for longer ranges near the start', () => {
-    component.pageCount = 10;
-    component.currentPage = 1;
+    fixture.componentRef.setInput('pageCount', 10);
+    fixture.componentRef.setInput('currentPage', 1);
 
     fixture.detectChanges();
 
@@ -46,8 +46,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('shows the leading spacer for longer ranges near the end', () => {
-    component.pageCount = 10;
-    component.currentPage = 9;
+    fixture.componentRef.setInput('pageCount', 10);
+    fixture.componentRef.setInput('currentPage', 9);
 
     fixture.detectChanges();
 
@@ -57,8 +57,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('emits pageChanged when selecting a new page', () => {
-    component.pageCount = 5;
-    component.currentPage = 1;
+    fixture.componentRef.setInput('pageCount', 5);
+    fixture.componentRef.setInput('currentPage', 1);
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.pageChanged, 'emit');
@@ -70,8 +70,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('does not emit pageChanged when selecting the current page', () => {
-    component.pageCount = 5;
-    component.currentPage = 2;
+    fixture.componentRef.setInput('pageCount', 5);
+    fixture.componentRef.setInput('currentPage', 2);
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.pageChanged, 'emit');
@@ -82,8 +82,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('respects bounds when navigating previous/next', () => {
-    component.pageCount = 3;
-    component.currentPage = 1;
+    fixture.componentRef.setInput('pageCount', 3);
+    fixture.componentRef.setInput('currentPage', 1);
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.pageChanged, 'emit');
@@ -101,8 +101,8 @@ describe('PaginatorComponent', () => {
   });
 
   it('emits recordsPerPageChanged when per-page selection changes', () => {
-    component.pageCount = 3;
-    component.recordsPerPage = 20;
+    fixture.componentRef.setInput('pageCount', 3);
+    fixture.componentRef.setInput('recordsPerPage', 20);
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.recordsPerPageChanged, 'emit');

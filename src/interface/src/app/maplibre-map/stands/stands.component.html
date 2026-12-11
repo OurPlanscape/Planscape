@@ -1,10 +1,8 @@
-<ng-container *ngIf="tilesUrl$ | async as tilesUrl">
-  <ng-container *ngIf="sourceName$ | async as sourceName">
-    <ng-container
-      *ngFor="let source of [sourceName]; trackBy: trackBySourceName">
+@if (tilesUrl$ | async; as tilesUrl) {
+  @if (sourceName$ | async; as sourceName) {
+    @for (source of [sourceName]; track trackBySourceName($index, source)) {
       <mgl-vector-source [id]="source" [tiles]="[tilesUrl]" promoteId="id">
       </mgl-vector-source>
-
       <mgl-layer
         id="scenario-stands-fill"
         type="fill"
@@ -13,6 +11,6 @@
         [filter]="(filteredStands$ | async) || undefined"
         [paint]="standPaint$ | async">
       </mgl-layer>
-    </ng-container>
-  </ng-container>
-</ng-container>
+    }
+  }
+}

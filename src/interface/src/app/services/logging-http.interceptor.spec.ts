@@ -1,8 +1,8 @@
 // logging-http.interceptor.spec.ts
 import { TestBed } from '@angular/core/testing';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import {
   HTTP_INTERCEPTORS,
@@ -10,6 +10,8 @@ import {
   HttpErrorResponse,
   HttpHandler,
   HttpRequest,
+  provideHttpClient,
+  withInterceptorsFromDi,
 } from '@angular/common/http';
 import { throwError } from 'rxjs';
 
@@ -28,13 +30,15 @@ describe('LoggingHttpInterceptor', () => {
     ).and.callThrough();
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
         {
           provide: HTTP_INTERCEPTORS,
           useClass: LoggingHttpInterceptor,
           multi: true,
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     });
 
