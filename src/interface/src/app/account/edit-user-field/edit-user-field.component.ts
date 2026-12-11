@@ -1,8 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { User } from '@types';
 import { take } from 'rxjs';
 import { AuthService } from '@services';
+import { MatFormField, MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 
 type AvailableUserFields = keyof Pick<User, 'firstName' | 'lastName'>;
 type State = 'view' | 'editing' | 'saving' | 'error';
@@ -11,8 +19,18 @@ type State = 'view' | 'editing' | 'saving' | 'error';
   selector: 'app-edit-user-field',
   templateUrl: './edit-user-field.component.html',
   styleUrls: ['./edit-user-field.component.scss'],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormField,
+    MatInput,
+    MatButton,
+  ],
 })
 export class EditUserFieldComponent {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+
   @Input() currentValue = '';
   @Input() userField: AvailableUserFields = 'firstName';
   @Output() saved = new EventEmitter<string>();
@@ -25,10 +43,7 @@ export class EditUserFieldComponent {
     lastName: 'Last Name',
   };
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService
-  ) {
+  constructor() {
     this.form = this.fb.group({
       name: this.fb.control('', Validators.required),
     });

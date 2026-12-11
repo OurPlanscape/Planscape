@@ -1,16 +1,18 @@
-<app-form-message
-  [messageType]="FormMessageType.SUCCESS"
-  *ngIf="successMsg"
-  title="Success!"
-  message="{{ successMsg }}">
-</app-form-message>
+@if (successMsg) {
+  <app-form-message
+    [messageType]="FormMessageType.SUCCESS"
+    title="Success!"
+    message="{{ successMsg }}">
+  </app-form-message>
+}
 
-<app-form-message
-  [messageType]="FormMessageType.ERROR"
-  *ngIf="errorMsg"
-  title="Error!"
-  message="{{ errorMsg }}">
-</app-form-message>
+@if (errorMsg) {
+  <app-form-message
+    [messageType]="FormMessageType.ERROR"
+    title="Error!"
+    message="{{ errorMsg }}">
+  </app-form-message>
+}
 
 <app-edit-user-field
   userField="firstName"

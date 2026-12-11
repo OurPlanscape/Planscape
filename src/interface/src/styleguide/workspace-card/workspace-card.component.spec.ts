@@ -24,10 +24,10 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('renders name, planning area count and details', () => {
-    component.name = 'My Workspace';
-    component.planningAreasCount = 3;
-    component.creator = 'Larry Larrington';
-    component.createdAt = '2025-07-11 12:34:00';
+    fixture.componentRef.setInput('name', 'My Workspace');
+    fixture.componentRef.setInput('planningAreasCount', 3);
+    fixture.componentRef.setInput('creator', 'Larry Larrington');
+    fixture.componentRef.setInput('createdAt', '2025-07-11 12:34:00');
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
@@ -38,10 +38,10 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('singularizes the planning areas label', () => {
-    component.planningAreasCount = 1;
+    fixture.componentRef.setInput('planningAreasCount', 1);
     expect(component.planningAreasLabel).toBe('Planning Area');
 
-    component.planningAreasCount = 0;
+    fixture.componentRef.setInput('planningAreasCount', 0);
     expect(component.planningAreasLabel).toBe('Planning Areas');
   });
 
@@ -54,8 +54,8 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('makes the whole card a link named after the workspace', () => {
-    component.name = 'My Workspace';
-    component.link = ['/workspace', 7];
+    fixture.componentRef.setInput('name', 'My Workspace');
+    fixture.componentRef.setInput('link', ['/workspace', 7]);
     fixture.detectChanges();
 
     const link = fixture.nativeElement.querySelector('a.card-link');
@@ -82,8 +82,8 @@ describe('WorkspaceCardComponent', () => {
       TestBed.inject(Router),
       'navigateByUrl'
     ).and.returnValue(Promise.resolve(true));
-    component.name = 'My Workspace';
-    component.link = ['/workspace', 7];
+    fixture.componentRef.setInput('name', 'My Workspace');
+    fixture.componentRef.setInput('link', ['/workspace', 7]);
     fixture.detectChanges();
 
     clickWithSelectionOn('.workspace-name');
@@ -96,8 +96,8 @@ describe('WorkspaceCardComponent', () => {
       TestBed.inject(Router),
       'navigateByUrl'
     ).and.returnValue(Promise.resolve(true));
-    component.name = 'My Workspace';
-    component.link = ['/workspace', 7];
+    fixture.componentRef.setInput('name', 'My Workspace');
+    fixture.componentRef.setInput('link', ['/workspace', 7]);
     fixture.detectChanges();
 
     clickWithSelectionOn('.card-link');
@@ -110,7 +110,7 @@ describe('WorkspaceCardComponent', () => {
       TestBed.inject(Router),
       'navigateByUrl'
     ).and.returnValue(Promise.resolve(true));
-    component.link = ['/workspace', 7];
+    fixture.componentRef.setInput('link', ['/workspace', 7]);
     fixture.detectChanges();
 
     fixture.nativeElement
@@ -127,7 +127,7 @@ describe('WorkspaceCardComponent', () => {
       TestBed.inject(Router),
       'navigateByUrl'
     ).and.returnValue(Promise.resolve(true));
-    component.link = ['/workspace', 7];
+    fixture.componentRef.setInput('link', ['/workspace', 7]);
     fixture.detectChanges();
 
     // RouterLink leaves a modified click alone, which means the browser would
@@ -153,7 +153,7 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('does not navigate when the menu button is clicked', () => {
-    component.userCanRename = true;
+    fixture.componentRef.setInput('userCanRename', true);
     fixture.detectChanges();
 
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -171,7 +171,7 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('only shows menu actions the user is allowed to perform', () => {
-    component.userCanShare = true;
+    fixture.componentRef.setInput('userCanShare', true);
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('.more-menu-button').click();
@@ -184,9 +184,9 @@ describe('WorkspaceCardComponent', () => {
   });
 
   it('shows rename, share and delete when permitted', () => {
-    component.userCanRename = true;
-    component.userCanShare = true;
-    component.userCanDelete = true;
+    fixture.componentRef.setInput('userCanRename', true);
+    fixture.componentRef.setInput('userCanShare', true);
+    fixture.componentRef.setInput('userCanDelete', true);
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('.more-menu-button').click();
@@ -210,16 +210,16 @@ describe('WorkspaceCardComponent', () => {
 
     // the only thing a viewer can do, so it has to bring the menu with it
     it('is the whole menu for someone who can do nothing else', () => {
-      component.userCanLeave = true;
+      fixture.componentRef.setInput('userCanLeave', true);
 
       expect(openMenu()).toEqual(['Leave Workspace']);
     });
 
     it('sits between sharing and deleting', () => {
-      component.userCanRename = true;
-      component.userCanShare = true;
-      component.userCanLeave = true;
-      component.userCanDelete = true;
+      fixture.componentRef.setInput('userCanRename', true);
+      fixture.componentRef.setInput('userCanShare', true);
+      fixture.componentRef.setInput('userCanLeave', true);
+      fixture.componentRef.setInput('userCanDelete', true);
 
       expect(openMenu()).toEqual([
         'Rename',
@@ -230,7 +230,7 @@ describe('WorkspaceCardComponent', () => {
     });
 
     it('asks the page to handle it', () => {
-      component.userCanLeave = true;
+      fixture.componentRef.setInput('userCanLeave', true);
       let asked = 0;
       component.leave.subscribe(() => asked++);
       openMenu();
@@ -241,9 +241,9 @@ describe('WorkspaceCardComponent', () => {
     });
 
     it('is not offered to the creator', () => {
-      component.userCanRename = true;
-      component.userCanShare = true;
-      component.userCanDelete = true;
+      fixture.componentRef.setInput('userCanRename', true);
+      fixture.componentRef.setInput('userCanShare', true);
+      fixture.componentRef.setInput('userCanDelete', true);
 
       expect(openMenu()).not.toContain('Leave Workspace');
     });

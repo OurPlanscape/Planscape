@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TreatmentsService } from '@services/treatments.service';
 import { SNACK_ERROR_CONFIG, SNACK_NOTICE_CONFIG } from '@shared';
@@ -21,40 +21,31 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TreatmentCardComponent } from '@styleguide';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   selector: 'app-treatments-tab',
   templateUrl: './treatments-tab.component.html',
   styleUrl: './treatments-tab.component.scss',
-  imports: [
-    NgIf,
-    NgFor,
-    MatIconModule,
-    TreatmentCardComponent,
-    MatProgressSpinnerModule,
-  ],
+  imports: [MatIconModule, TreatmentCardComponent, MatProgressSpinnerModule],
 })
 export class TreatmentsTabComponent implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private treatmentsService = inject(TreatmentsService);
+  private matSnackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private breadcrumbService = inject(BreadcrumbService);
+  private webSocketService = inject(WebSocketService);
+
   @Input() scenarioId!: number;
   @Input() planningArea: Plan | null = null;
 
   state: 'loading' | 'empty' | 'loaded' = 'loading';
 
   treatments: TreatmentPlan[] = [];
-
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private treatmentsService: TreatmentsService,
-    private matSnackBar: MatSnackBar,
-    private dialog: MatDialog,
-    private breadcrumbService: BreadcrumbService,
-    private webSocketService: WebSocketService
-  ) {}
 
   ngOnInit(): void {
     this.listenForChanges();

@@ -31,8 +31,8 @@ describe('ChipSelectorComponent', () => {
   }
 
   function renderWith(truncate: boolean) {
-    component.items = [{ name: LONG_NAME }];
-    component.truncate = truncate;
+    fixture.componentRef.setInput('items', [{ name: LONG_NAME }]);
+    fixture.componentRef.setInput('truncate', truncate);
     fixture.detectChanges();
   }
 

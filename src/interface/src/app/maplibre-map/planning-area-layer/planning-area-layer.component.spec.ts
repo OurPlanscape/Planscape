@@ -46,7 +46,7 @@ describe('PlanningAreaLayerComponent', () => {
   });
 
   it('builds the tiles URL from the provided plan id', async () => {
-    component.planId = 42;
+    fixture.componentRef.setInput('planId', 42);
 
     component.ngOnChanges({
       planId: new SimpleChange(null, 42, false),
@@ -58,8 +58,8 @@ describe('PlanningAreaLayerComponent', () => {
   });
 
   it('builds the shared-link tiles URL from the provided UUID', async () => {
-    component.planId = null;
-    component.sharedLinkUuid = 'test-uuid';
+    fixture.componentRef.setInput('planId', null);
+    fixture.componentRef.setInput('sharedLinkUuid', 'test-uuid');
 
     component.ngOnChanges({
       sharedLinkUuid: new SimpleChange(null, 'test-uuid', false),
@@ -73,8 +73,8 @@ describe('PlanningAreaLayerComponent', () => {
   });
 
   it('builds the tiles URL from the current plan id when no plan id or shared UUID is provided', async () => {
-    component.planId = null;
-    component.sharedLinkUuid = null;
+    fixture.componentRef.setInput('planId', null);
+    fixture.componentRef.setInput('sharedLinkUuid', null);
 
     component.ngOnChanges({
       planId: new SimpleChange(undefined, null, false),
@@ -88,8 +88,8 @@ describe('PlanningAreaLayerComponent', () => {
   });
 
   it('prioritizes plan id over shared-link UUID', async () => {
-    component.planId = 42;
-    component.sharedLinkUuid = 'test-uuid';
+    fixture.componentRef.setInput('planId', 42);
+    fixture.componentRef.setInput('sharedLinkUuid', 'test-uuid');
 
     component.ngOnChanges({
       planId: new SimpleChange(null, 42, false),

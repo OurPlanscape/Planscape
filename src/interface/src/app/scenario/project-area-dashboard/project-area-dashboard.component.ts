@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { SharedModule } from '@app/shared';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { UntilDestroy } from '@ngneat/until-destroy';
@@ -13,7 +13,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MapViewerCardComponent } from '@app/plan/map-viewer-card/map-viewer-card.component';
 import { ScenarioState } from '../scenario.state';
 import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.component';
-import { ProjectAreasEmptyListComponent } from '../project-areas-empty-list/project-areas-empty-list.component';
 import { FeaturesModule } from '@features/features.module';
 import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/success-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -22,7 +21,6 @@ import { ScenariosListComponent } from '@app/plan/plan-summary/scenarios-list/sc
 @UntilDestroy()
 @Component({
   selector: 'app-project-area-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     FeaturesModule,
@@ -31,17 +29,21 @@ import { ScenariosListComponent } from '@app/plan/plan-summary/scenarios-list/sc
     MapViewerCardComponent,
     NavBarComponent,
     DetailsCardComponent,
-    ProjectAreasEmptyListComponent,
     ScenariosListComponent,
     OverlayLoaderComponent,
     ScenarioToolsComponent,
-    ProjectAreasEmptyListComponent,
-    SuccessDialogComponent,
   ],
   templateUrl: './project-area-dashboard.component.html',
   styleUrl: './project-area-dashboard.component.scss',
 })
 export class ProjectAreaDashboardComponent implements OnInit {
+  private scenarioState = inject(ScenarioState);
+  private planState = inject(PlanState);
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+
   currentPlan$ = this.planState.currentPlan$;
   loadingPlan$ = this.planState.isPlanLoading$;
   loadingProjectArea$ = this.scenarioState.isScenarioLoading$;
@@ -56,15 +58,6 @@ export class ProjectAreaDashboardComponent implements OnInit {
     title: string;
     enabled: boolean;
   }[] = [];
-
-  constructor(
-    private scenarioState: ScenarioState,
-    private planState: PlanState,
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private dialog: MatDialog
-  ) {}
 
   ngOnInit(): void {
     this.breadcrumbService.updateBreadCrumb({

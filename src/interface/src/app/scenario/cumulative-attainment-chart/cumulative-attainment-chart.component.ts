@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { NgChartsModule } from 'ng2-charts';
 import { ScenarioResult } from '@types';
@@ -23,16 +23,17 @@ import { BehaviorSubject } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-cumulative-attainment-chart',
-  standalone: true,
   imports: [AsyncPipe, NgChartsModule, ChartComponent],
   templateUrl: './cumulative-attainment-chart.component.html',
   styleUrl: './cumulative-attainment-chart.component.scss',
 })
 export class CumulativeAttainmentChartComponent implements OnInit {
+  private chartService = inject(ScenarioResultsChartsService);
+
   @Input() scenarioResult!: ScenarioResult;
   @Input() selectedMetrics!: Set<string> | null;
 
-  constructor(private chartService: ScenarioResultsChartsService) {
+  constructor() {
     this.chartService.displayedMetrics$
       .pipe(untilDestroyed(this))
       .subscribe((metrics: Set<string>) => {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, KeyValue, KeyValuePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +13,6 @@ import { filter, take } from 'rxjs';
 @UntilDestroy()
 @Component({
   selector: 'app-stand-size-selector',
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -27,11 +26,11 @@ import { filter, take } from 'rxjs';
   styleUrl: './stand-size-selector.component.scss',
 })
 export class StandSizeSelectorComponent implements OnInit {
+  private newScenarioState = inject(NewScenarioState);
+
   @Input() control!: FormControl<STAND_SIZE | null>;
 
   readonly standSizeOptions = STAND_OPTIONS;
-
-  constructor(private newScenarioState: NewScenarioState) {}
 
   ngOnInit(): void {
     this.newScenarioState.scenarioConfig$

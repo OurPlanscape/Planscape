@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { AsyncPipe, NgFor, NgIf, PercentPipe } from '@angular/common';
+import { AsyncPipe, PercentPipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,14 +14,7 @@ import {
 @Component({
   selector: 'app-data-layer-uploads-tray',
   standalone: true,
-  imports: [
-    AsyncPipe,
-    NgFor,
-    NgIf,
-    PercentPipe,
-    MatIconModule,
-    MatButtonModule,
-  ],
+  imports: [AsyncPipe, PercentPipe, MatIconModule, MatButtonModule],
   templateUrl: './data-layer-uploads-tray.component.html',
   styleUrl: './data-layer-uploads-tray.component.scss',
 })

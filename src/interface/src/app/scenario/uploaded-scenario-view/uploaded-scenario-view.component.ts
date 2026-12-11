@@ -1,10 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { Scenario } from '@types';
 import { map, Observable } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
 import { NewTreatmentFooterComponent } from '@scenario/new-treatment-footer/new-treatment-footer.component';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { PlanState } from '@plan/plan.state';
 import { userCanAddTreatmentPlan } from '@plan/permissions';
 import { scenarioCanHaveTreatmentPlans } from '../scenario-helper';
@@ -15,27 +15,21 @@ import { ActivatedRoute } from '@angular/router';
 
 @UntilDestroy()
 @Component({
-  standalone: true,
-  imports: [
-    NgIf,
-    AsyncPipe,
-    TreatmentsTabComponent,
-    NewTreatmentFooterComponent,
-  ],
+  imports: [AsyncPipe, TreatmentsTabComponent, NewTreatmentFooterComponent],
   selector: 'app-uploaded-scenario-view',
   templateUrl: './uploaded-scenario-view.component.html',
   styleUrl: './uploaded-scenario-view.component.scss',
 })
 export class UploadedScenarioViewComponent {
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+
   scenario$: Observable<Scenario> = this.scenarioState.currentScenario$;
   planId = this.route.snapshot.parent?.data['planId'];
 
-  constructor(
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.scenario$.pipe(untilDestroyed(this)).subscribe((s) => {
       this.breadcrumbService.updateBreadCrumb({
         label: 'Planning Area Overview',

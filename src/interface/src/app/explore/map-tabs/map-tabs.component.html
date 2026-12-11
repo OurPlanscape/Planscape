@@ -6,25 +6,27 @@
     mat-stretch-tabs="false"
     mat-align-tabs="start"
     animationDuration="0ms">
-    <a
-      mat-tab-link
-      *ngFor="let mapId of mapsArray$ | async"
-      [active]="(selectedMapId$ | async) === mapId"
-      (click)="selectMap(mapId)">
-      Map {{ mapId }}
-    </a>
+    @for (mapId of mapsArray$ | async; track mapId) {
+      <a
+        mat-tab-link
+        [active]="(selectedMapId$ | async) === mapId"
+        (click)="selectMap(mapId)">
+        Map {{ mapId }}
+      </a>
+    }
   </nav>
 </ng-template>
 
 <mat-tab-nav-panel #mapPanel class="map-panel">
-  <ng-container *ngFor="let mapId of mapsArray$ | async">
-    <app-dynamic-data-layers
-      *ngIf="(selectedMapId$ | async) === mapId"
-      [mapId]="mapId"
-      [panel]="panel"
-      [showSelectionHeader]="false"
-      [belowSearch]="
-        (layoutMode$ | async)! > 1 ? mapTabs : undefined
-      "></app-dynamic-data-layers>
-  </ng-container>
+  @for (mapId of mapsArray$ | async; track mapId) {
+    @if ((selectedMapId$ | async) === mapId) {
+      <app-dynamic-data-layers
+        [mapId]="mapId"
+        [panel]="panel"
+        [showSelectionHeader]="false"
+        [belowSearch]="
+          (layoutMode$ | async)! > 1 ? mapTabs : undefined
+        "></app-dynamic-data-layers>
+    }
+  }
 </mat-tab-nav-panel>

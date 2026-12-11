@@ -47,9 +47,9 @@ describe('BaseLayersListComponent', () => {
     fixture = TestBed.createComponent(BaseLayersListComponent);
     component = fixture.componentInstance;
 
-    component.dataSet = mockDataSet;
-    component.allSelectedLayersIds = [];
-    component.initialExpanded = false;
+    fixture.componentRef.setInput('dataSet', mockDataSet);
+    fixture.componentRef.setInput('allSelectedLayersIds', []);
+    fixture.componentRef.setInput('initialExpanded', false);
 
     fixture.detectChanges();
   });
@@ -92,7 +92,7 @@ describe('BaseLayersListComponent', () => {
   });
 
   it('should correctly detect selected layers', () => {
-    component.allSelectedLayersIds = [1, 2, 3];
+    fixture.componentRef.setInput('allSelectedLayersIds', [1, 2, 3]);
 
     expect(component.isSelectedLayer(1)).toBeTrue();
     expect(component.isSelectedLayer(4)).toBeFalse();

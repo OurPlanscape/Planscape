@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   interval,
@@ -61,9 +61,7 @@ type SaveStepData = {
 @UntilDestroy()
 @Component({
   selector: 'app-climate-foresight-run',
-  standalone: true,
   imports: [
-    CommonModule,
     SharedModule,
     StepsComponent,
     StepsNavComponent,
@@ -87,6 +85,15 @@ type SaveStepData = {
   ],
 })
 export class ClimateForesightRunComponent implements OnInit {
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private planState = inject(PlanState);
+  private climateForesightService = inject(ClimateForesightService);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private mapModuleService = inject(MapModuleService);
+
   @ViewChild(StepsComponent) stepsComponent?: StepsComponent<SaveStepData>;
   @ViewChild('dataLayerSelection')
   dataLayerSelectionComponent?: DataLayerSelectionComponent;
@@ -141,17 +148,6 @@ export class ClimateForesightRunComponent implements OnInit {
         return false;
     }
   }
-
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private planState: PlanState,
-    private climateForesightService: ClimateForesightService,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog,
-    private mapModuleService: MapModuleService
-  ) {}
 
   ngOnInit(): void {
     this.route.params.pipe(untilDestroyed(this)).subscribe((params) => {

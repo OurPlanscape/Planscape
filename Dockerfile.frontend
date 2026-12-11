@@ -9,7 +9,7 @@ COPY src/interface/patches ./patches
 RUN npm ci && npm run postinstall
 
 COPY src/interface/ ./
-RUN npm run build -- --configuration docker --output-path=dist/out
+RUN npm run build -- --configuration docker
 RUN npm run build-storybook -- --output-dir=storybook-static
 
 FROM nginx:1.30-alpine

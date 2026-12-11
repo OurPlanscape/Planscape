@@ -20,10 +20,25 @@ describe('ScenarioMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ScenarioMinimalMapComponent],
+      imports: [
+        ScenarioMinimalMapComponent,
+        MockDeclarations(DataLayerNameComponent, MapDataLayerComponent),
+      ],
       providers: [
         MockProvider(PlanState, {
-          planningAreaGeometry$: of({} as any),
+          currentPlanId$: of(null),
+          planningAreaGeometry$: of({
+            type: 'Polygon',
+            coordinates: [
+              [
+                [0, 0],
+                [0, 1],
+                [1, 1],
+                [1, 0],
+                [0, 0],
+              ],
+            ],
+          } as any),
         }),
         MockProvider(ActivatedRoute, {
           children: [],
@@ -50,9 +65,6 @@ describe('ScenarioMapComponent', () => {
           MapConfigService,
           ModuleService
         ),
-      ],
-      declarations: [
-        MockDeclarations(DataLayerNameComponent, MapDataLayerComponent),
       ],
     }).compileComponents();
 

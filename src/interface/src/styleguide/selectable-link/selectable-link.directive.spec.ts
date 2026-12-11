@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectableLinkDirective } from './selectable-link.directive';
 
 @Component({
-  standalone: true,
   imports: [RouterLink, SelectableLinkDirective],
   template: `<a sgSelectableLink [routerLink]="['/somewhere', 7]">
     <span>Some link text</span>

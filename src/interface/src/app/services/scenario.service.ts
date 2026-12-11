@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
 import {
@@ -18,9 +18,9 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class ScenarioService {
-  readonly v2Path = environment.backend_endpoint + '/v2/scenarios/';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  readonly v2Path = environment.backend_endpoint + '/v2/scenarios/';
 
   /** Fetches the scenarios for a plan from the backend.
    *  Includes an optional ordering param

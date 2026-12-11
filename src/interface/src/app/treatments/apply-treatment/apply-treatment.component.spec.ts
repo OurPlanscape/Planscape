@@ -23,6 +23,7 @@ describe('ApplyTreatmentComponent', () => {
       providers: [
         MockProvider(SelectedStandsState, {
           hasSelectedStands$: of(false),
+          selectedStands$: of([]),
         }),
         MockProvider(TreatedStandsState, {
           treatedStands$: of([]),

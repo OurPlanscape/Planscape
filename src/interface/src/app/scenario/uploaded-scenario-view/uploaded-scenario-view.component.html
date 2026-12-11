@@ -1,13 +1,15 @@
 <h4 class="title">Treatment Plans</h4>
 <div class="uploaded-scenario-panel-content">
-  <app-treatments-tab
-    class="uploaded-treatments-tab"
-    *ngIf="scenario"
-    [scenarioId]="scenario.id!"
-    [planningArea]="plan$ | async"></app-treatments-tab>
-  <app-new-treatment-footer
-    [scenarioId]="scenario?.id!"
-    *ngIf="
-      (showTreatmentFooter$ | async) && scenarioCanHaveTreatmentPlans(scenario)
-    "></app-new-treatment-footer>
+  @if (scenario) {
+    <app-treatments-tab
+      class="uploaded-treatments-tab"
+      [scenarioId]="scenario.id!"
+      [planningArea]="plan$ | async"></app-treatments-tab>
+  }
+  @if (
+    (showTreatmentFooter$ | async) && scenarioCanHaveTreatmentPlans(scenario)
+  ) {
+    <app-new-treatment-footer
+      [scenarioId]="scenario?.id!"></app-new-treatment-footer>
+  }
 </div>

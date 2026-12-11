@@ -13,7 +13,6 @@ import { Polygon } from 'geojson';
  */
 @Component({
   selector: 'app-map-rectangle',
-  standalone: true,
   imports: [FeatureComponent, GeoJSONSourceComponent, LayerComponent],
   templateUrl: './map-rectangle.component.html',
 })

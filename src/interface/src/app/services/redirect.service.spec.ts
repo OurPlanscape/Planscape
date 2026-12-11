@@ -7,7 +7,7 @@ describe('RedirectService', () => {
 
   let store: any = {};
   const mockLocalStorage = {
-    getItem: (key: string): string => {
+    getItem: (key: string): string | null => {
       return key in store ? store[key] : null;
     },
     setItem: (key: string, value: string) => {

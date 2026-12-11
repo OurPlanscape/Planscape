@@ -1,11 +1,9 @@
-<ng-container *ngIf="(loadError$ | async) !== true; else loadError">
+@if ((loadError$ | async) !== true) {
   <app-base-layers-panel
     *appFeatureFlag="'DATA_ORGANIZATION'"></app-base-layers-panel>
   <app-legacy-base-layers
     *appFeatureFlag="'DATA_ORGANIZATION'; hide: true"></app-legacy-base-layers>
-</ng-container>
-
-<ng-template #loadError>
+} @else {
   <sg-message-card
     class="load-error"
     cardType="error"
@@ -18,4 +16,4 @@
       </button>
     </div>
   </sg-message-card>
-</ng-template>
+}

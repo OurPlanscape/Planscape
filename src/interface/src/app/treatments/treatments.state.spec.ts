@@ -8,10 +8,14 @@ import { TreatedStand } from '@types';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { RemovingStandsError, UpdatingStandsError } from './treatment-errors';
 import { MOCK_SUMMARY, MOCK_TREATMENT_PLAN } from './mocks';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { DirectImpactsStateService } from './direct-impacts.state.service';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentsState', () => {
   let service: TreatmentsState;
@@ -29,10 +33,9 @@ describe('TreatmentsState', () => {
       }
     );
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
         { provide: ActivatedRoute, useValue: fakeRoute },
-
         TreatmentsState,
         MockProviders(
           MapConfigState,
@@ -43,6 +46,8 @@ describe('TreatmentsState', () => {
         MockProvider(DirectImpactsStateService, {
           selectedProjectArea$: of('All' as any),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     });
 

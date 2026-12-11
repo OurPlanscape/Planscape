@@ -8,7 +8,7 @@ describe('FormMessageBoxComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FormMessageBoxComponent],
+      imports: [FormMessageBoxComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FormMessageBoxComponent);

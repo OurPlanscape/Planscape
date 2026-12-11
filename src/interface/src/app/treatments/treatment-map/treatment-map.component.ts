@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -47,7 +47,6 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-map',
-  standalone: true,
   imports: [
     MapComponent,
     LayerComponent,
@@ -56,7 +55,6 @@ import { FrontendConstants } from '@map/map.constants';
     MapRectangleComponent,
     MapProjectAreasComponent,
     MapLayerColorLegendComponent,
-    NgIf,
     AsyncPipe,
     MatIconModule,
     MapDataLayerComponent,
@@ -76,6 +74,16 @@ import { FrontendConstants } from '@map/map.constants';
   styleUrl: './treatment-map.component.scss',
 })
 export class TreatmentMapComponent {
+  private mapConfigState = inject(MapConfigState);
+  private authService = inject(AuthService);
+  private treatmentsState = inject(TreatmentsState);
+  private selectedStandsState = inject(SelectedStandsState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private planState = inject(PlanState);
+
   /**
    * Flag to determine if the user is currently dragging to select stands
    */
@@ -161,17 +169,7 @@ export class TreatmentMapComponent {
       })
     );
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private authService: AuthService,
-    private treatmentsState: TreatmentsState,
-    private selectedStandsState: SelectedStandsState,
-    private dataLayersStateService: DataLayersStateService,
-    private baseLayersStateService: BaseLayersStateService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private planState: PlanState
-  ) {
+  constructor() {
     // update cursor on map
     this.mapConfigState.cursor$
       .pipe(untilDestroyed(this))

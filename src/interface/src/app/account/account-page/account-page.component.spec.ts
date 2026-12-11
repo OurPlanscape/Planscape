@@ -13,12 +13,15 @@ describe('AccountPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AccountPageComponent, MockComponent(MenuComponent)],
       providers: [
         MockProvider(AuthService),
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
       ],
-      imports: [RouterTestingModule],
+      imports: [
+        RouterTestingModule,
+        AccountPageComponent,
+        MockComponent(MenuComponent),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountPageComponent);

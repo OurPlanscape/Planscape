@@ -1,22 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MultiMapConfigState } from '../multi-map-config.state';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { MapConfigState } from '../map-config.state';
 
 @Component({
   selector: 'app-multi-map-control',
-  standalone: true,
-  imports: [AsyncPipe, NgIf, NgClass],
+  imports: [AsyncPipe, NgClass],
   templateUrl: './multi-map-control.component.html',
   styleUrl: './multi-map-control.component.scss',
 })
 export class MultiMapControlComponent {
-  layoutMode$ = this.multiMapConfigState.layoutMode$;
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private mapConfigState = inject(MapConfigState);
 
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    private mapConfigState: MapConfigState
-  ) {}
+  layoutMode$ = this.multiMapConfigState.layoutMode$;
 
   // we disable this control when we're in drawing mode
   mapInteractionMode$ = this.mapConfigState.mapInteractionMode$;

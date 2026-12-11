@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { NgClass, NgForOf, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 
 /**
  * The expander section component shows a title with a control to expand and collapse
@@ -10,8 +10,7 @@ import { NgClass, NgForOf, NgIf } from '@angular/common';
  */
 @Component({
   selector: 'sg-expander-section',
-  standalone: true,
-  imports: [NgForOf, NgIf, NgClass],
+  imports: [NgClass],
   templateUrl: './expander-section.component.html',
   styleUrl: './expander-section.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

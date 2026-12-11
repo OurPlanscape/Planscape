@@ -9,19 +9,19 @@
     <div class="signin-card">
       <h1 class="signin-title">Sign in to Planscape</h1>
 
-      <sg-banner
-        class="error"
-        type="error"
-        *ngIf="loginError ? true : false"
-        iconPosition="top"
-        >Either the user name or password that you have entered is incorrect.
-        Please try again.
-        <div *ngIf="offerReverify">
-          <a [routerLink]="[]" (click)="resendVerification()"
-            >Click here to re-send your verification email.</a
-          >
-        </div>
-      </sg-banner>
+      @if (loginError ? true : false) {
+        <sg-banner class="error" type="error" iconPosition="top"
+          >Either the user name or password that you have entered is incorrect.
+          Please try again.
+          @if (offerReverify) {
+            <div>
+              <a [routerLink]="[]" (click)="resendVerification()"
+                >Click here to re-send your verification email.</a
+              >
+            </div>
+          }
+        </sg-banner>
+      }
 
       <form [formGroup]="form" (ngSubmit)="login()" autocomplete="on">
         <mat-label class="standard-label"
@@ -35,17 +35,18 @@
             formControlName="email"
             matInput
             autocomplete="email" />
-          <mat-error
-            *ngIf="
-              this.form.get('email')?.invalid &&
-              (this.form.get('email')?.dirty || this.form.get('email')?.touched)
-            ">
-            @if (this.form.get('email')?.hasError('required')) {
-              Email is required.
-            } @else if (this.form.get('email')?.hasError('pattern')) {
-              Email must be in a proper format.
-            }
-          </mat-error>
+          @if (
+            this.form.get('email')?.invalid &&
+            (this.form.get('email')?.dirty || this.form.get('email')?.touched)
+          ) {
+            <mat-error>
+              @if (this.form.get('email')?.hasError('required')) {
+                Email is required.
+              } @else if (this.form.get('email')?.hasError('pattern')) {
+                Email must be in a proper format.
+              }
+            </mat-error>
+          }
         </mat-form-field>
 
         <mat-label class="standard-label"
@@ -59,14 +60,13 @@
             formControlName="password"
             autocomplete="current-password"
             matInput />
-          <mat-error
-            *ngIf="
-              this.form.get('password')?.hasError('required') &&
-              (this.form.get('password')?.dirty ||
-                this.form.get('password')?.touched)
-            ">
-            Password is required.
-          </mat-error>
+          @if (
+            this.form.get('password')?.hasError('required') &&
+            (this.form.get('password')?.dirty ||
+              this.form.get('password')?.touched)
+          ) {
+            <mat-error> Password is required. </mat-error>
+          }
         </mat-form-field>
 
         <mat-card-actions class="login-form-buttons">

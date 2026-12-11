@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -12,16 +12,14 @@ export interface WorkspaceDeletedModalData {
 
 @Component({
   selector: 'app-workspace-deleted-modal',
-  standalone: true,
   imports: [MatDialogModule, ModalComponent],
   templateUrl: './workspace-deleted-modal.component.html',
   styleUrl: './workspace-deleted-modal.component.scss',
 })
 export class WorkspaceDeletedModalComponent {
-  constructor(
-    private dialogRef: MatDialogRef<WorkspaceDeletedModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: WorkspaceDeletedModalData
-  ) {}
+  private dialogRef =
+    inject<MatDialogRef<WorkspaceDeletedModalComponent>>(MatDialogRef);
+  data = inject<WorkspaceDeletedModalData>(MAT_DIALOG_DATA);
 
   returnToHome(): void {
     this.dialogRef.close(true);

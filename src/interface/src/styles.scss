@@ -11,22 +11,13 @@
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
 
-// TODO(v15): As of v15 mat.legacy-core no longer includes default typography styles.
-//  The following line adds:
-//    1. Default typography styles for all components
-//    2. Styles for typography hierarchy classes (e.g. .mat-headline-1)
-//  If you specify typography styles for the components you use elsewhere, you should delete this line.
-//  If you don't need the default component typographies but still want the hierarchy styles,
-//  you can delete this line and instead use:
-//    `@include mat.legacy-typography-hierarchy(mat.define-legacy-typography-config());`
-@include mat.all-legacy-component-typographies($planscape-typography);
 @include mat.all-component-typographies($planscape-typography);
-@include mat.legacy-core();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
-@include mat.all-legacy-component-themes($planscape-frontend-theme);
 @include mat.all-component-themes($planscape-frontend-theme);
 
 html,
@@ -53,12 +44,12 @@ body.no-scroll-bounce {
 
 // Updating snack bar with new style based on the figma
 .mat-mdc-snack-bar-container.mat-mdc-snack-bar-container {
-  --mdc-snackbar-container-color: #{$color-dark-gray};
-  --mdc-snackbar-container-shape: 4px;
-  --mdc-snackbar-supporting-text-color: #{$color-white};
-  --mdc-snackbar-supporting-text-size: 14px;
-  --mdc-snackbar-supporting-text-weight: 500;
-  --mdc-snackbar-supporting-text-line-height: 22px;
+  --mat-snackbar-container-color: #{$color-dark-gray};
+  --mat-snackbar-container-shape: 4px;
+  --mat-snackbar-supporting-text-color: #{$color-white};
+  --mat-snackbar-supporting-text-size: 14px;
+  --mat-snackbar-supporting-text-weight: 500;
+  --mat-snackbar-supporting-text-line-height: 22px;
   --mat-snack-bar-button-color: #{$color-main-yellow};
 
   .mdc-snackbar__surface {

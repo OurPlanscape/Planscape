@@ -1,26 +1,47 @@
-import { Component, Inject } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 
 import { AuthService } from '@services';
 import { User } from '@types';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatLabel, MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-delete-account-dialog',
   templateUrl: './delete-account-dialog.component.html',
   styleUrls: ['./delete-account-dialog.component.scss'],
+  imports: [
+    MatIcon,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatButton,
+  ],
 })
 export class DeleteAccountDialogComponent {
+  private authService = inject(AuthService);
+  private data = inject<{
+    user: User;
+  }>(MAT_DIALOG_DATA);
+  private fb = inject(FormBuilder);
+  private dialogRef =
+    inject<MatDialogRef<DeleteAccountDialogComponent>>(MatDialogRef);
+
   deleteAccountForm: FormGroup;
   disableDeleteButton: boolean = false;
   error: any;
 
-  constructor(
-    private authService: AuthService,
-    @Inject(MAT_DIALOG_DATA) private data: { user: User },
-    private fb: FormBuilder,
-    private dialogRef: MatDialogRef<DeleteAccountDialogComponent>
-  ) {
+  constructor() {
     this.deleteAccountForm = this.fb.group({
       currentPassword: this.fb.control('', [Validators.required]),
     });

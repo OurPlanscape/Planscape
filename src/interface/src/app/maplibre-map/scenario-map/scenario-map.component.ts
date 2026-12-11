@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import {
   ControlComponent,
@@ -43,7 +43,6 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-map',
-  standalone: true,
   imports: [
     AllTreatableStandsComponent,
     AllTreatableStandsToggleComponent,
@@ -71,6 +70,15 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
   styleUrl: './scenario-map.component.scss',
 })
 export class ScenarioMapComponent implements OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private authService = inject(AuthService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private mapConfigService = inject(MapConfigService);
+  private newScenarioState = inject(NewScenarioState);
+  private moduleService = inject(ModuleService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
   @Input() showDataLayerName = true;
 
   /**
@@ -80,16 +88,7 @@ export class ScenarioMapComponent implements OnDestroy {
    */
   private addedSubUnitLayer: BaseLayer | null = null;
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private authService: AuthService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private mapConfigService: MapConfigService,
-    private newScenarioState: NewScenarioState,
-    private moduleService: ModuleService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
+  constructor() {
     this.mapConfigService.initialize();
   }
 

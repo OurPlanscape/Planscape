@@ -19,8 +19,8 @@ describe('ScenarioDashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ScenarioDashboardComponent],
-      declarations: [
+      imports: [
+        ScenarioDashboardComponent,
         MockDeclarations(
           NavBarComponent,
           OverlayLoaderComponent,

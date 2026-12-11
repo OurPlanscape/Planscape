@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ModuleService } from './module.service';
 import { ApiModule, MapData } from '@types';
 import { BehaviorSubject, map, shareReplay, tap } from 'rxjs';
@@ -9,6 +9,9 @@ import { MAP_MODULE_NAME } from './map-module.token';
   providedIn: 'root',
 })
 export class MapModuleService {
+  private moduleService = inject(ModuleService);
+  private dynamicModuleName = inject(MAP_MODULE_NAME);
+
   private _mapData$ = new BehaviorSubject<MapData | null>(null);
   public mapData$ = this._mapData$.asObservable().pipe(
     filter((mapData): mapData is MapData => !!mapData),
@@ -33,11 +36,6 @@ export class MapModuleService {
       categories: data.datasets.categories ?? [],
     }))
   );
-
-  constructor(
-    private moduleService: ModuleService,
-    @Inject(MAP_MODULE_NAME) private dynamicModuleName: string
-  ) {}
 
   datasetsFor(moduleName: string, geometry?: any) {
     const filters = geometry ? { geometry } : undefined;

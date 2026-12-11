@@ -1,11 +1,5 @@
-import {
-  AsyncPipe,
-  KeyValue,
-  KeyValuePipe,
-  NgFor,
-  NgIf,
-} from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { AsyncPipe, KeyValue, KeyValuePipe } from '@angular/common';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
@@ -44,7 +38,6 @@ interface GoalResults {
 @UntilDestroy()
 @Component({
   selector: 'app-improved-treatment-goal-selector',
-  standalone: true,
   imports: [
     AsyncPipe,
     BannerComponent,
@@ -53,8 +46,6 @@ interface GoalResults {
     ExpanderSectionComponent,
     KeyValuePipe,
     MatProgressSpinnerModule,
-    NgFor,
-    NgIf,
     NoResultsComponent,
     SearchBarComponent,
     SectionComponent,
@@ -64,6 +55,10 @@ interface GoalResults {
   styleUrl: './improved-treatment-goal-selector.component.scss',
 })
 export class ImprovedTreatmentGoalSelectorComponent implements OnInit {
+  private treatmentGoalsService = inject(TreatmentGoalsService);
+  private newScenarioState = inject(NewScenarioState);
+  private route = inject(ActivatedRoute);
+
   @Input() control!: FormControl<number | null>;
 
   private planId = this.route.parent?.snapshot.data['planId'];
@@ -98,12 +93,6 @@ export class ImprovedTreatmentGoalSelectorComponent implements OnInit {
   selectedGoals$!: Observable<ScenarioGoal[]>;
 
   counter$!: Observable<string>;
-
-  constructor(
-    private treatmentGoalsService: TreatmentGoalsService,
-    private newScenarioState: NewScenarioState,
-    private route: ActivatedRoute
-  ) {}
 
   ngOnInit(): void {
     const selectedGoal$ = combineLatest([

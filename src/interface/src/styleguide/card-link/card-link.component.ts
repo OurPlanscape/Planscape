@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -12,8 +11,7 @@ export type CardLinkHeight = 'normal' | 'tall' | 'extra-tall';
 
 @Component({
   selector: 'sg-card-link',
-  standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [MatIconModule],
   templateUrl: './card-link.component.html',
   styleUrl: './card-link.component.scss',
 })

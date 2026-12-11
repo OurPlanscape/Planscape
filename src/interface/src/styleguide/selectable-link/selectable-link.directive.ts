@@ -1,4 +1,10 @@
-import { Directive, ElementRef, OnInit, Renderer2 } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  OnInit,
+  Renderer2,
+  inject,
+} from '@angular/core';
 
 /**
  * Lets the user select the text inside a link.
@@ -12,10 +18,8 @@ import { Directive, ElementRef, OnInit, Renderer2 } from '@angular/core';
   standalone: true,
 })
 export class SelectableLinkDirective implements OnInit {
-  constructor(
-    private el: ElementRef<HTMLAnchorElement>,
-    private renderer: Renderer2
-  ) {}
+  private el = inject<ElementRef<HTMLAnchorElement>>(ElementRef);
+  private renderer = inject(Renderer2);
 
   ngOnInit() {
     const link = this.el.nativeElement;

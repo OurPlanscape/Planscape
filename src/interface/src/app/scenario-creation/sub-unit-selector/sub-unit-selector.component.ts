@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SectionComponent, StepDirective } from '@styleguide';
 import { CommonModule } from '@angular/common';
 import {
@@ -24,7 +24,6 @@ import { ModuleService } from '@app/services/module.service';
   selector: 'app-sub-unit-selector',
   templateUrl: './sub-unit-selector.component.html',
   styleUrl: './sub-unit-selector.component.scss',
-  standalone: true,
   imports: [
     CommonModule,
     MatProgressSpinnerModule,
@@ -37,13 +36,9 @@ import { ModuleService } from '@app/services/module.service';
   ],
 })
 export class SubUnitSelectorComponent extends StepDirective<ScenarioDraftConfiguration> {
-  constructor(
-    private newScenarioState: NewScenarioState,
-    private baseLayersStateService: BaseLayersStateService,
-    private moduleService: ModuleService
-  ) {
-    super();
-  }
+  private newScenarioState = inject(NewScenarioState);
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private moduleService = inject(ModuleService);
 
   form = new FormGroup({
     sub_units_layer: new FormControl<number | undefined>(undefined, [

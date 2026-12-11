@@ -8,7 +8,7 @@ describe('CreditsBlurbComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CreditsBlurbComponent],
+      imports: [CreditsBlurbComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreditsBlurbComponent);

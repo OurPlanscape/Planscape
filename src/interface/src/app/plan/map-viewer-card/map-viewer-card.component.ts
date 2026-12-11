@@ -1,9 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
 import { MapComponent, LayerComponent } from '@maplibre/ngx-maplibre-gl';
 import { Map, Map as MapLibreMap, RequestTransformFunction } from 'maplibre-gl';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
 import {
@@ -22,14 +22,12 @@ import { getMapViewerPath } from '@plan/plan-helpers';
 
 @Component({
   selector: 'app-map-viewer-card',
-  standalone: true,
   imports: [
     AsyncPipe,
     MapComponent,
     LayerComponent,
     MapProjectAreasComponent,
     MatIconModule,
-    NgIf,
     PlanningAreaLayerComponent,
     RouterModule,
     CardLinkComponent,
@@ -39,6 +37,13 @@ import { getMapViewerPath } from '@plan/plan-helpers';
   styleUrl: './map-viewer-card.component.scss',
 })
 export class MapViewerCardComponent {
+  private mapConfigState = inject(MapConfigState);
+  private mapConfigService = inject(MapConfigService);
+  private planState = inject(PlanState);
+  private authService = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
   @Input() height: CardLinkHeight = 'normal';
 
   @Input() showProjectAreas: boolean = false;
@@ -66,14 +71,7 @@ export class MapViewerCardComponent {
   scenarioId = this.route.snapshot.data['scenarioId'];
   planId = this.route.snapshot.data['planId'];
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private mapConfigService: MapConfigService,
-    private planState: PlanState,
-    private authService: AuthService,
-    private route: ActivatedRoute,
-    private router: Router
-  ) {
+  constructor() {
     this.mapConfigService.initialize();
     this.mapConfigState.setShowMapControls(false);
   }

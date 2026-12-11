@@ -4,8 +4,9 @@ import {
   Component,
   HostListener,
   OnInit,
+  inject,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { StepComponent, StepsComponent, StepsNavComponent } from '@styleguide';
 import { CdkStepperModule, StepperSelectionEvent } from '@angular/cdk/stepper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -105,7 +106,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     DataLayersStateService,
     MapModuleService,
   ],
-  standalone: true,
   imports: [
     AdvStandLevelConstraintsComponent,
     AsyncPipe,
@@ -117,7 +117,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     IncludeAreasSelectorComponent,
     NavBarComponent,
     NgClass,
-    NgIf,
     ReactiveFormsModule,
     ScenarioMapComponent,
     ScenarioSummaryComponent,
@@ -136,6 +135,21 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScenarioCreationComponent implements OnInit {
+  private scenarioService = inject(ScenarioService);
+  private newScenarioState = inject(NewScenarioState);
+  private route = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
+  private breadcrumbService = inject(BreadcrumbService);
+  private scenarioState = inject(ScenarioState);
+  private treatmentGoalsService = inject(TreatmentGoalsService);
+  private mapModuleService = inject(MapModuleService);
+  private planState = inject(PlanState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private forsysService = inject(ForsysService);
+  private workspaceState = inject(WorkspaceState);
+  private cdr = inject(ChangeDetectorRef);
+
   config: Partial<ScenarioV3Config> = {};
 
   planId = this.route.parent?.snapshot.data['planId'];
@@ -284,22 +298,7 @@ export class ScenarioCreationComponent implements OnInit {
     this.showMapLayerControls$,
   ]).pipe(map(([layer, showControls]) => !!layer && showControls));
 
-  constructor(
-    private scenarioService: ScenarioService,
-    private newScenarioState: NewScenarioState,
-    private route: ActivatedRoute,
-    private dialog: MatDialog,
-    private router: Router,
-    private breadcrumbService: BreadcrumbService,
-    private scenarioState: ScenarioState,
-    private treatmentGoalsService: TreatmentGoalsService,
-    private mapModuleService: MapModuleService,
-    private planState: PlanState,
-    private dataLayersStateService: DataLayersStateService,
-    private forsysService: ForsysService,
-    private workspaceState: WorkspaceState,
-    private cdr: ChangeDetectorRef
-  ) {
+  constructor() {
     // Pre load goals
     this.treatmentGoals$.pipe(take(1)).subscribe();
   }

@@ -25,6 +25,7 @@ describe('ClimateLayersComponent', () => {
 
     fixture = TestBed.createComponent(ClimateLayersComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('layers', []);
     fixture.detectChanges();
   });
 
