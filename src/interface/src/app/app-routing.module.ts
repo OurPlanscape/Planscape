@@ -19,6 +19,7 @@ import {
   planLoaderResolver,
   planResetResolver,
 } from '@resolvers/plan-loader.resolver';
+import { canDeactivateGuard } from '@services/can-deactivate.guard';
 import { scenarioLoaderResolver } from '@resolvers/scenario-loader.resolver';
 import { numberResolver } from './resolvers/number.resolver';
 import { legacyPlanRoutes } from '@plan/legacy-routes/legacy-plan.routes';
@@ -171,6 +172,7 @@ const routes: Routes = [
         path: 'workspace/:workspaceId/datalayers/:dataLayerId',
         title: 'Edit Data Layer',
         canActivate: [AuthGuard],
+        canDeactivate: [canDeactivateGuard],
         resolve: {
           workspaceId: workspaceLoaderResolver,
         },
