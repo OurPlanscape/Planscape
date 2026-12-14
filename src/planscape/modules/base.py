@@ -1,5 +1,5 @@
 import json
-from typing import Any, Union
+from typing import Any, Dict, List, Optional, Type, Union
 
 from datasets.models import (
     DataLayer,
@@ -56,12 +56,12 @@ PREFERRED_DISPLAY_TYPE_BY_LAYER_TYPE = {
 
 def filter_datalayers(
     queryset: QuerySet[DataLayer],
-    type: DataLayerType | None = None,
-    module: str | None = None,
-    geometry: GEOSGeometry | None = None,
+    type: Optional[DataLayerType] = None,
+    module: Optional[str] = None,
+    geometry: Optional[GEOSGeometry] = None,
     search_tab: str = SearchTab.GENERAL,
-    user: User | None = None,
-    workspace: Workspace | None = None,
+    user: Optional[User] = None,
+    workspace: Optional[Workspace] = None,
 ) -> QuerySet[DataLayer]:
     """
     Narrows `queryset` to the datalayers a user can browse or find. Shared by
@@ -126,18 +126,18 @@ class BaseModule:
     def _can_run_scenario(self, runnable: Scenario) -> bool:
         raise NotImplementedError
 
-    def get_configuration(self, **kwargs) -> dict[str, Any]:
+    def get_configuration(self, **kwargs) -> Dict[str, Any]:
         return {"name": self.name, "options": self._get_options(**kwargs)}
 
     def get_datalayers(
-        self, geometry: GEOSGeometry | None = None, user: User | None = None
-    ) -> dict[str, Any] | list[Any]:
+        self, geometry: Optional[GEOSGeometry] = None, user: Optional[User] = None
+    ) -> Dict[str, Any] | List[Any]:
         return {}
 
     def get_datasets(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[Dataset]:
         queryset = Dataset.objects.all()
@@ -157,13 +157,13 @@ class BaseModule:
 
     def get_categories(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[SimpleCategory]:
         return SimpleCategory.objects.all()
 
-    def _get_options(self, **kwargs) -> dict[str, Any]:
+    def _get_options(self, **kwargs) -> Dict[str, Any]:
         # Single query for both lists: filtering by geometry is expensive.
         datasets = list(self.get_datasets(**kwargs))
         return {
@@ -185,7 +185,7 @@ class BaseModule:
             },
         }
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return BaseModuleSerializer
 
 
@@ -222,7 +222,7 @@ class ForsysModule(BaseModule):
             "oversize_planning_area_acres": settings.OVERSIZE_PLANNING_AREA_ACRES,
         }
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return ForsysModuleSerializer
 
 
@@ -250,8 +250,8 @@ class ImpactsModule(BaseModule):
 
     def get_datasets(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[Dataset]:
         return Dataset.objects.none()
@@ -271,8 +271,8 @@ class MapModule(BaseModule):
 
     def get_datasets(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[Dataset]:
         queryset = Dataset.objects.all()
@@ -292,8 +292,8 @@ class MapModule(BaseModule):
 
     def get_categories(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[SimpleCategory]:
         queryset = SimpleCategory.objects.all()
@@ -311,7 +311,7 @@ class MapModule(BaseModule):
         )
         return queryset.filter(datalayers__in=datalayers).distinct()
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return MapModuleSerializer
 
 
@@ -335,8 +335,8 @@ class ClimateForesightModule(BaseModule):
 
     def get_datasets(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[Dataset]:
         queryset = Dataset.objects.all()
@@ -377,8 +377,8 @@ class FundingReportModule(BaseModule):
         return self.coverage.contains(scenario_geometry)
 
     def get_datalayers(
-        self, geometry: GEOSGeometry | None = None, user: User | None = None
-    ) -> dict[str, Any]:
+        self, geometry: Optional[GEOSGeometry] = None, user: Optional[User] = None
+    ) -> Dict[str, Any]:
         # Deferred import: datasets.services imports modules.base, and
         # funding_report.services imports datasets.services, so importing
         # this at module level creates a circular import.
@@ -386,7 +386,7 @@ class FundingReportModule(BaseModule):
 
         return get_funding_report_layers_of_interest()
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return FundingReportModuleSerializer
 
 
@@ -399,7 +399,7 @@ class PrioritizeSubUnitsModule(BaseModule):
     def _can_run_scenario(self, runnable: Scenario) -> bool:
         return True
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return PrioritizeSubUnitsModuleSerializer
 
     def _get_options(self, **kwargs):
@@ -423,13 +423,13 @@ class AdvancedStandLevelConstraintModule(BaseModule):
     def _can_run_scenario(self, runnable: Scenario) -> bool:
         return True
 
-    def get_serializer_class(self, **kwargs) -> type[BaseModuleSerializer]:
+    def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:
         return AdvancedStandLevelConstraintSerializer
 
     def _get_datalayers_queryset(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
     ) -> QuerySet[DataLayer]:
         queryset = (
             DataLayer.objects.filter(
@@ -448,8 +448,8 @@ class AdvancedStandLevelConstraintModule(BaseModule):
 
     def get_datasets(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
         **kwargs,
     ) -> QuerySet[Dataset]:
         datalayers = self._get_datalayers_queryset(geometry=geometry, user=user)
@@ -461,9 +461,9 @@ class AdvancedStandLevelConstraintModule(BaseModule):
 
     def get_datalayers(
         self,
-        geometry: GEOSGeometry | None = None,
-        user: User | None = None,
-    ) -> list[DataLayer]:
+        geometry: Optional[GEOSGeometry] = None,
+        user: Optional[User] = None,
+    ) -> List[DataLayer]:
         queryset = with_datalayer_option_relations(
             self._get_datalayers_queryset(geometry=geometry, user=user)
         )
@@ -474,7 +474,7 @@ def get_module(module_name: str) -> BaseModule:
     return MODULE_HANDLERS[module_name]
 
 
-def compute_scenario_capabilities(scenario: Scenario) -> list[ScenarioCapability]:
+def compute_scenario_capabilities(scenario: Scenario) -> List[ScenarioCapability]:
     caps = list()
     for key, module in MODULE_HANDLERS.items():
         if module.can_run(scenario):
@@ -484,7 +484,7 @@ def compute_scenario_capabilities(scenario: Scenario) -> list[ScenarioCapability
 
 def compute_planning_area_capabilities(
     planning_area: PlanningArea,
-) -> list[ScenarioCapability]:
+) -> List[ScenarioCapability]:
     caps = list()
     for key, module in MODULE_HANDLERS.items():
         if module.can_run(planning_area):
