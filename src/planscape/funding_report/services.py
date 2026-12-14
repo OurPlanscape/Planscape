@@ -691,7 +691,7 @@ def _clip_metadata(source_metadata: dict | None, role: str) -> dict:
 
 
 def generate_treatment_clip_datalayer(report: FundingOpportunityReport) -> DataLayer:
-    from datasets.tasks import datalayer_uploaded
+    from datasets.tasks import start_datalayer_processing
 
     source = get_treatment_datalayer()
     if source is None:
@@ -785,12 +785,12 @@ def generate_treatment_clip_datalayer(report: FundingOpportunityReport) -> DataL
         ]
     )
 
-    datalayer_uploaded.delay(datalayer.pk, status=DataLayerStatus.READY)
+    start_datalayer_processing(datalayer.pk, status=DataLayerStatus.READY)
     return datalayer
 
 
 def generate_aet_clip_datalayer(report: FundingOpportunityReport) -> DataLayer:
-    from datasets.tasks import datalayer_uploaded
+    from datasets.tasks import start_datalayer_processing
 
     source = get_aet_percentual_datalayer()
     if source is None:
@@ -884,7 +884,7 @@ def generate_aet_clip_datalayer(report: FundingOpportunityReport) -> DataLayer:
         ]
     )
 
-    datalayer_uploaded.delay(datalayer.pk, status=DataLayerStatus.READY)
+    start_datalayer_processing(datalayer.pk, status=DataLayerStatus.READY)
     return datalayer
 
 

@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from celery import chord
 from datasets.models import DataLayer, DataLayerStatus
-from datasets.tasks import datalayer_uploaded
+from datasets.tasks import start_datalayer_processing
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
@@ -811,9 +811,8 @@ def apply_burn_output(
     if not linked:
         discard_datalayer(datalayer)
         return
-    transaction.on_commit(
-        lambda: datalayer_uploaded.delay(datalayer.pk, status=DataLayerStatus.READY)
-    )
+    # starts once the transaction commits
+    start_datalayer_processing(datalayer.pk, status=DataLayerStatus.READY)
 
 
 def fail_burn_job(

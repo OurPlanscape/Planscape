@@ -174,7 +174,7 @@ class BurnEmulatorTaskTest(TestCase):
             )
         )
         self.uploaded = self.enterContext(
-            mock.patch("funding_report.tasks.datalayer_uploaded.delay")
+            mock.patch("datasets.tasks.datalayer_uploaded.delay")
         )
         self.burn_results = {"catastrophic_wildfire_reduction_acres": 123.4}
         self.calculate_burn = self.enterContext(

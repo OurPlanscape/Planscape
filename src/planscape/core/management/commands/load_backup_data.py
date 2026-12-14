@@ -3,13 +3,12 @@ import subprocess
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.db import transaction
 from django.utils import timezone
 
 from core.catalog_import import CatalogImporter
 from core.mattermost import post_to_mattermost
 from core.models import RestoreBackTrack, RestoreBackTrackStatus
-from datasets.tasks import datalayer_uploaded
+from datasets.tasks import start_datalayer_processing
 
 
 class Command(BaseCommand):
@@ -144,7 +143,7 @@ class Command(BaseCommand):
                     f"{counts['unchanged']} unchanged, {counts['skipped']} skipped."
                 )
             for layer_id in importer.vector_ids:
-                transaction.on_commit(lambda pk=layer_id: datalayer_uploaded.delay(pk))
+                start_datalayer_processing(layer_id)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"Merged catalog data from {file_path}; scheduled "
