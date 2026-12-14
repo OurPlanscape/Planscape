@@ -144,11 +144,12 @@ export interface FundingReportResults {
 
 // TODO full interface
 
-export type BurnSimulationStatus = 'SUCCESS'
-    | 'EMPTY'
-    | 'PENDING'
-    | 'RUNNING'
-    | 'FAILED';
+export type BurnSimulationStatus =
+  | 'SUCCESS'
+  | 'EMPTY'
+  | 'PENDING'
+  | 'RUNNING'
+  | 'FAILED';
 export interface FundingReport {
   status: 'SUCCESS' | 'EMPTY' | 'PENDING' | 'RUNNING' | 'FAILED';
   created_at: string;
@@ -176,8 +177,6 @@ export interface FundingReport {
    */
   planning_area_acres: number | null;
 }
-
-
 
 /**
  * Response of the funding-report invite endpoints (`funding-report-invites`,

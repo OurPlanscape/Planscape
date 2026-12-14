@@ -77,15 +77,15 @@ import {
   catchError,
   combineLatest,
   debounceTime,
-  defer,
   distinctUntilChanged,
   EMPTY,
   filter,
   finalize,
   map,
-  startWith,
+  Observable,
   switchMap,
   take,
+  tap,
 } from 'rxjs';
 
 import { SNACK_ERROR_CONFIG, SUPPORT_URL } from '@app/shared';
@@ -123,10 +123,6 @@ interface ReportSection {
   id: string;
   label: string;
 }
-
-const isBurnSimulationDone = (s?: BurnSimulationStatus | null): boolean =>
-  s === 'SUCCESS' || s === 'FAILED';
-
 /**
  * Behaviour of the report's Water / Flame Length configuration sections:
  * `true` = editable form, `'readonly'` = static frozen value, `false` = hidden.
@@ -220,8 +216,15 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   /** Disables the download button until the rebuilt geopackage is ready. */
   pollingForGeopackage$ = new BehaviorSubject<boolean>(false);
 
-  /** Displays 'still running' card while burn probability is running. */
-  burnSimulationStatus$ = new BehaviorSubject<BurnSimulationStatus | undefined>(undefined);
+  //
+  pollingForBurnSimulation$ = new BehaviorSubject<boolean>(false);
+
+  /** Seeded from the report in ngOnChanges; the listener pushes later statuses in. */
+  private burnSimulationStatusSubject$ =
+    new BehaviorSubject<BurnSimulationStatus>('PENDING');
+  burnSimulationStatus$ = this.burnSimulationStatusSubject$.pipe(
+    distinctUntilChanged()
+  );
 
   INITIAL_AET_PERCENTAGE = 25;
 
@@ -246,6 +249,43 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
       );
   }
 
+  private newBurnSimulation$(): Observable<FundingReport> {
+    this.pollingForBurnSimulation$.next(true);
+    return this.webSocketService
+      .scenarioUpdates$(this.report.scenario, [
+        FUNDING_REPORT_BURNPROBABILITY_EVENT,
+      ])
+      .pipe(
+        switchMap(() =>
+          this.fundingReportService.getReport(this.report.scenario)
+        ),
+        filter((report): report is FundingReport => !!report),
+        tap((report) => {
+          if (report.burn_simulation_status) {
+            this.burnSimulationStatusSubject$.next(
+              report.burn_simulation_status
+            );
+          }
+        }),
+        filter(
+          (report) =>
+            !!report.burn_simulation_status &&
+            this.isBurnSimulationTerminal(report.burn_simulation_status)
+        ),
+        take(1),
+        catchError(() => EMPTY),
+        finalize(() => this.pollingForBurnSimulation$.next(false))
+      );
+  }
+
+  get burnSimulationStatus() {
+    return this.burnSimulationStatus$.pipe(take(1));
+  }
+
+  isBurnSimulationTerminal(status: string) {
+    const terminalStates = ['SUCCESS', 'EMPTY', 'FAILED'];
+    return terminalStates.includes(status);
+  }
 
   sections: ReportSection[] = [];
   /** Section ids in document order, handed to the scrollspy directive. */
@@ -400,8 +440,12 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     this.assignSections();
     this.loadSectionLayers();
 
-    this.watchBurnSimulation();
-
+    // if we're still waiting for the burn simulation report, lets subscribe to websockets
+    if (
+      !this.isBurnSimulationTerminal(this.burnSimulationStatusSubject$.value)
+    ) {
+      this.newBurnSimulation$().pipe(untilDestroyed(this)).subscribe();
+    }
 
     if (this.report.results?.summary.AET?.percentage) {
       this.waterAvailabilityControl.setValue(
@@ -585,8 +629,8 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     // delta can be null when an interval had no valid pixels; treat it as 0.
     const deltas = results
       ? aggregateFlameLengthSummary(results, interval, this.projectAreas).map(
-        (point) => point.delta ?? 0
-      )
+          (point) => point.delta ?? 0
+        )
       : [];
     this.flameLengthChart = {
       data: buildPercentageBarData(this.labels, deltas, 'orange'),
