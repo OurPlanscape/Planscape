@@ -3,6 +3,11 @@
 
 .workspace-dashboard-layout {
   background-color: $color-light-gray;
+
+  ::ng-deep .layout-column:first-child {
+    background-color: $color-white;
+    border-right: 1px solid $color-soft-gray;
+  }
 }
 
 .workspace-overview-column {
@@ -23,6 +28,53 @@
   // bounds the column so the map viewer can shrink instead of forcing its
   // full height on short screens
   height: 100%;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title-label {
+  @include xs-label();
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $color-md-gray;
+}
+
+.title {
+  @include h4();
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $color-soft-gray;
+}
+
+.detail-line {
+  @include xs-label();
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $color-dark-gray;
+
+  mat-icon {
+    color: $color-standard-blue;
+  }
 }
 
 .map-image {
