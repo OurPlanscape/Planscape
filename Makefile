@@ -79,6 +79,9 @@ deploy-storybook: install-dependencies-frontend build-storybook
 e2e-test:
 	cd src/interface && npx playwright test
 
+e2e-full-test:
+	./src/planscape/bin/run_full_e2e.sh
+
 mypy:
 	mypy . --strict --ignore-missing-imports | grep src/ | wc -l
 

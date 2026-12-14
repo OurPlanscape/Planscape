@@ -10,7 +10,7 @@ function generatePassword(): string {
 }
 
 function generateEmail(): string {
-  return `e2e-test-${randomBytes(6).toString('hex')}@planscape.local`;
+  return `e2e-test-${randomBytes(6).toString('hex')}@myapp.local`;
 }
 
 /**
@@ -26,6 +26,8 @@ function getTestPassword(): string {
 }
 
 function getTestEmail(): string {
+  // set by run-e2e.sh
+  if (process.env.E2E_USER) return process.env.E2E_USER;
   try {
     return readFileSync(EMAIL_FILE, 'utf-8').trim();
   } catch {
@@ -41,8 +43,9 @@ export const TEST_USER = {
 };
 
 export function createSignupUser() {
+  const [name, domain] = TEST_USER.email.split('@');
   return {
-    email: `e2e-signup-${Date.now()}@planscape.local`,
+    email: `${name}-signup-${Date.now()}@${domain}`,
     password: generatePassword(),
     firstName: 'Signup',
     lastName: 'Test',
