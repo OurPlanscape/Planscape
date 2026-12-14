@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+
 # Run Playwright as a throwaway user, then clean up.
 # Usage (from the repo root): ./run-e2e.sh [any `playwright test` arguments]
+
+
 set -euo pipefail
 
 PLAYWRIGHT_DIR="${PLAYWRIGHT_DIR:-src/interface}"
@@ -16,10 +19,6 @@ export E2E_USER="e2e-$(date +%Y%m%d%H%M%S)-$$-${RANDOM}@planscape.local"
 # Fail before creating any data if cleanup couldn't work
 if ! manage showmigrations contenttypes; then
   echo "!!! Can't reach the database from manage.py" >&2
-  exit 1
-fi
-if ! manage help "$CLEANUP_COMMAND"; then
-  echo "!!! Can't run '$CLEANUP_COMMAND'" >&2
   exit 1
 fi
 
