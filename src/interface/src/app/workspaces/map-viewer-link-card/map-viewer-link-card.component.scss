@@ -20,8 +20,8 @@
   text-align: left;
   cursor: pointer;
 
-  &:hover .label {
-    color: $color-standard-blue;
+  &:hover {
+    background: $color-light-gray;
   }
 }
 
@@ -48,12 +48,12 @@
   padding: 0 16px;
 
   .label {
-    @include h4();
+    @include standard-label();
     color: $color-black;
   }
 
   .sub-label {
-    @include regular-paragraph();
+    @include small-paragraph();
     color: $color-dark-gray;
   }
 }
