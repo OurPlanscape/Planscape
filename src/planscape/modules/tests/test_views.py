@@ -13,7 +13,7 @@ from datasets.tests.factories import (
     StyleFactory,
 )
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from planning.models import TreatmentGoalUsageType
@@ -350,3 +350,18 @@ class ModuleAPITests(TestCase):
 
         self.assertEqual(expanded_query_count, base_query_count)
         self.assertEqual(len(response.data["options"]["datalayers"]), 3)
+
+    @override_settings(OVERSIZE_PLANNING_AREA_ACRES=12_000_000)
+    def test_retrieve_forsys_oversize_planning_area_acres(self):
+        url = reverse(
+            "api:modules:modules-detail",
+            kwargs={"pk": "forsys"},
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data["options"]["oversize_planning_area_acres"],
+            12_000_000,
+        )
