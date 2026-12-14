@@ -41,15 +41,24 @@
   <div class="section">
     <div class="section-header">
       <div class="section-label">Breaks</div>
-      @if (range) {
-        <button
-          sg-button
-          type="button"
-          variant="text"
-          (click)="applyEvenBreaks()">
-          Even Breaks
-        </button>
-      }
+      <div class="section-actions">
+        <mat-checkbox
+          class="invert"
+          color="primary"
+          [checked]="inverted"
+          (change)="toggleInverted()">
+          Reverse Colors
+        </mat-checkbox>
+        @if (range) {
+          <button
+            sg-button
+            type="button"
+            variant="text"
+            (click)="applyEvenBreaks()">
+            Even Breaks
+          </button>
+        }
+      </div>
     </div>
     @if (range) {
       <p class="hint">
@@ -59,14 +68,14 @@
     }
   </div>
 
-  <div class="entries" formArrayName="entries">
+  <div class="entries">
     <div class="entry-header" aria-hidden="true">
       <span class="field-label">Value</span>
       <span class="field-label">Color</span>
       <span class="field-label">Label</span>
     </div>
-    @for (entry of entries.controls; track $index; let i = $index) {
-      <div class="entry" [formGroupName]="i">
+    @for (entry of entries.controls; track entry; let i = $index) {
+      <div class="entry" [formGroup]="entry">
         <input
           #valueInput
           type="number"
