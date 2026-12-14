@@ -6,7 +6,6 @@ import { CustomCobenefitsComponent } from './custom-cobenefits.component';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { NewScenarioState } from '../new-scenario.state';
-import { FeaturesModule } from '@features/features.module';
 import {
   provideHttpClient,
   withInterceptorsFromDi,
@@ -18,11 +17,7 @@ describe('CustomCobenefitsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CustomCobenefitsComponent,
-        NoopAnimationsModule,
-        FeaturesModule,
-      ],
+      imports: [CustomCobenefitsComponent, NoopAnimationsModule],
       providers: [
         MockProvider(NewScenarioState, {
           scenarioConfig$: of({}),
@@ -33,11 +28,20 @@ describe('CustomCobenefitsComponent', () => {
         MockProvider(DataLayersStateService, {
           viewedDataLayer$: of(null),
           selectedDataLayers$: of([]),
+          selectedLayersCount$: of(0),
           searchTerm$: of(''),
           selection$: of(null),
           dataTree$: of(null),
           searchResults$: of(null),
           canUploadDataLayers$: of(false),
+          dataSets$: of([]),
+          categories$: of([]),
+          isBrowsing$: of(true),
+          hasNoTreeData$: of(false),
+          favoritesEnabled$: of(false),
+          paths$: of([]),
+          loading$: of(false),
+          loadError$: of(false),
         }),
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),

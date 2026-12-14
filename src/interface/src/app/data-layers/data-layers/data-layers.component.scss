@@ -124,8 +124,8 @@ $search-container-height: 79px;
   z-index: 100;
 }
 
-// DATA_ORGANIZATION: match the base layers panel
-:host(.data-organization) {
+// match the base layers panel
+:host {
   .scrollable {
     overflow-y: auto;
   }

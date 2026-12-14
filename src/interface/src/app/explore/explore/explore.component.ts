@@ -31,7 +31,6 @@ import {
 import { ExploreStorageService } from '@services/local-storage.service';
 import { ExploreModesToggleComponent } from '@maplibre-map/explore-modes-toggle/explore-modes-toggle.component';
 import { ExploreSidebarComponent } from '@explore/explore-sidebar/explore-sidebar.component';
-import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.component';
 import { SidebarTabs } from '@explore/sidebar-tabs';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { DrawService } from '@maplibre-map/draw.service';
@@ -46,7 +45,6 @@ import { FrontendConstants } from '@map/map.constants';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScenarioState } from '@app/scenario/scenario.state';
-import { FeaturesModule } from '@features/features.module';
 import { FeatureService } from '@features/feature.service';
 
 // Side panels that show the data layers of a single map
@@ -69,9 +67,7 @@ const PER_MAP_TABS = [
     OpacitySliderComponent,
     NgClass,
     CommonModule,
-    FeaturesModule,
     ExploreSidebarComponent,
-    LegacySidebarComponent,
     NavBarComponent,
   ],
   templateUrl: './explore.component.html',
@@ -105,8 +101,6 @@ export class ExploreComponent implements OnDestroy, OnInit {
 
   panelExpanded = true;
   tabIndex: SidebarTabs = SidebarTabs.DATA_LAYERS;
-  dataOrganizationEnabled =
-    this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
 
   showSelectionToggle$ = this.planState.currentPlanId$.pipe(map((id) => !id));
 
@@ -175,16 +169,13 @@ export class ExploreComponent implements OnDestroy, OnInit {
   ngOnInit() {
     const scenarioId = this.route.snapshot.data['scenarioId'];
 
-    // Narrowed to the planning area under DATA_ORGANIZATION. Otherwise reload
-    // unfiltered in case another view left the module filtered.
+    // Narrowed to the planning area.
     this.planState.currentPlanOrNull$
       .pipe(
         distinctUntilChanged((a, b) => a?.id === b?.id),
         switchMap((plan) =>
           this.mapModuleService
-            .loadMapModule(
-              this.dataOrganizationEnabled ? plan?.geometry : undefined
-            )
+            .loadMapModule(plan?.geometry)
             .pipe(catchError(() => EMPTY))
         ),
         untilDestroyed(this)

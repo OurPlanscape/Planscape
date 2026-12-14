@@ -1,11 +1,5 @@
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  HostBinding,
-  Input,
-  TemplateRef,
-  inject,
-} from '@angular/core';
+import { Component, Input, TemplateRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,7 +23,6 @@ import {
   SearchBarComponent,
 } from '@styleguide';
 import { BaseDataSet, SearchTab, SimpleCategory } from '@types';
-import { FeatureService } from '@features/feature.service';
 import { FeaturesModule } from '@features/features.module';
 import {
   catchError,
@@ -73,7 +66,6 @@ import { groupSearchResults, Results } from './search';
 })
 export class DataLayersComponent {
   private dataLayersStateService = inject(DataLayersStateService);
-  private featureService = inject(FeatureService);
 
   @Input() displayAddButton = false;
   @Input() useClearFooter = true;
@@ -89,21 +81,12 @@ export class DataLayersComponent {
     this.isUploadedTab = tab === 'uploaded';
   }
 
-  // With DATA_ORGANIZATION the clear button lives on the map's layer name instead.
-  showClearButton = !this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
-  @HostBinding('class.data-organization')
-  dataOrganization = this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
   browseByCategory = this.dataLayersStateService.browseByCategory();
   searchPlaceholder = this.placeholderFor('general');
   isUploadedTab = false;
 
   private placeholderFor(tab: SearchTab): string {
-    if (tab === 'uploaded') {
-      return 'Search in uploaded';
-    }
-    return this.dataOrganization
-      ? 'Search in data layers'
-      : 'Search by dataset, metric, category, org...';
+    return tab === 'uploaded' ? 'Search in uploaded' : 'Search in data layers';
   }
 
   loading$ = this.dataLayersStateService.loading$;
@@ -151,12 +134,7 @@ export class DataLayersComponent {
   showFooter$ = combineLatest([
     this.searchResults$,
     this.viewedDataLayer$,
-  ]).pipe(
-    map(
-      ([results, selectedLayer]) =>
-        this.pages > 1 || (this.showClearButton && selectedLayer)
-    )
-  );
+  ]).pipe(map(() => this.pages > 1));
 
   showDatasets$ = combineLatest([this.dataSets$, this.loading$]).pipe(
     map(([dataSets, loading]) => {

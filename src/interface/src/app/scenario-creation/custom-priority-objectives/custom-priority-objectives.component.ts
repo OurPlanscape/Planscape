@@ -8,7 +8,6 @@ import {
   Validators,
 } from '@angular/forms';
 
-import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { ChipSelectorComponent } from '@styleguide/chip-selector/chip-selector.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
@@ -17,7 +16,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NewScenarioState } from '../new-scenario.state';
 import { BehaviorSubject, combineLatest, finalize, map, take } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { FeaturesModule } from '@features/features.module';
 import {
   AppliedWeight,
   PriorityWeightingComponent,
@@ -32,12 +30,10 @@ const MAX_SELECTABLE_LAYERS = 2;
   imports: [
     ChipSelectorComponent,
     CommonModule,
-    DataLayersComponent,
     DataLayersRailComponent,
     MatProgressSpinnerModule,
     SectionComponent,
     ReactiveFormsModule,
-    FeaturesModule,
     ButtonComponent,
     PriorityWeightingComponent,
     MatMenuModule,

@@ -20,7 +20,6 @@ type RailPanel = 'data-layers' | 'base-layers' | 'favorites' | 'uploaded';
 /**
  * Data layers with the icon rail, and optionally base layers, for pages
  * outside the explore map (scenario creation, scenario view).
- * Used when DATA_ORGANIZATION is on.
  */
 @UntilDestroy()
 @Component({
