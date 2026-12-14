@@ -13,6 +13,7 @@ import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/r
 import { PlanningAreaListComponent } from '../planning-area-list/planning-area-list.component';
 import { Workspace } from '@types';
 import { FeatureService } from '@app/features/feature.service';
+import { MapViewerLinkCardComponent } from '../map-viewer-link-card/map-viewer-link-card.component';
 
 @Component({
   selector: 'app-workspace-dashboard',
@@ -26,6 +27,7 @@ import { FeatureService } from '@app/features/feature.service';
     OverlayLoaderComponent,
     ResourceUnavailableComponent,
     PlanningAreaListComponent,
+    MapViewerLinkCardComponent,
   ],
   templateUrl: './workspace-dashboard.component.html',
   providers: [MapConfigService],
@@ -41,6 +43,8 @@ export class WorkspaceDashboardComponent implements OnInit {
   private featureService: FeatureService = inject(FeatureService);
 
   workspaceId = this.route.snapshot.data['workspaceId'];
+
+  dataUploadEnabled = this.featureService.isFeatureEnabled('DATA_UPLOAD');
 
   currentWorkspace$ = this.workspaceState.currentWorkspace$;
 
@@ -65,11 +69,5 @@ export class WorkspaceDashboardComponent implements OnInit {
 
   handleNavigation() {
     this.router.navigate(['/map-viewer/workspace', this.workspaceId]);
-  }
-
-  get subLabelText(): string | null {
-    return this.featureService.isFeatureEnabled('DATA_UPLOAD')
-      ? 'View & upload data'
-      : null;
   }
 }

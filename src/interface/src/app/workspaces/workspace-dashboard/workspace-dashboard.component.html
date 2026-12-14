@@ -24,19 +24,23 @@
         [created_at]="workspace.created_at"
         (share)="shareWorkspace(workspace)">
       </sg-details-card>
-      <sg-card-link
-        label="Map Viewer"
-        [subLabel]="subLabelText"
-        height="extra-tall"
-        [collapseContentOnSmall]="true"
-        (navigate)="handleNavigation()"
-        [collapseContentOnSmall]="false">
-        <img
-          class="map-image"
-          cardContent
-          src="assets/svg/map_layer.svg"
-          alt="map" />
-      </sg-card-link>
+      @if (dataUploadEnabled) {
+        <app-map-viewer-link-card
+          (navigate)="handleNavigation()"></app-map-viewer-link-card>
+      } @else {
+        <sg-card-link
+          label="Map Viewer"
+          height="extra-tall"
+          [collapseContentOnSmall]="true"
+          (navigate)="handleNavigation()"
+          [collapseContentOnSmall]="false">
+          <img
+            class="map-image"
+            cardContent
+            src="assets/svg/map_layer.svg"
+            alt="map" />
+        </sg-card-link>
+      }
     </div>
     <div right-column class="planing-areas-column">
       <app-planning-area-list></app-planning-area-list>
