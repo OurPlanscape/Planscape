@@ -518,7 +518,12 @@ DJANGO_CLOUD_RUN_JOB_CONTAINER = config(
 )
 DJANGO_CLOUD_RUN_REGION = config("DJANGO_CLOUD_RUN_REGION", "us-central1")
 DJANGO_CLOUD_RUN_API_TIMEOUT = config("DJANGO_CLOUD_RUN_API_TIMEOUT", 60, cast=int)
-# process workspace uploads on the Django Cloud Run Job instead of Celery
+# how long to wait for a Django Cloud Run Job execution when the caller needs
+# its result (e.g. TWIG imports), and how often to check on it
+DJANGO_CLOUD_RUN_WAIT_TIMEOUT = config("DJANGO_CLOUD_RUN_WAIT_TIMEOUT", 3600, cast=int)
+DJANGO_CLOUD_RUN_POLL_INTERVAL = config("DJANGO_CLOUD_RUN_POLL_INTERVAL", 15, cast=int)
+# process workspace uploads and other datalayer ingestion (datalayer_uploaded)
+# on the Django Cloud Run Job instead of Celery
 DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB = config(
     "DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB", False, cast=bool
 )

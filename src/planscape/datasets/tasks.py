@@ -14,7 +14,7 @@ from core.gcs import (
 from core.mattermost import post_to_mattermost
 from core.s3 import get_s3_hash, is_s3_file
 from django.conf import settings
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 from gis.errors import InvalidFileFormat
 from gis.info import info_raster
@@ -22,6 +22,7 @@ from gis.rasters import to_planscape_streaming
 from gis.vectors import ogr2ogr
 from planning.geometry import to_multipolygon
 from planscape.celery import app
+from planscape.exceptions import CloudRunJobException
 from rasterio._err import CPLE_OpenFailedError
 
 from datasets.models import (
@@ -107,6 +108,60 @@ def datalayer_uploaded(
     status: DataLayerStatus = DataLayerStatus.READY,
 ) -> None:
     process_datalayer(datalayer_id, status)
+
+
+def start_datalayer_processing(
+    datalayer_id: int,
+    status: DataLayerStatus = DataLayerStatus.READY,
+    *,
+    wait: bool = False,
+) -> None:
+    """
+    Runs `process_datalayer` for a datalayer. With
+    DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB it runs on the Django Cloud Run Job,
+    which is sized for big files; otherwise, or if the job can't be started,
+    it falls back to Celery.
+
+    By default it is fire-and-forget and starts once the current transaction
+    commits, so the processing never reads uncommitted rows. With wait=True it
+    starts right away and blocks until processing finishes.
+    """
+    if wait:
+        _dispatch_datalayer_processing(datalayer_id, status, wait=True)
+    else:
+        transaction.on_commit(
+            lambda: _dispatch_datalayer_processing(datalayer_id, status, wait=False)
+        )
+
+
+def _dispatch_datalayer_processing(
+    datalayer_id: int,
+    status: DataLayerStatus,
+    wait: bool,
+) -> None:
+    from utils.cloud_run import run_django_command_job, wait_for_execution
+
+    if settings.DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB:
+        try:
+            execution = run_django_command_job(
+                "process_datalayer", str(datalayer_id), "--status", str(status)
+            )
+        except CloudRunJobException:
+            logger.exception(
+                "Could not start Cloud Run Job for datalayer %s, falling back",
+                datalayer_id,
+            )
+        else:
+            if wait:
+                # the job already ran (or is running): don't fall back here,
+                # or the datalayer would be processed twice
+                wait_for_execution(execution)
+            return
+
+    if wait:
+        datalayer_uploaded(datalayer_id, status=status)
+    else:
+        datalayer_uploaded.delay(datalayer_id, status=status)
 
 
 @app.task()

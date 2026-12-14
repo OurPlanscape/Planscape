@@ -207,7 +207,7 @@ class TwigTreatmentsTest(SimpleTestCase):
         self.assertIn('"objectid":2', output)
         self.assertIn('"treatment_date":"2025-06-30"', output)
 
-    @patch("datasets.tasks.datalayer_uploaded")
+    @patch("datasets.tasks.start_datalayer_processing")
     @patch("datasets.twig_treatments.upload_twig_file_to_storage")
     @patch("datasets.twig_treatments.convert_geojson_to_zipped_shapefile")
     @patch("datasets.twig_treatments.geometry_from_info")
@@ -228,7 +228,7 @@ class TwigTreatmentsTest(SimpleTestCase):
         geometry_from_info_mock,
         convert_geojson_to_zipped_shapefile_mock,
         upload_twig_file_mock,
-        datalayer_uploaded_mock,
+        start_processing_mock,
     ):
         dataset = Mock(workspace=Mock())
         organization = Mock(pk=1)
@@ -316,11 +316,11 @@ class TwigTreatmentsTest(SimpleTestCase):
         self.assertIsNone(create_kwargs["category"])
 
         datalayer_has_style_mock.objects.bulk_create.assert_called_once_with([])
-        datalayer_uploaded_mock.assert_called_once_with(123, status="READY")
+        start_processing_mock.assert_called_once_with(123, status="READY", wait=True)
         created_datalayer.refresh_from_db.assert_called_once()
         self.assertEqual(result, created_datalayer)
 
-    @patch("datasets.tasks.datalayer_uploaded")
+    @patch("datasets.tasks.start_datalayer_processing")
     @patch("datasets.twig_treatments.upload_twig_file_to_storage")
     @patch("datasets.twig_treatments.convert_geojson_to_zipped_shapefile")
     @patch("datasets.twig_treatments.geometry_from_info")
@@ -341,7 +341,7 @@ class TwigTreatmentsTest(SimpleTestCase):
         geometry_from_info_mock,
         convert_geojson_to_zipped_shapefile_mock,
         upload_twig_file_mock,
-        datalayer_uploaded_mock,
+        start_processing_mock,
     ):
         dataset = Mock(workspace=Mock())
         organization = Mock(pk=1)
@@ -412,5 +412,5 @@ class TwigTreatmentsTest(SimpleTestCase):
             input_file="/tmp/twig_years_since_treatment_0_5.zip",
         )
 
-        datalayer_uploaded_mock.assert_called_once_with(123, status="READY")
+        start_processing_mock.assert_called_once_with(123, status="READY", wait=True)
         created_datalayer.refresh_from_db.assert_called_once()
