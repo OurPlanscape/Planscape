@@ -17,7 +17,6 @@ from planning.tests.factories import (
 )
 from workspaces.tests.factories import WorkspaceFactory, UserAccessWorkspaceFactory
 
-
 User = get_user_model()
 
 
@@ -140,9 +139,7 @@ class DeleteUserDataTest(TestCase):
         self.assertFalse(User.objects.filter(pk=self.deletable_user.pk).exists())
         self.assertFalse(ProjectArea.objects.filter(pk=self.project_area.pk).exists())
         self.assertFalse(Scenario.objects.filter(pk=self.scenario.pk).exists())
-        self.assertFalse(
-            PlanningArea.objects.filter(pk=self.planning_area.pk).exists()
-        )
+        self.assertFalse(PlanningArea.objects.filter(pk=self.planning_area.pk).exists())
         self.assertFalse(Workspace.objects.filter(pk=self.workspace.pk).exists())
 
     def test_deletes_access_rows_of_deleted_workspace(self):
@@ -171,7 +168,7 @@ class DeleteUserDataTest(TestCase):
     def test_reports_totals(self):
         output = run_command(str(self.deletable_user.pk), "--yes")
 
-        # keys come from QuerySet.delete(), i.e. "app_label.ModelName"
+        # data here comes from QuerySet.delete(), such as. "app_label.ModelName"
         self.assertIn("planning.ProjectArea: 1", output)
         self.assertIn("planning.Scenario: 1", output)
         self.assertIn("planning.PlanningArea: 1", output)
@@ -183,7 +180,6 @@ class DeleteUserDataTest(TestCase):
             with self.assertRaises(RuntimeError):
                 run_command(str(self.deletable_user.pk), "--yes")
 
-        # the leaf deletes ran first, but the transaction should have undone them
         self.assertTrue(User.objects.filter(pk=self.deletable_user.pk).exists())
         self.assertTrue(ProjectArea.objects.filter(pk=self.project_area.pk).exists())
         self.assertTrue(Scenario.objects.filter(pk=self.scenario.pk).exists())
@@ -263,8 +259,6 @@ class DeleteUserDataTest(TestCase):
         self.assertTrue(Workspace.objects.filter(pk=self.workspace.pk).exists())
 
     def test_pending_invite_makes_owned_workspace_skipped(self):
-        # if the factory makes `user` a SubFactory and user=None doesn't override
-        # it, use UserAccessWorkspace.objects.create(...) instead
         UserAccessWorkspaceFactory.create(
             user=None,
             email="invitee@example.example",
