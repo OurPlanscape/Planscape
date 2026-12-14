@@ -2,11 +2,14 @@ export const SUB_UNIT_LAYER_COLOR = '#356A72'; // $color-brand-teal
 
 export const TREATMENT_GOAL_STEP_LABEL = 'Treatment Goal';
 
+export const STAND_LEVEL_CONSTRAINTS_STEP_LABEL = 'Stand-level Constraints';
+
 export interface ScenarioStepConfig {
   label: string; // label for the step
   description: string; // description for the step
   icon: string; // icon for the step
   includeSubUnits?: boolean; // if the step should include sub units when fetching available stands
+  hideExcludedStands?: boolean; // if excluded stands should be removed from the map instead of greyed out
   includeConstraints: boolean; // if the step works with the stand-level constraints
   includeExcludedAreas: boolean; // if the step works with the included and excluded areas
   refreshAvailableStands: boolean; // if the step needs to refresh available stands
@@ -41,8 +44,10 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     icon: '/assets/svg/icons/overview/treatment-goal.svg',
     includeConstraints: false,
     includeExcludedAreas: false,
-    refreshAvailableStands: false,
-    hasMap: false,
+    refreshAvailableStands: true,
+    hasMap: true,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Include Areas',
@@ -52,6 +57,8 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     includeExcludedAreas: false,
     refreshAvailableStands: true,
     hasMap: true,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Exclude Areas',
@@ -63,7 +70,7 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     hasMap: true,
   },
   {
-    label: 'Stand-level Constraints',
+    label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
     description:
       'Define the conditions under which a stand is eligible for treatment.',
     icon: '/assets/svg/icons/overview/stand-level.svg',
@@ -120,6 +127,8 @@ export const CUSTOM_SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     includeExcludedAreas: false,
     refreshAvailableStands: true,
     hasMap: true,
+    includeSubUnits: true,
+    hideExcludedStands: true,
   },
   {
     label: 'Exclude Areas',
@@ -131,7 +140,7 @@ export const CUSTOM_SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     hasMap: true,
   },
   {
-    label: 'Stand-level Constraints',
+    label: STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
     description:
       'Define the conditions under which a stand is eligible for treatment.',
     icon: '/assets/svg/icons/overview/stand-level.svg',

@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  inject,
+} from '@angular/core';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -12,7 +19,7 @@ import {
   Point,
 } from 'maplibre-gl';
 import { MatIconModule } from '@angular/material/icon';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MARTIN_SOURCES } from '@treatments/map.sources';
 import { BASE_COLORS, LABEL_PAINT } from '@treatments/map.styles';
 import { filter, map, Observable, of, Subject } from 'rxjs';
@@ -33,12 +40,10 @@ type MapLayerData = {
 @UntilDestroy()
 @Component({
   selector: 'app-map-multi-project-areas',
-  standalone: true,
   imports: [
     LayerComponent,
     VectorSourceComponent,
     MatIconModule,
-    NgIf,
     AsyncPipe,
     AccountRoutingModule,
   ],
@@ -46,6 +51,9 @@ type MapLayerData = {
   styleUrl: './map-multi-project-areas.component.scss',
 })
 export class MapMultiProjectAreasComponent implements OnInit {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private scenarioState = inject(ScenarioState);
+
   @Input() mapLibreMap!: MapLibreMap;
   @Input() allowInteraction = true;
   @Input() projectAreasCount: number | null = null;
@@ -124,11 +132,6 @@ export class MapMultiProjectAreasComponent implements OnInit {
   );
 
   vectorLayerUrl$!: Observable<string>;
-
-  constructor(
-    private fundingMapConfigState: FundingMapConfigState,
-    private scenarioState: ScenarioState
-  ) {}
 
   ngOnInit(): void {
     this.vectorLayerUrl$ = this.sharedLinkUuid

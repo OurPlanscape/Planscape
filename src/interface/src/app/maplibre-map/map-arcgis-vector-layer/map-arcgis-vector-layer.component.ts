@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  inject,
 } from '@angular/core';
 import FeatureService from 'mapbox-gl-arcgis-featureserver';
 import {
@@ -26,6 +27,9 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
   template: '',
 })
 export class MapArcgisVectorLayerComponent implements OnInit, OnDestroy {
+  private zone = inject(NgZone);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
   @Input() mapLibreMap!: MapLibreMap;
   @Input() layer!: BaseLayer;
   @Input() before = '';
@@ -34,11 +38,6 @@ export class MapArcgisVectorLayerComponent implements OnInit, OnDestroy {
   private hoveredId: number | null = null;
 
   private arcGisService: FeatureService | null = null;
-
-  constructor(
-    private zone: NgZone,
-    private baseLayersStateService: BaseLayersStateService
-  ) {}
 
   ngOnInit(): void {
     this.addArcgisLayers();

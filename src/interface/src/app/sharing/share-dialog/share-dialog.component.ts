@@ -1,5 +1,5 @@
-import { Component, Inject } from '@angular/core';
-import { AsyncPipe, NgFor } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BehaviorSubject, switchMap, tap } from 'rxjs';
@@ -21,20 +21,20 @@ import { ShareDialogData, ShareTarget } from '../share-target';
  */
 @Component({
   selector: 'app-share-dialog',
-  standalone: true,
-  imports: [AsyncPipe, NgFor, SgShareDialogComponent],
+  imports: [AsyncPipe, SgShareDialogComponent],
   templateUrl: './share-dialog.component.html',
   styleUrls: ['./share-dialog.component.scss'],
 })
 export class ShareDialogComponent {
+  private matSnackBar = inject(MatSnackBar);
+  private dialogRef = inject<MatDialogRef<ShareDialogComponent>>(MatDialogRef);
+
   target: ShareTarget;
 
-  constructor(
-    private matSnackBar: MatSnackBar,
-    private dialogRef: MatDialogRef<ShareDialogComponent>,
-    shareTargets: ShareTargetFactory,
-    @Inject(MAT_DIALOG_DATA) data: ShareDialogData
-  ) {
+  constructor() {
+    const shareTargets = inject(ShareTargetFactory);
+    const data = inject<ShareDialogData>(MAT_DIALOG_DATA);
+
     this.target = shareTargets.create(data);
   }
 

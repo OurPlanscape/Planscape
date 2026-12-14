@@ -33,7 +33,7 @@ describe('LegacySidebarComponent', () => {
   });
 
   it('renders the collapsed label instead of the tabs when collapsed', () => {
-    component.expanded = false;
+    fixture.componentRef.setInput('expanded', false);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('mat-tab-group'))).toBeNull();

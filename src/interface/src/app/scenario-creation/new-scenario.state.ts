@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { DataLayersService, ScenarioService } from '@services';
 import {
   BaseLayer,
@@ -40,6 +40,13 @@ export interface PriorityWithLayer {
 
 @Injectable()
 export class NewScenarioState {
+  private scenarioService = inject(ScenarioService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private snackbar = inject(MatSnackBar);
+  private forsysService = inject(ForsysService);
+  private dataLayersService = inject(DataLayersService);
+
   scenarioId = this.route.snapshot.data['scenarioId'];
 
   private _scenarioConfig$ = new BehaviorSubject<Partial<ScenarioV3Config>>({});
@@ -175,13 +182,25 @@ export class NewScenarioState {
     distinctUntilChanged()
   );
 
+  // the selected layer is only set while the Select Subunits step is mounted,
+  // so fall back to the saved config (e.g. after a reload on a later step)
+  private subUnitId$ = combineLatest([
+    this._selectedSubUnitLayer$,
+    this.scenarioConfig$,
+  ]).pipe(
+    map(([layer, config]) => layer?.id ?? config.sub_units_layer),
+    distinctUntilChanged()
+  );
+
+  public hasSubUnit$ = this.subUnitId$.pipe(map((id) => !!id));
+
   public availableStands$ = combineLatest([
     this._baseStandsLoaded$,
     this._currentStep$,
     this.standSize$,
     this.excludedAreas$,
     this.constraints$,
-    this._selectedSubUnitLayer$,
+    this.subUnitId$,
     this.includedAreas$,
   ]).pipe(
     filter(([standsLoaded]) => !!standsLoaded),
@@ -194,14 +213,14 @@ export class NewScenarioState {
         standSize,
         excludedAreas,
         constraints,
-        subUnits,
+        subUnitId,
         includedAreas,
       ]) =>
         [
           standSize,
           step?.includeExcludedAreas ? excludedAreas : undefined,
           step?.includeConstraints ? constraints : undefined,
-          step?.includeSubUnits ? subUnits?.id : undefined,
+          step?.includeSubUnits ? subUnitId : undefined,
           step?.includeExcludedAreas && includedAreas
             ? includedAreas
             : undefined,
@@ -275,6 +294,15 @@ export class NewScenarioState {
    */
   private _savingStep$ = new BehaviorSubject(false);
 
+  /** tiles or available stands are loading; the excluded stands may be stale */
+  public standsLoading$ = combineLatest([
+    this._availableStandsLoading$,
+    this._baseStandsLoading$,
+  ]).pipe(
+    map((loadings) => loadings.some((loading) => loading)),
+    distinctUntilChanged()
+  );
+
   public loading$ = combineLatest([
     this._availableStandsLoading$,
     this._baseStandsLoading$,
@@ -291,14 +319,7 @@ export class NewScenarioState {
 
   private readonly planId = this.route.snapshot.data['planId'];
 
-  constructor(
-    private scenarioService: ScenarioService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private snackbar: MatSnackBar,
-    private forsysService: ForsysService,
-    private dataLayersService: DataLayersService
-  ) {
+  constructor() {
     this.forsysService.forsysData$.subscribe((forsys) => {
       this.slopeId = forsys.thresholds.slope.id;
       this.distanceToRoadsId = forsys.thresholds.distance_from_roads.id;

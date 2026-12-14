@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import {
   ControlComponent,
@@ -28,7 +28,6 @@ import { MapConfigService } from '../map-config.service';
 import { DataLayerNameComponent } from '@data-layers/data-layer-name/data-layer-name.component';
 import { FrontendConstants } from '@map/map.constants';
 import { ScenarioLegendComponent } from '@scenario-creation/scenario-legend/scenario-legend.component';
-import { FeaturesModule } from '@features/features.module';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NewScenarioState } from '@scenario-creation/new-scenario.state';
 import { MapBaseLayersComponent } from '@maplibre-map/map-base-layers/map-base-layers.component';
@@ -44,7 +43,6 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-map',
-  standalone: true,
   imports: [
     AllTreatableStandsComponent,
     AllTreatableStandsToggleComponent,
@@ -61,7 +59,6 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
     MapLayerColorLegendComponent,
     DataLayerNameComponent,
     ScenarioLegendComponent,
-    FeaturesModule,
     StandsComponent,
     MatProgressSpinnerModule,
     MapBaseLayersComponent,
@@ -73,23 +70,25 @@ import { AllTreatableStandsComponent } from '../all-treatable-stands/all-treatab
   styleUrl: './scenario-map.component.scss',
 })
 export class ScenarioMapComponent implements OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private authService = inject(AuthService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private mapConfigService = inject(MapConfigService);
+  private newScenarioState = inject(NewScenarioState);
+  private moduleService = inject(ModuleService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
+  @Input() showDataLayerName = true;
+
   /**
-   * The sub-unit layer currently pushed into the app-wide BaseLayersStateService.
+   * The sub-unit layer currently pinned in the app-wide BaseLayersStateService.
    * Tracked so it can be removed on destroy — otherwise it leaks into every other
    * map in the app (the state service is a root singleton).
    */
   private addedSubUnitLayer: BaseLayer | null = null;
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private authService: AuthService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private mapConfigService: MapConfigService,
-    private newScenarioState: NewScenarioState,
-    private moduleService: ModuleService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
+  constructor() {
     this.mapConfigService.initialize();
   }
 
@@ -220,7 +219,7 @@ export class ScenarioMapComponent implements OnDestroy {
     map(([show, layer]) => (show && layer ? layer : null)),
     tap((layer) => {
       if (layer) {
-        this.baseLayersStateService.addBaseLayer(layer);
+        this.baseLayersStateService.pinLayer(layer);
         this.addedSubUnitLayer = layer;
       }
     }),
@@ -290,10 +289,10 @@ export class ScenarioMapComponent implements OnDestroy {
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
 
   ngOnDestroy(): void {
-    // Remove the sub-unit layer we pushed into the app-wide base layers state,
+    // Unpin the sub-unit layer from the app-wide base layers state,
     // otherwise it stays visible on other maps after leaving the scenario.
     if (this.addedSubUnitLayer) {
-      this.baseLayersStateService.removeBaseLayer(this.addedSubUnitLayer);
+      this.baseLayersStateService.unpinLayer(this.addedSubUnitLayer.id);
       this.addedSubUnitLayer = null;
     }
   }

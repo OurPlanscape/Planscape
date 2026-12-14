@@ -11,7 +11,7 @@ describe('DetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DetailsComponent, MockComponent(EditUserFieldComponent)],
+      imports: [DetailsComponent, MockComponent(EditUserFieldComponent)],
       providers: [MockProvider(AuthService)],
     }).compileComponents();
 

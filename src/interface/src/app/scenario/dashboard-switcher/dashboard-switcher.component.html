@@ -1,10 +1,9 @@
-<ng-container *ngIf="currentScenario$ | async as scenario">
-  <app-project-area-dashboard
-    *ngIf="scenario.type === 'PROJECT_AREAS'; else scenarioDash">
-    [shouldShowInProgressModal]="showInProgressModal">
-  </app-project-area-dashboard>
-
-  <ng-template #scenarioDash>
+@if (currentScenario$ | async; as scenario) {
+  @if (scenario.type === 'PROJECT_AREAS') {
+    <app-project-area-dashboard>
+      [shouldShowInProgressModal]="showInProgressModal">
+    </app-project-area-dashboard>
+  } @else {
     <app-scenario-dashboard></app-scenario-dashboard>
-  </ng-template>
-</ng-container>
+  }
+}

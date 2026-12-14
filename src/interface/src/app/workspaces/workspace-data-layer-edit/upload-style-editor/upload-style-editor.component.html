@@ -1,0 +1,115 @@
+<div class="editor" [formGroup]="form">
+  <div class="section">
+    <label class="section-label" id="mapTypeLabel">Map type</label>
+    <mat-select
+      class="map-type"
+      formControlName="map_type"
+      aria-labelledby="mapTypeLabel">
+      @if (mapType; as type) {
+        <mat-select-trigger>
+          {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+        </mat-select-trigger>
+      }
+      @for (type of mapTypes; track type.value) {
+        <mat-option [value]="type.value">
+          {{ type.name }} <span class="type-detail">({{ type.detail }})</span>
+        </mat-option>
+      }
+    </mat-select>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Palette</div>
+    <div class="palettes">
+      @for (palette of palettes; track palette.name) {
+        <button
+          type="button"
+          class="palette"
+          [class.active]="isActivePalette(palette)"
+          [attr.aria-pressed]="isActivePalette(palette)"
+          [attr.aria-label]="'Use the ' + palette.name + ' palette'"
+          [matTooltip]="palette.name"
+          (click)="applyPalette(palette)">
+          <span
+            class="palette-swatch"
+            [style.background]="paletteGradient(palette)"></span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Breaks</div>
+      @if (range) {
+        <button
+          sg-button
+          type="button"
+          variant="text"
+          (click)="applyEvenBreaks()">
+          Even Breaks
+        </button>
+      }
+    </div>
+    @if (range) {
+      <p class="hint">
+        Values in this layer range from {{ range.min | number: '1.0-2' }} to
+        {{ range.max | number: '1.0-2' }}
+      </p>
+    }
+  </div>
+
+  <div class="entries" formArrayName="entries">
+    <div class="entry-header" aria-hidden="true">
+      <span class="field-label">Value</span>
+      <span class="field-label">Color</span>
+      <span class="field-label">Label</span>
+    </div>
+    @for (entry of entries.controls; track $index; let i = $index) {
+      <div class="entry" [formGroupName]="i">
+        <input
+          #valueInput
+          type="number"
+          step="any"
+          formControlName="value"
+          (wheel)="valueInput.blur()"
+          [attr.aria-label]="'Value ' + (i + 1)"
+          [class.invalid]="entry.controls.value.invalid" />
+        <input
+          class="color-input"
+          type="color"
+          formControlName="color"
+          [attr.aria-label]="'Color ' + (i + 1)" />
+        <input
+          type="text"
+          formControlName="label"
+          maxlength="64"
+          [attr.aria-label]="'Label ' + (i + 1)" />
+        <button
+          sg-button
+          type="button"
+          variant="icon-only"
+          icon="close"
+          class="remove"
+          [attr.aria-label]="'Remove break ' + (i + 1)"
+          [disabled]="entries.length <= minEntries"
+          (click)="removeEntry(i)"></button>
+      </div>
+    }
+  </div>
+
+  @if (orderError) {
+    <div class="error">{{ orderError }}</div>
+  }
+
+  <button
+    sg-button
+    type="button"
+    variant="text"
+    icon="add"
+    class="add-entry"
+    [disabled]="entries.length >= maxEntries"
+    (click)="addEntry()">
+    Add Break
+  </button>
+</div>

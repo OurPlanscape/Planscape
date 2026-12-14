@@ -1,5 +1,5 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -14,7 +14,6 @@ import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-treatment-summary-dialog',
-  standalone: true,
   imports: [
     CommonModule,
     MatDialogModule,
@@ -28,13 +27,11 @@ import { map, Observable } from 'rxjs';
   styleUrl: './treatment-summary-dialog.component.scss',
 })
 export class TreatmentSummaryDialogComponent {
-  constructor(
-    private dialogRef: MatDialogRef<TreatmentSummaryDialogComponent>,
-    @Inject(MAT_DIALOG_DATA)
-    public data: {
-      prescriptions: Observable<SummaryPrescription[]>;
-    }
-  ) {}
+  private dialogRef =
+    inject<MatDialogRef<TreatmentSummaryDialogComponent>>(MatDialogRef);
+  data = inject<{
+    prescriptions: Observable<SummaryPrescription[]>;
+  }>(MAT_DIALOG_DATA);
 
   prescriptions$: Observable<SummaryPrescription[]> = this.data.prescriptions;
 

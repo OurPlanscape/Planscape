@@ -4,6 +4,7 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  inject,
 } from '@angular/core';
 
 /** Directive that fires an event when the user clicks outside the container where this directive is placed. */
@@ -12,13 +13,15 @@ import {
   standalone: true,
 })
 export class ClickOutsideDirective {
+  private elementRef = inject(ElementRef);
+
   @Output() clickOutside = new EventEmitter<void>();
 
-  constructor(private elementRef: ElementRef) {}
-
   @HostListener('document:click', ['$event.target'])
-  onDocumentClick(targetElement: HTMLElement) {
-    const clickedInside = this.elementRef.nativeElement.contains(targetElement);
+  onDocumentClick(targetElement: EventTarget | null) {
+    const clickedInside =
+      targetElement instanceof Node &&
+      this.elementRef.nativeElement.contains(targetElement);
     if (!clickedInside) {
       this.clickOutside.emit();
     }

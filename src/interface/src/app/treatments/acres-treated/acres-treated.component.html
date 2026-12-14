@@ -1,8 +1,10 @@
-<ng-container *ngIf="totals$ | async; let totals">
+@if (totals$ | async; as totals) {
   <div class="black">Acres Treated:</div>
   <div [ngClass]="{ outdated: reloading$ | async }">
     {{ totals.total_treated_area_acres | number: '1.0-0' }} /
     {{ totals.total_area_acres | number: '1.0-0' }}
   </div>
-  <mat-spinner diameter="20" *ngIf="reloading$ | async"></mat-spinner>
-</ng-container>
+  @if (reloading$ | async) {
+    <mat-spinner diameter="20"></mat-spinner>
+  }
+}

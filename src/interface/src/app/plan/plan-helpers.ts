@@ -8,7 +8,7 @@ import { DEFAULT_AREA_COLOR, PROJECT_AREA_COLORS } from '@shared';
 import flatten from '@turf/flatten';
 import { Feature, MultiPolygon, Polygon } from 'geojson';
 import { GeoJSONStoreFeatures } from 'terra-draw';
-import { Position } from '@turf/helpers';
+import { Position } from 'geojson';
 
 export const POLLING_INTERVAL = 3000;
 

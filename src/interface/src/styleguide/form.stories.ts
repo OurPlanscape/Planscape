@@ -4,7 +4,7 @@ import {
   type StoryObj,
 } from '@storybook/angular';
 import { InputFieldComponent } from '@styleguide/input/input-field.component';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
@@ -73,7 +73,7 @@ import { ToggleComponent } from '@styleguide/toggle/toggle.component';
   templateUrl: './form.stories.html',
 })
 export class DemoFormComponent {
-  constructor(private fb: FormBuilder) {}
+  private fb = inject(FormBuilder);
 
   demoForm = this.fb.group({
     firstName: ['', Validators.required],

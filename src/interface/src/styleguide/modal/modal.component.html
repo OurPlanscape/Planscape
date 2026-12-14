@@ -1,28 +1,28 @@
-<section class="header" *ngIf="hasHeader" [ngClass]="{ short: shortHeader }">
-  <div class="header-title">
-    <mat-icon
-      *ngIf="leadingIcon"
-      class="leading-icon"
-      [ngClass]="leadingIconVariant"
-      >{{ leadingIcon }}</mat-icon
-    >
-    <div>{{ title }}</div>
-  </div>
-  <div class="title-buttons">
-    <sg-popover
-      *ngIf="hasTooltipContent"
-      icon="help_outline"
-      [content]="tooltipContent"></sg-popover>
-
-    <button
-      mat-icon-button
-      (click)="handleCloseButton()"
-      aria-label="close"
-      *ngIf="showClose">
-      <mat-icon class="close-btn">close</mat-icon>
-    </button>
-  </div>
-</section>
+@if (hasHeader) {
+  <section class="header" [ngClass]="{ short: shortHeader }">
+    <div class="header-title">
+      @if (leadingIcon) {
+        <mat-icon class="leading-icon" [ngClass]="leadingIconVariant">{{
+          leadingIcon
+        }}</mat-icon>
+      }
+      <div>{{ title }}</div>
+    </div>
+    <div class="title-buttons">
+      @if (hasTooltipContent) {
+        <sg-popover icon="help_outline" [content]="tooltipContent"></sg-popover>
+      }
+      @if (showClose) {
+        <button
+          mat-icon-button
+          (click)="handleCloseButton()"
+          aria-label="close">
+          <mat-icon class="close-btn">close</mat-icon>
+        </button>
+      }
+    </div>
+  </section>
+}
 <ng-content select="[modalInfoBox]"></ng-content>
 <main
   class="modal-body"
@@ -32,47 +32,45 @@
   }">
   <ng-content select="[modalBodyContent]"></ng-content>
 </main>
-<section
-  class="footer"
-  *ngIf="hasFooter"
-  [ngClass]="{ centered: centerFooter }">
-  <!-- Optional far-left link/text button (e.g. "Download Dataset"). Distinct
-       from the secondary action: different placement and a text-only style. -->
-  <button
-    *ngIf="hasLinkButton"
-    sg-button
-    type="button"
-    class="link-button-slot"
-    [variant]="linkButtonVariant"
-    [icon]="linkButtonIcon || ''"
-    [outlined]="true"
-    (click)="handleLinkButton()">
-    {{ linkButtonText }}
-  </button>
-
-  <button
-    *ngIf="hasSecondaryButton"
-    sg-button
-    type="button"
-    [variant]="secondaryButtonVariant"
-    [disabled]="secondaryButtonDisabled"
-    (click)="handleSecondaryButton()">
-    {{ secondaryButtonText }}
-  </button>
-
-  <button
-    [attr.cdkFocusInitial]="!primaryButtonDisabled ? '' : null"
-    sg-button
-    variant="primary"
-    type="button"
-    [variant]="primaryButtonVariant"
-    [ngClass]="{ 'spinner-class': isInSpinState }"
-    [disabled]="primaryButtonDisabled"
-    (click)="handlePrimaryButton()">
-    <mat-spinner
-      class="primary-spinner"
-      *ngIf="hasPrimarySpinner && isInSpinState"
-      diameter="20"></mat-spinner>
-    <span>{{ primaryButtonText }}</span>
-  </button>
-</section>
+@if (hasFooter) {
+  <section class="footer" [ngClass]="{ centered: centerFooter }">
+    <!-- Optional far-left link/text button (e.g. "Download Dataset"). Distinct
+      from the secondary action: different placement and a text-only style. -->
+    @if (hasLinkButton) {
+      <button
+        sg-button
+        type="button"
+        class="link-button-slot"
+        [variant]="linkButtonVariant"
+        [icon]="linkButtonIcon || ''"
+        [outlined]="true"
+        (click)="handleLinkButton()">
+        {{ linkButtonText }}
+      </button>
+    }
+    @if (hasSecondaryButton) {
+      <button
+        sg-button
+        type="button"
+        [variant]="secondaryButtonVariant"
+        [disabled]="secondaryButtonDisabled"
+        (click)="handleSecondaryButton()">
+        {{ secondaryButtonText }}
+      </button>
+    }
+    <button
+      [attr.cdkFocusInitial]="!primaryButtonDisabled ? '' : null"
+      sg-button
+      variant="primary"
+      type="button"
+      [variant]="primaryButtonVariant"
+      [ngClass]="{ 'spinner-class': isInSpinState }"
+      [disabled]="primaryButtonDisabled"
+      (click)="handlePrimaryButton()">
+      @if (hasPrimarySpinner && isInSpinState) {
+        <mat-spinner class="primary-spinner" diameter="20"></mat-spinner>
+      }
+      <span>{{ primaryButtonText }}</span>
+    </button>
+  </section>
+}

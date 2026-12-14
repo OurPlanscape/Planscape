@@ -43,7 +43,7 @@ describe('ShareDialogComponent', () => {
     });
 
     it('startOver clears emails and the invalid state', () => {
-      component.emails = ['a@x.com'];
+      fixture.componentRef.setInput('emails', ['a@x.com']);
       component.invalidEmail = true;
       component.startOver();
       expect(component.emails).toEqual([]);
@@ -53,13 +53,13 @@ describe('ShareDialogComponent', () => {
 
   describe('roles', () => {
     it('seeds the batch role from the first role', () => {
-      component.roles = ['Viewer', 'Owner'];
+      fixture.componentRef.setInput('roles', ['Viewer', 'Owner']);
       component.ngOnChanges();
       expect(component.selectedRole).toBe('Viewer');
     });
 
     it('selectRole updates the batch role', () => {
-      component.roles = ['Viewer', 'Owner'];
+      fixture.componentRef.setInput('roles', ['Viewer', 'Owner']);
       component.selectRole('Owner');
       expect(component.selectedRole).toBe('Owner');
     });
@@ -83,7 +83,7 @@ describe('ShareDialogComponent', () => {
 
   describe('people list', () => {
     it('normalizes string[] into rows', () => {
-      component.people = ['a@x.com', 'b@y.com'];
+      fixture.componentRef.setInput('people', ['a@x.com', 'b@y.com']);
       expect(component.peopleRows).toEqual([
         { name: 'a@x.com', role: '' },
         { name: 'b@y.com', role: '' },
@@ -94,7 +94,7 @@ describe('ShareDialogComponent', () => {
       const people: SharePerson[] = [
         { id: 1, name: 'A', role: 'Owner', editable: true },
       ];
-      component.people = people;
+      fixture.componentRef.setInput('people', people);
       expect(component.peopleRows).toEqual(people);
       // same object references (so optimistic role updates mutate the source)
       expect(component.peopleRows[0]).toBe(people[0]);
@@ -119,7 +119,7 @@ describe('ShareDialogComponent', () => {
     it('emits emails, role and message', () => {
       const spy = jasmine.createSpy('primaryAction');
       component.primaryAction.subscribe(spy);
-      component.emails = ['a@x.com'];
+      fixture.componentRef.setInput('emails', ['a@x.com']);
       component.selectedRole = 'Owner';
       component.message = 'hi';
 
@@ -133,33 +133,33 @@ describe('ShareDialogComponent', () => {
     });
 
     it('displayLabel is the idle label when empty, the primary label otherwise', () => {
-      component.primaryLabel = 'INVITE';
-      component.idleLabel = 'DONE';
+      fixture.componentRef.setInput('primaryLabel', 'INVITE');
+      fixture.componentRef.setInput('idleLabel', 'DONE');
       expect(component.displayLabel).toBe('DONE');
-      component.emails = ['a@x.com'];
+      fixture.componentRef.setInput('emails', ['a@x.com']);
       expect(component.displayLabel).toBe('INVITE');
     });
 
     it('falls back to the primary label when no idle label is set', () => {
-      component.primaryLabel = 'Send';
+      fixture.componentRef.setInput('primaryLabel', 'Send');
       expect(component.displayLabel).toBe('Send');
     });
 
     it('auto-disables when there are no emails and no idle label', () => {
-      component.primaryLabel = 'Send';
+      fixture.componentRef.setInput('primaryLabel', 'Send');
       expect(component.primaryButtonDisabled).toBeTrue();
-      component.emails = ['a@x.com'];
+      fixture.componentRef.setInput('emails', ['a@x.com']);
       expect(component.primaryButtonDisabled).toBeFalse();
     });
 
     it('stays enabled when empty if an idle label is set', () => {
-      component.idleLabel = 'DONE';
+      fixture.componentRef.setInput('idleLabel', 'DONE');
       expect(component.primaryButtonDisabled).toBeFalse();
     });
 
     it('is disabled while submitting', () => {
-      component.idleLabel = 'DONE';
-      component.submitting = true;
+      fixture.componentRef.setInput('idleLabel', 'DONE');
+      fixture.componentRef.setInput('submitting', true);
       expect(component.primaryButtonDisabled).toBeTrue();
     });
   });

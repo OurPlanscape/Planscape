@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SectionComponent } from '@styleguide';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -13,7 +13,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 
 @Component({
   selector: 'app-exclude-areas-selector',
-  standalone: true,
   imports: [
     CommonModule,
     MatCheckboxModule,
@@ -24,7 +23,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
   providers: [
     { provide: StepDirective, useExisting: ExcludeAreasSelectorComponent },
   ],
-
   templateUrl: './exclude-areas-selector.component.html',
   styleUrl: './exclude-areas-selector.component.scss',
 })
@@ -32,13 +30,13 @@ export class ExcludeAreasSelectorComponent
   extends StepDirective<ScenarioDraftConfiguration>
   implements OnInit
 {
-  constructor(
-    private newScenarioState: NewScenarioState,
-    private forsysService: ForsysService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
-    baseLayersStateService.enableBaseLayerHover(false);
+  private newScenarioState = inject(NewScenarioState);
+  private forsysService = inject(ForsysService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
+  constructor() {
     super();
+    this.baseLayersStateService.enableBaseLayerHover(false);
   }
 
   form = new FormGroup({}); // keeping the inheritance happy

@@ -58,6 +58,7 @@ services:
       PLANSCAPE_FRONTEND_URL: "http://frontend:8080"
       PLANSCAPE_BACKEND_URL: "http://web:8000"
       PLANSCAPE_MARTIN_URL: "https://dev.planscape.org/tiles"
+      ENV: "${ENV:-}"
       FRONTEND_ON_BUCKET: false
     depends_on:
       - frontend
@@ -75,7 +76,7 @@ services:
     extends:
       service: _planscape
     working_dir: /app/src/planscape
-    command: uv run celery -A planscape worker -E --loglevel INFO --concurrency 3 -Q forsys,default,impacts,geopackage,planning-stand-creation,planning-stand-metrics,climate-foresight
+    command: uv run celery -A planscape worker -E --loglevel INFO --concurrency 3 -Q forsys,default,impacts,geopackage,planning-stand-creation,planning-stand-metrics,climate-foresight,datalayer-uploads
     deploy:
       replicas: 1
     env_file:
@@ -111,7 +112,7 @@ services:
       POSTGRES_DB: postgres
       POSTGRES_MULTIPLE_EXTENSIONS: postgis,hstore,postgis_topology,postgis_raster,pgrouting
     volumes:
-      - postgres:/data/postgres
+      - postgres:/var/lib/postgresql/data
     ports:
       - 5433:5432
     restart: unless-stopped

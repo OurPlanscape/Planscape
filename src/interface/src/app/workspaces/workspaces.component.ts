@@ -1,4 +1,4 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -50,14 +50,11 @@ const PAGE_SIZE = 12;
 @UntilDestroy()
 @Component({
   selector: 'app-workspaces',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     EmptyStateComponent,
     MatProgressSpinnerModule,
-    NgFor,
-    NgIf,
     NoResultsComponent,
     PaginatorComponent,
     SearchBarComponent,

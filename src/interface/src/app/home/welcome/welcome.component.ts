@@ -5,7 +5,6 @@ import { FAQ_URL, KNOWLEDGE_BASE_URL, FEEDBACK_URL } from '@shared';
 
 @Component({
   selector: 'app-welcome',
-  standalone: true,
   imports: [ButtonComponent, RouterLink],
   templateUrl: './welcome.component.html',
   styleUrls: ['./welcome.component.scss'],

@@ -57,7 +57,6 @@ mgl-map {
   }
 }
 
-
 .mat-icon {
   color: $color-standard-blue;
   height: 20px;
@@ -79,7 +78,7 @@ mgl-map {
   pointer-events: none;
 
   mat-spinner {
-    --mdc-circular-progress-active-indicator-color: white;
+    --mat-progress-spinner-active-indicator-color: white;
   }
 }
 

@@ -3,7 +3,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
-import { NgForOf } from '@angular/common';
 
 /**
  * Basic email validation. Inlined here so the styleguide stays free of app
@@ -20,8 +19,7 @@ const EMAIL_VALIDATION_REGEX = /^[\w+\.-]+@[\w+\.-]+\.[a-zA-Z]{2,}$/;
   selector: 'sg-chip-input',
   templateUrl: './chip-input.component.html',
   styleUrls: ['./chip-input.component.scss'],
-  standalone: true,
-  imports: [MatChipsModule, MatInputModule, MatIconModule, NgForOf],
+  imports: [MatChipsModule, MatInputModule, MatIconModule],
 })
 export class ChipInputComponent {
   @Input() emails: string[] = [];

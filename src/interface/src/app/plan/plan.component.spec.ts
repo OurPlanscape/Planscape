@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
@@ -10,7 +10,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { Plan } from '@types';
 import { MatDialogModule } from '@angular/material/dialog';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { PlanningAreaNotesService } from '@services';
 import { PlanComponent } from './plan.component';
 import { PlanModule } from './plan.module';
@@ -22,6 +22,10 @@ import { MockDeclaration } from 'ng-mocks';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { PlanState } from './plan.state';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('PlanComponent', () => {
   let router: Router;
@@ -95,16 +99,15 @@ describe('PlanComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         RouterTestingModule.withRoutes([]),
         NoopAnimationsModule,
         MatDialogModule,
         // keep these if your PlanComponent template relies on them
-        LegacyMaterialModule,
+        MatSnackBarModule,
         PlanModule,
+        PlanComponent,
+        MockDeclaration(NavBarComponent),
       ],
-      // Declare component under test and mock any child components used in its template.
-      declarations: [PlanComponent, MockDeclaration(NavBarComponent)],
       providers: [
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: PlanningAreaNotesService, useValue: mockNotesService },
@@ -116,6 +119,8 @@ describe('PlanComponent', () => {
             'dismiss',
           ]),
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

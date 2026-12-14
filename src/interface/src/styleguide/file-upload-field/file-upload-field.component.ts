@@ -6,7 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '@styleguide/button/button.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -19,13 +19,11 @@ export type MimeType = {
 
 @Component({
   selector: 'sg-file-upload',
-  standalone: true,
   imports: [
     MatButtonModule,
     MatIconModule,
     ButtonComponent,
     MatProgressSpinnerModule,
-    NgIf,
   ],
   templateUrl: './file-upload-field.component.html',
   styleUrl: './file-upload-field.component.scss',

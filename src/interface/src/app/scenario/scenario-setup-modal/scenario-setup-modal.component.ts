@@ -1,5 +1,5 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+
 import {
   InputDirective,
   InputFieldComponent,
@@ -25,11 +25,9 @@ import { getPlanPath } from '@plan/plan-helpers';
 
 @Component({
   selector: 'app-scenario-setup-modal',
-  standalone: true,
   imports: [
     MatProgressSpinnerModule,
     ModalComponent,
-    NgIf,
     InputDirective,
     ReactiveFormsModule,
     InputFieldComponent,
@@ -37,6 +35,19 @@ import { getPlanPath } from '@plan/plan-helpers';
   templateUrl: './scenario-setup-modal.component.html',
 })
 export class ScenarioSetupModalComponent implements OnInit {
+  data = inject<{
+    planId: number;
+    fromClone: boolean;
+    scenario?: Scenario;
+    defaultName?: string;
+    parentId?: number;
+    type: SCENARIO_TYPE;
+  }>(MAT_DIALOG_DATA);
+  private matSnackBar = inject(MatSnackBar);
+  private scenarioService = inject(ScenarioService);
+  private router = inject(Router);
+  private forsysService = inject(ForsysService);
+
   readonly dialogRef = inject(MatDialogRef<ScenarioSetupModalComponent>);
 
   scenarioNameForm = new FormGroup({
@@ -48,21 +59,7 @@ export class ScenarioSetupModalComponent implements OnInit {
   submitting = false;
   errorMessage: string = '';
 
-  constructor(
-    @Inject(MAT_DIALOG_DATA)
-    public data: {
-      planId: number;
-      fromClone: boolean;
-      scenario?: Scenario;
-      defaultName?: string;
-      parentId?: number;
-      type: SCENARIO_TYPE;
-    },
-    private matSnackBar: MatSnackBar,
-    private scenarioService: ScenarioService,
-    private router: Router,
-    private forsysService: ForsysService
-  ) {
+  constructor() {
     this.forsysService.forsysData$
       .pipe(take(1))
       .subscribe((forsys: ForsysData) => {

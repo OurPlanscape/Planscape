@@ -7,8 +7,7 @@ import { parseFeatureFlags } from './features';
 import { environment } from '@env/environment';
 
 @NgModule({
-  declarations: [FeatureFlagDirective],
-  imports: [CommonModule],
+  imports: [CommonModule, FeatureFlagDirective],
   providers: [
     FeatureService,
     {

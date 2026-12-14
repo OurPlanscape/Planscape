@@ -163,9 +163,7 @@ DATABASES = {
         "PORT": PLANSCAPE_DATABASE_PORT,
         # Pooling and CONN_MAX_AGE are mutually exclusive in Django.
         "CONN_MAX_AGE": (
-            0
-            if PLANSCAPE_DATABASE_POOL_ENABLED
-            else PLANSCAPE_DATABASE_CONN_MAX_AGE
+            0 if PLANSCAPE_DATABASE_POOL_ENABLED else PLANSCAPE_DATABASE_CONN_MAX_AGE
         ),
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": (
@@ -487,7 +485,7 @@ if SENTRY_DSN is not None:
 
 # Planning area settings
 OVERSIZE_PLANNING_AREA_ACRES = config(
-    "OVERSIZE_PLANNING_AREA_ACRES", 3_000_000, cast=int
+    "OVERSIZE_PLANNING_AREA_ACRES", 13_000_000, cast=int
 )
 
 # Scenario planning settings
@@ -510,6 +508,20 @@ GCP_PROJECT = config("GCP_PROJECT", "planscape-23d66")
 FORSYS_CLOUD_RUN_JOB_NAME = config("FORSYS_CLOUD_RUN_JOB_NAME", "forsys-dev")
 FORSYS_CLOUD_RUN_REGION = config("FORSYS_CLOUD_RUN_REGION", "us-central1")
 FORSYS_CLOUD_RUN_API_TIMEOUT = config("FORSYS_CLOUD_RUN_API_TIMEOUT", 60, cast=int)
+
+# Cloud Run Job that runs Django management commands
+DJANGO_CLOUD_RUN_JOB_NAME = config(
+    "DJANGO_CLOUD_RUN_JOB_NAME", "planscape-django-cmd-dev"
+)
+DJANGO_CLOUD_RUN_JOB_CONTAINER = config(
+    "DJANGO_CLOUD_RUN_JOB_CONTAINER", "planscape-backend-django"
+)
+DJANGO_CLOUD_RUN_REGION = config("DJANGO_CLOUD_RUN_REGION", "us-central1")
+DJANGO_CLOUD_RUN_API_TIMEOUT = config("DJANGO_CLOUD_RUN_API_TIMEOUT", 60, cast=int)
+# process workspace uploads on the Django Cloud Run Job instead of Celery
+DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB = config(
+    "DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB", False, cast=bool
+)
 
 # TODO: Move this to a conf file that R can read?
 OUTPUT_DIR = config("FORSYS_OUTPUT_DIR", default=BASE_DIR / "output")
@@ -589,6 +601,9 @@ CELERY_TASK_ROUTES = {
     },
     "climate_foresight.tasks.*": {
         "queue": "climate-foresight",
+    },
+    "datasets.tasks.process_uploaded_datalayer": {
+        "queue": "datalayer-uploads",
     },
 }
 
@@ -694,12 +709,29 @@ AWS_DEFAULT_REGION = config("AWS_DEFAULT_REGION", "us-west-2")
 AWS_S3_ENDPOINT_URL = config("AWS_S3_ENDPOINT_URL", default=None)
 UPLOAD_EXPIRATION_TTL = config("UPLOAD_EXPIRATION_TTL", default=3600, cast=int)
 DATALAYERS_FOLDER = "datalayers"
+DATALAYER_UPLOAD_MAX_BYTES = config(
+    "DATALAYER_UPLOAD_MAX_BYTES", default=2 * 1024**3, cast=int
+)
+DATALAYER_UPLOAD_PENDING_TTL_HOURS = config(
+    "DATALAYER_UPLOAD_PENDING_TTL_HOURS", default=24, cast=int
+)
+DATALAYER_UPLOAD_PROCESSING_TTL_HOURS = config(
+    "DATALAYER_UPLOAD_PROCESSING_TTL_HOURS", default=2, cast=int
+)
+# Pub/Sub push subscription that delivers GCS object-finalize notifications.
+GCS_PUSH_AUDIENCE = config("GCS_PUSH_AUDIENCE", default=None)
+GCS_PUSH_SERVICE_ACCOUNT = config("GCS_PUSH_SERVICE_ACCOUNT", default=None)
 GEOPACKAGES_FOLDER = "geopackages"
 TEMP_GEOPACKAGE_FOLDER = config(
     "TEMP_GEOPACKAGE_FOLDER", default="/tmp/planscape/geopackages"
 )
 GCS_BUCKET = config("GCS_BUCKET", "planscape-datastore-dev")
 GCS_MEDIA_BUCKET = config("GCS_MEDIA_BUCKET", f"planscape-media-{ENV}")
+# Cloud CDN in front of the datastore bucket. Only used with the RASTER_CDN flag.
+RASTER_CDN_BASE_URL = config("RASTER_CDN_BASE_URL", default=None)
+RASTER_CDN_KEY_NAME = config("RASTER_CDN_KEY_NAME", default=None)
+RASTER_CDN_SIGNING_KEY = config("RASTER_CDN_SIGNING_KEY", default=None)
+RASTER_CDN_URL_WINDOW_DAYS = config("RASTER_CDN_URL_WINDOW_DAYS", default=15, cast=int)
 GOOGLE_APPLICATION_CREDENTIALS_FILE = config(
     "GOOGLE_APPLICATION_CREDENTIALS_FILE", default=None
 )
@@ -798,4 +830,7 @@ DELETE_ENTRIES_AFTER_LAST_RESTORE = config(
 BURN_EMULATOR_API_URL = config(
     "BURN_EMULATOR_API_URL",
     default="https://burn-emulator-test-537855483895.us-central1.run.app/",
+)
+BURN_EMULATOR_PROJECT_AREAS = config(
+    "BURN_EMULATOR_PROJECT_AREAS", default=True, cast=bool
 )

@@ -28,7 +28,7 @@ describe('StepsNavComponent', () => {
         { label: 'Third Step' },
         { label: 'Fourth Step' },
       ];
-      component.selectedIndex = 0;
+      fixture.componentRef.setInput('selectedIndex', 0);
       fixture.detectChanges();
     });
 
@@ -72,7 +72,7 @@ describe('StepsNavComponent', () => {
         { label: 'Step 3', completed: false },
         { label: 'Step 4' },
       ];
-      component.selectedIndex = 2;
+      fixture.componentRef.setInput('selectedIndex', 2);
       fixture.detectChanges();
     });
 
@@ -91,7 +91,7 @@ describe('StepsNavComponent', () => {
         { label: 'Step 1', completed: true },
         { label: 'Step 2' },
       ];
-      component.selectedIndex = 0;
+      fixture.componentRef.setInput('selectedIndex', 0);
       fixture.detectChanges();
 
       const firstStep = compiled.querySelector('.step-item');
@@ -131,8 +131,8 @@ describe('StepsNavComponent', () => {
         { label: 'Step 3', completed: false },
         { label: 'Step 4' },
       ];
-      component.selectedIndex = 0;
-      component.allowNavigation = true;
+      fixture.componentRef.setInput('selectedIndex', 0);
+      fixture.componentRef.setInput('allowNavigation', true);
       fixture.detectChanges();
     });
 
@@ -157,7 +157,7 @@ describe('StepsNavComponent', () => {
     });
 
     it('should not emit selectionChange when allowNavigation is false', () => {
-      component.allowNavigation = false;
+      fixture.componentRef.setInput('allowNavigation', false);
       fixture.detectChanges();
       spyOn(component.selectionChange, 'emit');
 
@@ -185,14 +185,14 @@ describe('StepsNavComponent', () => {
         { label: 'Step 3', completed: false },
         { label: 'Step 4' },
       ];
-      component.selectedIndex = 0;
-      component.linear = true;
-      component.allowNavigation = true;
+      fixture.componentRef.setInput('selectedIndex', 0);
+      fixture.componentRef.setInput('linear', true);
+      fixture.componentRef.setInput('allowNavigation', true);
       fixture.detectChanges();
     });
 
     it('should only allow navigation to previous completed steps in linear mode', () => {
-      component.selectedIndex = 1;
+      fixture.componentRef.setInput('selectedIndex', 1);
       fixture.detectChanges();
       const steps = compiled.querySelectorAll('.step-item');
       expect(steps[0].classList.contains('clickable')).toBeTrue(); // completed
@@ -221,9 +221,9 @@ describe('StepsNavComponent', () => {
         { label: 'Step 3', optional: true },
         { label: 'Step 4', editable: true },
       ];
-      component.selectedIndex = 0;
-      component.linear = false;
-      component.allowNavigation = true;
+      fixture.componentRef.setInput('selectedIndex', 0);
+      fixture.componentRef.setInput('linear', false);
+      fixture.componentRef.setInput('allowNavigation', true);
       fixture.detectChanges();
     });
 
@@ -245,7 +245,7 @@ describe('StepsNavComponent', () => {
         { label: 'Step 2', completed: false },
         { label: 'Step 3' },
       ];
-      component.selectedIndex = 1;
+      fixture.componentRef.setInput('selectedIndex', 1);
     });
 
     it('should return correct step state', () => {
@@ -286,7 +286,7 @@ describe('StepsNavComponent', () => {
 
   describe('empty state', () => {
     it('should handle empty steps array', () => {
-      component.steps = [];
+      fixture.componentRef.setInput('steps', []);
       fixture.detectChanges();
 
       const stepItems = compiled.querySelectorAll('.step-item');
@@ -300,7 +300,7 @@ describe('StepsNavComponent', () => {
         label: `Step ${i + 1}`,
         completed: i < 5,
       }));
-      component.selectedIndex = 5;
+      fixture.componentRef.setInput('selectedIndex', 5);
       fixture.detectChanges();
 
       const stepItems = compiled.querySelectorAll('.step-item');

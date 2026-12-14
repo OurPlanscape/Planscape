@@ -1,3 +1,4 @@
+import math
 import re
 from typing import Any, Collection, Dict, Optional
 
@@ -18,15 +19,23 @@ from datasets.models import (
     VisibilityOptions,
     WorkspaceFavoriteDataLayer,
 )
+from datasets.upload_metadata import read_upload_metadata
 from datasets.styles import (
-    get_default_raster_style,
+    get_default_raster_style_for,
     get_default_vector_style,
     get_raster_style,
+    get_upload_style,
 )
+from django.conf import settings
+from django.core.validators import URLValidator
 from organizations.models import Organization
 from rest_framework import serializers
 from rest_framework_gis import serializers as gis_serializers
+from stands.services import MODEL_AGGREGATION_MAP, get_datalayer_metric
 from workspaces.models import Workspace
+
+# the StandMetric column ForSys and the constraints read for an upload
+METRIC_COLUMN_CHOICES = list(MODEL_AGGREGATION_MAP)
 
 
 def get_available_workspaces_for_request(request: Any):
@@ -117,6 +126,17 @@ class DatasetSerializer(serializers.ModelSerializer[Dataset]):
         )
 
 
+class DatasetEmbbedSerializer(serializers.ModelSerializer[Dataset]):
+    class Meta:
+        model = Dataset
+        fields = (
+            "id",
+            "organization",
+            "name",
+            "description",
+        )
+
+
 class DataLayerSerializer(serializers.ModelSerializer[DataLayer]):
     category = CategoryEmbbedSerializer()
     public_url = serializers.CharField(
@@ -131,25 +151,13 @@ class DataLayerSerializer(serializers.ModelSerializer[DataLayer]):
     path = serializers.SerializerMethodField()
     original_name = serializers.CharField(read_only=True)
 
-    def _default_raster_style(self, instance):
-        stats = instance.info.get("stats")[0]
-        return get_default_raster_style(**stats)
-
     def get_styles(self, instance):
         if instance.styles.all().exists():
             style = instance.styles.all().first()
             return [get_raster_style(datalayer=instance, style=style)]
         match instance.type:
             case DataLayerType.RASTER:
-                stats = (
-                    instance.info.get("stats", [])[0]
-                    if instance.info
-                    else {"min": 0, "max": 1}
-                )
-                nodata = instance.info.get("nodata") if instance.info else None
-                if nodata is not None:
-                    stats["nodata"] = nodata
-                return [get_default_raster_style(**stats)]
+                return [get_default_raster_style_for(instance)]
             case _:
                 return [get_default_vector_style()]
 
@@ -173,6 +181,7 @@ class DataLayerSerializer(serializers.ModelSerializer[DataLayer]):
             "type",
             "geometry_type",
             "status",
+            "origin",
             "styles",
             "path",
             "url",
@@ -183,6 +192,28 @@ class DataLayerSerializer(serializers.ModelSerializer[DataLayer]):
             "metadata",
             "map_service_type",
             "original_name",
+        )
+
+
+class DataLayerEmbedSerializer(DataLayerSerializer):
+    """
+    Simplified DataLayer representation used when embedded in other
+    resources (e.g. treatment goal usages). It must be used when it needs
+    to list DataLayers for performance.
+    """
+
+    dataset = DatasetEmbbedSerializer()
+
+    class Meta(DataLayerSerializer.Meta):
+        fields = (
+            "id",
+            "name",
+            "dataset",
+            "category",
+            "type",
+            "styles",
+            "info",
+            "metadata",
         )
 
 
@@ -295,6 +326,7 @@ class CreateDataLayerSerializer(serializers.ModelSerializer[DataLayer]):
             "style",
             "map_service_type",
             "storage_type",
+            "origin",
         )
 
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
@@ -592,10 +624,6 @@ class BrowseDataLayerSerializer(serializers.ModelSerializer["DataLayer"]):
             return None
         return instance.pk in favorite_ids
 
-    def _default_raster_style(self, instance):
-        stats = instance.info.get("stats")[0]
-        return get_default_raster_style(**stats)
-
     def get_styles(self, instance) -> Collection[Dict[str, Any]]:
         styles = list(instance.styles.all())
         if styles:
@@ -603,15 +631,7 @@ class BrowseDataLayerSerializer(serializers.ModelSerializer["DataLayer"]):
 
         match instance.type:
             case DataLayerType.RASTER:
-                stats = (
-                    instance.info.get("stats", [])[0]
-                    if instance.info
-                    else {"min": 0, "max": 1}
-                )
-                nodata = instance.info.get("nodata") if instance.info else None
-                if nodata is not None:
-                    stats["nodata"] = nodata
-                return [get_default_raster_style(**stats)]
+                return [get_default_raster_style_for(instance)]
             case _:
                 return [get_default_vector_style()]
 
@@ -639,6 +659,7 @@ class BrowseDataLayerSerializer(serializers.ModelSerializer["DataLayer"]):
             "type",
             "geometry_type",
             "status",
+            "origin",
             "storage_type",
             "info",
             "metadata",
@@ -667,7 +688,9 @@ class BrowseDataLayerFilterSerializer(serializers.Serializer):
 class SearchTabSerializer(serializers.Serializer):
     """
     `search_tab` handling shared by find anything and browse. The favorites tab
-    is scoped to a workspace the requester has access to.
+    is scoped to a workspace the requester has access to. The uploaded tab
+    lists every upload the requester can access, or only the workspace's
+    uploads when a workspace is given.
     """
 
     def __init__(self, *args, **kwargs):
@@ -686,8 +709,8 @@ class SearchTabSerializer(serializers.Serializer):
         queryset=Workspace.objects.none(),
         source="workspace",
         required=False,
-        help_text="Workspace whose favorites are searched. "
-        "Required when `search_tab` is `favorites`.",
+        help_text="Workspace whose favorites or uploads are searched. "
+        "Required when `search_tab` is `favorites`; optional for `uploaded`.",
     )
 
     def validate(self, attrs):
@@ -723,12 +746,15 @@ class BrowseDataSetSerializer(SearchTabSerializer):
 
 class BrowseDataLayersSerializer(BrowseDataSetSerializer):
     """
-    Browse across every dataset. Only the favorites tab is supported, since the
-    general tab would return every accessible datalayer.
+    Browse favorites or uploads across every dataset. The general tab isn't
+    supported, since it would return every accessible datalayer.
     """
 
     search_tab = serializers.ChoiceField(
-        choices=[(SearchTab.FAVORITES.value, SearchTab.FAVORITES.label)],
+        choices=[
+            (SearchTab.FAVORITES.value, SearchTab.FAVORITES.label),
+            (SearchTab.UPLOADED.value, SearchTab.UPLOADED.label),
+        ],
     )
 
 
@@ -753,7 +779,7 @@ class FindAnythingSerializer(SearchTabSerializer):
         choices=SearchGroupBy.choices,
         required=False,
         help_text="Group results by simple category or by dataset. "
-        "Defaults to simple category when DATA_ORGANIZATION is on.",
+        "Defaults to simple category.",
     )
 
     geometry = GeometryTypeField(
@@ -783,3 +809,180 @@ class WorkspaceFavoriteDataLayerSerializer(
             "created_by",
             "created_at",
         )
+
+
+UPLOAD_EXTENSIONS = (".tif", ".tiff")
+
+
+def validate_upload_name(
+    workspace: Workspace, name: str, exclude_id: Optional[int] = None
+) -> str:
+    """Upload names are unique in a workspace, across every uploader."""
+    taken = (
+        DataLayer.objects.filter(
+            dataset__workspace=workspace,
+            name=name,
+            type=DataLayerType.RASTER,
+        )
+        .exclude(pk=exclude_id)
+        .exists()
+    )
+    if taken:
+        raise serializers.ValidationError(
+            "A data layer with this name already exists in this workspace."
+        )
+    return name
+
+
+class CreateWorkspaceDataLayerSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=256)
+    original_name = serializers.CharField(max_length=1024)
+    size = serializers.IntegerField(min_value=1)
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES, required=False
+    )
+
+    def validate_original_name(self, value: str) -> str:
+        if not value.lower().endswith(UPLOAD_EXTENSIONS):
+            raise serializers.ValidationError(
+                "Only GeoTIFF files (.tif, .tiff) are supported."
+            )
+        return value
+
+    def validate_size(self, value: int) -> int:
+        limit = settings.DATALAYER_UPLOAD_MAX_BYTES
+        if value > limit:
+            raise serializers.ValidationError(
+                f"The file is larger than the {limit / 1024**3:g} GB limit."
+            )
+        return value
+
+    def validate_name(self, value: str) -> str:
+        return validate_upload_name(self.context["workspace"], value)
+
+
+class WorkspaceDataLayerSerializer(serializers.ModelSerializer[DataLayer]):
+    creator_name = serializers.SerializerMethodField()
+
+    def get_creator_name(self, instance: DataLayer) -> str:
+        return instance.created_by.get_full_name() or instance.created_by.email
+
+    class Meta:
+        model = DataLayer
+        fields = (
+            "id",
+            "uuid",
+            "name",
+            "type",
+            "status",
+            "failure_reason",
+            "original_name",
+            "file_size",
+            "created_at",
+            "updated_at",
+            "created_by",
+            "creator_name",
+        )
+        read_only_fields = fields
+
+
+class WorkspaceDataLayerDetailSerializer(WorkspaceDataLayerSerializer):
+    """
+    The list row, plus the editable metadata, the style the layer is drawn
+    with and the extent to show.
+    """
+
+    def to_representation(self, instance: DataLayer) -> Dict[str, Any]:
+        data = super().to_representation(instance)
+        data.update(read_upload_metadata(instance.metadata))
+        data["metric_column"] = get_datalayer_metric(instance)
+        data["bbox"] = list(instance.geometry.extent) if instance.geometry else None
+        custom_style = get_upload_style(instance)
+        default_style = get_default_raster_style_for(instance)["data"]
+        data["custom_style"] = custom_style is not None
+        data["style"] = (
+            get_raster_style(datalayer=instance, style=custom_style)["data"]
+            if custom_style
+            else default_style
+        )
+        # what the layer goes back to when the custom style is turned off
+        data["default_style"] = default_style
+        return data
+
+
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+class UploadStyleEntrySerializer(serializers.Serializer):
+    value = serializers.FloatField()
+    color = serializers.RegexField(
+        HEX_COLOR, error_messages={"invalid": "Use a color like #1a2b3c."}
+    )
+    label = serializers.CharField(max_length=64, required=False, allow_blank=True)
+
+    def validate_value(self, value: float) -> float:
+        if not math.isfinite(value):
+            raise serializers.ValidationError("Enter a number.")
+        return value
+
+
+class UploadStyleSerializer(serializers.Serializer):
+    map_type = serializers.ChoiceField(choices=["RAMP", "INTERVALS", "VALUES"])
+    entries = UploadStyleEntrySerializer(many=True, min_length=1, max_length=20)
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        values = [entry["value"] for entry in attrs["entries"]]
+        if attrs["map_type"] != "VALUES" and len(values) < 2:
+            raise serializers.ValidationError(
+                {"entries": "Ramps and intervals need at least 2 breaks."}
+            )
+        if attrs["map_type"] == "VALUES":
+            if len(set(values)) != len(values):
+                raise serializers.ValidationError(
+                    {"entries": "Each value can only appear once."}
+                )
+        elif any(a >= b for a, b in zip(values, values[1:])):
+            raise serializers.ValidationError(
+                {"entries": "Values must go from lowest to highest."}
+            )
+        return attrs
+
+
+class UpdateWorkspaceDataLayerSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=256, required=False)
+    description = serializers.CharField(
+        max_length=5000, required=False, allow_blank=True
+    )
+    units = serializers.CharField(max_length=128, required=False, allow_blank=True)
+    vintage = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    geographic_coverage = serializers.CharField(
+        max_length=256, required=False, allow_blank=True
+    )
+    # the tooltip links to it, so nothing but web links
+    source_url = serializers.URLField(
+        max_length=1024,
+        required=False,
+        allow_blank=True,
+        validators=[URLValidator(schemes=["http", "https"])],
+    )
+
+    style = UploadStyleSerializer(required=False, allow_null=True)
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES, required=False
+    )
+
+    def validate_name(self, value: str) -> str:
+        datalayer = self.context["datalayer"]
+        return validate_upload_name(
+            datalayer.workspace, value, exclude_id=datalayer.pk
+        )
+
+    def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
+        if self.context["datalayer"].status != DataLayerStatus.READY:
+            raise serializers.ValidationError("Only ready data layers can be edited.")
+        return attrs
+
+
+class WorkspaceDataLayerCreatedSerializer(serializers.Serializer):
+    datalayer = WorkspaceDataLayerSerializer()
+    upload_to = serializers.JSONField()

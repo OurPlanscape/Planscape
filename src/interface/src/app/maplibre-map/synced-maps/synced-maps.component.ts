@@ -1,5 +1,5 @@
-import { Component, HostListener, Inject, OnDestroy } from '@angular/core';
-import { NgClass, NgIf } from '@angular/common';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import {
   Cleanup,
@@ -10,16 +10,20 @@ import { SyncedMapComponent } from '@maplibre-map/synced-map/synced-map.componen
 import { MultiMapConfigState } from '../multi-map-config.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MULTIMAP_STORAGE } from '@app/services/multimap-storage.token';
+import { DrawService } from '../draw.service';
 
 @UntilDestroy()
 @Component({
   selector: 'app-synced-maps',
-  standalone: true,
-  imports: [SyncedMapComponent, NgIf, NgClass],
+  imports: [SyncedMapComponent, NgClass],
   templateUrl: './synced-maps.component.html',
   styleUrl: './synced-maps.component.scss',
 })
 export class SyncedMapsComponent implements OnDestroy {
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private readonly multiDataLayerView = inject(MULTIMAP_STORAGE);
+  private drawService = inject(DrawService);
+
   private maps = new Map<number, MapLibreMap>();
 
   layoutMode = 1;
@@ -30,11 +34,7 @@ export class SyncedMapsComponent implements OnDestroy {
     this.saveState();
   }
 
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    @Inject(MULTIMAP_STORAGE)
-    private readonly multiDataLayerView: boolean
-  ) {
+  constructor() {
     // This logic only applies when multiDataLayerView is enabled
     if (this.multiDataLayerView) {
       this.multiMapConfigState.loadStateFromLocalStorage();
@@ -47,12 +47,15 @@ export class SyncedMapsComponent implements OnDestroy {
 
   async mapCreated(event: { map: MapLibreMap; mapNumber: number }) {
     this.maps.set(event.mapNumber, event.map);
-
     if (this.cleanupFn) {
       this.cleanupFn();
     }
 
     this.cleanupFn = syncMaps(...this.maps.values());
+  }
+
+  initDrawingMap(map: MapLibreMap) {
+    this.drawService.initializeTerraDraw(map);
   }
 
   ngOnDestroy() {

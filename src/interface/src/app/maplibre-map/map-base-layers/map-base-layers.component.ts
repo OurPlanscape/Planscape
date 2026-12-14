@@ -2,15 +2,14 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  Inject,
   Input,
   NgZone,
   OnDestroy,
   OnInit,
-  Optional,
+  inject,
 } from '@angular/core';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -32,14 +31,11 @@ import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
 
 @Component({
   selector: 'app-map-base-layers',
-  standalone: true,
   imports: [
-    NgForOf,
     AsyncPipe,
     VectorSourceComponent,
     MapBaseLayerTooltipComponent,
     LayerComponent,
-    NgIf,
     MapArcgisVectorLayerComponent,
   ],
   templateUrl: './map-base-layers.component.html',
@@ -47,6 +43,14 @@ import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapBaseLayersComponent implements OnInit, OnDestroy {
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
+  private styleOverride = inject<BaseLayerStyleOverride | null>(
+    BASE_LAYER_STYLE,
+    { optional: true }
+  );
+
   @Input() mapLibreMap!: MapLibreMap;
   @Input() before = '';
 
@@ -68,7 +72,7 @@ export class MapBaseLayersComponent implements OnInit, OnDestroy {
 
   // only one hovered stand
   hoveredFeature: MapGeoJSONFeature | null = null;
-  selectedLayers$ = this.baseLayersStateService.selectedBaseLayers$;
+  selectedLayers$ = this.baseLayersStateService.displayedBaseLayers$;
   enableBaseLayerHover$ = this.baseLayersStateService.enableBaseLayerHover$;
 
   private _tooltipInfo$ = new BehaviorSubject<BaseLayerTooltipData | null>(
@@ -79,10 +83,10 @@ export class MapBaseLayersComponent implements OnInit, OnDestroy {
     this._tooltipInfo$,
     this.selectedLayers$,
   ]).pipe(
-    map(([info, layers]: [BaseLayerTooltipData | null, BaseLayer[] | null]) => {
+    map(([info, layers]: [BaseLayerTooltipData | null, BaseLayer[]]) => {
       if (
-        !layers ||
-        layers?.some((layer) => layer.path.includes('Ownership'))
+        !layers.length ||
+        layers.some((layer) => layer.path.includes('Ownership'))
       ) {
         return null;
       } else {
@@ -90,15 +94,6 @@ export class MapBaseLayersComponent implements OnInit, OnDestroy {
       }
     })
   );
-
-  constructor(
-    private baseLayersStateService: BaseLayersStateService,
-    private changeDetectorRef: ChangeDetectorRef,
-    private zone: NgZone,
-    @Optional()
-    @Inject(BASE_LAYER_STYLE)
-    private styleOverride: BaseLayerStyleOverride | null
-  ) {}
 
   ngOnInit(): void {
     this.setupMapListeners();

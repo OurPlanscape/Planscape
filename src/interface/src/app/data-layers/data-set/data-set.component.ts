@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgClass, NgForOf, NgIf } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { DataLayer, DataLayerSearchResult } from '@types';
 import {
@@ -15,20 +15,19 @@ import { MatMenuModule } from '@angular/material/menu';
 import { DataLayerTooltipComponent } from '@data-layers/data-layer-tooltip/data-layer-tooltip.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { unselectableReason } from '@app/shared';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import {
+  MatCheckboxChange,
+  MatCheckboxModule,
+} from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
 import { FavoriteStarComponent } from '@data-layers/favorite-star/favorite-star.component';
 import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/single-open-menu.directive';
 
 @Component({
   selector: 'app-data-set',
-  standalone: true,
   imports: [
-    NgForOf,
     MatIconModule,
     ButtonComponent,
-    NgIf,
-    NgClass,
     MatProgressSpinnerModule,
     MatRadioModule,
     HighlighterDirective,
@@ -46,6 +45,8 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
   styleUrl: './data-set.component.scss',
 })
 export class DataSetComponent {
+  protected dataLayersStateService = inject(DataLayersStateService);
+
   @Input() name = '';
   @Input() organizationName = '';
   /** Only set for simple categories; null shows the generic category icon. */
@@ -92,23 +93,20 @@ export class DataSetComponent {
     return '';
   }
 
-  constructor(protected dataLayersStateService: DataLayersStateService) {}
-
   selectDataLayer(dataLayer: DataLayer, event: Event) {
     const target = event.target as HTMLInputElement;
 
-    if (target.checked) {
-      this.dataLayersStateService.selectDataLayer(dataLayer);
-    } else {
-      this.dataLayersStateService.selectDataLayer(null);
-    }
+    this.dataLayersStateService.viewDataLayer(
+      target.checked ? dataLayer : null
+    );
   }
 
   isDatalayerSelected(layer: DataLayer) {
     return this.dataLayersStateService.isSelectedLayer(layer);
   }
 
-  toggleDataLayerSelection(dl: DataLayer) {
+  toggleDataLayerSelection(dl: DataLayer, event: MatCheckboxChange) {
     this.dataLayersStateService.handleLayerClick(dl);
+    event.source.checked = this.dataLayersStateService.isSelectedLayer(dl);
   }
 }

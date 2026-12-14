@@ -1,9 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ScenarioResult } from '@types';
+import { DataLayer, ScenarioResult, UsageType } from '@types';
 import { ScenarioMetricsLegendComponent } from './scenario-metrics-legend.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MockProvider } from 'ng-mocks';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
+
+function layer(id: number, name: string) {
+  return { id, name } as DataLayer;
+}
 
 describe('ScenarioMetricsLegendComponent', () => {
   let component: ScenarioMetricsLegendComponent;
@@ -33,18 +41,52 @@ describe('ScenarioMetricsLegendComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, ScenarioMetricsLegendComponent],
-      providers: [MockProvider(FeatureService)],
+      imports: [ScenarioMetricsLegendComponent],
+      providers: [
+        MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioMetricsLegendComponent);
     component = fixture.componentInstance;
-    component.scenarioResult = mockScenarioResult;
+    fixture.componentRef.setInput('scenarioResult', mockScenarioResult);
 
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('splitting the metrics of the run', () => {
+    function renderWith(usageTypes: UsageType[]) {
+      fixture.componentRef.setInput('usageTypes', usageTypes);
+      component.ngOnInit();
+    }
+
+    it('counts a metric as a priority when its layer is one', () => {
+      renderWith([
+        { usage_type: 'PRIORITY', datalayer: layer(1, 'X'), weight: 3 },
+      ]);
+
+      expect(component.priorities).toEqual(['X']);
+      expect(component.cobenefits).toEqual(['Y']);
+      expect(component.priorityWeights).toEqual({ X: 3 });
+    });
+
+    it('weighs a priority the run gave no weight evenly', () => {
+      renderWith([{ usage_type: 'PRIORITY', datalayer: layer(1, 'X') }]);
+
+      expect(component.priorityWeights).toEqual({ X: 1 });
+    });
+
+    it('leaves every metric a co-benefit when no layer matches', () => {
+      renderWith([{ usage_type: 'PRIORITY', datalayer: layer(9, 'Water') }]);
+
+      expect(component.priorities).toEqual([]);
+      expect(component.cobenefits).toEqual(['X', 'Y']);
+    });
   });
 });

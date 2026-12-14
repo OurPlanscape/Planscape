@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,8 +5,7 @@ import { ButtonComponent } from '@styleguide/button/button.component';
 
 @Component({
   selector: 'sg-action-card',
-  standalone: true,
-  imports: [ButtonComponent, MatCardModule, MatIconModule, NgIf],
+  imports: [ButtonComponent, MatCardModule, MatIconModule],
   templateUrl: './action-card.component.html',
   styleUrl: './action-card.component.scss',
 })

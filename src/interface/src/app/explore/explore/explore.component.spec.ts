@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -14,14 +16,14 @@ import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ExploreStorageService } from '@services/local-storage.service';
 import { MapModuleService } from '@services/map-module.service';
 import { SharedModule } from '@shared';
-import { Geometry } from '@turf/helpers';
+import { Geometry } from 'geojson';
 import {
   MockComponents,
   MockDeclarations,
   MockProvider,
   MockProviders,
 } from 'ng-mocks';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { SidebarTabs } from '@explore/sidebar-tabs';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
@@ -85,8 +87,15 @@ describe('ExploreComponent', () => {
     currentPlan$ = new BehaviorSubject(mockPlan);
 
     await TestBed.configureTestingModule({
-      imports: [ExploreComponent, SharedModule, BrowserAnimationsModule],
+      imports: [
+        ExploreComponent,
+        SharedModule,
+        BrowserAnimationsModule,
+        MockDeclarations(SyncedMapsComponent, NavBarComponent),
+      ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         MockProviders(BreadcrumbService, ExploreStorageService),
         MockProvider(PlanState, {
           currentPlanId$,
@@ -107,7 +116,6 @@ describe('ExploreComponent', () => {
           snapshot: { data: mockRouteSnapshotData } as any,
         }),
       ],
-      declarations: [MockDeclarations(SyncedMapsComponent, NavBarComponent)],
     })
       .overrideComponent(ExploreComponent, {
         remove: { imports: [ExploreSidebarComponent, LegacySidebarComponent] },
@@ -296,6 +304,20 @@ describe('ExploreComponent', () => {
       restoreTab(SidebarTabs.UPLOADED);
 
       expect(fixture.componentInstance.tabIndex).toBe(SidebarTabs.UPLOADED);
+    });
+
+    it('picks the first map for the uploaded panel', () => {
+      overrideFeatureFlags('DATA_ORGANIZATION', 'DATA_UPLOAD');
+      setupComponent();
+      mapState().setSelectedMap(null);
+
+      fixture.componentInstance.onTabIndexChange(SidebarTabs.UPLOADED);
+
+      let selected: number | null = null;
+      mapState()
+        .selectedMapId$.pipe(take(1))
+        .subscribe((id) => (selected = id));
+      expect(selected as number | null).toBe(1);
     });
 
     it('falls back to the data layers when DATA_UPLOAD went off', () => {

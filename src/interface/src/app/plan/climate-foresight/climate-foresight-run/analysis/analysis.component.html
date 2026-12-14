@@ -1,12 +1,12 @@
 <app-nav-bar [area]="'CLIMATE_FORESIGHT'">
   <div class="download-container">
-    <mat-spinner
-      diameter="24"
-      *ngIf="
-        downloading ||
-        downloadStatus === 'processing' ||
-        downloadStatus === 'pending'
-      "></mat-spinner>
+    @if (
+      downloading ||
+      downloadStatus === 'processing' ||
+      downloadStatus === 'pending'
+    ) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
     <button
       sg-button
       variant="primary"
@@ -30,19 +30,18 @@
       class="priority-selection"
       tooltipContent="<p>Climate Foresight integrates current conditions (0-100 scale metrics) with a future vulnerability analysis (Povak and Manley 2024 climate analog approach) to predict resource condition trajectories under climate change.</p><p>The model provides quantitative support for four common restoration strategies:</p><ol class='strategies'><li><b>Monitor:</b> Conditions are favorable now and in the future.</li><li><b>Protect:</b> Conditions are currently favorable but decline with climate change.</li><li><b>Adapt:</b> Conditions are currently unfavorable, but climate is not a future impediment.</li><li><b>Transform:</b> Conditions are currently and remain unfavorable due to climate change.</li></ol>">
       <section class="datalayers-section" [class.loading]="loading">
-        <ng-container *ngIf="loading">
+        @if (loading) {
           <mat-spinner diameter="24"></mat-spinner>
-        </ng-container>
-        <ng-container *ngIf="!loading">
-          <ng-container *ngFor="let mapId of mapsArray$ | async">
-            <app-dynamic-climate-layers
-              [mapId]="mapId"
-              [layers]="layers"
-              *ngIf="
-                (selectedMapId$ | async) === mapId
-              "></app-dynamic-climate-layers>
-          </ng-container>
-        </ng-container>
+        }
+        @if (!loading) {
+          @for (mapId of mapsArray$ | async; track mapId) {
+            @if ((selectedMapId$ | async) === mapId) {
+              <app-dynamic-climate-layers
+                [mapId]="mapId"
+                [layers]="layers"></app-dynamic-climate-layers>
+            }
+          }
+        }
       </section>
     </sg-section>
 
@@ -52,38 +51,38 @@
       class="input-selection"
       tooltipContent="Climate Foresight inputs">
       <section class="datalayers-section" [class.loading]="loading">
-        <ng-container *ngIf="loading">
+        @if (loading) {
           <mat-spinner diameter="24"></mat-spinner>
-        </ng-container>
-        <ng-container *ngIf="!loading">
-          <ng-container *ngFor="let mapId of mapsArray$ | async">
-            <app-dynamic-climate-layers
-              [mapId]="mapId"
-              [layers]="inputLayers"
-              *ngIf="
-                (selectedMapId$ | async) === mapId
-              "></app-dynamic-climate-layers>
-          </ng-container>
-        </ng-container>
+        }
+        @if (!loading) {
+          @for (mapId of mapsArray$ | async; track mapId) {
+            @if ((selectedMapId$ | async) === mapId) {
+              <app-dynamic-climate-layers
+                [mapId]="mapId"
+                [layers]="inputLayers"></app-dynamic-climate-layers>
+            }
+          }
+        }
       </section>
     </sg-section>
   </div>
   <div class="map-column">
-    <app-map-nav-bar
-      *ngIf="!loading"
-      class="climate-nav-bar"
-      menuPosition="before"
-      style="top: 105px">
-      <app-multi-map-control></app-multi-map-control>
-      <sg-opacity-slider
-        class="navbar-slider"
-        [minValue]="0"
-        [maxValue]="1"
-        [step]="0.01"
-        tooltip="Planning Area Opacity"
-        [sliderValue]="(opacity$ | async) ?? 0.5"
-        (valueChange)="handleOpacityChange($event)"></sg-opacity-slider>
-    </app-map-nav-bar>
+    @if (!loading) {
+      <app-map-nav-bar
+        class="climate-nav-bar"
+        menuPosition="before"
+        style="top: 105px">
+        <app-multi-map-control></app-multi-map-control>
+        <sg-opacity-slider
+          class="navbar-slider"
+          [minValue]="0"
+          [maxValue]="1"
+          [step]="0.01"
+          tooltip="Planning Area Opacity"
+          [sliderValue]="(opacity$ | async) ?? 0.5"
+          (valueChange)="handleOpacityChange($event)"></sg-opacity-slider>
+      </app-map-nav-bar>
+    }
     <app-synced-maps></app-synced-maps>
   </div>
 </div>

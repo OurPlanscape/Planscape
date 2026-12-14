@@ -5,6 +5,7 @@ import {
   OnChanges,
   Renderer2,
   SimpleChanges,
+  inject,
 } from '@angular/core';
 
 @Directive({
@@ -12,6 +13,9 @@ import {
   standalone: true,
 })
 export class HighlighterDirective implements OnChanges {
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
+
   /** The text on which to apply highlights. */
   @Input() sgHighlighterText = '';
 
@@ -20,11 +24,6 @@ export class HighlighterDirective implements OnChanges {
    *  `[sgHighlighter]="searchTerm"` in your template.
    */
   @Input('sgHighlighter') highlightTerm = '';
-
-  constructor(
-    private el: ElementRef,
-    private renderer: Renderer2
-  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     // Whenever the text or the search term changes, update highlights

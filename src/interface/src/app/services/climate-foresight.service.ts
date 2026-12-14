@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ClimateForesightRun,
@@ -14,12 +14,12 @@ import { environment } from '@env/environment';
   providedIn: 'root',
 })
 export class ClimateForesightService {
+  private http = inject(HttpClient);
+
   readonly basePath =
     environment.backend_endpoint + '/v2/climate-foresight-runs/';
 
   readonly pillarsPath = environment.backend_endpoint + '/v2/climate-foresight';
-
-  constructor(private http: HttpClient) {}
 
   /**
    * Create a new climate foresight run

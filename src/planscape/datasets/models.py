@@ -1,10 +1,12 @@
+import logging
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 from uuid import uuid4
 
 from cacheops import cached
+from core.cdn import create_raster_cdn_url, is_raster_cdn_configured
 from core.flags import feature_enabled
 from core.gcs import create_download_url as create_gcs_download_url
 from core.gcs import is_gcs_file
@@ -27,6 +29,7 @@ from treebeard.mp_tree import MP_Node
 from utils.frontend import get_base_url, get_domain
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def validate_dataset_modules(value: Optional[List[str]]) -> None:
@@ -207,8 +210,16 @@ class Category(CreatedAtMixin, UpdatedAtMixin, UUIDMixin, MP_Node):
         max_length=128,
     )
 
-    @cached(timeout=settings.CATEGORY_PATH_TTL)
     def _get_full_path(self) -> List[str]:
+        # Ancestors batch-loaded by `hydrate_category_ancestors` avoid both the
+        # DB query and the cache round-trip.
+        prefetched = getattr(self, "_prefetched_ancestors", None)
+        if prefetched is not None:
+            return [*(c.name for c in prefetched), self.name]
+        return self._get_cached_full_path()
+
+    @cached(timeout=settings.CATEGORY_PATH_TTL)
+    def _get_cached_full_path(self) -> List[str]:
         ancestors = [c.name for c in self.get_ancestors()]
         return [*ancestors, self.name]
 
@@ -218,6 +229,45 @@ class Category(CreatedAtMixin, UpdatedAtMixin, UUIDMixin, MP_Node):
     class Meta(TypedModelMeta):
         verbose_name = "Category"
         verbose_name_plural = "Categories"
+
+
+def hydrate_category_ancestors(categories: Iterable[Optional[Category]]) -> None:
+    """
+    Loads every ancestor of the given categories with a single query and
+    attaches them to each instance, so that `get_parent()` (treebeard caches it
+    in `_cached_parent_obj`) and `_get_full_path()` don't hit the database.
+    Categories that were already hydrated are skipped.
+    """
+    nodes = [
+        c
+        for c in categories
+        if c is not None and getattr(c, "_prefetched_ancestors", None) is None
+    ]
+    if not nodes:
+        return
+
+    steplen = Category.steplen
+    ancestor_paths = {
+        node.path[:pos]
+        for node in nodes
+        for pos in range(steplen, len(node.path), steplen)
+    }
+    ancestors_by_path: Dict[str, Category] = {}
+    if ancestor_paths:
+        ancestors_by_path = {
+            c.path: c for c in Category.objects.filter(path__in=ancestor_paths)
+        }
+
+    for node in [*nodes, *ancestors_by_path.values()]:
+        chain = [
+            ancestors_by_path[node.path[:pos]]
+            for pos in range(steplen, len(node.path), steplen)
+            if node.path[:pos] in ancestors_by_path
+        ]
+        node._prefetched_ancestors = chain  # type: ignore[attr-defined]
+        parent = ancestors_by_path.get(node.path[:-steplen])
+        if parent is not None:
+            node._cached_parent_obj = parent  # type: ignore[attr-defined]
 
 
 class SimpleCategory(CreatedAtMixin, UpdatedAtMixin, UUIDMixin, models.Model):
@@ -240,6 +290,16 @@ class DataLayerType(models.TextChoices):
     RASTER = "RASTER", "Raster"
 
 
+class DataLayerOrigin(models.TextChoices):
+    """
+    Who brought the datalayer into Planscape: the Planscape team (data
+    catalog) or a user uploading their own data to a workspace.
+    """
+
+    PLANSCAPE = "PLANSCAPE", "Planscape"
+    USER = "USER", "User"
+
+
 class SearchTab(models.TextChoices):
     GENERAL = "general", "General"
     FAVORITES = "favorites", "Favorites"
@@ -254,6 +314,7 @@ class SearchGroupBy(models.TextChoices):
 class DataLayerStatus(models.TextChoices):
     READY = "READY", "Ready"
     PENDING = "PENDING", "Pending"
+    PROCESSING = "PROCESSING", "Processing"
     FAILED = "FAILED", "Failed"
 
 
@@ -489,6 +550,26 @@ class DataLayer(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model):
         help_text="Status of the file relative to our system.",
     )
 
+    failure_reason = models.TextField(
+        null=True,
+        blank=True,
+        help_text="Why processing failed, shown to the uploader.",
+    )
+
+    file_size = models.BigIntegerField(
+        null=True,
+        blank=True,
+        help_text="Size in bytes of the uploaded file.",
+    )
+
+    origin = models.CharField(
+        max_length=16,
+        choices=DataLayerOrigin.choices,
+        default=DataLayerOrigin.PLANSCAPE,
+        db_index=True,
+        help_text="Whether the Planscape team or a user uploaded the datalayer.",
+    )
+
     info = models.JSONField(
         null=True,
         help_text="output of gdalinfo or ogrinfo.",
@@ -586,11 +667,23 @@ class DataLayer(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model):
                 download_url = str(new_url.geturl())
 
         elif is_gcs_file(self.url):
-            download_url = create_gcs_download_url(self.url)
+            download_url = self.get_cdn_url() or create_gcs_download_url(self.url)
         else:
             download_url = None
 
         return download_url
+
+    def get_cdn_url(self) -> Optional[str]:
+        """
+        Returns the Cloud CDN URL for a raster when the RASTER_CDN flag is on.
+        Returns None otherwise, so callers fall back to a GCS signed URL.
+        """
+        if self.type != DataLayerType.RASTER or not feature_enabled("RASTER_CDN"):
+            return None
+        if not is_raster_cdn_configured():
+            logger.error("RASTER_CDN is enabled but the CDN settings are missing.")
+            return None
+        return create_raster_cdn_url(self.url)
 
     def get_map_url(self) -> Optional[str]:
         if self.storage_type == StorageTypeChoices.EXTERNAL_SERVICE:
@@ -629,6 +722,7 @@ class DataLayer(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model):
                     "name",
                     "type",
                 ],
+                condition=Q(deleted_at__isnull=True),
                 name="datalayer_unique_constraint",
             )
         ]

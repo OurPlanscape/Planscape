@@ -1,6 +1,13 @@
-import { AfterViewInit, Component, Input, NgZone, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  Input,
+  NgZone,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { BASE_COLORS } from '@treatments/map.styles';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -39,11 +46,15 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-stands',
-  standalone: true,
-  imports: [AsyncPipe, LayerComponent, NgIf, VectorSourceComponent, NgFor],
+  imports: [AsyncPipe, LayerComponent, VectorSourceComponent],
   templateUrl: './stands.component.html',
 })
 export class StandsComponent implements OnInit, AfterViewInit {
+  private route = inject(ActivatedRoute);
+  private newScenarioState = inject(NewScenarioState);
+  private zone = inject(NgZone);
+  private mapConfigState = inject(MapConfigState);
+
   @Input() mapLibreMap!: MapLibreMap;
 
   /**
@@ -86,23 +97,27 @@ export class StandsComponent implements OnInit, AfterViewInit {
       : MARTIN_SOURCES.scenarioStands.sources.stands;
   }
 
-  constructor(
-    private route: ActivatedRoute,
-    private newScenarioState: NewScenarioState,
-    private zone: NgZone,
-    private mapConfigState: MapConfigState
-  ) {}
-
   filteredStands$: Observable<FilterSpecification | undefined> = combineLatest([
     this.newScenarioState.currentStep$,
     this.newScenarioState.excludedStands$,
+    this.newScenarioState.standsLoading$,
   ]).pipe(
-    map(([step, excluded]): FilterSpecification | undefined =>
-      // if we are showing both excluded and constraints, filter out the excluded stands on the map.
-      step?.includeExcludedAreas && step?.includeConstraints && excluded.length
+    map(([step, excluded, loading]): FilterSpecification | undefined => {
+      // while loading, the excluded stands still belong to the previous step
+      // (e.g. coming back from Exclude Areas), so show nothing until they arrive
+      if (step?.hideExcludedStands && loading) {
+        return ['==', ['get', 'id'], -1];
+      }
+      if (!step || !excluded.length) {
+        return undefined;
+      }
+      const hideExcluded =
+        (step.includeExcludedAreas && step.includeConstraints) ||
+        !!step.hideExcludedStands;
+      return hideExcluded
         ? ['!', ['in', ['get', 'id'], ['literal', excluded]]]
-        : undefined
-    )
+        : undefined;
+    })
   );
 
   // using this concat so we can keep things inside angular lifecycle without adding zone.runs or detectChanges
@@ -190,6 +205,9 @@ export class StandsComponent implements OnInit, AfterViewInit {
       switchMap((useIncludes) =>
         this.newScenarioState.scenarioConfig$.pipe(
           filter((config) => !!config?.stand_size),
+          // the config re-emits on every save; only a new stand size needs new tiles
+          map((config) => ({ stand_size: config.stand_size })),
+          distinctUntilChanged((a, b) => a.stand_size === b.stand_size),
           map((config) => {
             const timestamp = new Date().toISOString();
 

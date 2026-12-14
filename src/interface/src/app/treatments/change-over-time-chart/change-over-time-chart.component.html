@@ -1,23 +1,26 @@
 <div class="title">Change (%)</div>
-<div class="loading-overlay" *ngIf="chartService.loading$ | async"></div>
-<div
-  class="empty-data-overlay"
-  *ngIf="(chartService.hasChartData$ | async) === false">
-  <div class="empty-data-heading">No Data Available</div>
-  <div class="empty-data-detail">
-    There is no data available for the selected parameters. Please try a
-    different project area.
+@if (chartService.loading$ | async) {
+  <div class="loading-overlay"></div>
+}
+@if ((chartService.hasChartData$ | async) === false) {
+  <div class="empty-data-overlay">
+    <div class="empty-data-heading">No Data Available</div>
+    <div class="empty-data-detail">
+      There is no data available for the selected parameters. Please try a
+      different project area.
+    </div>
   </div>
-</div>
+}
 <div class="chart">
-  <canvas
-    baseChart
-    *ngIf="barChartData$ | async; let barChartData"
-    [data]="barChartData"
-    [options]="staticBarChartOptions"
-    [legend]="false"
-    [type]="'bar'"></canvas>
+  @if (barChartData$ | async; as barChartData) {
+    <canvas
+      baseChart
+      [data]="barChartData"
+      [options]="staticBarChartOptions"
+      [legend]="false"
+      [type]="'bar'"></canvas>
+  }
 </div>
-<div class="title center-text" *ngIf="chartService.hasChartData$ | async">
-  Years after initial treatment
-</div>
+@if (chartService.hasChartData$ | async) {
+  <div class="title center-text">Years after initial treatment</div>
+}

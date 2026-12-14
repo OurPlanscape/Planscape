@@ -1,22 +1,27 @@
-import { NgClass, NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonComponent } from '@styleguide';
+import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-funding-report-footer',
-  standalone: true,
-  imports: [ButtonComponent, MatIconModule, MatMenuModule, NgIf, NgClass],
+  imports: [
+    ButtonComponent,
+    FeaturesModule,
+    MatIconModule,
+    MatMenuModule,
+    NgClass,
+  ],
   templateUrl: './funding-report-footer.component.html',
   styleUrl: './funding-report-footer.component.scss',
 })
 export class FundingReportFooterComponent {
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   // allow for arbitrary disabling, such as when the map is still loading
   @Input() buttonDisabled = false;
   @Input() footerType: 'preview' | 'full' = 'preview';
@@ -26,9 +31,11 @@ export class FundingReportFooterComponent {
    */
   @Input() showShare = true;
   @Input() generatingPdf = false;
+  @Input() generatingExport = false;
   @Input() downloadingGeopackage = false;
 
   @Output() downloadPdf = new EventEmitter<void>();
+  @Output() downloadZip = new EventEmitter<void>();
   @Output() downloadGeopackage = new EventEmitter<void>();
   @Output() share = new EventEmitter<void>();
 
@@ -37,6 +44,8 @@ export class FundingReportFooterComponent {
       return 'Generating PDF...';
     } else if (this.downloadingGeopackage) {
       return 'Downloading GeoPackage...';
+    } else if (this.generatingExport) {
+      return 'Downloading Export...';
     } else if (this.isFullView) {
       return 'Download Options';
     }
@@ -51,6 +60,10 @@ export class FundingReportFooterComponent {
     this.downloadPdf.emit();
   }
 
+  handleDownloadZip() {
+    this.downloadZip.emit();
+  }
+
   shareReport() {
     this.share.emit();
   }
@@ -61,5 +74,11 @@ export class FundingReportFooterComponent {
 
   get isFullView() {
     return this.footerType === 'full';
+  }
+
+  get isGeneratingAsset() {
+    return (
+      this.generatingPdf || this.downloadingGeopackage || this.generatingExport
+    );
   }
 }

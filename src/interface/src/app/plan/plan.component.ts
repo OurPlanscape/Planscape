@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, take } from 'rxjs';
 import { Plan } from '@types';
@@ -23,6 +23,16 @@ import {
 } from './plan-helpers';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/success-dialog.component';
+import { OverlayLoaderComponent } from '../../styleguide/overlay-loader/overlay-loader.component';
+import { ResourceUnavailableComponent } from '../shared/resource-unavailable/resource-unavailable.component';
+import { DashboardLayoutComponent } from '../../styleguide/dashboard-layout/dashboard-layout.component';
+import { NavBarComponent } from '../standalone/nav-bar/nav-bar.component';
+import { DetailsCardComponent } from '../../styleguide/details-card/details-card.component';
+import { MapViewerCardComponent } from './map-viewer-card/map-viewer-card.component';
+import { PlanningAnalyticsToolsComponent } from './analytics-tools/planning-analytics-tools.component';
+import { NotesExpansionCardComponent } from './notes-expansion-card/notes-expansion-card.component';
+import { ScenariosListComponent } from './plan-summary/scenarios-list/scenarios-list.component';
+import { AsyncPipe } from '@angular/common';
 
 @UntilDestroy()
 @Component({
@@ -30,8 +40,29 @@ import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/succe
   templateUrl: './plan.component.html',
   styleUrls: ['./plan.component.scss'],
   providers: [PlanningAreaNotesService],
+  imports: [
+    OverlayLoaderComponent,
+    ResourceUnavailableComponent,
+    DashboardLayoutComponent,
+    NavBarComponent,
+    DetailsCardComponent,
+    MapViewerCardComponent,
+    PlanningAnalyticsToolsComponent,
+    NotesExpansionCardComponent,
+    ScenariosListComponent,
+    AsyncPipe,
+  ],
 })
 export class PlanComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notesService = inject(PlanningAreaNotesService);
+  private dialog = inject(MatDialog);
+  private snackbar = inject(MatSnackBar);
+  private breadcrumbService = inject(BreadcrumbService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+
   planId = this.route.snapshot.paramMap.get('planId');
   planNotFound: boolean = !this.planId;
   panelNotes: Note[] = [];
@@ -40,16 +71,7 @@ export class PlanComponent implements OnInit {
 
   loadingPlan = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private notesService: PlanningAreaNotesService,
-    private dialog: MatDialog,
-    private snackbar: MatSnackBar,
-    private breadcrumbService: BreadcrumbService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState
-  ) {
+  constructor() {
     // reset scenario id if any
     this.scenarioState.resetScenarioId();
 

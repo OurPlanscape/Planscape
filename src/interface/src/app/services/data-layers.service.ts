@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '@env/environment';
 import { HttpClient } from '@angular/common/http';
 import {
@@ -8,6 +8,7 @@ import {
   Pagination,
   SearchQuery,
   SearchResult,
+  SearchTab,
 } from '@types';
 import { map, of } from 'rxjs';
 import { Geometry } from 'geojson';
@@ -16,7 +17,7 @@ import { Geometry } from 'geojson';
   providedIn: 'root',
 })
 export class DataLayersService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   listDataSets(limit: number, offset?: number) {
     return this.http.get<Pagination<DataSet>>(
@@ -32,9 +33,17 @@ export class DataLayersService {
     dataSetId: number,
     module: string,
     geometry?: Geometry,
-    workspaceId?: number | null
+    workspaceId?: number | null,
+    searchTab?: SearchTab
   ) {
-    return this.browse('datasets', dataSetId, module, geometry, workspaceId);
+    return this.browse(
+      'datasets',
+      dataSetId,
+      module,
+      geometry,
+      workspaceId,
+      searchTab
+    );
   }
 
   listCategoryDataLayers(
@@ -52,7 +61,8 @@ export class DataLayersService {
     module: string,
     geometry?: Geometry,
     // If we send workspaceId we get is_favorite from backend
-    workspaceId?: number | null
+    workspaceId?: number | null,
+    searchTab?: SearchTab
   ) {
     return this.http.post<DataLayer[]>(
       `${environment.backend_endpoint}/v2/${resource}/${id}/browse/`,
@@ -61,6 +71,7 @@ export class DataLayersService {
         module,
         ...(geometry ? { geometry } : {}),
         ...(workspaceId ? { workspace_id: workspaceId } : {}),
+        ...(searchTab ? { search_tab: searchTab } : {}),
       },
       {
         withCredentials: true,
@@ -87,6 +98,25 @@ export class DataLayersService {
     );
   }
 
+  browseUploads(
+    workspaceId: number | null,
+    module?: string,
+    geometry?: Geometry,
+    type: 'RASTER' | 'VECTOR' = 'RASTER'
+  ) {
+    return this.http.post<DataLayer[]>(
+      `${environment.backend_endpoint}/v2/datalayers/browse/`,
+      {
+        search_tab: 'uploaded',
+        type,
+        ...(workspaceId ? { workspace_id: workspaceId } : {}),
+        ...(module ? { module } : {}),
+        ...(geometry ? { geometry } : {}),
+      },
+      { withCredentials: true }
+    );
+  }
+
   search(query: SearchQuery) {
     let body = {
       term: query.term,
@@ -94,6 +124,8 @@ export class DataLayersService {
       ...(query.module ? { module: query.module } : {}),
       ...(query.geometry ? { geometry: query.geometry } : {}),
       ...(query.workspaceId ? { workspace_id: query.workspaceId } : {}),
+      ...(query.searchTab ? { search_tab: query.searchTab } : {}),
+      ...(query.groupBy ? { group_by: query.groupBy } : {}),
     };
 
     return this.http.post<Pagination<SearchResult>>(

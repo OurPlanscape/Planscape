@@ -3,10 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { AdvStandLevelConstraintsComponent } from './adv-stand-level-constraints.component';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
@@ -21,6 +21,11 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import { DataLayersComponent } from '@app/data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@app/data-layers/data-layers-rail/data-layers-rail.component';
 import { ForsysService } from '@app/services/forsys.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
+import { DataLayersService } from '@services';
 
 const layerOne = { id: 1, name: 'Test Layer One' } as unknown as DataLayer;
 const layerTwo = { id: 2, name: 'Test Layer Two' } as unknown as DataLayer;
@@ -47,16 +52,13 @@ function makeConstraint(
 }
 
 @Component({
-  standalone: true,
   imports: [ReactiveFormsModule, AdvStandLevelConstraintsComponent],
   template: `<form [formGroup]="parentForm">
-    <app-adv-stand-level-constraints
-      [keyName]="keyName"></app-adv-stand-level-constraints>
+    <app-adv-stand-level-constraints></app-adv-stand-level-constraints>
   </form>`,
 })
 class HostComponent {
   parentForm = new FormGroup({});
-  keyName = 'advStandLevelConstraints';
 }
 
 describe('AdvStandLevelConstraintsComponent', () => {
@@ -67,6 +69,10 @@ describe('AdvStandLevelConstraintsComponent', () => {
 
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let mapModuleServiceSpy: jasmine.SpyObj<MapModuleService>;
+
+  let dataLayersServiceSpy: jasmine.SpyObj<DataLayersService>;
+  let viewedDataLayer$: BehaviorSubject<DataLayer | null>;
+  let selectDataLayer: jasmine.Spy;
 
   let currentScenario$: Subject<unknown>;
   let planningAreaGeometry$: Subject<unknown>;
@@ -94,6 +100,15 @@ describe('AdvStandLevelConstraintsComponent', () => {
     planningAreaGeometry$ = new Subject();
     advConstraints$ = new BehaviorSubject<Constraint[] | null>(null);
     layerClicked$ = new Subject<DataLayer>();
+    viewedDataLayer$ = new BehaviorSubject<DataLayer | null>(null);
+    selectDataLayer = jasmine.createSpy('selectDataLayer');
+
+    dataLayersServiceSpy = jasmine.createSpyObj('DataLayersService', [
+      'getDataLayersByIds',
+    ]);
+    dataLayersServiceSpy.getDataLayersByIds.and.returnValue(
+      of([layerOne, layerTwo])
+    );
 
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
@@ -118,19 +133,17 @@ describe('AdvStandLevelConstraintsComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [
-        HostComponent,
-        NoopAnimationsModule,
-        HttpClientTestingModule,
-        MatSnackBarModule,
-      ],
+      imports: [HostComponent, NoopAnimationsModule, MatSnackBarModule],
       providers: [
         { provide: MapModuleService, useValue: mapModuleServiceSpy },
         MockProvider(ForsysService, {
           forsysData$: of(forsysData),
         }),
+        { provide: DataLayersService, useValue: dataLayersServiceSpy },
         MockProvider(DataLayersStateService, {
           layerClicked$,
+          viewedDataLayer$,
+          selectDataLayer,
           addSelectedLayer: jasmine.createSpy('addSelectedLayer'),
           removeSelectedLayer: jasmine.createSpy('removeSelectedLayer'),
           setSelectionMode: jasmine.createSpy('setSelectionMode'),
@@ -150,6 +163,8 @@ describe('AdvStandLevelConstraintsComponent', () => {
           provide: PlanState,
           useValue: { planningAreaGeometry$ },
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     })
       // Stub children so they don't need a fully mocked DataLayersStateService
@@ -183,6 +198,25 @@ describe('AdvStandLevelConstraintsComponent', () => {
     });
   });
 
+  describe('when the threshold layers cannot be loaded', () => {
+    it('leaves both view toggles switched off and out of reach', () => {
+      dataLayersServiceSpy.getDataLayersByIds.and.returnValue(
+        throwError(() => new Error('no layers'))
+      );
+      fixture.detectChanges();
+
+      const toggles = fixture.debugElement.queryAll(
+        By.css('.view-layer-toggle input')
+      );
+
+      expect(toggles.length).toBe(2);
+      expect(toggles.map((t) => t.nativeElement.disabled)).toEqual([
+        true,
+        true,
+      ]);
+    });
+  });
+
   describe('after init', () => {
     beforeEach(() => {
       fixture.detectChanges();
@@ -206,6 +240,73 @@ describe('AdvStandLevelConstraintsComponent', () => {
         expect(dataLayerState.setSelectionMode).toHaveBeenCalledWith(
           'AUTOMATIC'
         );
+      });
+    });
+
+    describe('viewing the threshold layers on the map', () => {
+      const viewToggles = () =>
+        fixture.debugElement.queryAll(By.css('.view-layer-toggle input'));
+
+      const checkedStates = () =>
+        viewToggles().map((toggle) => toggle.nativeElement.checked);
+
+      it('offers one toggle per threshold layer', () => {
+        expect(viewToggles().length).toBe(2);
+        expect(
+          viewToggles().map((toggle) => toggle.nativeElement.disabled)
+        ).toEqual([false, false]);
+      });
+
+      it('asks for the two layers the forsys module names', () => {
+        expect(dataLayersServiceSpy.getDataLayersByIds).toHaveBeenCalledWith([
+          1, 2,
+        ]);
+      });
+
+      it('puts the slope layer on the map', () => {
+        viewToggles()[0].nativeElement.click();
+
+        expect(selectDataLayer).toHaveBeenCalledWith(layerOne);
+      });
+
+      it('puts the distance from roads layer on the map', () => {
+        viewToggles()[1].nativeElement.click();
+
+        expect(selectDataLayer).toHaveBeenCalledWith(layerTwo);
+      });
+
+      it('takes the layer off the map when switched back off', () => {
+        viewedDataLayer$.next(layerOne);
+        fixture.detectChanges();
+
+        viewToggles()[0].nativeElement.click();
+
+        expect(selectDataLayer).toHaveBeenCalledWith(null);
+      });
+
+      it('shows which layer the map is already on', () => {
+        viewedDataLayer$.next(layerTwo);
+        fixture.detectChanges();
+
+        expect(checkedStates()).toEqual([false, true]);
+      });
+
+      it('drops the other toggle when the map moves between them', () => {
+        viewedDataLayer$.next(layerOne);
+        fixture.detectChanges();
+        expect(checkedStates()).toEqual([true, false]);
+
+        viewedDataLayer$.next(layerTwo);
+        fixture.detectChanges();
+
+        expect(checkedStates()).toEqual([false, true]);
+      });
+
+      it('checks neither when the map is on some other layer', () => {
+        viewedDataLayer$.next({ id: 99 } as DataLayer);
+        fixture.detectChanges();
+
+        expect(checkedStates()).toEqual([false, false]);
       });
     });
 
@@ -438,10 +539,34 @@ describe('AdvStandLevelConstraintsComponent', () => {
       });
     });
 
+    describe('distance from roads unit', () => {
+      it('labels the input in miles', () => {
+        const legends = fixture.debugElement
+          .queryAll(By.css('.legend'))
+          .map((el) => el.nativeElement.textContent.trim());
+
+        expect(legends).toContain('mi');
+      });
+
+      it('names miles in the maximum error', () => {
+        const control = component.form.get('min_distance_from_road')!;
+        control.setValue(101);
+        control.markAsTouched();
+        fixture.detectChanges();
+
+        const error = fixture.debugElement
+          .query(By.css('mat-error'))
+          .nativeElement.textContent.replace(/\s+/g, ' ')
+          .trim();
+
+        expect(error).toBe('Max Distance From Roads cannot exceed 100 miles');
+      });
+    });
+
     describe('validations for stand level constraints form should work as expected', () => {
       const ranges = [
         { control: 'max_slope', min: 0, max: 100, valid: 50 },
-        { control: 'min_distance_from_road', min: 0, max: 100000, valid: 500 },
+        { control: 'min_distance_from_road', min: 0, max: 100, valid: 50 },
       ];
 
       const ctrl = (name: string) => component.form.get(name)!;
@@ -469,14 +594,52 @@ describe('AdvStandLevelConstraintsComponent', () => {
 
       it('makes the form invalid when any field is out of range', () => {
         ctrl('max_slope').setValue(50);
-        ctrl('min_distance_from_road').setValue(100001);
+        ctrl('min_distance_from_road').setValue(101);
         expect(component.form.valid).toBeFalse();
       });
 
       it('makes the form valid when all fields are in range', () => {
         ctrl('max_slope').setValue(10);
-        ctrl('min_distance_from_road').setValue(1000);
+        ctrl('min_distance_from_road').setValue(50);
         expect(component.form.valid).toBeTrue();
+      });
+    });
+
+    describe('constraints sent to the scenario state', () => {
+      const lastConstraints = (): Constraint[] => {
+        const spy = TestBed.inject(NewScenarioState)
+          .setConstraints as jasmine.Spy;
+        return spy.calls.mostRecent().args[0];
+      };
+
+      it('uses a numeric input for distance from roads', () => {
+        const input = fixture.debugElement.query(
+          By.css('#min_distance_from_road')
+        ).nativeElement as HTMLInputElement;
+
+        expect(input.type).toBe('number');
+      });
+
+      it('sends the distance from roads threshold', (done) => {
+        component.form.get('min_distance_from_road')!.setValue(5);
+
+        setTimeout(() => {
+          expect(lastConstraints()).toEqual([
+            { datalayer: 2, operator: 'lte', value: '5' },
+          ]);
+          done();
+        }, 400);
+      });
+
+      it('sends no threshold when the value is not a number', (done) => {
+        component.form
+          .get('min_distance_from_road')!
+          .setValue('.' as unknown as number);
+
+        setTimeout(() => {
+          expect(lastConstraints()).toEqual([]);
+          done();
+        }, 400);
       });
     });
   });

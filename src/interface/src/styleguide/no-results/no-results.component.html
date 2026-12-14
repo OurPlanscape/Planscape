@@ -2,10 +2,11 @@
   >find_in_page
 </mat-icon>
 <div class="no-results-title">
-  <ng-container *ngIf="searchString; else generic">
+  @if (searchString) {
     No Results for &quot;{{ searchString }}&quot;
-  </ng-container>
-  <ng-template #generic> No Results Found </ng-template>
+  } @else {
+    No Results Found
+  }
 </div>
 <div class="no-results-detail">
   No results match the search criteria provided. Check your search for typos or

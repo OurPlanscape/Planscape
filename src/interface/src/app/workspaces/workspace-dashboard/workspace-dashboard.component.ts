@@ -8,7 +8,7 @@ import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard
 import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
 import { WorkspaceState } from '../workspace.state';
 import { WorkspaceActionsService } from '../workspace-actions.service';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { PlanningAreaListComponent } from '../planning-area-list/planning-area-list.component';
 import { Workspace } from '@types';
@@ -23,7 +23,6 @@ import { FeatureService } from '@app/features/feature.service';
     DetailsCardComponent,
     CardLinkComponent,
     AsyncPipe,
-    NgIf,
     OverlayLoaderComponent,
     ResourceUnavailableComponent,
     PlanningAreaListComponent,

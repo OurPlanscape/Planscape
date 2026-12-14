@@ -5,11 +5,10 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import rasterio
-from core.gcs import is_gcs_file
-from core.s3 import is_s3_file
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry
 from rasterio.features import geometry_mask
+from rasterio.shutil import copyfiles
 from rasterio.transform import Affine
 from rasterio.warp import (
     Resampling,
@@ -118,6 +117,9 @@ def cog(
         output_profile,
         config=config,
         in_memory=False,
+        # rio-cogeo writes the whole raster to a temporary GeoTIFF before the
+        # COG; uncompressed it takes width * height * bands * dtype on disk.
+        allow_intermediate_compression=True,
         quiet=True,
         # web_optimized re-grids the raster onto the GoogleMapsCompatible tile
         # scheme, resampling every pixel; we only want a valid COG in the CRS
@@ -279,6 +281,8 @@ def to_cog_streaming(
         output_profile,
         config=config,
         in_memory=in_memory,
+        # see cog(): the temporary GeoTIFF is otherwise uncompressed
+        allow_intermediate_compression=True,
         quiet=True,
         web_optimized=False,
         overview_level=overview_level,
@@ -287,6 +291,19 @@ def to_cog_streaming(
     )
 
     log.info(f"COG conversion complete: {output_file}")
+    return output_file
+
+
+def copy_raster(input_file: str, output_file: str) -> str:
+    """
+    Copy a raster file as is, byte for byte.
+
+    Both ends can be local paths or cloud URLs. GDAL moves the file in
+    chunks, so memory use does not depend on the size of the raster.
+    """
+    log.info(f"Copying raster: {input_file} -> {output_file}")
+    with rasterio.Env(**get_gdal_env()):
+        copyfiles(with_vsi_prefix(input_file), with_vsi_prefix(output_file))
     return output_file
 
 
@@ -359,25 +376,7 @@ def to_planscape_streaming(input_file: str, output_file: str) -> str:
     else:
         log.info(f"Already a valid COG. Warnings: {warnings}")
         if processing_file != output_file:
-            gdal_env = get_gdal_env()
-            if is_gcs_file(output_file):
-                with rasterio.Env(**gdal_env):
-                    with rasterio.open(processing_file) as src:
-                        profile = src.profile.copy()
-                        with rasterio.open(output_file, "w", **profile) as dst:
-                            dst.write(src.read())
-            elif is_s3_file(output_file):
-                # Convert S3 URL to VSI prefix for proper MinIO/S3 endpoint handling
-                output_vsi = with_vsi_prefix(output_file)
-
-                with rasterio.Env(**gdal_env):
-                    with rasterio.open(processing_file) as src:
-                        profile = src.profile.copy()
-                        with rasterio.open(output_vsi, "w", **profile) as dst:
-                            dst.write(src.read())
-            else:
-                # Fallback to local destinations
-                to_cog_streaming(input_file=processing_file, output_file=output_file)
+            copy_raster(input_file=processing_file, output_file=output_file)
 
     if warped_file:
         Path(warped_file).unlink(missing_ok=True)

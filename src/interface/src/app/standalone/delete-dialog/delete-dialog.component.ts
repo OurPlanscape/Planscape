@@ -1,21 +1,21 @@
-import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { Component, inject } from '@angular/core';
+
+import { MatDialogModule } from '@angular/material/dialog';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ModalComponent } from '@styleguide';
 
 @Component({
   selector: 'app-delete-dialog',
   templateUrl: './delete-dialog.component.html',
-  standalone: true,
-  imports: [CommonModule, LegacyMaterialModule, ModalComponent],
+  imports: [MatDialogModule, ModalComponent],
 })
 export class DeleteDialogComponent {
-  constructor(
-    @Inject(MAT_DIALOG_DATA)
-    public data: { title: string; body: string; confirmText?: string },
-    public dialogRef: MatDialogRef<DeleteDialogComponent>
-  ) {}
+  data = inject<{
+    title: string;
+    body: string;
+    confirmText?: string;
+  }>(MAT_DIALOG_DATA);
+  dialogRef = inject<MatDialogRef<DeleteDialogComponent>>(MatDialogRef);
 
   cancel(): void {
     this.dialogRef.close(false);

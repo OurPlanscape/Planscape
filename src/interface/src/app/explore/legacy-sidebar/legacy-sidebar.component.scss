@@ -23,11 +23,9 @@
 }
 
 :host ::ng-deep .mat-mdc-tab-header {
-  --mdc-secondary-navigation-tab-container-height: calc(
-    #{$map-nav-bar-height} - 2px
-  );
-  --mat-tab-header-label-text-size: 18px;
-  --mat-tab-header-label-text-weight: 600;
+  --mat-tab-container-height: calc(#{$map-nav-bar-height} - 2px);
+  --mat-tab-label-text-size: 18px;
+  --mat-tab-label-text-weight: 600;
 }
 
 .expander {

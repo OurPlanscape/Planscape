@@ -19,30 +19,33 @@
       <mat-icon>more_vert</mat-icon>
     </button>
     <mat-menu class="scenario-more-menu" #menu="matMenu">
-      <button
-        class="action-button"
-        mat-menu-item
-        *ngIf="contextualMenuEnabled && !isProjectArea"
-        (click)="copyScenario.emit()">
-        <mat-icon class="material-symbols-outlined">file_copy</mat-icon>
-        <span>Copy & Edit</span>
-      </button>
-      <button
-        mat-menu-item
-        class="action-button"
-        *ngIf="userCanRenameScenario"
-        (click)="editScenario.emit()">
-        <mat-icon class="material-symbols-outlined">edit</mat-icon>
-        <span>Rename</span>
-      </button>
-      <button
-        class="action-button delete"
-        mat-menu-item
-        *ngIf="userCanDeleteScenario"
-        (click)="deleteScenario.emit()">
-        <mat-icon class="material-symbols-outlined">delete</mat-icon>
-        <span>Delete</span>
-      </button>
+      @if (contextualMenuEnabled && !isProjectArea) {
+        <button
+          class="action-button"
+          mat-menu-item
+          (click)="copyScenario.emit()">
+          <mat-icon class="material-symbols-outlined">file_copy</mat-icon>
+          <span>Copy & Edit</span>
+        </button>
+      }
+      @if (userCanRenameScenario) {
+        <button
+          mat-menu-item
+          class="action-button"
+          (click)="editScenario.emit()">
+          <mat-icon class="material-symbols-outlined">edit</mat-icon>
+          <span>Rename</span>
+        </button>
+      }
+      @if (userCanDeleteScenario) {
+        <button
+          class="action-button delete"
+          mat-menu-item
+          (click)="deleteScenario.emit()">
+          <mat-icon class="material-symbols-outlined">delete</mat-icon>
+          <span>Delete</span>
+        </button>
+      }
     </mat-menu>
   </div>
 </div>
@@ -62,10 +65,11 @@
   <div class="detail-column" [hidden]="isProjectArea">
     <div class="detail-header" [hidden]="isProjectArea">Status</div>
     <div class="detail-info">
-      <sg-status-chip
-        *ngIf="resultStatus && type !== 'PROJECT_AREAS'"
-        [status]="getChipStatus()"
-        [label]="getChipLabel()"></sg-status-chip>
+      @if (resultStatus && type !== 'PROJECT_AREAS') {
+        <sg-status-chip
+          [status]="getChipStatus()"
+          [label]="getChipLabel()"></sg-status-chip>
+      }
     </div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -11,14 +11,15 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FormMessageType } from '@types';
 import { AuthService, PasswordResetToken } from '@services';
 
-import { CommonModule } from '@angular/common';
-
 import { MIN_PASSWORD_LENGTH, SharedModule } from '@shared';
 import { AboutComponent } from '@standalone/about/about.component';
 import { PasswordStateMatcher } from '@validators/error-matchers';
 import { passwordsMustMatchValidator } from '@validators/passwords';
 import { PasswordConfirmationDialogComponent } from '@standalone/password-confirmation-dialog/password-confirmation-dialog.component';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 
 @UntilDestroy()
@@ -26,17 +27,24 @@ import { MatDialog } from '@angular/material/dialog';
   selector: 'app-password-reset',
   templateUrl: './password-reset.component.html',
   styleUrls: ['./password-reset.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     RouterModule,
     SharedModule,
   ],
 })
 export class PasswordResetComponent implements OnInit {
+  private activatedRoute = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+
   form: FormGroup;
   passwordResetToken: PasswordResetToken | null = null;
   FormMessageType = FormMessageType;
@@ -48,13 +56,7 @@ export class PasswordResetComponent implements OnInit {
   showHint = false;
   MIN_PASSWORD_LENGTH = MIN_PASSWORD_LENGTH;
 
-  constructor(
-    private activatedRoute: ActivatedRoute,
-    private authService: AuthService,
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private readonly dialog: MatDialog
-  ) {
+  constructor() {
     this.form = this.formBuilder.group(
       {
         password1: this.formBuilder.control('', [

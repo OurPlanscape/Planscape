@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
@@ -46,14 +46,11 @@ export const SEARCH_LIMIT = 100;
  */
 @Component({
   selector: 'app-base-layers-panel',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     BaseLayersGroupComponent,
     MatProgressSpinnerModule,
-    NgForOf,
-    NgIf,
     NoResultsComponent,
     SearchBarComponent,
   ],
@@ -61,6 +58,11 @@ export const SEARCH_LIMIT = 100;
   styleUrl: './base-layers-panel.component.scss',
 })
 export class BaseLayersPanelComponent {
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private mapModuleService = inject(MapModuleService);
+  private dataLayersService = inject(DataLayersService);
+  private matSnackBar = inject(MatSnackBar);
+
   selectedLayers$ = this.baseLayersStateService.selectedBaseLayers$;
   // the state can hold [] as well as null when nothing is selected
   hasSelectedLayers$ = this.selectedLayers$.pipe(
@@ -138,13 +140,6 @@ export class BaseLayersPanelComponent {
     }),
     shareReplay({ bufferSize: 1, refCount: true })
   );
-
-  constructor(
-    private baseLayersStateService: BaseLayersStateService,
-    private mapModuleService: MapModuleService,
-    private dataLayersService: DataLayersService,
-    private matSnackBar: MatSnackBar
-  ) {}
 
   updateSelectedLayer(data: { layer: BaseLayer; isMulti: boolean }) {
     this.baseLayersStateService.updateBaseLayers(data.layer, data.isMulti);

@@ -16,7 +16,7 @@ describe('PriorityWeightingComponent', () => {
 
   const setItems = (items: TestItem[]) => {
     const previous = component.items;
-    component.items = items;
+    fixture.componentRef.setInput('items', items);
     component.ngOnChanges({
       items: new SimpleChange(previous, items, false),
     });

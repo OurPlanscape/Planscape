@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { PlanningAreaCardComponent } from './planning-area-card.component';
 import { PreviewPlan } from '@app/types';
@@ -23,13 +24,16 @@ describe('PlanningAreaCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PlanningAreaCardComponent],
-      declarations: [MockDeclaration(PlanningAreaMenuComponent)],
+      imports: [
+        PlanningAreaCardComponent,
+        MockDeclaration(PlanningAreaMenuComponent),
+      ],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PlanningAreaCardComponent);
     component = fixture.componentInstance;
-    component.planningArea = planning;
+    fixture.componentRef.setInput('planningArea', planning);
     fixture.detectChanges();
   });
 

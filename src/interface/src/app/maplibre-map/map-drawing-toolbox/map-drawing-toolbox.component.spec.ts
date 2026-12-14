@@ -11,8 +11,7 @@ describe('MapDrawingToolboxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [MockProvider(DrawService)],
-      declarations: [MockDeclarations(ControlComponent)],
-      imports: [MapDrawingToolboxComponent],
+      imports: [MapDrawingToolboxComponent, MockDeclarations(ControlComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MapDrawingToolboxComponent);

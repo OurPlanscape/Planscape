@@ -1,11 +1,10 @@
-@import "mixins";
-@import "colors";
+@import 'mixins';
+@import 'colors';
 
 :host {
   display: block;
   // material overrides
   ::ng-deep {
-
     mat-form-field {
       display: block;
     }
@@ -13,7 +12,6 @@
     .mat-mdc-form-field .mdc-text-field .mat-mdc-form-field-infix {
       min-height: 36px;
     }
-
 
     .mat-mdc-text-field-wrapper {
       margin: 0;
@@ -45,13 +43,11 @@
       transform: none;
     }
 
-
     .custom-chip {
-      --mdc-chip-container-height: 30px;
-      --mdc-chip-elevated-container-color: $color-white;
-      --mdc-chip-label-text-weight: 500;
+      --mat-chip-container-height: 30px;
+      --mat-chip-elevated-container-color: $color-white;
+      --mat-chip-label-text-weight: 500;
       border: 1px solid $color-dark-gray;
-
 
       .mat-chip-remove {
         opacity: 0.9;

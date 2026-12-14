@@ -3,7 +3,7 @@ import { fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
 import { DataLayersStateService } from './data-layers.state.service';
 import { MockProvider } from 'ng-mocks';
 import { DataLayersService } from '@services/data-layers.service';
-import { defer, filter, of, Subject, throwError } from 'rxjs';
+import { defer, filter, of, Subject, take, throwError } from 'rxjs';
 import {
   DATALAYER_FAVORITED_EVENT,
   DATALAYER_UNFAVORITED_EVENT,
@@ -12,6 +12,7 @@ import {
   Pagination,
   Plan,
   REALTIME_CONNECTED_EVENT,
+  StyleJson,
   Workspace,
   WorkspaceEvent,
   WorkspaceRole,
@@ -29,6 +30,7 @@ import { TreeNode } from '@data-layers/data-layers/tree-node';
 import { WorkspacesService } from '@services/workspaces.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { WebSocketService } from '@services/websocket.service';
+import { ProductAnalyticsService } from '@services/product-analytics.service';
 
 describe('DataLayersStateService', () => {
   let service: DataLayersStateService;
@@ -38,6 +40,7 @@ describe('DataLayersStateService', () => {
   let currentWorkspace$: Subject<Workspace>;
   let currentPlan: Plan | null;
   let workspaceEvents$: Subject<WorkspaceEvent>;
+  let productAnalytics: jasmine.SpyObj<ProductAnalyticsService>;
 
   const layer = {
     id: 1,
@@ -60,6 +63,7 @@ describe('DataLayersStateService', () => {
         'listCategoryDataLayers',
         'search',
         'browseFavorites',
+        'browseUploads',
       ]
     );
     dataLayersService.listDataSets.and.returnValue(
@@ -68,6 +72,7 @@ describe('DataLayersStateService', () => {
     dataLayersService.listDataLayers.and.returnValue(of([]));
     dataLayersService.listCategoryDataLayers.and.returnValue(of([]));
     dataLayersService.browseFavorites.and.returnValue(of([]));
+    dataLayersService.browseUploads.and.returnValue(of([]));
 
     currentWorkspaceId = null;
     currentPlan = null;
@@ -80,9 +85,15 @@ describe('DataLayersStateService', () => {
     workspacesService.favoriteDataLayer.and.returnValue(of({}));
     workspacesService.unfavoriteDataLayer.and.returnValue(of(undefined));
 
+    productAnalytics = jasmine.createSpyObj<ProductAnalyticsService>(
+      'ProductAnalyticsService',
+      ['trackEvent']
+    );
+
     TestBed.configureTestingModule({
       imports: [FeaturesModule, MatSnackBarModule, NoopAnimationsModule],
       providers: [
+        { provide: ProductAnalyticsService, useValue: productAnalytics },
         { provide: DataLayersService, useValue: dataLayersService },
         DataLayersStateService,
         { provide: MAX_SELECTED_DATALAYERS, useValue: 1 },
@@ -176,7 +187,111 @@ describe('DataLayersStateService', () => {
     expect(tree!).toEqual([{ name: 'Layer', item: layer }]);
   });
 
+  it('leaves the browsed category when a search starts', () => {
+    createService('DATA_ORGANIZATION');
+    let selection: unknown = 'unset';
+    service.selection$.subscribe((s) => (selection = s));
+    service.selectCategory({ id: 20, name: 'Fire', icon: null });
+
+    service.search('cali');
+
+    expect(selection).toBeNull();
+  });
+
   // the rail's panel is narrower than the legacy one it replaces
+  describe('tracking', () => {
+    const otherLayer = { ...layer, id: 2, name: 'Other' } as DataLayer;
+    const expectedLayerProps = {
+      source: 'map_viewer',
+      datalayer_id: 1,
+      datalayer_name: 'Layer',
+      category_ids: [20, 21],
+      category_names: ['Fire', 'Water'],
+      plan_id: 123,
+    };
+
+    beforeEach(() => {
+      service = TestBed.inject(DataLayersStateService);
+    });
+
+    it('tracks a layer the user views', () => {
+      service.viewDataLayer(layer);
+
+      expect(productAnalytics.trackEvent).toHaveBeenCalledOnceWith(
+        'datalayer.viewed',
+        expectedLayerProps
+      );
+    });
+
+    it('does not track clearing the viewed layer', () => {
+      service.viewDataLayer(null);
+
+      expect(productAnalytics.trackEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not track layers viewed programmatically', () => {
+      service.selectDataLayer(layer);
+
+      expect(productAnalytics.trackEvent).not.toHaveBeenCalled();
+    });
+
+    it('tracks a layer the user selects', () => {
+      service.handleLayerClick(layer);
+
+      expect(productAnalytics.trackEvent).toHaveBeenCalledOnceWith(
+        'datalayer.selected',
+        { ...expectedLayerProps, selected_count: 1, max_selectable: 1 }
+      );
+    });
+
+    it('does not track deselecting a layer', () => {
+      service.updateSelectedLayers([layer]);
+
+      service.handleLayerClick(layer);
+
+      expect(productAnalytics.trackEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not track a click refused by the selection limit', () => {
+      service.updateSelectedLayers([otherLayer]);
+
+      service.handleLayerClick(layer);
+
+      expect(productAnalytics.trackEvent).not.toHaveBeenCalled();
+    });
+
+    it('tracks clicks in manual mode, where the consumer adds the layer', () => {
+      service.setSelectionMode('MANUAL');
+
+      service.handleLayerClick(layer);
+
+      expect(productAnalytics.trackEvent).toHaveBeenCalledOnceWith(
+        'datalayer.selected',
+        { ...expectedLayerProps, selected_count: 0, max_selectable: 1 }
+      );
+    });
+
+    it('sends no categories for layers without them', () => {
+      service.viewDataLayer({ ...layer, simple_categories: undefined });
+
+      expect(productAnalytics.trackEvent).toHaveBeenCalledOnceWith(
+        'datalayer.viewed',
+        { ...expectedLayerProps, category_ids: [], category_names: [] }
+      );
+    });
+
+    it('names the flow after the map module', () => {
+      (TestBed.inject(MapModuleService) as any).moduleName = 'forsys';
+
+      service.viewDataLayer(layer);
+
+      expect(productAnalytics.trackEvent).toHaveBeenCalledOnceWith(
+        'datalayer.viewed',
+        { ...expectedLayerProps, source: 'scenario_creation' }
+      );
+    });
+  });
+
   describe('the label of the view column', () => {
     it('is short where the panel is narrow', () => {
       createService('DATA_ORGANIZATION');
@@ -280,6 +395,144 @@ describe('DataLayersStateService', () => {
         undefined,
         null
       );
+    });
+  });
+
+  describe('the uploaded tab', () => {
+    const dataSet = {
+      id: 10,
+      name: 'Dataset',
+      organization: layer.organization,
+    };
+
+    beforeEach(() => {
+      dataLayersService.search.and.returnValue(
+        of({ count: 0, results: [] } as unknown as Pagination<any>)
+      );
+      currentWorkspaceId = 7;
+    });
+
+    it('lists the datasets of the workspace uploads', () => {
+      dataLayersService.browseUploads.and.returnValue(
+        of([
+          layer,
+          { ...layer, id: 2 },
+          { ...layer, id: 3, dataset: { id: 11, name: 'Another' } },
+        ] as DataLayer[])
+      );
+      createService();
+      service.setSearchTab('uploaded');
+      let names: string[] = [];
+      service.dataSets$.subscribe((d) => (names = d.map((s) => s.name)));
+
+      expect(dataLayersService.browseUploads).toHaveBeenCalledWith(
+        7,
+        'map',
+        undefined
+      );
+      expect(names).toEqual(['Another', 'Dataset']);
+    });
+
+    it('shows the spinner while the uploads load', async () => {
+      const uploads$ = new Subject<DataLayer[]>();
+      dataLayersService.browseUploads.and.returnValue(uploads$);
+      createService();
+      service.setSearchTab('uploaded');
+      let loading = false;
+      service.loading$.subscribe((l) => (loading = l));
+      service.dataSets$.subscribe();
+      // set outside change detection, so the template isn't changed mid-check
+      await Promise.resolve();
+
+      expect(loading).toBeTrue();
+    });
+
+    it('fetches the uploads once for every subscriber', () => {
+      createService();
+      service.setSearchTab('uploaded');
+      service.dataSets$.subscribe();
+      service.dataSets$.subscribe();
+
+      expect(dataLayersService.browseUploads).toHaveBeenCalledTimes(1);
+    });
+
+    it('browses datasets instead of categories', () => {
+      createService('DATA_ORGANIZATION');
+      service.setSearchTab('uploaded');
+
+      expect(service.browseByCategory()).toBeFalse();
+    });
+
+    it('asks the dataset for its uploads in the workspace', () => {
+      createService();
+      service.setSearchTab('uploaded');
+      service.selectDataSet(dataSet);
+
+      expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
+        10,
+        'map',
+        undefined,
+        7,
+        'uploaded'
+      );
+    });
+
+    it('searches the uploads grouped by dataset', () => {
+      createService('DATA_ORGANIZATION');
+      service.searchResults$.subscribe();
+      service.setSearchTab('uploaded');
+      service.search('fire');
+
+      expect(dataLayersService.search).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          term: 'fire',
+          workspaceId: 7,
+          searchTab: 'uploaded',
+          groupBy: 'dataset',
+        })
+      );
+    });
+
+    it('opens the dataset of a layer, even if it has categories', () => {
+      createService('DATA_ORGANIZATION');
+      service.setSearchTab('uploaded');
+      service.goToDataLayerCategory(layer);
+
+      expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
+        10,
+        'map',
+        undefined,
+        7,
+        'uploaded'
+      );
+      expect(dataLayersService.listCategoryDataLayers).not.toHaveBeenCalled();
+    });
+
+    it('starts over when switching tabs', () => {
+      createService();
+      let term: string | undefined;
+      service.searchTerm$.subscribe((t) => (term = t));
+      let selection: unknown;
+      service.selection$.subscribe((s) => (selection = s));
+      service.selectDataSet(dataSet);
+      service.search('fire');
+
+      service.setSearchTab('uploaded');
+
+      expect(term).toBe('');
+      expect(selection).toBeNull();
+    });
+
+    it('keeps browsing when the tab is set again', () => {
+      createService();
+      service.setSearchTab('uploaded');
+      let selection: unknown;
+      service.selection$.subscribe((s) => (selection = s));
+      service.selectDataSet(dataSet);
+
+      service.setSearchTab('uploaded');
+
+      expect(selection).not.toBeNull();
     });
   });
 
@@ -400,6 +653,21 @@ describe('DataLayersStateService', () => {
       currentWorkspaceId = 7;
       createService(...flags);
     }
+
+    describe('who is allowed to upload', () => {
+      it('follows the add_datalayer permission of the workspace', () => {
+        createInWorkspace();
+        const seen: boolean[] = [];
+        service.canUploadDataLayers$.subscribe((can) => seen.push(can));
+
+        currentWorkspace$.next({
+          permissions: ['add_datalayer'],
+        } as unknown as Workspace);
+        currentWorkspace$.next({ permissions: [] } as unknown as Workspace);
+
+        expect(seen).toEqual([false, true, false]);
+      });
+    });
 
     describe('who is allowed to change them', () => {
       const workspaceOf = (role: WorkspaceRole) =>
@@ -815,6 +1083,71 @@ describe('DataLayersStateService', () => {
       service.toggleFavorite(notFavorited);
 
       expect(workspacesService.favoriteDataLayer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('previewStyle', () => {
+    const ownStyle: StyleJson = {
+      map_type: 'RAMP',
+      entries: [
+        { value: 0, color: '#000000', label: 'Own low' },
+        { value: 1, color: '#ffffff', label: 'Own high' },
+      ],
+    };
+    const draft: StyleJson = {
+      map_type: 'VALUES',
+      entries: [
+        { value: 1, color: '#ff0000', label: 'Draft one' },
+        { value: 2, color: '#00ff00', label: 'Draft two' },
+      ],
+    };
+    const layer = {
+      id: 9,
+      metadata: null,
+      styles: [{ id: 3, data: ownStyle }],
+    } as unknown as DataLayer;
+
+    function legendLabels() {
+      let labels: string[] = [];
+      service.colorLegendInfo$
+        .pipe(take(1))
+        .subscribe(
+          (info) => (labels = info?.entries.map((e) => e.entryLabel) ?? [])
+        );
+      return labels;
+    }
+
+    beforeEach(() => {
+      createService();
+      service.selectDataLayer(layer);
+    });
+
+    it('draws the legend from the draft style', () => {
+      service.previewStyle(draft);
+
+      expect(legendLabels()).toContain('Draft one');
+      expect(legendLabels()).not.toContain('Own low');
+    });
+
+    it('goes back to the layer style when the draft is cleared', () => {
+      service.previewStyle(draft);
+      service.previewStyle(null);
+
+      expect(legendLabels()).toContain('Own low');
+    });
+
+    it('drops the draft when another layer is selected', () => {
+      service.previewStyle(draft);
+      service.selectDataLayer({ ...layer, id: 10 } as DataLayer);
+
+      expect(legendLabels()).toContain('Own low');
+    });
+
+    it('keeps the draft when the same layer is selected again', () => {
+      service.previewStyle(draft);
+      service.selectDataLayer({ ...layer } as DataLayer);
+
+      expect(legendLabels()).toContain('Draft one');
     });
   });
 });

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+
 import { AsyncPipe } from '@angular/common';
 import {
   LayerComponent,
@@ -9,13 +9,12 @@ import { DrawService } from '../draw.service';
 
 @Component({
   selector: 'app-map-boundary-layer',
-  standalone: true,
-  imports: [AsyncPipe, LayerComponent, NgIf, GeoJSONSourceComponent],
+  imports: [AsyncPipe, LayerComponent, GeoJSONSourceComponent],
   templateUrl: './map-boundary-layer.component.html',
   styleUrl: './map-boundary-layer.component.scss',
 })
 export class MapBoundaryLayerComponent {
-  boundaryShape$ = this.drawService.loadDrawingBoundary();
+  private drawService = inject(DrawService);
 
-  constructor(private drawService: DrawService) {}
+  boundaryShape$ = this.drawService.loadDrawingBoundary();
 }

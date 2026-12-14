@@ -7,7 +7,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { CommonModule, NgClass, NgFor, NgIf } from '@angular/common';
+import { CommonModule, NgClass } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -20,12 +20,9 @@ import { BehaviorSubject } from 'rxjs';
  */
 @Component({
   selector: 'sg-paginator',
-  standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    NgFor,
-    NgIf,
     NgClass,
     MatIconModule,
     MatSelectModule,

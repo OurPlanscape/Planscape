@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { MatButtonModule } from '@angular/material/button';
 import {
   FormBuilder,
@@ -15,12 +15,10 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
 
 @Component({
   selector: 'app-upload-planning-area-box',
-  standalone: true,
   imports: [
     FileUploadFieldComponent,
     MatButtonModule,
     ModalInfoComponent,
-    NgIf,
     FormsModule,
     MatButtonModule,
     ReactiveFormsModule,
@@ -29,6 +27,9 @@ import { ShapefileParserService } from '@app/services/shapefile-parser.service';
   styleUrl: './upload-planning-area-box.component.scss',
 })
 export class UploadPlanningAreaBoxComponent {
+  private fb = inject(FormBuilder);
+  private drawService = inject(DrawService);
+
   uploadPlanningAreaForm!: FormGroup;
 
   uploadElementStatus: 'default' | 'failed' | 'running' | 'uploaded' =
@@ -39,10 +40,7 @@ export class UploadPlanningAreaBoxComponent {
 
   private shapefileParser = inject(ShapefileParserService);
 
-  constructor(
-    private fb: FormBuilder,
-    private drawService: DrawService
-  ) {
+  constructor() {
     this.uploadPlanningAreaForm = this.fb.group({
       scenarioName: this.fb.control('', [Validators.required]),
       standSize: this.fb.control('MEDIUM', [Validators.required]),

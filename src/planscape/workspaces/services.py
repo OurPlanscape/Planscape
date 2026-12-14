@@ -5,6 +5,7 @@ from actstream import action
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AbstractUser
 from django.db import transaction
+from planning.services import soft_delete_planning_areas
 from planscape.analytics import track_event
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
@@ -12,7 +13,6 @@ from workspaces.events import publish_member_event, publish_workspace_deleted
 from workspaces.models import (
     UserAccessWorkspace,
     Workspace,
-    WorkspaceKind,
     WorkspaceRole,
 )
 from workspaces.permissions import WorkspacePermission
@@ -31,7 +31,6 @@ def create_workspace(
     """Canonical method to create a new planning workspace."""
     workspace = Workspace.objects.create(
         name=name,
-        kind=WorkspaceKind.PLANNING,
         created_by=user,
         creator_name=user.get_full_name(),
         **kwargs,
@@ -53,6 +52,7 @@ def create_workspace(
     return workspace
 
 
+@transaction.atomic()
 def delete_workspace(
     user: AbstractUser,
     workspace: Workspace,
@@ -67,11 +67,10 @@ def delete_workspace(
     action.send(user, verb="deleted", action_object=workspace)
     # Published before the soft delete so every connected client still gets it.
     publish_workspace_deleted(workspace, actor=user)
-    # Planning areas outlive the workspace. The delete below is a soft delete,
-    # so on_delete=SET_NULL never fires and we have to detach them by hand to
-    # avoid leaving live planning areas pointing at a dead workspace.
-    workspace.planning_areas.update(workspace=None)
     workspace.delete()
+    # The workspace delete is a soft delete, so on_delete=CASCADE never fires
+    # and its planning areas have to be soft-deleted by hand.
+    soft_delete_planning_areas(workspace.planning_areas.all(), workspace.deleted_at)
     track_event(
         name="workspace.workspace.deleted",
         properties={

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FrontendConstants } from '@app/map/map.constants';
 import { MARTIN_SOURCES } from '@app/treatments/map.sources';
@@ -13,12 +13,13 @@ import { Map as MapLibreMap } from 'maplibre-gl';
 @UntilDestroy()
 @Component({
   selector: 'app-treated-stands',
-  standalone: true,
   imports: [LayerComponent, VectorSourceComponent],
   templateUrl: './treated-stands.component.html',
   styleUrl: './treated-stands.component.scss',
 })
 export class TreatedStandsComponent {
+  private readonly route = inject(ActivatedRoute);
+
   @Input() mapLibreMap!: MapLibreMap;
 
   readonly martinSource = MARTIN_SOURCES.projectAreasByScenario;
@@ -34,6 +35,4 @@ export class TreatedStandsComponent {
     'fill-opacity-transition': { duration: 0 },
     'fill-opacity': FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_OPACITY,
   };
-
-  constructor(private readonly route: ActivatedRoute) {}
 }

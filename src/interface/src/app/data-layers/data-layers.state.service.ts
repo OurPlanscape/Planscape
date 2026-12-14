@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import { DataLayersService } from '@services/data-layers.service';
 import {
   BehaviorSubject,
@@ -15,6 +15,7 @@ import {
   Subject,
   Subscription,
   switchMap,
+  take,
   tap,
 } from 'rxjs';
 import {
@@ -28,7 +29,9 @@ import {
   REALTIME_CONNECTED_EVENT,
   Resource,
   SearchResult,
+  SearchTab,
   SimpleCategory,
+  StyleJson,
 } from '@types';
 import {
   buildFlatTree,
@@ -50,7 +53,14 @@ import { FeatureService } from '@features/feature.service';
 import { WorkspacesService } from '@services/workspaces.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { WebSocketService } from '@services/websocket.service';
+import { ProductAnalyticsService } from '@services/product-analytics.service';
 import { Geometry } from 'geojson';
+
+const ANALYTICS_SOURCES: Record<string, string> = {
+  forsys: 'scenario_creation',
+  climate_foresight: 'promote',
+  map: 'map_viewer',
+};
 
 /** The dataset or category whose layers are being browsed. */
 export interface BrowseSelection {
@@ -67,6 +77,18 @@ export interface unselectableLayer {
 
 @Injectable()
 export class DataLayersStateService implements OnDestroy {
+  private service = inject(DataLayersService);
+  private mapModuleService = inject(MapModuleService);
+  private maxSelectedDatalayers = inject(MAX_SELECTED_DATALAYERS);
+  private readonly sendGeometry = inject(USE_GEOMETRY);
+  private planState = inject(PlanState);
+  private matSnackBar = inject(MatSnackBar);
+  private featureService = inject(FeatureService);
+  private workspacesService = inject(WorkspacesService);
+  private workspaceState = inject(WorkspaceState);
+  private webSocketService = inject(WebSocketService);
+  private productAnalytics = inject(ProductAnalyticsService);
+
   readonly limit = 20;
 
   private moduleNameOverride$ = new BehaviorSubject<string | null>(null);
@@ -78,11 +100,24 @@ export class DataLayersStateService implements OnDestroy {
   /** The map module failed to load, so there are no datasets or categories to browse. */
   loadError$ = this.mapModuleService.loadError$;
 
-  dataSets$ = this.moduleNameOverride$.pipe(
-    switchMap((name) =>
-      name ? this.mapModuleService.datasetsFor(name) : this.baseDataSets$
-    ),
-    tap(() => queueMicrotask(() => this.loadingSubject.next(false)))
+  private _searchTab$ = new BehaviorSubject<SearchTab>('general');
+  searchTab$ = this._searchTab$.asObservable();
+
+  dataSets$: Observable<BaseDataSet[]> = combineLatest([
+    this._searchTab$,
+    this.moduleNameOverride$,
+  ]).pipe(
+    switchMap(([searchTab, name]) => {
+      if (searchTab === 'uploaded') {
+        return this.uploadedDataSets$(name ?? this.mapModuleService.moduleName);
+      }
+      return name
+        ? this.mapModuleService.datasetsFor(name)
+        : this.baseDataSets$;
+    }),
+    tap(() => queueMicrotask(() => this.loadingSubject.next(false))),
+    // the list subscribes only once loading ends; a second fetch would restart it
+    shareReplay({ bufferSize: 1, refCount: true })
   );
 
   retryLoad() {
@@ -94,6 +129,57 @@ export class DataLayersStateService implements OnDestroy {
     // from the other module paired with the new module name
     this._selectedDataSet$.next(null);
     this.moduleNameOverride$.next(name);
+  }
+
+  // the module lists catalog datasets only, so the uploaded tab takes its
+  // datasets from the uploads themselves
+  private uploadedDataSets$(module: string): Observable<BaseDataSet[]> {
+    return this.planState.currentPlanOrNull$.pipe(
+      take(1),
+      tap(() => queueMicrotask(() => this.loadingSubject.next(true))),
+      switchMap((plan) =>
+        this.service.browseUploads(
+          this.requestWorkspaceId(plan, 'uploaded'),
+          module,
+          this.planGeometry(plan)
+        )
+      ),
+      map((layers) => {
+        const dataSets = new Map<number, BaseDataSet>();
+        layers.forEach((layer) =>
+          dataSets.set(layer.dataset.id, {
+            id: layer.dataset.id,
+            name: layer.dataset.name,
+            organization: layer.organization,
+          })
+        );
+        return [...dataSets.values()].sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Which tab the browse panel lists: every data layer, or the workspace's
+   * uploads. Uploads are browsed by dataset, since they have no categories.
+   */
+  setSearchTab(tab: SearchTab) {
+    if (tab === this._searchTab$.value) {
+      return;
+    }
+    this.resetPath();
+    this.clearSearch();
+    this._searchTab$.next(tab);
+  }
+
+  /** Whether layers are browsed through simple categories instead of datasets. */
+  browseByCategory(): boolean {
+    return (
+      this.featureService.isFeatureEnabled('DATA_ORGANIZATION') &&
+      this._searchTab$.value !== 'uploaded'
+    );
   }
 
   private _selectedDataSet$ = new BehaviorSubject<BaseDataSet | null>(null);
@@ -111,6 +197,10 @@ export class DataLayersStateService implements OnDestroy {
   // Datalayers applied to the map
   private _viewedDataLayer$ = new BehaviorSubject<DataLayer | null>(null);
   viewedDataLayer$ = this._viewedDataLayer$.asObservable();
+
+  private _draftStyle$ = new BehaviorSubject<StyleJson | null>(null);
+  /** A style drawn instead of the viewed layer's own, while it is edited. */
+  draftStyle$ = this._draftStyle$.asObservable();
 
   // Datalayers selected from the list of layers
   private _selectedDataLayers$ = new BehaviorSubject<DataLayer[] | []>([]);
@@ -156,6 +246,7 @@ export class DataLayersStateService implements OnDestroy {
   ]).pipe(
     tap(() => this.loadingSubject.next(true)),
     switchMap(([selection, plan, override]) => {
+      const searchTab = this._searchTab$.value;
       if (!selection) {
         this.loadingSubject.next(false);
         return of(null);
@@ -164,7 +255,7 @@ export class DataLayersStateService implements OnDestroy {
       const geometry = this.planGeometry(plan);
       // categories list their layers flat; datasets nest them by path
       const isCategory = selection.type === 'category';
-      const workspaceId = this.requestWorkspaceId(plan);
+      const workspaceId = this.requestWorkspaceId(plan, searchTab);
       const layers$ = isCategory
         ? this.service.listCategoryDataLayers(
             selection.id,
@@ -172,12 +263,20 @@ export class DataLayersStateService implements OnDestroy {
             geometry,
             workspaceId
           )
-        : this.service.listDataLayers(
-            selection.id,
-            module,
-            geometry,
-            workspaceId
-          );
+        : searchTab === 'uploaded'
+          ? this.service.listDataLayers(
+              selection.id,
+              module,
+              geometry,
+              workspaceId,
+              searchTab
+            )
+          : this.service.listDataLayers(
+              selection.id,
+              module,
+              geometry,
+              workspaceId
+            );
       return layers$.pipe(
         map((items) =>
           isCategory ? buildFlatTree(items) : buildPathTree(items)
@@ -211,10 +310,15 @@ export class DataLayersStateService implements OnDestroy {
   private _searchTerm$ = new BehaviorSubject<string>('');
   searchTerm$ = this._searchTerm$.asObservable();
 
-  colorLegendInfo$ = this.viewedDataLayer$.pipe(
-    map((currentLayer: DataLayer | null) => {
+  colorLegendInfo$ = combineLatest([
+    this.viewedDataLayer$,
+    this.draftStyle$,
+  ]).pipe(
+    map(([currentLayer, draftStyle]) => {
       if (currentLayer) {
-        return extractLegendInfo(currentLayer);
+        return extractLegendInfo(
+          draftStyle ? withStyle(currentLayer, draftStyle) : currentLayer
+        );
       } else {
         return null;
       }
@@ -226,8 +330,9 @@ export class DataLayersStateService implements OnDestroy {
     this._offset,
     this.planState.currentPlanOrNull$,
     this.moduleNameOverride$,
+    this._searchTab$,
   ]).pipe(
-    switchMap(([term, offset, plan, override]) => {
+    switchMap(([term, offset, plan, override, searchTab]) => {
       if (!term) {
         return of(null);
       }
@@ -242,7 +347,10 @@ export class DataLayersStateService implements OnDestroy {
           offset,
           module,
           geometry: this.planGeometry(plan),
-          workspaceId: this.requestWorkspaceId(plan),
+          workspaceId: this.requestWorkspaceId(plan, searchTab),
+          ...(searchTab === 'uploaded'
+            ? { searchTab, groupBy: 'dataset' as const }
+            : {}),
         })
         .pipe(
           startWith(null),
@@ -287,6 +395,15 @@ export class DataLayersStateService implements OnDestroy {
         (workspace) =>
           workspace.role === 'OWNER' || workspace.role === 'COLLABORATOR'
       ),
+      catchError(() => of(false)),
+      startWith(false),
+      distinctUntilChanged(),
+      shareReplay(1)
+    );
+
+  canUploadDataLayers$: Observable<boolean> =
+    this.workspaceState.currentWorkspace$.pipe(
+      map((workspace) => workspace.permissions.includes('add_datalayer')),
       catchError(() => of(false)),
       startWith(false),
       distinctUntilChanged(),
@@ -454,8 +571,14 @@ export class DataLayersStateService implements OnDestroy {
 
   // Off the workspace route (a plan's map viewer) we still send the plan's
   // workspace, but favorites stay gated on favoritesEnabled().
-  private requestWorkspaceId(plan: Plan | null): number | null {
-    if (!this.featureService.isFeatureEnabled('DATA_ORGANIZATION')) {
+  private requestWorkspaceId(
+    plan: Plan | null,
+    searchTab: SearchTab = 'general'
+  ): number | null {
+    if (
+      searchTab !== 'uploaded' &&
+      !this.featureService.isFeatureEnabled('DATA_ORGANIZATION')
+    ) {
       return null;
     }
     return (
@@ -471,20 +594,7 @@ export class DataLayersStateService implements OnDestroy {
   private _isBrowsing$ = new BehaviorSubject(true);
   isBrowsing$ = this._isBrowsing$.asObservable();
 
-  constructor(
-    private service: DataLayersService,
-    private mapModuleService: MapModuleService,
-    @Inject(MAX_SELECTED_DATALAYERS)
-    private maxSelectedDatalayers: number,
-    @Inject(USE_GEOMETRY)
-    private readonly sendGeometry: boolean,
-    private planState: PlanState,
-    private matSnackBar: MatSnackBar,
-    private featureService: FeatureService,
-    private workspacesService: WorkspacesService,
-    private workspaceState: WorkspaceState,
-    private webSocketService: WebSocketService
-  ) {
+  constructor() {
     this.subscriptions.add(this.followFavoriteEvents());
   }
 
@@ -500,7 +610,7 @@ export class DataLayersStateService implements OnDestroy {
       type: 'dataset',
       id: dataset.id,
       name: dataset.name,
-      organization: dataset.organization,
+      organization: dataset.organization ?? undefined,
     });
   }
 
@@ -524,7 +634,27 @@ export class DataLayersStateService implements OnDestroy {
 
   selectDataLayer(dataLayer: DataLayer | null) {
     this.setDataLayerLoading(true);
+    // a draft belongs to its layer; reselecting that layer (e.g. after saving
+    // the draft) keeps it until the editor drops it, so the map doesn't flash
+    // the old style in between
+    const sameLayer = dataLayer?.id === this._viewedDataLayer$.value?.id;
+    if (this._draftStyle$.value && !sameLayer) {
+      this._draftStyle$.next(null);
+    }
     this._viewedDataLayer$.next(dataLayer);
+  }
+
+  /** Draws the viewed layer with `style` until another layer is selected. */
+  previewStyle(style: StyleJson | null) {
+    this._draftStyle$.next(style);
+  }
+
+  /** Views a layer the user picked, as opposed to one restored or preset. */
+  viewDataLayer(dataLayer: DataLayer | null) {
+    this.selectDataLayer(dataLayer);
+    if (dataLayer) {
+      this.trackDataLayer('datalayer.viewed', dataLayer);
+    }
   }
 
   setDataLayerLoading(status: boolean) {
@@ -543,6 +673,10 @@ export class DataLayersStateService implements OnDestroy {
   search(term: string) {
     if (this._offset.value > 0) {
       this._offset.next(0);
+    }
+    // searches always cover the whole tree, so leave the browsed category
+    if (term && this._selection$.value) {
+      this._selection$.next(null);
     }
     this._searchTerm$.next(term);
     this._isBrowsing$.next(!term);
@@ -602,10 +736,7 @@ export class DataLayersStateService implements OnDestroy {
 
   private browseSelectionFor(layer: DataLayer): BrowseSelection {
     const categories = layer.simple_categories ?? [];
-    if (
-      this.featureService.isFeatureEnabled('DATA_ORGANIZATION') &&
-      categories.length > 0
-    ) {
+    if (this.browseByCategory() && categories.length > 0) {
       // stay in the current category if the layer belongs to it
       const current = this._selection$.value;
       const category =
@@ -618,7 +749,7 @@ export class DataLayersStateService implements OnDestroy {
       type: 'dataset',
       id: layer.dataset.id,
       name: layer.dataset.name,
-      organization: layer.organization,
+      organization: layer.organization ?? undefined,
     };
   }
 
@@ -685,12 +816,22 @@ export class DataLayersStateService implements OnDestroy {
 
   // Adding or removing an item to the selected list
   handleLayerClick(layer: DataLayer) {
+    const wasSelected = this.isSelectedLayer(layer);
     // if this is automatic, we go ahead and 'automatically' toggle...
     if (this.selectionMode === 'AUTOMATIC') {
       this.toggleLayer(layer);
     } else {
       // otherwise we throw an event, and let the subscriber 'manually' select
       this.layerClicked.next(layer);
+    }
+    if (
+      !wasSelected &&
+      (this.selectionMode === 'MANUAL' || this.isSelectedLayer(layer))
+    ) {
+      this.trackDataLayer('datalayer.selected', layer, {
+        selected_count: this._selectedDataLayers$.value.length,
+        max_selectable: this.maxSelectedDatalayers,
+      });
     }
   }
 
@@ -725,4 +866,27 @@ export class DataLayersStateService implements OnDestroy {
   setSelectionMode(mode: 'AUTOMATIC' | 'MANUAL') {
     this.selectionMode = mode;
   }
+
+  private trackDataLayer(
+    name: string,
+    layer: DataLayer,
+    extra: Record<string, unknown> = {}
+  ) {
+    this.planState.currentPlanId$.pipe(take(1)).subscribe((planId) => {
+      const module = this.mapModuleService.moduleName;
+      this.productAnalytics.trackEvent(name, {
+        source: ANALYTICS_SOURCES[module] ?? module,
+        datalayer_id: layer.id,
+        datalayer_name: layer.name,
+        category_ids: layer.simple_categories?.map((c) => c.id) ?? [],
+        category_names: layer.simple_categories?.map((c) => c.name) ?? [],
+        plan_id: planId,
+        ...extra,
+      });
+    });
+  }
+}
+
+function withStyle(layer: DataLayer, style: StyleJson): DataLayer {
+  return { ...layer, styles: [{ id: layer.styles[0]?.id ?? 0, data: style }] };
 }

@@ -14,8 +14,11 @@ describe('AssignPillarsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AssignPillarsComponent, MatDialogModule],
-      declarations: [MockDeclarations(SectionComponent, ButtonComponent)],
+      imports: [
+        AssignPillarsComponent,
+        MatDialogModule,
+        MockDeclarations(SectionComponent, ButtonComponent),
+      ],
       providers: [
         MockProvider(ClimateForesightService, {
           getDataLayers: () => new BehaviorSubject([] as DataLayer[]),

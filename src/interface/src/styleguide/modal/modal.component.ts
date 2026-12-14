@@ -5,7 +5,7 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
@@ -22,10 +22,8 @@ import { PopoverComponent } from '@styleguide/popover/popover.component';
   selector: 'sg-modal',
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
-    NgIf,
     MatDialogModule,
     ButtonComponent,
     MatIconModule,

@@ -14,7 +14,7 @@ $left-panel-width: 398px;
 
 :host ::ng-deep .mat-mdc-radio-button .mdc-radio {
   // Overriding radio width and height to match figma
-  --mdc-radio-state-layer-size: 20px;
+  --mat-radio-state-layer-size: 20px;
 }
 
 .favorability {

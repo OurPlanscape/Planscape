@@ -4,7 +4,6 @@ import { ChartData, ChartOptions, ChartType } from 'chart.js';
 
 @Component({
   selector: 'sg-chart',
-  standalone: true,
   imports: [NgChartsModule],
   templateUrl: './chart.component.html',
   styleUrl: './chart.component.scss',

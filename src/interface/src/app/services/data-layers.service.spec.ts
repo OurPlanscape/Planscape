@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 
 import { DataLayersService } from './data-layers.service';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { environment } from '@env/environment';
 import { DataLayer } from '@types';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('DatalayersService', () => {
   let service: DataLayersService;
@@ -16,7 +20,11 @@ describe('DatalayersService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(DataLayersService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -26,6 +34,49 @@ describe('DatalayersService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('the uploaded tab', () => {
+    it('browses the uploads of a dataset', () => {
+      service.listDataLayers(10, 'map', undefined, 7, 'uploaded').subscribe();
+
+      const req = httpMock.expectOne(
+        `${environment.backend_endpoint}/v2/datasets/10/browse/`
+      );
+      expect(req.request.body).toEqual({
+        type: 'RASTER',
+        module: 'map',
+        workspace_id: 7,
+        search_tab: 'uploaded',
+      });
+      req.flush([]);
+    });
+
+    it('searches the uploads grouped by dataset', () => {
+      service
+        .search({
+          term: 'fire',
+          limit: 20,
+          workspaceId: 7,
+          searchTab: 'uploaded',
+          groupBy: 'dataset',
+        })
+        .subscribe();
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url ===
+          `${environment.backend_endpoint}/v2/datalayers/find_anything/`
+      );
+      expect(req.request.body).toEqual({
+        term: 'fire',
+        type: 'RASTER',
+        workspace_id: 7,
+        search_tab: 'uploaded',
+        group_by: 'dataset',
+      });
+      req.flush({ count: 0, results: [] });
+    });
   });
 
   describe('browseFavorites', () => {

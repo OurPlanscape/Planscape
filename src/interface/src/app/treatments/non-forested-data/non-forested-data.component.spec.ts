@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NonForestedDataComponent } from './non-forested-data.component';
-import { MockProvider, MockProviders } from 'ng-mocks';
+import { MockProvider } from 'ng-mocks';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import { TreatmentsState } from '../treatments.state';
 import { TreatmentsService } from '@services/treatments.service';
@@ -18,7 +18,8 @@ describe('NonForestedDataComponent', () => {
         MockProvider(DirectImpactsStateService, {
           activeStand$: of(null),
         }),
-        MockProviders(TreatmentsState, TreatmentsService),
+        MockProvider(TreatmentsState),
+        MockProvider(TreatmentsService, { getStandResult: () => of([]) }),
       ],
     }).compileComponents();
 

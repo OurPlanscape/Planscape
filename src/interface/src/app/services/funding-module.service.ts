@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, map, shareReplay, tap } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { ModuleService } from './module.service';
@@ -13,6 +13,8 @@ import { ApiModule, FundingReportModuleData } from '@types';
   providedIn: 'root',
 })
 export class FundingModuleService {
+  private moduleService = inject(ModuleService);
+
   private _fundingData$ = new BehaviorSubject<FundingReportModuleData | null>(
     null
   );
@@ -22,8 +24,6 @@ export class FundingModuleService {
   );
 
   public datalayers$ = this.fundingData$.pipe(map((data) => data.datalayers));
-
-  constructor(private moduleService: ModuleService) {}
 
   loadFundingModule() {
     return this.moduleService

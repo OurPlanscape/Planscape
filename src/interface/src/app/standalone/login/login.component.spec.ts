@@ -9,7 +9,10 @@ import { LoginComponent } from './login.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { Location } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { overrideFeatureFlags } from '@features/testing';
 
@@ -32,7 +35,10 @@ describe('LoginComponent', () => {
         LoginComponent,
         FormsModule,
         ReactiveFormsModule,
-        LegacyMaterialModule,
+        MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSnackBarModule,
         BrowserAnimationsModule,
         RouterTestingModule.withRoutes([
           { path: 'home', component: DummyComponent },
@@ -107,7 +113,8 @@ describe('LoginComponent', () => {
       const button = fixture.debugElement.query(
         By.css('[data-id="create-account"]')
       );
-      await button.nativeElement.click();
+      button.nativeElement.click();
+      await fixture.whenStable();
 
       // check current URL
       const location = TestBed.inject(Location);

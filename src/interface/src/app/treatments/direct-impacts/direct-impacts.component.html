@@ -1,4 +1,6 @@
-<sg-overlay-loader *ngIf="loading" [offsetTop]="48"></sg-overlay-loader>
+@if (loading) {
+  <sg-overlay-loader [offsetTop]="48"></sg-overlay-loader>
+}
 
 <app-nav-bar [area]="'DIRECT_IMPACTS'"></app-nav-bar>
 
@@ -17,36 +19,34 @@
         Export GeoPackage
       </button>
     </div>
-    <div
-      *ngIf="treatmentPlan$ | async; let treatmentPlan"
-      class="treatment-plan">
-      <div class="item">
-        <mat-icon class="material-symbols-outlined">person</mat-icon>
-        <span class="item-label">Run By:</span> {{ treatmentPlan.creator_name }}
+    @if (treatmentPlan$ | async; as treatmentPlan) {
+      <div class="treatment-plan">
+        <div class="item">
+          <mat-icon class="material-symbols-outlined">person</mat-icon>
+          <span class="item-label">Run By:</span>
+          {{ treatmentPlan.creator_name }}
+        </div>
+        <div class="item">
+          <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
+          <span class="item-label">Run Date:</span>
+          {{ treatmentPlan.updated_at | date }}
+        </div>
+        <div class="item">
+          <mat-icon class="material-symbols-outlined"
+            >check_box_outline_blank
+          </mat-icon>
+          <span class="item-label">Total Planning Area Acres:</span>
+          {{ (summary$ | async)?.total_area_acres | number: '1.0-0' }}
+        </div>
+        <div class="item">
+          <mat-icon class="material-symbols-outlined">hexagon</mat-icon>
+          <span class="item-label">Stand Size:</span>
+          {{ standSizeScenarioValue$ | async }}
+        </div>
+        <app-treatment-summary-button
+          class="item"></app-treatment-summary-button>
       </div>
-
-      <div class="item">
-        <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
-        <span class="item-label">Run Date:</span>
-        {{ treatmentPlan.updated_at | date }}
-      </div>
-
-      <div class="item">
-        <mat-icon class="material-symbols-outlined"
-          >check_box_outline_blank
-        </mat-icon>
-        <span class="item-label">Total Planning Area Acres:</span>
-        {{ (summary$ | async)?.total_area_acres | number: '1.0-0' }}
-      </div>
-
-      <div class="item">
-        <mat-icon class="material-symbols-outlined">hexagon</mat-icon>
-        <span class="item-label">Stand Size:</span>
-        {{ standSizeScenarioValue$ | async }}
-      </div>
-
-      <app-treatment-summary-button class="item"></app-treatment-summary-button>
-    </div>
+    }
   </sg-panel>
 
   <sg-panel
@@ -55,10 +55,12 @@
     [buttons]="[{ icon: 'open_in_full', actionName: 'expand' }]"
     (clickedButton)="expandChangeChart()">
     <div panelTitle class="changes-chart-title">
-      <div class="left-title-box" *ngIf="availableProjectAreas$ | async">
-        Percentage Change From Baseline
-        <span class="title-label">&nbsp;(Forested Stands)</span>
-      </div>
+      @if (availableProjectAreas$ | async) {
+        <div class="left-title-box">
+          Percentage Change From Baseline
+          <span class="title-label">&nbsp;(Forested Stands)</span>
+        </div>
+      }
       <a
         sg-button
         icon="help"
@@ -79,31 +81,37 @@
           [ngModel]="selectedChartProjectArea$ | async"
           (ngModelChange)="setChartProjectArea($event)">
           <mat-option value="All">All</mat-option>
-          <mat-option
-            *ngFor="let projectArea of (availableProjectAreas$ | async) ?? []"
-            [value]="projectArea">
-            {{ projectArea.project_area_name }}
-          </mat-option>
+          @for (
+            projectArea of (availableProjectAreas$ | async) ?? [];
+            track projectArea.project_area_id
+          ) {
+            <mat-option [value]="projectArea">
+              {{ projectArea.project_area_name }}
+            </mat-option>
+          }
         </mat-select>
       </mat-form-field>
-      <div *ngIf="summary$ | async">
-        <span class="filter-value">
-          Acres: {{ projectAreaAcres$ | async | number: '1.0-0' }}
-        </span>
-      </div>
-      <ng-container *ngIf="hasChartData$ | async">
+      @if (summary$ | async) {
+        <div>
+          <span class="filter-value">
+            Acres: {{ projectAreaAcres$ | async | number: '1.0-0' }}
+          </span>
+        </div>
+      }
+      @if (hasChartData$ | async) {
         <div class="filter-label filter-label-treatment">Filter by</div>
         <app-treatment-filter class="treatment-dropdown"></app-treatment-filter>
-      </ng-container>
+      }
     </div>
 
     <app-change-over-time-chart></app-change-over-time-chart>
 
     <div class="metric-selection">
-      <app-metric-filters
-        *ngIf="hasChartData$ | async"
-        [selectedOptions]="(filterOptions$ | async) || []"
-        (metricSelected)="updateReportMetric($event)"></app-metric-filters>
+      @if (hasChartData$ | async) {
+        <app-metric-filters
+          [selectedOptions]="(filterOptions$ | async) || []"
+          (metricSelected)="updateReportMetric($event)"></app-metric-filters>
+      }
     </div>
   </sg-panel>
 
@@ -116,17 +124,16 @@
         [paddedContent]="false"
         [buttons]="[{ icon: 'open_in_full', actionName: 'expand' }]"
         (clickedButton)="expandStandChart()">
-        <div
-          panelTitle
-          *ngIf="activeStand$ | async as activeStand; else noStand">
-          {{ standChartTitle(activeStand) }}
-          <span class="stand-forested-type">{{
-            forestedLabel(activeStand)
-          }}</span>
-        </div>
-        <ng-template #noStand>
+        @if (activeStand$ | async; as activeStand) {
+          <div panelTitle>
+            {{ standChartTitle(activeStand) }}
+            <span class="stand-forested-type">{{
+              forestedLabel(activeStand)
+            }}</span>
+          </div>
+        } @else {
           <div panelTitle #noStand>Stand Level Data</div>
-        </ng-template>
+        }
         <app-stand-data-chart></app-stand-data-chart>
       </sg-panel>
 
@@ -147,9 +154,12 @@
           <app-direct-impacts-map></app-direct-impacts-map>
         </div>
 
-        <app-treatment-legend
-          [appliedTreatments]="treatmentActionsUsed$ | async"
-          *ngIf="showTreatmentLegend$ | async"></app-treatment-legend>
+        @if (showTreatmentLegend$ | async) {
+          <app-treatment-legend
+            [appliedTreatments]="
+              treatmentActionsUsed$ | async
+            "></app-treatment-legend>
+        }
       </sg-panel>
     </section>
   </sg-panel>

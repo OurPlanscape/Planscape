@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-planscape-about',
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss'],
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
 })
 export class AboutComponent {
   readonly bulletPoints: string[] = [

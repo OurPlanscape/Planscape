@@ -1,4 +1,4 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatMenuModule } from '@angular/material/menu';
@@ -37,7 +38,6 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
  */
 @Component({
   selector: 'app-base-layers-group',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -47,14 +47,17 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
     MatCheckboxModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    NgFor,
-    NgIf,
     ToggleComponent,
   ],
   templateUrl: './base-layers-group.component.html',
   styleUrl: './base-layers-group.component.scss',
 })
 export class BaseLayersGroupComponent implements OnChanges, OnInit {
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private dataLayersService = inject(DataLayersService);
+  private mapModuleService = inject(MapModuleService);
+  private matSnackBar = inject(MatSnackBar);
+
   @Input() dataSet!: MapDataDataSet;
   @Input() allSelectedLayersIds: number[] = [];
   @Input() initialExpanded = false;
@@ -80,13 +83,6 @@ export class BaseLayersGroupComponent implements OnChanges, OnInit {
   loaded = false;
   private fetchStarted = false;
   private requestScope$ = injectBaseLayersRequestScope();
-
-  constructor(
-    private baseLayersStateService: BaseLayersStateService,
-    private dataLayersService: DataLayersService,
-    private mapModuleService: MapModuleService,
-    private matSnackBar: MatSnackBar
-  ) {}
 
   ngOnChanges(changes: SimpleChanges) {
     // only use the very first value from the parent

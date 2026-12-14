@@ -9,52 +9,51 @@
     tooltip="Treated Area Opacity"></sg-opacity-slider>
   <app-rx-selection-toggle></app-rx-selection-toggle>
 </app-map-nav-bar>
-<mgl-map
-  *ngIf="mapExtent$ | async; let bounds"
-  (mapLoad)="mapLoaded($event)"
-  [boxZoom]="false"
-  [doubleClickZoom]="true"
-  [dragPan]="(standSelectionEnabled$ | async) === false"
-  [dragRotate]="false"
-  [fitBoundsOptions]="boundOptions"
-  [fitBounds]="bounds"
-  [interactive]="true"
-  [maxZoom]="maxZoom"
-  [minZoom]="minZoom"
-  [pitchWithRotate]="false"
-  [style]="(baseLayerUrl$ | async) || ''"
-  [transformRequest]="transformRequest"
-  (zoomEvt)="saveZoom()"
-  (sourceData)="sourceData($event)">
-  <app-map-zoom-control
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"
-    controlsPosition="bottom-right">
-  </app-map-zoom-control>
-
-  <app-map-stands
-    *ngIf="mapLibreMap"
-    [userCanEditStands]="false"
-    [mapLibreMap]="mapLibreMap"
-    [selectStart]="null"
-    [selectEnd]="null"
-    before="middle-layer"></app-map-stands>
-
-  <mgl-layer
-    type="background"
-    id="middle-layer"
-    [layout]="{ visibility: 'none' }">
-  </mgl-layer>
-
-  <app-map-stands-tx-result
-    [mapLibreMap]="mapLibreMap"
-    [propertyName]="variables[year]"></app-map-stands-tx-result>
-
-  <app-map-project-areas [mapLibreMap]="mapLibreMap"></app-map-project-areas>
-
-  <app-action-button
-    *ngIf="(showLegend$ | async) === false"
-    (clickedActionButton)="openTreatmentLegend()"
-    tooltipContent="Treatment Legend">
-  </app-action-button>
-</mgl-map>
+@if (mapExtent$ | async; as bounds) {
+  <mgl-map
+    (mapLoad)="mapLoaded($event)"
+    [boxZoom]="false"
+    [doubleClickZoom]="true"
+    [dragPan]="(standSelectionEnabled$ | async) === false"
+    [dragRotate]="false"
+    [fitBoundsOptions]="boundOptions"
+    [fitBounds]="bounds"
+    [interactive]="true"
+    [maxZoom]="maxZoom"
+    [minZoom]="minZoom"
+    [pitchWithRotate]="false"
+    [style]="(baseLayerUrl$ | async) || ''"
+    [transformRequest]="transformRequest"
+    (zoomEvt)="saveZoom()"
+    (sourceData)="sourceData($event)">
+    @if (mapLibreMap) {
+      <app-map-zoom-control
+        [mapLibreMap]="mapLibreMap"
+        controlsPosition="bottom-right">
+      </app-map-zoom-control>
+    }
+    @if (mapLibreMap) {
+      <app-map-stands
+        [userCanEditStands]="false"
+        [mapLibreMap]="mapLibreMap"
+        [selectStart]="null"
+        [selectEnd]="null"
+        before="middle-layer"></app-map-stands>
+    }
+    <mgl-layer
+      type="background"
+      id="middle-layer"
+      [layout]="{ visibility: 'none' }">
+    </mgl-layer>
+    <app-map-stands-tx-result
+      [mapLibreMap]="mapLibreMap"
+      [propertyName]="variables[year]"></app-map-stands-tx-result>
+    <app-map-project-areas [mapLibreMap]="mapLibreMap"></app-map-project-areas>
+    @if ((showLegend$ | async) === false) {
+      <app-action-button
+        (clickedActionButton)="openTreatmentLegend()"
+        tooltipContent="Treatment Legend">
+      </app-action-button>
+    }
+  </mgl-map>
+}

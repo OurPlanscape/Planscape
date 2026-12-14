@@ -7,13 +7,17 @@ import { TreatmentMapComponent } from '@treatments/treatment-map/treatment-map.c
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { SelectedStandsState } from '@treatments/treatment-map/selected-stands.state';
 import { TreatmentsState } from '../treatments.state';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Geometry } from 'geojson';
 import { AcresTreatedComponent } from '@treatments/acres-treated/acres-treated.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentProjectAreaComponent', () => {
   let component: TreatmentProjectAreaComponent;
@@ -37,8 +41,12 @@ describe('TreatmentProjectAreaComponent', () => {
         TreatmentProjectAreaComponent,
         MockComponent(BaseLayersComponent),
         RouterTestingModule,
-        HttpClientTestingModule,
         BrowserAnimationsModule,
+        MockDeclarations(
+          TreatmentMapComponent,
+          AcresTreatedComponent,
+          DataLayersComponent
+        ),
       ],
       providers: [
         MockProviders(
@@ -58,21 +66,37 @@ describe('TreatmentProjectAreaComponent', () => {
               geometry: mockGeometry,
               prescriptions: [],
             }),
+            summary$: of(null),
+            projectAreaId$: of(undefined),
+            reloadingSummary$: of(false),
           },
         },
         {
           provide: DataLayersStateService,
           useValue: {
             paths$: of([]),
+            favoritesEnabled$: of(false),
+            selection$: of(null),
+            selectedDataLayers$: of([]),
+            selectedLayersCount$: of(0),
+            viewedDataLayer$: of(null),
+            dataSets$: of([]),
+            categories$: of([]),
+            dataTree$: of(null),
+            hasNoTreeData$: of(false),
+            searchTerm$: of(''),
+            searchResults$: of(null),
+            isBrowsing$: of(true),
+            loading$: of(false),
+            loadError$: of(false),
+            loadingLayer$: of(false),
+            canUploadDataLayers$: of(false),
+            canEditFavorites$: of(false),
+            favorites$: of([]),
           },
         },
-      ],
-      declarations: [
-        MockDeclarations(
-          TreatmentMapComponent,
-          AcresTreatedComponent,
-          DataLayersComponent
-        ),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

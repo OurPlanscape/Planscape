@@ -30,8 +30,6 @@ def get_domain(env: str) -> str:
 
 
 def get_planning_area_path(planning_area) -> str:
-    if planning_area.workspace_id is None:
-        raise ValueError(f"Planning area {planning_area.pk} has no workspace.")
     return f"workspace/{planning_area.workspace_id}/plan/{planning_area.pk}"
 
 

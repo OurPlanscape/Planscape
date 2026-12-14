@@ -1,5 +1,5 @@
-import { AsyncPipe, NgIf } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { filter, skip } from 'rxjs';
 import { ButtonComponent } from '@styleguide';
@@ -25,10 +25,8 @@ type RailPanel = 'data-layers' | 'base-layers' | 'favorites' | 'uploaded';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layers-rail',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
     ButtonComponent,
     BaseLayersComponent,
     DataLayersComponent,
@@ -40,6 +38,9 @@ type RailPanel = 'data-layers' | 'base-layers' | 'favorites' | 'uploaded';
   styleUrl: './data-layers-rail.component.scss',
 })
 export class DataLayersRailComponent {
+  private dataLayersStateService = inject(DataLayersStateService);
+  private featureService = inject(FeatureService);
+
   @Input() displayAddButton = false;
   @Input() useClearFooter = true;
   @Input() stickySearch = false;
@@ -61,10 +62,7 @@ export class DataLayersRailComponent {
   private readonly uploadEnabled =
     this.featureService.isFeatureEnabled('DATA_UPLOAD');
 
-  constructor(
-    private dataLayersStateService: DataLayersStateService,
-    private featureService: FeatureService
-  ) {
+  constructor() {
     this.buildRailItems();
 
     this.dataLayersStateService.favoritesEnabled$
@@ -77,12 +75,14 @@ export class DataLayersRailComponent {
         this.buildRailItems();
       });
 
-    // the map's layer name legend browses to its layer, so bring the data layers back
+    // the map's layer name legend browses to its layer, so bring the data layers
+    // back, unless it is browsing the uploads already
     this.dataLayersStateService.paths$
       .pipe(
         untilDestroyed(this),
         skip(1),
-        filter((path) => path.length > 0)
+        filter((path) => path.length > 0),
+        filter(() => this.activePanel !== 'uploaded')
       )
       .subscribe(() => (this.activePanel = 'data-layers'));
   }

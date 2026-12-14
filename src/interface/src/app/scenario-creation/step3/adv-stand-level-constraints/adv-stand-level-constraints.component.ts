@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,10 +11,10 @@ import { PlanState } from '@app/plan/plan.state';
 import { ScenarioState } from '@app/scenario/scenario.state';
 import { MapModuleService } from '@app/services/map-module.service';
 import {
-  ButtonComponent,
   PopoverComponent,
   SectionComponent,
   StepDirective,
+  ToggleComponent,
 } from '@styleguide';
 import { ChipSelectorComponent } from '@styleguide/chip-selector/chip-selector.component';
 import {
@@ -23,12 +23,14 @@ import {
 } from '../adv-stand-level-constraints-modal/adv-stand-level-constraints-modal.component';
 import {
   BehaviorSubject,
+  catchError,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
   filter,
   map,
   Observable,
+  of,
   shareReplay,
   startWith,
   Subject,
@@ -49,6 +51,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { NewScenarioState } from '@app/scenario-creation/new-scenario.state';
 import { getConstraintDisplayName } from '@app/scenario/scenario-helper';
 import { ForsysService } from '@app/services/forsys.service';
+import { DataLayersService } from '@services';
 import {
   FormControl,
   FormGroup,
@@ -61,16 +64,32 @@ import { MatInputModule } from '@angular/material/input';
 import { ASLC_INFO_URL } from '@app/shared';
 
 const MAX_SELECTABLE_LAYERS = Number.POSITIVE_INFINITY;
+const MAX_DISTANCE_FROM_ROADS_MILES = 100;
+
+export type ThresholdLayerKey = 'slope' | 'distance_from_roads';
+
+export type ThresholdLayers = Record<ThresholdLayerKey, DataLayer | null>;
+
+const NO_THRESHOLD_LAYERS: ThresholdLayers = {
+  slope: null,
+  distance_from_roads: null,
+};
+
+function toConstraintValue(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? String(parsed) : null;
+}
 
 @UntilDestroy()
 @Component({
   selector: 'app-adv-stand-level-constraints',
-  standalone: true,
   providers: [
     { provide: StepDirective, useExisting: AdvStandLevelConstraintsComponent },
   ],
   imports: [
-    ButtonComponent,
     ChipSelectorComponent,
     CommonModule,
     DataLayersComponent,
@@ -88,6 +107,7 @@ const MAX_SELECTABLE_LAYERS = Number.POSITIVE_INFINITY;
     MatExpansionModule,
     MatFormFieldModule,
     MatInputModule,
+    ToggleComponent,
   ],
   templateUrl: './adv-stand-level-constraints.component.html',
   styleUrl: './adv-stand-level-constraints.component.scss',
@@ -96,7 +116,18 @@ export class AdvStandLevelConstraintsComponent
   extends StepDirective<ScenarioDraftConfiguration>
   implements OnInit, OnDestroy
 {
+  private dialog = inject(MatDialog);
+  private mapModuleService = inject(MapModuleService);
+  private moduleService = inject(ModuleService);
+  private scenarioState = inject(ScenarioState);
+  private planState = inject(PlanState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private newScenarioState = inject(NewScenarioState);
+  private forsysService = inject(ForsysService);
+  private dataLayersService = inject(DataLayersService);
+
   protected readonly ASLC_INFO_URL = ASLC_INFO_URL;
+  protected readonly maxDistanceFromRoads = MAX_DISTANCE_FROM_ROADS_MILES;
 
   selectedConstraints$ = new BehaviorSubject<NamedConstraint[]>([]);
   private readonly destroy$ = new Subject<void>();
@@ -126,10 +157,54 @@ export class AdvStandLevelConstraintsComponent
     ]),
     min_distance_from_road: new FormControl<number | null>(null, [
       Validators.min(0),
-      Validators.max(100000),
+      Validators.max(MAX_DISTANCE_FROM_ROADS_MILES),
     ]),
     constraints: new FormControl<NamedConstraint[]>([], { nonNullable: true }),
   });
+
+  readonly thresholdLayers$: Observable<ThresholdLayers> =
+    this.forsysService.forsysData$.pipe(
+      take(1),
+      switchMap(({ thresholds }) =>
+        this.dataLayersService
+          .getDataLayersByIds([
+            thresholds.slope.id,
+            thresholds.distance_from_roads.id,
+          ])
+          .pipe(
+            map((layers) => ({
+              slope: layers.find((l) => l.id === thresholds.slope.id) ?? null,
+              distance_from_roads:
+                layers.find(
+                  (l) => l.id === thresholds.distance_from_roads.id
+                ) ?? null,
+            })),
+            catchError(() => of(NO_THRESHOLD_LAYERS))
+          )
+      ),
+      startWith(NO_THRESHOLD_LAYERS),
+      shareReplay(1)
+    );
+
+  readonly viewedThresholdLayer$: Observable<ThresholdLayerKey | null> =
+    combineLatest([
+      this.thresholdLayers$,
+      this.dataLayersStateService.viewedDataLayer$,
+    ]).pipe(
+      map(([layers, viewed]) => {
+        if (!viewed) {
+          return null;
+        }
+        if (layers.slope?.id === viewed.id) {
+          return 'slope';
+        }
+        if (layers.distance_from_roads?.id === viewed.id) {
+          return 'distance_from_roads';
+        }
+        return null;
+      }),
+      shareReplay(1)
+    );
 
   private knownLayers: DataLayer[] = [];
 
@@ -176,16 +251,7 @@ export class AdvStandLevelConstraintsComponent
       });
   }
 
-  constructor(
-    private dialog: MatDialog,
-    private mapModuleService: MapModuleService,
-    private moduleService: ModuleService,
-    private scenarioState: ScenarioState,
-    private planState: PlanState,
-    private dataLayersStateService: DataLayersStateService,
-    private newScenarioState: NewScenarioState,
-    private forsysService: ForsysService
-  ) {
+  constructor() {
     super();
 
     this.scenarioState.currentScenario$
@@ -214,23 +280,22 @@ export class AdvStandLevelConstraintsComponent
             map((data: any) => {
               if (this.form.valid) {
                 const constraints: Constraint[] = [];
-                if (!(data.max_slope === null || data.max_slope === '')) {
+                const maxSlope = toConstraintValue(data.max_slope);
+                if (maxSlope !== null) {
                   constraints.push({
                     datalayer: forsysData.thresholds.slope.id,
                     operator: 'lte',
-                    value: data.max_slope,
+                    value: maxSlope,
                   });
                 }
-                if (
-                  !(
-                    data.min_distance_from_road === null ||
-                    data.min_distance_from_road === ''
-                  )
-                ) {
+                const distanceFromRoad = toConstraintValue(
+                  data.min_distance_from_road
+                );
+                if (distanceFromRoad !== null) {
                   constraints.push({
                     datalayer: forsysData.thresholds.distance_from_roads.id,
                     operator: 'lte',
-                    value: data.min_distance_from_road,
+                    value: distanceFromRoad,
                   });
                 }
                 this.newScenarioState.setConstraints(constraints);
@@ -365,6 +430,13 @@ export class AdvStandLevelConstraintsComponent
       (c) => c.name !== constraintName
     );
     this.selectedConstraints$.next(current);
+  }
+
+  toggleThresholdLayer(layer: DataLayer | null, viewing: boolean) {
+    if (!layer) {
+      return;
+    }
+    this.dataLayersStateService.selectDataLayer(viewing ? layer : null);
   }
 
   toggleLayersSection() {

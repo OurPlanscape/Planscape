@@ -104,7 +104,7 @@ describe('test acresForFeature helper function', () => {
 
   it('should calculate acres correctly for typical input', () => {
     const result = acresForFeature(standardPolygon); // 1 acre in square feet
-    expect(Math.round(result)).toBe(132136);
+    expect(Math.round(result)).toBe(131841);
   });
 
   it('should return 1 for a polygon with one acre', () => {

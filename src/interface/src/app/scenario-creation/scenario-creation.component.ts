@@ -4,8 +4,9 @@ import {
   Component,
   HostListener,
   OnInit,
+  inject,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { StepComponent, StepsComponent, StepsNavComponent } from '@styleguide';
 import { CdkStepperModule, StepperSelectionEvent } from '@angular/cdk/stepper';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -18,6 +19,7 @@ import {
   Observable,
   of,
   shareReplay,
+  startWith,
   switchMap,
   take,
   throwError,
@@ -37,7 +39,6 @@ import {
   ScenarioV3Payload,
 } from '@types';
 import { MatDialog } from '@angular/material/dialog';
-import { StandLevelConstraintsComponent } from '@scenario-creation/step3/stand-level-constraints.component';
 import {
   convertOldConfigurationToV3Payload,
   isCustomScenario,
@@ -47,8 +48,6 @@ import { ScenarioErrorModalComponent } from '@scenario/scenario-error-modal/scen
 import { NewScenarioState } from './new-scenario.state';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
-import { FeaturesModule } from '@features/features.module';
-import { FeatureService } from '@features/feature.service';
 import { TreatmentTargetComponent } from '@scenario-creation/treatment-target/treatment-target.component';
 import { filter } from 'rxjs/operators';
 import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
@@ -56,6 +55,7 @@ import {
   CUSTOM_SCENARIO_OVERVIEW_STEPS,
   SCENARIO_OVERVIEW_STEPS,
   ScenarioStepConfig,
+  STAND_LEVEL_CONSTRAINTS_STEP_LABEL,
   SUB_UNIT_LAYER_COLOR,
   SUB_UNITS_STEP,
   TREATMENT_GOAL_STEP_LABEL,
@@ -72,10 +72,10 @@ import { MAP_MODULE_NAME } from '@services/map-module.token';
 import { USE_GEOMETRY } from '@data-layers/data-layers/geometry-datalayers.token';
 import { SHOW_FAVORITE_STAR } from '@data-layers/favorite-star/favorite-star.token';
 import { BASE_LAYER_STYLE } from '@maplibre-map/map-base-layers/map-base-layers-style.token';
+import { ForsysService } from '@services/forsys.service';
 import { MapModuleService } from '@services/map-module.service';
 import { PlanState } from '@plan/plan.state';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
-import { TreatmentGoalStepComponent } from '@scenario-creation/treatment-goal-step/treatment-goal-step.component';
 import { ImprovedTreatmentGoalStepComponent } from '@scenario-creation/improved-treatment-goal-step/improved-treatment-goal-step.component';
 import { Step1WithOverviewComponent } from '@scenario-creation/step1-with-overview/step1-with-overview.component';
 import { SubUnitsTreatmentTargetComponent } from './sub-units-treatment-target/sub-units-treatment-target.component';
@@ -106,7 +106,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     DataLayersStateService,
     MapModuleService,
   ],
-  standalone: true,
   imports: [
     AdvStandLevelConstraintsComponent,
     AsyncPipe,
@@ -114,17 +113,14 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     CustomCobenefitsComponent,
     CustomPriorityObjectivesComponent,
     ExcludeAreasSelectorComponent,
-    FeaturesModule,
     ImprovedTreatmentGoalStepComponent,
     IncludeAreasSelectorComponent,
     NavBarComponent,
     NgClass,
-    NgIf,
     ReactiveFormsModule,
     ScenarioMapComponent,
     ScenarioSummaryComponent,
     SharedModule,
-    StandLevelConstraintsComponent,
     Step1WithOverviewComponent,
     Step1WithOverviewComponent,
     StepComponent,
@@ -132,7 +128,6 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
     StepsNavComponent,
     SubUnitSelectorComponent,
     SubUnitsTreatmentTargetComponent,
-    TreatmentGoalStepComponent,
     TreatmentTargetComponent,
   ],
   templateUrl: './scenario-creation.component.html',
@@ -140,6 +135,21 @@ import { AdvStandLevelConstraintsComponent } from './step3/adv-stand-level-const
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScenarioCreationComponent implements OnInit {
+  private scenarioService = inject(ScenarioService);
+  private newScenarioState = inject(NewScenarioState);
+  private route = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
+  private breadcrumbService = inject(BreadcrumbService);
+  private scenarioState = inject(ScenarioState);
+  private treatmentGoalsService = inject(TreatmentGoalsService);
+  private mapModuleService = inject(MapModuleService);
+  private planState = inject(PlanState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private forsysService = inject(ForsysService);
+  private workspaceState = inject(WorkspaceState);
+  private cdr = inject(ChangeDetectorRef);
+
   config: Partial<ScenarioV3Config> = {};
 
   planId = this.route.parent?.snapshot.data['planId'];
@@ -173,6 +183,14 @@ export class ScenarioCreationComponent implements OnInit {
   );
   showMap$ = this.newScenarioState.currentStep$.pipe(
     map((s) => s?.hasMap ?? false)
+  );
+
+  showSharedSummary$ = this.newScenarioState.currentStep$.pipe(
+    map((s) => (s?.hasMap ?? false) && !this.isTreatmentGoalStep(s))
+  );
+
+  showMapLayerControls$ = this.newScenarioState.currentStep$.pipe(
+    map((s) => !this.isTreatmentGoalStep(s))
   );
 
   standSize$ = this.newScenarioState.scenarioConfig$.pipe(
@@ -225,27 +243,15 @@ export class ScenarioCreationComponent implements OnInit {
         config.planning_approach &&
         isPlanningApproachSubUnits(config.planning_approach);
 
-      const steps =
-        subUnitsPrioritized && !hasParent
-          ? [SUB_UNITS_STEP, ...baseSteps]
-          : baseSteps;
-
-      return this.withImprovedTreatmentGoal(steps);
+      return subUnitsPrioritized && !hasParent
+        ? [SUB_UNITS_STEP, ...baseSteps]
+        : baseSteps;
     }),
     shareReplay(1)
   );
 
-  private withImprovedTreatmentGoal(
-    steps: ScenarioStepConfig[]
-  ): ScenarioStepConfig[] {
-    if (!this.featureService.isFeatureEnabled('IMPROVED_TREATMENT_GOAL')) {
-      return steps;
-    }
-    return steps.map((step) =>
-      step.label === TREATMENT_GOAL_STEP_LABEL
-        ? { ...step, hasMap: true }
-        : step
-    );
+  private isTreatmentGoalStep(step: ScenarioStepConfig | null) {
+    return step?.label === TREATMENT_GOAL_STEP_LABEL;
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -258,22 +264,41 @@ export class ScenarioCreationComponent implements OnInit {
 
   viewedDataLayer$ = this.dataLayersStateService.viewedDataLayer$;
 
-  constructor(
-    private scenarioService: ScenarioService,
-    private newScenarioState: NewScenarioState,
-    private route: ActivatedRoute,
-    private dialog: MatDialog,
-    private router: Router,
-    private breadcrumbService: BreadcrumbService,
-    private scenarioState: ScenarioState,
-    private treatmentGoalsService: TreatmentGoalsService,
-    private mapModuleService: MapModuleService,
-    private planState: PlanState,
-    private dataLayersStateService: DataLayersStateService,
-    private workspaceState: WorkspaceState,
-    private featureService: FeatureService,
-    private cdr: ChangeDetectorRef
-  ) {
+  private thresholdLayerIds$ = this.forsysService.forsysData$.pipe(
+    map((data) => [
+      data.thresholds.slope.id,
+      data.thresholds.distance_from_roads.id,
+    ]),
+    startWith([] as number[]),
+    shareReplay(1)
+  );
+
+  showDataLayerName$ = combineLatest([
+    this.showMapLayerControls$,
+    this.newScenarioState.currentStep$,
+    this.viewedDataLayer$,
+    this.thresholdLayerIds$,
+  ]).pipe(
+    map(([showControls, step, viewed, thresholdIds]) => {
+      if (!showControls) {
+        return false;
+      }
+      const onConstraintsStep =
+        step?.label === STAND_LEVEL_CONSTRAINTS_STEP_LABEL;
+      return !(
+        onConstraintsStep &&
+        !!viewed &&
+        thresholdIds.includes(viewed.id)
+      );
+    })
+  );
+
+  showClearMapButton$ = combineLatest([
+    this.viewedDataLayer$,
+    this.showMapLayerControls$,
+  ]).pipe(map(([layer, showControls]) => !!layer && showControls));
+
+  constructor() {
     // Pre load goals
     this.treatmentGoals$.pipe(take(1)).subscribe();
   }
@@ -496,15 +521,30 @@ export class ScenarioCreationComponent implements OnInit {
   }
 
   stepChanged(cdkIndex: number) {
-    const config = cdkIndex === 0 ? null : (this.steps[cdkIndex - 1] ?? null);
-    this.newScenarioState.setCurrentStep(config);
+    this.newScenarioState.setCurrentStep(this.stepConfigAt(cdkIndex));
   }
 
   handleStepChangeEvent(event: StepperSelectionEvent) {
+    if (this.crossesTreatmentGoalStep(event)) {
+      this.clearViewedDataLayer();
+    }
+
     const newStep = event.selectedStep;
     if (newStep instanceof StepComponent && newStep.stepLogic) {
       newStep.stepLogic.beforeStepLoad();
     }
+  }
+
+  private stepConfigAt(cdkIndex: number): ScenarioStepConfig | null {
+    return cdkIndex === 0 ? null : (this.steps[cdkIndex - 1] ?? null);
+  }
+
+  private crossesTreatmentGoalStep(event: StepperSelectionEvent) {
+    return (
+      this.isTreatmentGoalStep(
+        this.stepConfigAt(event.previouslySelectedIndex)
+      ) || this.isTreatmentGoalStep(this.stepConfigAt(event.selectedIndex))
+    );
   }
 
   clearViewedDataLayer() {

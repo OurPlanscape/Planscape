@@ -6,6 +6,7 @@ import { MultiMapConfigState } from '../multi-map-config.state';
 import { of } from 'rxjs';
 import { LngLatBounds } from 'maplibre-gl';
 import { createMapLibreMock } from '@testing/maplibre-gl.mock';
+import { DrawService } from '../draw.service';
 
 describe('SyncedMapsComponent', () => {
   let fixture: ComponentFixture<SyncedMapsComponent>;
@@ -21,9 +22,11 @@ describe('SyncedMapsComponent', () => {
     (state.layoutMode$ as any) = of(1);
 
     await TestBed.configureTestingModule({
-      imports: [SyncedMapsComponent],
-      providers: [MockProvider(MultiMapConfigState, state)],
-      declarations: [MockDeclaration(SyncedMapComponent)],
+      imports: [SyncedMapsComponent, MockDeclaration(SyncedMapComponent)],
+      providers: [
+        MockProvider(MultiMapConfigState, state),
+        MockProvider(DrawService),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SyncedMapsComponent);

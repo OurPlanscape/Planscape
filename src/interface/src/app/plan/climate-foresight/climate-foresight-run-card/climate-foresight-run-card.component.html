@@ -5,14 +5,15 @@
   <mat-card-content>
     <div class="card-header">
       <h3 class="run-name">{{ run.name }}</h3>
-      <button
-        mat-icon-button
-        class="more-button"
-        [matMenuTriggerFor]="menu"
-        (click)="$event.stopPropagation()"
-        *ngIf="canDelete || canCopy">
-        <mat-icon>more_vert</mat-icon>
-      </button>
+      @if (canDelete || canCopy) {
+        <button
+          mat-icon-button
+          class="more-button"
+          [matMenuTriggerFor]="menu"
+          (click)="$event.stopPropagation()">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      }
     </div>
 
     <div class="card-details">
@@ -38,16 +39,16 @@
 </mat-card>
 
 <mat-menu #menu="matMenu">
-  <button mat-menu-item (click)="onCopy($event)" *ngIf="canDelete">
-    <mat-icon>content_copy</mat-icon>
-    <span>Copy</span>
-  </button>
-  <button
-    class="delete-button"
-    mat-menu-item
-    (click)="onDelete($event)"
-    *ngIf="canCopy">
-    <mat-icon>delete</mat-icon>
-    <span>Delete</span>
-  </button>
+  @if (canDelete) {
+    <button mat-menu-item (click)="onCopy($event)">
+      <mat-icon>content_copy</mat-icon>
+      <span>Copy</span>
+    </button>
+  }
+  @if (canCopy) {
+    <button class="delete-button" mat-menu-item (click)="onDelete($event)">
+      <mat-icon>delete</mat-icon>
+      <span>Delete</span>
+    </button>
+  }
 </mat-menu>

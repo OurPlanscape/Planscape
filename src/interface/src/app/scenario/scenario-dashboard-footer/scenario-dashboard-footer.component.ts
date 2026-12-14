@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { FileSaverService } from '@app/services';
 import { Scenario } from '@app/types';
 import { ButtonComponent } from '@styleguide';
@@ -10,8 +10,6 @@ import { getSafeFileName } from '@app/shared/files';
 import { FEEDBACK_URL, SNACK_ERROR_CONFIG } from '@app/shared';
 import { GeopackageFailureModalComponent } from '../geopackage-failure-modal/geopackage-failure-modal.component';
 import { MatMenuModule } from '@angular/material/menu';
-import { LegacyScenarioConfigOverlayComponent } from '../legacy-scenario-config-overlay/legacy-scenario-config-overlay.component';
-import { ScenarioConfigOverlayComponent } from '../scenario-config-overlay/scenario-config-overlay.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GEO_PACKAGE_LABELS } from '../scenario.constants';
 import { FeaturesModule } from '@app/features/features.module';
@@ -19,20 +17,24 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-dashboard-footer',
-  standalone: true,
   imports: [
     CommonModule,
     ButtonComponent,
     FeaturesModule,
     MatMenuModule,
-    LegacyScenarioConfigOverlayComponent,
-    ScenarioConfigOverlayComponent,
     ScenarioConfigListOverlayComponent,
   ],
   templateUrl: './scenario-dashboard-footer.component.html',
   styleUrl: './scenario-dashboard-footer.component.scss',
 })
 export class ScenarioDashboardFooterComponent {
+  private scenarioState = inject(ScenarioState);
+  private fileSaverService = inject(FileSaverService);
+  private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @Input() scenario!: Scenario;
   @Output() copyScenario = new EventEmitter();
 
@@ -40,15 +42,6 @@ export class ScenarioDashboardFooterComponent {
   displayScenarioConfigOverlay$ = this.scenarioState.displayConfigOverlay$;
 
   buttonLabels = GEO_PACKAGE_LABELS;
-
-  constructor(
-    private scenarioState: ScenarioState,
-    private fileSaverService: FileSaverService,
-    private snackbar: MatSnackBar,
-    private dialog: MatDialog,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   handleButton() {
     if (this.scenario?.geopackage_status === 'SUCCEEDED') {

@@ -9,9 +9,11 @@
   </p>
 
   <div class="list-area">
-    <p *ngFor="let bullet of bulletPoints" class="regular">
-      <img src="assets/svg/icons/dot-icon.svg" class="dot-icon" />
-      {{ bullet }}
-    </p>
+    @for (bullet of bulletPoints; track bullet) {
+      <p class="regular">
+        <img src="assets/svg/icons/dot-icon.svg" class="dot-icon" />
+        {{ bullet }}
+      </p>
+    }
   </div>
 </div>

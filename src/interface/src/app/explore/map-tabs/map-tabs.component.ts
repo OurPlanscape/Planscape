@@ -1,9 +1,12 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { delay, map, shareReplay, startWith } from 'rxjs';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
-import { DynamicDataLayersComponent } from '@explore/dynamic-data-layers/dynamic-data-layers.component';
+import {
+  DataLayersPanel,
+  DynamicDataLayersComponent,
+} from '@explore/dynamic-data-layers/dynamic-data-layers.component';
 import { DataLayersRegistryService } from '../data-layers-registry';
 
 /**
@@ -12,14 +15,16 @@ import { DataLayersRegistryService } from '../data-layers-registry';
  */
 @Component({
   selector: 'app-map-tabs',
-  standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, MatTabsModule, DynamicDataLayersComponent],
+  imports: [AsyncPipe, MatTabsModule, DynamicDataLayersComponent],
   templateUrl: './map-tabs.component.html',
   styleUrl: './map-tabs.component.scss',
 })
 export class MapTabsComponent {
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private dataLayersRegistryService = inject(DataLayersRegistryService);
+
   // Which data layer panel each map shows
-  @Input() panel: 'browse' | 'favorites' = 'browse';
+  @Input() panel: DataLayersPanel = 'browse';
 
   layoutMode$ = this.multiMapConfigState.layoutMode$;
   mapsArray$ = this.dataLayersRegistryService.size$.pipe(
@@ -33,11 +38,6 @@ export class MapTabsComponent {
   );
 
   selectedMapId$ = this.multiMapConfigState.selectedMapId$;
-
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    private dataLayersRegistryService: DataLayersRegistryService
-  ) {}
 
   selectMap(mapId: number) {
     this.multiMapConfigState.setSelectedMap(mapId);

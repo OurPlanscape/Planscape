@@ -1,10 +1,11 @@
-<app-metric-selector
-  class="grid-item"
-  *ngFor="let list of dropdownOptions; let i = index"
-  [selectedOption]="selectedOptions[i]"
-  [metrics]="list"
-  [label]="'Metric ' + (i + 1)"
-  [color]="metricColors[i].value"
-  (metricChanged)="
-    optionSelected(i, metricColors[i].key, $event)
-  "></app-metric-selector>
+@for (list of dropdownOptions; track $index; let i = $index) {
+  <app-metric-selector
+    class="grid-item"
+    [selectedOption]="selectedOptions[i]"
+    [metrics]="list"
+    [label]="'Metric ' + (i + 1)"
+    [color]="metricColors[i].value"
+    (metricChanged)="
+      optionSelected(i, metricColors[i].key, $event)
+    "></app-metric-selector>
+}

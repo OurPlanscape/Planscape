@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TileButtonComponent } from '@styleguide';
@@ -18,22 +18,19 @@ interface AnalyticTool {
 
 @Component({
   selector: 'app-planning-analytics-tools',
-  standalone: true,
   imports: [CommonModule, TileButtonComponent, NgClass],
   templateUrl: './planning-analytics-tools.component.html',
   styleUrls: ['./planning-analytics-tools.component.scss'],
 })
 export class PlanningAnalyticsToolsComponent implements OnInit {
+  private breadcrumbService = inject(BreadcrumbService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @Input() planningAreaCapabilities: Capabilities[] = [];
   analyticsTools: AnalyticTool[] = [];
 
   hasEnabledTools: boolean = false;
-
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   ngOnInit(): void {
     this.initEnabledTools();

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   LoadedResult,
   Plan,
@@ -35,10 +35,8 @@ const PROCESSING_MAP_STATUSES = ['PENDING', 'IN_PROGRESS', 'STANDS_DONE'];
   providedIn: 'root',
 })
 export class PlanState {
-  constructor(
-    private planService: PlanService,
-    private webSocketService: WebSocketService
-  ) {}
+  private planService = inject(PlanService);
+  private webSocketService = inject(WebSocketService);
 
   // The ID of the current plan
   private _currentPlanId$ = new BehaviorSubject<number | null>(null);

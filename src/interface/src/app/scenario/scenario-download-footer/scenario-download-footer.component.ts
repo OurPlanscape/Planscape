@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ButtonComponent } from '@styleguide';
 import { FileSaverService } from '@services';
@@ -8,8 +8,6 @@ import { getSafeFileName } from '@shared/files';
 import { SNACK_ERROR_CONFIG } from '@shared';
 import { ScenarioState } from '../scenario.state';
 import { FeaturesModule } from '@features/features.module';
-import { LegacyScenarioConfigOverlayComponent } from '@scenario/legacy-scenario-config-overlay/legacy-scenario-config-overlay.component';
-import { ScenarioConfigOverlayComponent } from '@scenario/scenario-config-overlay/scenario-config-overlay.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { GeopackageFailureModalComponent } from '@scenario/geopackage-failure-modal/geopackage-failure-modal.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,28 +16,22 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-download-footer',
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     MatProgressSpinnerModule,
     ButtonComponent,
     FeaturesModule,
     MatMenuModule,
-    LegacyScenarioConfigOverlayComponent,
-    ScenarioConfigOverlayComponent,
     ScenarioConfigListOverlayComponent,
   ],
   templateUrl: './scenario-download-footer.component.html',
   styleUrl: './scenario-download-footer.component.scss',
 })
 export class ScenarioDownloadFooterComponent {
-  constructor(
-    private scenarioState: ScenarioState,
-    private fileSaverService: FileSaverService,
-    private snackbar: MatSnackBar,
-    private dialog: MatDialog
-  ) {}
+  private scenarioState = inject(ScenarioState);
+  private fileSaverService = inject(FileSaverService);
+  private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
 
   @Input() scenarioId!: number | undefined;
   @Input() scenarioName!: string;

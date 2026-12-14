@@ -1,0 +1,156 @@
+@import 'colors';
+@import 'mixins';
+@import 'media';
+@import 'variables';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: $color-white;
+}
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: $layout-max-width;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+
+  @include on-small() {
+    padding: 16px;
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+}
+
+.page-description {
+  @include regular-paragraph();
+  margin: 0;
+  color: $color-md-gray;
+}
+
+.table-wrapper {
+  position: relative;
+  overflow-x: auto;
+  background: $color-white;
+  border: 1px solid $color-soft-gray;
+  border-radius: 8px;
+}
+
+.table-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  background-color: rgba($color-white, 0.7);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  @include small-paragraph();
+  line-height: 18px;
+  padding: 16px;
+  vertical-align: middle;
+  color: $color-black;
+
+  & + & {
+    border-left: 1px solid $color-soft-gray;
+  }
+}
+
+th {
+  font-weight: 500;
+  background-color: $color-light-gray;
+  border-bottom: 1px solid $color-soft-gray;
+  white-space: nowrap;
+}
+
+tbody tr {
+  & + tr td {
+    border-top: 1px solid $color-soft-gray;
+  }
+
+  &:hover td {
+    background-color: $color-light-gray;
+  }
+}
+
+.layer-link {
+  color: $color-standard-blue;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.secondary {
+  margin-top: 4px;
+  color: $color-md-gray;
+}
+
+.failure-reason {
+  max-width: 280px;
+  margin-top: 4px;
+  color: $color-error;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.actions {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+
+  [sg-button] {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  a {
+    color: $color-black;
+  }
+}
+
+.loading-row {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.unavailable {
+  padding: 24px;
+}

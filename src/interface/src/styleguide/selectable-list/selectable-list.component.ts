@@ -5,7 +5,7 @@ import {
   OnChanges,
   Output,
 } from '@angular/core';
-import { KeyValuePipe, NgClass, NgForOf, NgIf, NgStyle } from '@angular/common';
+import { KeyValuePipe, NgClass, NgStyle } from '@angular/common';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ButtonComponent, ToggleComponent } from '..';
 import { MatIconModule } from '@angular/material/icon';
@@ -41,7 +41,6 @@ interface Item {
  * */
 @Component({
   selector: 'sg-selectable-list',
-  standalone: true,
   imports: [
     FormsModule,
     ButtonComponent,
@@ -51,8 +50,6 @@ interface Item {
     MatIconModule,
     MatProgressSpinnerModule,
     NgClass,
-    NgForOf,
-    NgIf,
     NgStyle,
     ToggleComponent,
   ],

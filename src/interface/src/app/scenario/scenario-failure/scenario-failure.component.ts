@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '@styleguide';
@@ -9,12 +8,10 @@ import {
   SYSTEM_ERRORS_SET,
   USER_REVISABLE_ERRORS_SET,
 } from '@types';
-import { FeaturesModule } from '@features/features.module';
 import { FEEDBACK_URL } from '@app/shared';
 
 @Component({
-  standalone: true,
-  imports: [FeaturesModule, NgIf, ButtonComponent, MatIconModule],
+  imports: [ButtonComponent, MatIconModule],
   selector: 'app-scenario-failure',
   templateUrl: './scenario-failure.component.html',
   styleUrls: ['./scenario-failure.component.scss'],

@@ -1,13 +1,15 @@
-import { Directive, ElementRef } from '@angular/core';
+import { Directive, ElementRef, inject } from '@angular/core';
 
 @Directive({
   selector: 'input[sgInput]',
   standalone: true,
 })
 export class InputDirective {
+  private elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
+
   private el: ElementRef<HTMLInputElement>;
 
-  constructor(private elementRef: ElementRef<HTMLInputElement>) {
+  constructor() {
     this.el = this.elementRef;
   }
 

@@ -7,7 +7,9 @@
     (change)="onFileUploaded($event)"
     #fileUpload />
   <div class="upload-outline">
-    <mat-icon *ngIf="!file">upload</mat-icon>
+    @if (!file) {
+      <mat-icon>upload</mat-icon>
+    }
     {{ fileName || 'Select a file' }}
     <button mat-flat-button class="upload-button" (click)="fileUpload.click()">
       UPLOAD

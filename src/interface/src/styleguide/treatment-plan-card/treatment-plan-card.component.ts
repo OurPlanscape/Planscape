@@ -19,7 +19,6 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'sg-treatment-plan-card',
-  standalone: true,
   imports: [
     StatusChipComponent,
     MatMenuModule,

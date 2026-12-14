@@ -5,7 +5,7 @@ import {
   DEFAULT_SORT_OPTIONS,
   QueryParamsService,
 } from '@app/standalone/planning-areas/query-params.service';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { PlanningAreaCardComponent } from '@styleguide/planning-area-card/planning-area-card.component';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
 import { EventData, MapComponent, MapService } from '@maplibre/ngx-maplibre-gl';
@@ -33,10 +33,7 @@ import { WorkspaceState } from '../workspace.state';
 @UntilDestroy()
 @Component({
   selector: 'app-planning-area-list',
-  standalone: true,
   imports: [
-    NgFor,
-    NgIf,
     PlanningAreaCardComponent,
     AsyncPipe,
     PlanningAreaLayerComponent,

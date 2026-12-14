@@ -1,8 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TreatmentOpportunityChartComponent } from './treatment-opportunity-chart.component';
 import { MOCK_SCENARIO } from '@services/mocks';
 import { ScenarioResult } from '@types';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentOpportunityChartComponent', () => {
   let component: TreatmentOpportunityChartComponent;
@@ -10,13 +14,17 @@ describe('TreatmentOpportunityChartComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TreatmentOpportunityChartComponent],
+      imports: [TreatmentOpportunityChartComponent],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TreatmentOpportunityChartComponent);
     component = fixture.componentInstance;
     const scenario_result = MOCK_SCENARIO.scenario_result as ScenarioResult;
-    component.scenarioResult = scenario_result;
+    fixture.componentRef.setInput('scenarioResult', scenario_result);
     fixture.detectChanges();
   });
 
@@ -29,13 +37,13 @@ describe('TreatmentOpportunityChartComponent', () => {
   });
 
   it('labels the x axis with the subunit rank for a subunits scenario', () => {
-    component.planningApproach = 'PRIORITIZE_SUB_UNITS';
+    fixture.componentRef.setInput('planningApproach', 'PRIORITIZE_SUB_UNITS');
     expect(component.chartXAxisLabel).toBe('Subunit Rank');
   });
 
   it('labels the x axis with the project area rank for a child of a subunits scenario', () => {
-    component.planningApproach = 'PRIORITIZE_SUB_UNITS';
-    component.hasParent = true;
+    fixture.componentRef.setInput('planningApproach', 'PRIORITIZE_SUB_UNITS');
+    fixture.componentRef.setInput('hasParent', true);
     expect(component.chartXAxisLabel).toBe('Project Area Rank');
   });
 });

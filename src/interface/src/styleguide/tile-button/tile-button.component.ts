@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'sg-tile-button',
-  standalone: true,
   imports: [CommonModule],
   templateUrl: './tile-button.component.html',
   styleUrls: ['./tile-button.component.scss'],

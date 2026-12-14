@@ -4,7 +4,7 @@ import {
   ContentChild,
   Directive,
   Input,
-  SkipSelf,
+  inject,
 } from '@angular/core';
 import { CdkStep, CdkStepper, CdkStepperModule } from '@angular/cdk/stepper';
 import { FormGroup } from '@angular/forms';
@@ -30,14 +30,15 @@ export abstract class StepDirective<T> {
   </ng-template>`,
   imports: [CdkStepperModule],
   providers: [{ provide: CdkStep, useExisting: StepComponent }],
-  standalone: true,
 })
 export class StepComponent<T> extends CdkStep implements AfterViewInit {
   @ContentChild(StepDirective) stepLogic?: StepDirective<T>;
   @Input() preStep = false;
 
   // FIX make the parent stepper dependency explicit on the subclass
-  constructor(@SkipSelf() stepper: CdkStepper) {
+  constructor() {
+    const stepper = inject(CdkStepper, { skipSelf: true });
+
     super(stepper);
   }
 

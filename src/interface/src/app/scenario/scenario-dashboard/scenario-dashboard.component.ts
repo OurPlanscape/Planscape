@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SharedModule } from '@app/shared';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { UntilDestroy } from '@ngneat/until-destroy';
@@ -35,7 +35,6 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     SharedModule,
@@ -56,6 +55,14 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
   providers: [NewScenarioState],
 })
 export class ScenarioDashboardComponent implements OnInit {
+  private scenarioState = inject(ScenarioState);
+  private planState = inject(PlanState);
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private scenarioService = inject(ScenarioService);
+  private dialog = inject(MatDialog);
+
   currentScenario$ = this.scenarioState.currentScenario$;
   currentPlan$ = this.planState.currentPlan$;
   loadingPlan$ = this.planState.isPlanLoading$;
@@ -73,16 +80,6 @@ export class ScenarioDashboardComponent implements OnInit {
   );
 
   isLoadingDialog = false;
-
-  constructor(
-    private scenarioState: ScenarioState,
-    private planState: PlanState,
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private scenarioService: ScenarioService,
-    private dialog: MatDialog
-  ) {}
 
   ngOnInit(): void {
     const planPath = getPlanPath(this.planId, this.route.snapshot);

@@ -1,9 +1,9 @@
 from django.test import TestCase
 
-from collaboration.models import Role, UserObjectRole
-from collaboration.services import get_content_type
+from collaboration.models import Role
 from impacts.tests.factories import TreatmentPlanFactory
 from impacts.permissions import TreatmentPlanPermission
+from planning.tests.factories import share_planning_area
 from planscape.tests.factories import UserFactory
 
 
@@ -31,14 +31,7 @@ class TreatmentPlanPermissionTest(TestCase):
         self.assertFalse(TreatmentPlanPermission.can_clone(user, tx_plan))
         self.assertFalse(TreatmentPlanPermission.can_remove(user, tx_plan))
 
-        user_role = UserObjectRole.objects.create(
-            email=tx_plan.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=user,
-            role=Role.OWNER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        user_role = share_planning_area(tx_plan.scenario.planning_area, user, Role.OWNER)
         self.assertIsNotNone(user_role)
         self.assertTrue(TreatmentPlanPermission.can_add(user, tx_plan.scenario))
         self.assertTrue(TreatmentPlanPermission.can_run(user, tx_plan))  ###
@@ -58,14 +51,7 @@ class TreatmentPlanPermissionTest(TestCase):
         self.assertFalse(TreatmentPlanPermission.can_change(user, tx_plan))
         self.assertFalse(TreatmentPlanPermission.can_clone(user, tx_plan))
         self.assertFalse(TreatmentPlanPermission.can_remove(user, tx_plan))
-        user_role = UserObjectRole.objects.create(
-            email=tx_plan.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=user,
-            role=Role.VIEWER,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        user_role = share_planning_area(tx_plan.scenario.planning_area, user, Role.VIEWER)
         self.assertIsNotNone(user_role)
         self.assertTrue(TreatmentPlanPermission.can_view(user, tx_plan))
         self.assertFalse(TreatmentPlanPermission.can_run(user, tx_plan))
@@ -85,14 +71,7 @@ class TreatmentPlanPermissionTest(TestCase):
         self.assertFalse(TreatmentPlanPermission.can_clone(user, tx_plan))
         self.assertFalse(TreatmentPlanPermission.can_remove(user, tx_plan))
 
-        user_role = UserObjectRole.objects.create(
-            email=tx_plan.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=user,
-            role=Role.COLLABORATOR,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        user_role = share_planning_area(tx_plan.scenario.planning_area, user, Role.COLLABORATOR)
         self.assertIsNotNone(user_role)
         self.assertFalse(TreatmentPlanPermission.can_run(user, tx_plan))
         self.assertTrue(TreatmentPlanPermission.can_view(user, tx_plan))
@@ -106,13 +85,6 @@ class TreatmentPlanPermissionTest(TestCase):
         tx_plan = TreatmentPlanFactory.create(created_by=user)
 
         self.assertTrue(TreatmentPlanPermission.can_run(user, tx_plan))
-        user_role = UserObjectRole.objects.create(
-            email=tx_plan.scenario.user.email,
-            inviter=tx_plan.scenario.user,
-            collaborator=user,
-            role=Role.COLLABORATOR,
-            content_type=get_content_type("PlanningArea"),
-            object_pk=tx_plan.scenario.planning_area.pk,
-        )
+        user_role = share_planning_area(tx_plan.scenario.planning_area, user, Role.COLLABORATOR)
         self.assertIsNotNone(user_role)
         self.assertTrue(TreatmentPlanPermission.can_run(user, tx_plan))

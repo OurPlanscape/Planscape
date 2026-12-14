@@ -12,3 +12,7 @@ class ForsysException(Exception):
 
 class ForsysTimeoutException(ForsysException):
     pass
+
+
+class CloudRunJobException(Exception):
+    pass

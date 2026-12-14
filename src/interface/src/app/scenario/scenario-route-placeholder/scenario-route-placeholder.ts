@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ScenarioState } from '../scenario.state';
 import {
   catchError,
@@ -12,7 +12,7 @@ import {
   takeWhile,
 } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ResourceUnavailableComponent } from '@shared/resource-unavailable/resource-unavailable.component';
 import { UploadedScenarioViewComponent } from '@scenario/uploaded-scenario-view/uploaded-scenario-view.component';
 import { ViewScenarioComponent } from '@scenario/view-scenario/view-scenario.component';
@@ -28,13 +28,10 @@ import { exitModalData } from '../scenario.constants';
 import { isScenarioPending } from '../scenario-helper';
 import { getPlanPath } from '@plan/plan-helpers';
 import { ScenarioComponent } from '../scenario.component';
-import { ScenarioDashboardComponent } from '../scenario-dashboard/scenario-dashboard.component';
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   imports: [
-    NgIf,
     ResourceUnavailableComponent,
     AsyncPipe,
     MatProgressSpinnerModule,
@@ -42,7 +39,6 @@ import { ScenarioDashboardComponent } from '../scenario-dashboard/scenario-dashb
     ScenarioCreationComponent,
     ViewScenarioComponent,
     ScenarioComponent,
-    ScenarioDashboardComponent,
   ],
   selector: 'app-scenario-route-placeholder',
   templateUrl: './scenario-route-placeholder.component.html',
@@ -52,19 +48,17 @@ import { ScenarioDashboardComponent } from '../scenario-dashboard/scenario-dashb
 export class ScenarioRoutePlaceholderComponent
   implements CanComponentDeactivate
 {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
+  private scenarioState = inject(ScenarioState);
+  private newScenarioState = inject(NewScenarioState);
+
   currentScenarioResource$ = this.scenarioState.currentScenarioResource$.pipe(
     // complete this stream after the resource is loaded.
     takeWhile((resource) => resource.isLoading, true)
   );
-
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private dialog: MatDialog,
-    private scenarioState: ScenarioState,
-    private newScenarioState: NewScenarioState
-  ) {}
 
   isDraft = false;
   scenarioName = '';

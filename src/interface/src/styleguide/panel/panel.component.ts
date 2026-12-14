@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 
 import { MatIconModule } from '@angular/material/icon';
-import { NgClass, NgForOf, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ButtonComponent } from '@styleguide/button/button.component';
 
 export interface PanelIconButton {
@@ -20,8 +20,7 @@ export interface PanelIconButton {
  */
 @Component({
   selector: 'sg-panel',
-  standalone: true,
-  imports: [ButtonComponent, MatIconModule, NgIf, NgForOf, NgClass],
+  imports: [ButtonComponent, MatIconModule, NgClass],
   templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss',
 })

@@ -1,10 +1,10 @@
 import logging
 
 from core.serializers import MultiSerializerMixin
-from datasets.models import DataLayer
+from datasets.models import DataLayer, hydrate_category_ancestors
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -74,6 +74,7 @@ from planning.models import (
     ScenarioType,
     ScenarioVersion,
     TreatmentGoal,
+    TreatmentGoalUsesDataLayer,
 )
 from planning.permissions import PlanningAreaViewPermission, ScenarioViewPermission
 from planning.serializers import (
@@ -604,7 +605,7 @@ class ScenarioViewSet(MultiSerializerMixin, viewsets.ModelViewSet):
             "funding_report.report.created", report, actor=request.user
         )
 
-        if feature_enabled("FOR_WITH_BURN_EMULATOR"):
+        if feature_enabled("CATASTROPHIC_REDUCTION"):
             run_funding_opportunity_report_with_burn_emmulator.delay(report.pk)
         else:
             run_funding_opportunity_report.delay(report.pk)
@@ -1253,5 +1254,29 @@ class TreatmentGoalViewSet(
 
     def get_queryset(self):
         user = self.request.user if self.request else None
-        qs = TreatmentGoal.objects.accessible_by(user)
+        usages_qs = TreatmentGoalUsesDataLayer.objects.select_related(
+            "datalayer",
+            "datalayer__category",
+            "datalayer__dataset",
+        )
+        qs = (
+            TreatmentGoal.objects.accessible_by(user)
+            .select_related("category")
+            .prefetch_related(
+                Prefetch("datalayer_usages", queryset=usages_qs),
+                "datalayer_usages__datalayer__styles",
+            )
+        )
         return qs
+
+    def get_serializer(self, *args, **kwargs):
+        if args:
+            instance = args[0]
+            goals = list(instance) if kwargs.get("many") else [instance]
+            args = (goals if kwargs.get("many") else instance, *args[1:])
+            hydrate_category_ancestors(
+                usage.datalayer.category
+                for goal in goals
+                for usage in goal.datalayer_usages.all()
+            )
+        return super().get_serializer(*args, **kwargs)

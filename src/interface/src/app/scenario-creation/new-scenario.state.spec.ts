@@ -41,8 +41,8 @@ interface ExpectedRequest {
 }
 
 const OVERVIEW_REQUESTS: (ExpectedRequest | null)[] = [
-  null, // Treatment Goal
-  { excludes: false, constraints: false, subUnit: false, includes: false }, // Include Areas
+  { excludes: false, constraints: false, subUnit: true, includes: false }, // Treatment Goal
+  { excludes: false, constraints: false, subUnit: true, includes: false }, // Include Areas
   { excludes: true, constraints: false, subUnit: false, includes: true }, // Exclude Areas
   { excludes: true, constraints: true, subUnit: false, includes: true }, // Stand-level Constraints
   null, // Treatment Target
@@ -52,7 +52,7 @@ const OVERVIEW_REQUESTS: (ExpectedRequest | null)[] = [
 const CUSTOM_REQUESTS: (ExpectedRequest | null)[] = [
   { excludes: false, constraints: false, subUnit: false, includes: false }, // Priority Objectives
   { excludes: false, constraints: false, subUnit: false, includes: false }, // Co-Benefits
-  { excludes: false, constraints: false, subUnit: false, includes: false }, // Include Areas
+  { excludes: false, constraints: false, subUnit: true, includes: false }, // Include Areas
   { excludes: true, constraints: false, subUnit: false, includes: true }, // Exclude Areas
   { excludes: true, constraints: true, subUnit: false, includes: true }, // Stand-level Constraints
   null, // Treatment Target
@@ -163,6 +163,18 @@ describe('NewScenarioState', () => {
 
     it(`asks for the stands of '${SUB_UNITS_STEP.label}'`, () => {
       expectRequestFor(SUB_UNITS_STEP, SUB_UNITS_REQUEST);
+    });
+
+    it('falls back to the saved sub-unit layer when none is selected', () => {
+      state.setSelectedSubUnitLayer(null);
+      state.setScenarioConfig({
+        stand_size: STAND_SIZE,
+        sub_units_layer: 77,
+      } as Partial<ScenarioDraftConfiguration>);
+
+      state.setCurrentStep(SCENARIO_OVERVIEW_STEPS[1]); // Include Areas
+
+      expect(lastRequest()?.[4]).toBe(77);
     });
 
     it('asks for nothing before the workflow starts', () => {

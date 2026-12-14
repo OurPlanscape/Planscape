@@ -2,7 +2,6 @@
 @import 'colors';
 @import 'mixins';
 
-$panel-header-height: 64px;
 $panel-side-padding: 16px;
 
 :host {
@@ -62,7 +61,7 @@ $panel-side-padding: 16px;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: $panel-header-height;
+  height: $map-sidebar-panel-header-height;
   padding: 0 8px 0 16px;
 
   h4 {
@@ -88,6 +87,14 @@ $panel-side-padding: 16px;
   flex: 1;
   min-height: 0;
   overflow: auto;
+}
+
+.panel-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 16px;
+  border-top: 1px solid $color-soft-gray;
 }
 
 // Search spacing for this design only; the legacy sidebar keeps the

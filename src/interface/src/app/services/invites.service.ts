@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Invite, INVITE_ROLE } from '@types';
 import { environment } from '@env/environment';
@@ -7,7 +7,7 @@ import { environment } from '@env/environment';
   providedIn: 'root',
 })
 export class InvitesService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   inviteUsers(
     emails: string[],

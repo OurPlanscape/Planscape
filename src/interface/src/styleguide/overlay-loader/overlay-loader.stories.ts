@@ -1,15 +1,15 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { OverlayLoaderComponent } from './overlay-loader.component';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 @Component({
   selector: 'sg-demo-overlay-loader',
   standalone: true,
-  imports: [CommonModule, OverlayLoaderComponent],
+  imports: [OverlayLoaderComponent],
   styles: ``,
   template:
-    '<button (click)="openModal()">{{label}}</button><sg-overlay-loader *ngIf="open" [offsetTop]="offset"></sg-overlay-loader>',
+    '<button (click)="openModal()">{{label}}</button>@if (open) {<sg-overlay-loader [offsetTop]="offset"></sg-overlay-loader>}',
 })
 class DemoOverlayLoaderComponent {
   @Input() open = false;

@@ -1,7 +1,7 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { generateColorFunction } from '@data-layers/utilities';
+import { generateColorFunction, styleHasColors } from '@data-layers/utilities';
 import { setColorFunction } from '@geomatico/maplibre-cog-protocol';
 import {
   Map as MapLibreMap,
@@ -14,17 +14,21 @@ import { environment } from '@env/environment';
 import * as Sentry from '@sentry/browser';
 import { EventData } from '@maplibre/ngx-maplibre-gl';
 import { MapConfigState } from '../map-config.state';
-import { filter, firstValueFrom } from 'rxjs';
+import { combineLatest, filter, firstValueFrom } from 'rxjs';
 import { FrontendConstants } from '@map/map.constants';
+import { StyleJson } from '@types';
 
 @UntilDestroy()
 @Component({
   selector: 'app-map-data-layer',
-  standalone: true,
   imports: [],
   template: '',
 })
 export class MapDataLayerComponent implements OnInit, OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private matSnackBar = inject(MatSnackBar);
+
   @Input() mapLibreMap!: MapLibreMap;
   /**
    * Id of a data layer that should render *above* the funding treatment layer
@@ -42,32 +46,105 @@ export class MapDataLayerComponent implements OnInit, OnDestroy {
   cogUrl: string | null = null;
   /** Id of the data layer currently rendered as `image-layer`. */
   private currentLayerId: number | null = null;
+  private drawn: {
+    data: { layer: any; url: string };
+    style: StyleJson;
+  } | null = null;
 
   errorCount = 0;
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private dataLayersStateService: DataLayersStateService,
-    private matSnackBar: MatSnackBar
-  ) {
-    dataLayersStateService.dataLayerWithUrl$
+  constructor() {
+    const dataLayersStateService = this.dataLayersStateService;
+
+    // a draft style only recolors: the URL isn't fetched again
+    combineLatest([
+      dataLayersStateService.dataLayerWithUrl$,
+      dataLayersStateService.draftStyle$,
+    ])
       .pipe(untilDestroyed(this))
-      .subscribe((data) => {
-        if (data) {
-          this.cogUrl = `cog://${data.url}`;
-          this.currentLayerId = data.layer?.id ?? null;
-          const colorFn = generateColorFunction(data.layer?.styles[0].data);
-          setColorFunction(data.url, colorFn);
-          this.tileSize =
-            data.layer.info.blockxsize ??
-            FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_TILESIZE;
-          this.addRasterLayer();
-        } else {
-          this.cogUrl = null;
-          this.currentLayerId = null;
-          this.removeRasterLayer();
+      .subscribe(([data, draftStyle]) => {
+        // A layer we cannot draw must not take the subscription down with
+        // it, or the map ignores every later layer change until a reload.
+        try {
+          this.draw(data, draftStyle);
+        } catch (error) {
+          this.handleDrawFailure(error);
         }
       });
+  }
+
+  private draw(
+    data: { layer: any; url: string } | null,
+    draftStyle: StyleJson | null
+  ) {
+    if (data) {
+      const style = draftStyle ?? data.layer?.styles?.[0]?.data;
+      if (this.looksTheSame(data, style)) {
+        this.drawn = { data, style };
+        this.dataLayersStateService.setDataLayerLoading(false);
+        return;
+      }
+      this.drawn = { data, style };
+      this.cogUrl = `cog://${data.url}`;
+      this.currentLayerId = data.layer?.id ?? null;
+      this.applyColorFunction(data.url, style);
+      if (!draftStyle && !styleHasColors(style)) {
+        this.reportColorlessStyle(data.layer);
+      }
+      this.dataLayersStateService.setDataLayerLoading(true);
+      this.tileSize =
+        data.layer.info.blockxsize ??
+        FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_TILESIZE;
+      this.addRasterLayer();
+    } else {
+      this.drawn = null;
+      this.cogUrl = null;
+      this.currentLayerId = null;
+      this.removeRasterLayer();
+    }
+  }
+
+  private reportColorlessStyle(layer: any) {
+    this.matSnackBar.open(
+      '[Error] Unable to display data layer: its style has no colors.',
+      'Dismiss',
+      SNACK_ERROR_CONFIG
+    );
+    Sentry.captureException(
+      new Error(`Data layer ${layer?.id} has a style with no entries`)
+    );
+  }
+
+  private handleDrawFailure(error: unknown) {
+    this.drawn = null;
+    this.dataLayersStateService.setDataLayerLoading(false);
+    this.matSnackBar.open(
+      '[Error] Unable to load data layer.',
+      'Dismiss',
+      SNACK_ERROR_CONFIG
+    );
+    Sentry.captureException(error);
+  }
+
+  // Redrawing blanks the raster while its tiles reload, so skip it when
+  // nothing visible changed, e.g. a saved style replacing its own draft.
+  // The same layer object coming back is a retry, which always redraws.
+  private looksTheSame(
+    data: { layer: any; url: string },
+    style: StyleJson
+  ): boolean {
+    const drawn = this.drawn;
+    return (
+      !!drawn &&
+      !!this.mapLibreMap?.getLayer('image-layer') &&
+      data.url === drawn.data.url &&
+      (data === drawn.data || data.layer !== drawn.data.layer) &&
+      JSON.stringify(style) === JSON.stringify(drawn.style)
+    );
+  }
+
+  private applyColorFunction(url: string, style: StyleJson) {
+    setColorFunction(url, generateColorFunction(style));
   }
 
   /** Whether the currently viewed layer is the designated top layer. */

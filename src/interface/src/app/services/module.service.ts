@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Geometry } from 'geojson';
@@ -7,7 +7,7 @@ import { Geometry } from 'geojson';
   providedIn: 'root',
 })
 export class ModuleService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   public getModule<T>(id: string, filters?: { geometry: Geometry }) {
     const url = `${environment.backend_endpoint}/v2/modules/${id}/`;

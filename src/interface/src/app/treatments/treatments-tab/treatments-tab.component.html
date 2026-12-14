@@ -1,64 +1,69 @@
-<ng-container *ngIf="prescriptions$ | async as prescriptions">
-  <div *ngIf="prescriptions.length < 1" class="no-treatments-blurb">
-    <mat-icon class="no-treatments-icon material-symbols-outlined"
-      >medication
-    </mat-icon>
-    <div class="no-treatments-header">No Treatments Yet</div>
-    <div class="no-treatments-text">
-      Start applying treatments to each stand
+@if (prescriptions$ | async; as prescriptions) {
+  @if (prescriptions.length < 1) {
+    <div class="no-treatments-blurb">
+      <mat-icon class="no-treatments-icon material-symbols-outlined"
+        >medication
+      </mat-icon>
+      <div class="no-treatments-header">No Treatments Yet</div>
+      <div class="no-treatments-text">
+        Start applying treatments to each stand
+      </div>
     </div>
-  </div>
-
-  <div *ngIf="prescriptions.length > 0" class="treatments-tab-content">
-    <div class="side-search-container">
-      <sg-search-bar
-        class="search-bar"
-        [debounceInterval]="160"
-        searchPlaceholder="Search treatment prescriptions"
-        (searchString)="setSearchString($event)"
-        [showCloseButton]="true"
-        (clearSearch)="clearSearch()"
-        [searchValue]="searchString"></sg-search-bar>
-    </div>
-    <app-left-loading-overlay
-      *ngIf="reloadingSummary$ | async"></app-left-loading-overlay>
-
-    <div
-      class="expanders-container"
-      *ngIf="
+  }
+  @if (prescriptions.length > 0) {
+    <div class="treatments-tab-content">
+      <div class="side-search-container">
+        <sg-search-bar
+          class="search-bar"
+          [debounceInterval]="160"
+          searchPlaceholder="Search treatment prescriptions"
+          (searchString)="setSearchString($event)"
+          [showCloseButton]="true"
+          (clearSearch)="clearSearch()"
+          [searchValue]="searchString"></sg-search-bar>
+      </div>
+      @if (reloadingSummary$ | async) {
+        <app-left-loading-overlay></app-left-loading-overlay>
+      }
+      @if (
         (reloadingSummary$ | async) === false &&
-        (filteredPrescriptions$ | async) as filteredRxs
-      ">
-      <ng-container
-        *ngIf="
-          searchString !== '' && searchString !== null && filteredRxs.length > 0
-        ">
-        <div class="results-count">
-          {{ filteredRxs.length }} result{{
-            filteredRxs.length !== 1 ? 's' : ''
-          }}
-          for &quot;{{ searchString }}&quot;
+          (filteredPrescriptions$ | async);
+        as filteredRxs
+      ) {
+        <div class="expanders-container">
+          @if (
+            searchString !== '' &&
+            searchString !== null &&
+            filteredRxs.length > 0
+          ) {
+            <div class="results-count">
+              {{ filteredRxs.length }} result{{
+                filteredRxs.length !== 1 ? 's' : ''
+              }}
+              for &quot;{{ searchString }}&quot;
+            </div>
+          }
+          @for (tx of filteredRxs; track tx.action) {
+            <sg-treatment-prescription
+              [treatmentType]="tx.type"
+              [action]="tx.action"
+              [areaAcres]="tx.area_acres"
+              [treatedStandCount]="tx.treated_stand_count"
+              [standIds]="tx.stand_ids"
+              [searchString]="searchString"
+              [projectAreaTotalAcres]="(projectAreaTotalAcres$ | async) || 0">
+              {{ tx.type }}
+            </sg-treatment-prescription>
+          }
+          @if (
+            searchString !== '' &&
+            searchString !== null &&
+            filteredRxs.length === 0
+          ) {
+            <sg-no-results [searchString]="searchString"></sg-no-results>
+          }
         </div>
-      </ng-container>
-      <sg-treatment-prescription
-        *ngFor="let tx of filteredRxs"
-        [treatmentType]="tx.type"
-        [action]="tx.action"
-        [areaAcres]="tx.area_acres"
-        [treatedStandCount]="tx.treated_stand_count"
-        [standIds]="tx.stand_ids"
-        [searchString]="searchString"
-        [projectAreaTotalAcres]="(projectAreaTotalAcres$ | async) || 0">
-        {{ tx.type }}
-      </sg-treatment-prescription>
-      <ng-container
-        *ngIf="
-          searchString !== '' &&
-          searchString !== null &&
-          filteredRxs.length === 0
-        ">
-        <sg-no-results [searchString]="searchString"></sg-no-results>
-      </ng-container>
+      }
     </div>
-  </div>
-</ng-container>
+  }
+}

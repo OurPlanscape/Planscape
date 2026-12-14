@@ -3,13 +3,13 @@ from unittest import mock
 from uuid import uuid4
 
 from collaboration.models import Permissions, Role
-from collaboration.tests.factories import UserObjectRoleFactory
 from django.conf import settings
 from django.test import override_settings
 from django.urls import reverse
 from planning.models import GeoPackageStatus, ScenarioPlanningApproach
 from planning.services import get_acreage
 from planning.tests.factories import (
+    share_planning_area,
     PlanningAreaFactory,
     ProjectAreaFactory,
     ScenarioFactory,
@@ -68,13 +68,7 @@ class RunReportTest(APITestCase):
         _create_scenario_role_permissions()
 
     def _share_planning_area(self, user, role):
-        return UserObjectRoleFactory(
-            inviter=self.user,
-            collaborator=user,
-            email=user.email,
-            role=role,
-            associated_model=self.planning_area,
-        )
+        return share_planning_area(self.planning_area, user, role)
 
     @mock.patch("planning.views_v2.run_funding_opportunity_report")
     def test_run_report_creates_report_and_returns_202(self, task_mock):
@@ -199,7 +193,7 @@ class RunReportTest(APITestCase):
         task_mock.delay.assert_not_called()
         self.burn_task_mock.delay.assert_not_called()
 
-    @override_settings(FEATURE_FLAGS=["FOR_WITH_BURN_EMULATOR"])
+    @override_settings(FEATURE_FLAGS=["CATASTROPHIC_REDUCTION"])
     @mock.patch("planning.views_v2.run_funding_opportunity_report")
     def test_run_report_with_burn_enabled_creates_report(self, legacy_task_mock):
         self.client.force_authenticate(self.user)
@@ -215,7 +209,7 @@ class RunReportTest(APITestCase):
         self.burn_task_mock.delay.assert_called_once_with(report.pk)
         legacy_task_mock.delay.assert_not_called()
 
-    @override_settings(FEATURE_FLAGS=["FOR_WITH_BURN_EMULATOR"])
+    @override_settings(FEATURE_FLAGS=["CATASTROPHIC_REDUCTION"])
     @mock.patch("planning.views_v2.run_funding_opportunity_report")
     def test_run_report_with_burn_enabled_reuses_report(self, legacy_task_mock):
         existing = FundingOpportunityReport.objects.create(
@@ -247,13 +241,7 @@ class GetReportTest(APITestCase):
         _create_scenario_role_permissions()
 
     def _share_planning_area(self, user, role):
-        return UserObjectRoleFactory(
-            inviter=self.user,
-            collaborator=user,
-            email=user.email,
-            role=role,
-            associated_model=self.planning_area,
-        )
+        return share_planning_area(self.planning_area, user, role)
 
     def _create_report(self, report_status=FundingOpportunityReportStatus.PENDING):
         return FundingOpportunityReport.objects.create(
@@ -475,13 +463,7 @@ class FundingOpportunityReportPublicUrlTest(APITestCase):
 
     def test_allows_viewer_with_scenario_access(self):
         viewer = UserFactory.create()
-        UserObjectRoleFactory(
-            inviter=self.user,
-            collaborator=viewer,
-            email=viewer.email,
-            role=Role.VIEWER,
-            associated_model=self.planning_area,
-        )
+        share_planning_area(self.planning_area, viewer, Role.VIEWER)
         self.client.force_authenticate(viewer)
 
         response = self.client.get(self.url, self.query_params)

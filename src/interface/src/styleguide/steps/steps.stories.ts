@@ -34,10 +34,14 @@ interface Person {
     <form [formGroup]="form">
       <div>Enter "fail" for validation to fail</div>
       Name : <input type="text" id="name" formControlName="name" />
-      <div *ngIf="!form.valid && form.touched">not valid</div>
-      <div *ngIf="form.hasError('invalid') && form.touched">
-        {{ form.getError('invalid') }}
-      </div>
+      @if (!form.valid && form.touched) {
+        <div>not valid</div>
+      }
+      @if (form.hasError('invalid') && form.touched) {
+        <div>
+          {{ form.getError('invalid') }}
+        </div>
+      }
     </form>
   `,
 })
@@ -57,7 +61,9 @@ class MyStep1Component extends StepDirective<Person> {
   template: `
     <form [formGroup]="form">
       Age : <input type="text" id="name" formControlName="age" />
-      <div *ngIf="!form.valid && form.touched">not valid</div>
+      @if (!form.valid && form.touched) {
+        <div>not valid</div>
+      }
     </form>
   `,
 })
@@ -78,7 +84,9 @@ class MyStep2Component extends StepDirective<Person> {
     <form [formGroup]="form">
       email (optional) :
       <input type="text" id="email" formControlName="email" />
-      <div *ngIf="!form.valid && form.touched">not valid</div>
+      @if (!form.valid && form.touched) {
+        <div>not valid</div>
+      }
     </form>
   `,
 })

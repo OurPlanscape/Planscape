@@ -2,11 +2,19 @@ import copy
 import json
 from unittest import mock
 
-from datasets.models import DataLayerType, GeometryType
-from datasets.tests.factories import DataLayerFactory
+from datasets.models import (
+    Category,
+    DataLayer,
+    DataLayerStatus,
+    DataLayerType,
+    GeometryType,
+)
+from datasets.tests.factories import DataLayerFactory, DatasetFactory, StyleFactory
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from modules.base import compute_scenario_capabilities
 from rest_framework import status
@@ -24,8 +32,13 @@ from planning.models import (
     ScenarioVersion,
     TreatmentGoalGroup,
     TreatmentGoalUsageType,
+    TreatmentGoalUsesDataLayer,
 )
-from planning.serializers import ListScenarioSerializer, ScenarioV2Serializer
+from planning.serializers import (
+    ListScenarioSerializer,
+    ScenarioV2Serializer,
+    ScenarioV3Serializer,
+)
 from planning.services import clone_scenario, trigger_scenario_run
 from planning.tests.factories import (
     PlanningAreaFactory,
@@ -718,6 +731,14 @@ class ListScenariosForPlanningAreaTest(APITestCase):
         )
 
 
+def usage_type_names(data):
+    """Flattens embedded usage_types datalayers to their names for comparison."""
+    return [
+        {**usage, "datalayer": usage["datalayer"]["name"]}
+        for usage in data.get("usage_types")
+    ]
+
+
 class ScenarioDetailTest(APITestCase):
     def setUp(self):
         self.owner_user = UserFactory.create()
@@ -804,28 +825,6 @@ class ScenarioDetailTest(APITestCase):
     def test_detail_scenario_v2_with_usage_types(self):
         self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
         self.scenario.save()
-
-        self.client.force_authenticate(self.owner_user)
-        response = self.client.get(
-            reverse(
-                "api:planning:scenarios-detail",
-                kwargs={
-                    "pk": self.scenario.pk,
-                },
-            ),
-            content_type="application/json",
-        )
-        data = response.json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(data.get("usage_types")), 3)
-        for entry in data.get("usage_types"):
-            self.assertIn("usage_type", entry)
-            self.assertIn("datalayer", entry)
-
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_detail_scenario_v2_with_improved_usage_types(self):
-        self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
-        self.scenario.save()
         expected_ids = set(
             self.scenario.treatment_goal.datalayer_usages.values_list(
                 "datalayer_id", flat=True
@@ -850,6 +849,13 @@ class ScenarioDetailTest(APITestCase):
             self.assertIsInstance(entry["datalayer"], dict)
             self.assertIn("name", entry["datalayer"])
             self.assertIn("styles", entry["datalayer"])
+            for field in ("url", "public_url", "map_url"):
+                self.assertNotIn(field, entry["datalayer"])
+            self.assertIsInstance(entry["datalayer"]["dataset"], dict)
+            self.assertEqual(
+                set(entry["datalayer"]["dataset"].keys()),
+                {"id", "organization", "name", "description"},
+            )
         self.assertEqual(
             {entry["datalayer"]["id"] for entry in data.get("usage_types")},
             expected_ids,
@@ -883,7 +889,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -893,6 +899,14 @@ class ScenarioDetailTest(APITestCase):
                 {"usage_type": "SECONDARY_METRIC", "datalayer": "Cobenefit Layer"},
             ],
         )
+        usage_types = data.get("usage_types")
+        self.assertEqual(
+            [entry["datalayer"]["id"] for entry in usage_types],
+            [priority.pk, cobenefit.pk],
+        )
+        for entry in usage_types:
+            self.assertIsInstance(entry["datalayer"]["dataset"], dict)
+            self.assertIn("styles", entry["datalayer"])
 
     def test_detail_scenario_v3_custom_usage_types_with_weight(self):
         priority = DataLayerFactory(name="Priority Layer")
@@ -922,7 +936,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -961,7 +975,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -1004,7 +1018,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {"usage_type": "PRIORITY", "datalayer": "Priority A", "weight": 3},
                 {"usage_type": "PRIORITY", "datalayer": "Priority B", "weight": 2},
@@ -1725,6 +1739,70 @@ class PatchScenarioConfigurationTest(APITestCase):
         self.scenario.refresh_from_db()
         self.assertIsNone(self.scenario.treatable_area)
         calculate_scenario_treatable_area_mock.assert_called()
+
+    @mock.patch("planning.serializers.calculate_scenario_treatable_area")
+    def test_patch_scenario_treatable_area_uses_pending_approach_and_sub_units(
+        self, calculate_scenario_treatable_area_mock
+    ):
+        seen = []
+
+        def capture(scenario, includes):
+            seen.append(
+                (
+                    scenario.planning_approach,
+                    getattr(scenario.sub_unit_datalayer, "pk", None),
+                )
+            )
+            return MultiPolygon(Polygon(((1, 1), (1, 2), (2, 2), (1, 1))))
+
+        calculate_scenario_treatable_area_mock.side_effect = capture
+        old_sub_units_layer = DataLayerFactory.create(
+            type=DataLayerType.VECTOR,
+            geometry_type=GeometryType.POLYGON,
+            status=DataLayerStatus.READY,
+        )
+        new_sub_units_layer = DataLayerFactory.create(
+            type=DataLayerType.VECTOR,
+            geometry_type=GeometryType.POLYGON,
+            status=DataLayerStatus.READY,
+        )
+        self.scenario.planning_approach = (
+            ScenarioPlanningApproach.OPTIMIZE_PROJECT_AREAS
+        )
+        self.scenario.configuration = {"sub_units_layer": old_sub_units_layer.pk}
+        self.scenario.save(update_fields=["planning_approach", "configuration"])
+        # Warm the cached property with the old layer.
+        self.assertEqual(self.scenario.sub_unit_datalayer, old_sub_units_layer)
+        included_layer = DataLayerFactory.create(
+            type=DataLayerType.VECTOR,
+            geometry_type=GeometryType.POLYGON,
+        )
+
+        payload = {
+            "planning_approach": ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS,
+            "configuration": {
+                "included_areas": [included_layer.pk],
+                "sub_units_layer": new_sub_units_layer.pk,
+            },
+        }
+
+        self.client.force_authenticate(self.user)
+        response = self.client.patch(self.url, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+
+        # Called once while validating and once while saving; both must see
+        # the approach and sub-units layer sent in this request.
+        self.assertEqual(len(seen), 2)
+        for approach, sub_units_layer_id in seen:
+            self.assertEqual(approach, ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS)
+            self.assertEqual(sub_units_layer_id, new_sub_units_layer.pk)
+
+        self.scenario.refresh_from_db()
+        self.assertIsNotNone(self.scenario.treatable_area)
+        self.assertEqual(
+            self.scenario.planning_approach,
+            ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS,
+        )
 
     @mock.patch(
         "planning.serializers.calculate_scenario_treatable_area",
@@ -3783,3 +3861,122 @@ class TreatableStandsEndpointTest(APITestCase):
             response.status_code,
             status.HTTP_409_CONFLICT,
         )
+
+
+class ScenarioUsageTypesQueryCountTest(TestCase):
+    def _scenario_with_usages(self, count):
+        dataset = DatasetFactory.create()
+        kwargs = {
+            "organization": dataset.organization,
+            "created_by": dataset.created_by,
+            "dataset": dataset,
+        }
+        root = Category.add_root(name="Root", **kwargs)
+        child = root.add_child(name="Child", **kwargs)
+        grandchild = child.add_child(name="Grandchild", **kwargs)
+        categories = [grandchild, child, root]
+        usage_types = list(TreatmentGoalUsageType.values)
+
+        goal = TreatmentGoalFactory.create()
+        for i in range(count):
+            TreatmentGoalUsesDataLayer.objects.create(
+                usage_type=usage_types[i % len(usage_types)],
+                treatment_goal=goal,
+                # Distinct dataset per layer so a missing dataset
+                # select_related shows up as an N+1.
+                datalayer=DataLayerFactory.create(
+                    dataset=DatasetFactory.create(),
+                    category=categories[i % len(categories)],
+                    style=StyleFactory.create() if i % 2 else None,
+                ),
+            )
+        scenario = ScenarioFactory.create(
+            treatment_goal=goal, type=ScenarioType.PRESET
+        )
+        return Scenario.objects.get(pk=scenario.pk)
+
+    def _custom_scenario_with_layers(self, count):
+        dataset = DatasetFactory.create()
+        kwargs = {
+            "organization": dataset.organization,
+            "created_by": dataset.created_by,
+            "dataset": dataset,
+        }
+        root = Category.add_root(name="Root", **kwargs)
+        child = root.add_child(name="Child", **kwargs)
+        grandchild = child.add_child(name="Grandchild", **kwargs)
+        categories = [grandchild, child, root]
+        layers = [
+            DataLayerFactory.create(
+                dataset=DatasetFactory.create(),
+                category=categories[i % len(categories)],
+                style=StyleFactory.create() if i % 2 else None,
+            )
+            for i in range(count)
+        ]
+        priorities, cobenefits = layers[::2], layers[1::2]
+        scenario = ScenarioFactory.create(
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "priorities": [{"datalayer": dl.pk, "weight": 1} for dl in priorities],
+                "cobenefits": [dl.pk for dl in cobenefits],
+            },
+        )
+        return Scenario.objects.get(pk=scenario.pk)
+
+    def _count_queries(self, serializer_class, scenario):
+        with CaptureQueriesContext(connection) as ctx:
+            data = serializer_class(scenario).data
+        return len(ctx.captured_queries), data
+
+    def _assert_embedded_datasets(self, data):
+        for usage in data["usage_types"]:
+            datalayer = DataLayer.objects.get(pk=usage["datalayer"]["id"])
+            self.assertEqual(
+                usage["datalayer"]["dataset"],
+                {
+                    "id": datalayer.dataset.id,
+                    "organization": datalayer.dataset.organization_id,
+                    "name": datalayer.dataset.name,
+                    "description": datalayer.dataset.description,
+                },
+            )
+
+    def _assert_constant_queries(self, serializer_class):
+        small = self._scenario_with_usages(1)
+        large = self._scenario_with_usages(9)
+        small_count, _ = self._count_queries(serializer_class, small)
+        large_count, data = self._count_queries(serializer_class, large)
+        self.assertEqual(small_count, large_count)
+        self.assertEqual(len(data["usage_types"]), 9)
+        return data
+
+    def test_v2_usage_types_constant_queries(self):
+        data = self._assert_constant_queries(ScenarioV2Serializer)
+        nested = next(
+            u["datalayer"]
+            for u in data["usage_types"]
+            if u["datalayer"]["category"]
+            and u["datalayer"]["category"]["name"] == "Grandchild"
+        )
+        self.assertEqual(nested["category"]["parent"]["name"], "Child")
+        self.assertEqual(nested["category"]["parent"]["parent"]["name"], "Root")
+        self.assertTrue(any(u["datalayer"]["styles"] for u in data["usage_types"]))
+        self._assert_embedded_datasets(data)
+
+    def test_v3_usage_types_constant_queries(self):
+        data = self._assert_constant_queries(ScenarioV3Serializer)
+        self.assertTrue(all(isinstance(u["datalayer"], dict) for u in data["usage_types"]))
+        self._assert_embedded_datasets(data)
+
+    def test_v3_custom_usage_types_constant_queries(self):
+        small = self._custom_scenario_with_layers(2)
+        large = self._custom_scenario_with_layers(9)
+        small_count, _ = self._count_queries(ScenarioV3Serializer, small)
+        large_count, data = self._count_queries(ScenarioV3Serializer, large)
+        self.assertEqual(small_count, large_count)
+        self.assertEqual(len(data["usage_types"]), 9)
+        self._assert_embedded_datasets(data)
+        self.assertTrue(any(u["datalayer"]["styles"] for u in data["usage_types"]))
+

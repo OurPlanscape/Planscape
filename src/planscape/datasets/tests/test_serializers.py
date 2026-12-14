@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -13,8 +15,10 @@ from datasets.serializers import (
     CreateDatasetSerializer,
     CreateDataLayerSerializer,
     CreateStyleSerializer,
+    DataLayerEmbedSerializer,
     DataLayerMetadataSerializer,
     DataLayerSerializer,
+    DatasetEmbbedSerializer,
     DatasetSerializer,
     UpdateDatasetSerializer,
 )
@@ -216,6 +220,69 @@ class DataLayerSerializerTest(TestCase):
         self.assertEqual(data["dataset"], data_layer.dataset.id)
 
 
+class DatasetEmbbedSerializerTest(TestCase):
+    def test_dataset_embed_serializer_fields(self):
+        dataset = DatasetFactory(description="Some description")
+        data = DatasetEmbbedSerializer(dataset).data
+        self.assertEqual(
+            data,
+            {
+                "id": dataset.id,
+                "organization": dataset.organization_id,
+                "name": dataset.name,
+                "description": "Some description",
+            },
+        )
+
+
+class DataLayerEmbedSerializerTest(TestCase):
+    def test_embed_serializer_fields(self):
+        data_layer = DataLayerFactory()
+        data = DataLayerEmbedSerializer(data_layer).data
+        self.assertEqual(
+            set(data.keys()),
+            {
+                "id",
+                "name",
+                "dataset",
+                "category",
+                "type",
+                "styles",
+                "info",
+                "metadata",
+            },
+        )
+        for field in ("url", "public_url", "map_url", "path", "created_by"):
+            self.assertNotIn(field, data)
+        self.assertEqual(data["id"], data_layer.id)
+        self.assertEqual(data["name"], data_layer.name)
+
+    def test_embed_serializer_nests_dataset(self):
+        dataset = DatasetFactory(description="Layer dataset")
+        data_layer = DataLayerFactory(dataset=dataset)
+        data = DataLayerEmbedSerializer(data_layer).data
+        self.assertEqual(
+            data["dataset"],
+            {
+                "id": dataset.id,
+                "organization": dataset.organization_id,
+                "name": dataset.name,
+                "description": "Layer dataset",
+            },
+        )
+
+    def test_embed_serializer_without_category(self):
+        data_layer = DataLayerFactory(category=None)
+        data = DataLayerEmbedSerializer(data_layer).data
+        self.assertIsNone(data["category"])
+        self.assertEqual(data["dataset"]["id"], data_layer.dataset_id)
+
+    def test_full_serializer_keeps_dataset_as_pk(self):
+        data_layer = DataLayerFactory()
+        data = DataLayerSerializer(data_layer).data
+        self.assertEqual(data["dataset"], data_layer.dataset_id)
+
+
 class DataLayerMetadataSerializerTest(TestCase):
     def test_empty_serializer_validates_ok(self):
         serializer = DataLayerMetadataSerializer(data={})
@@ -381,3 +448,59 @@ class MapURLTests(TestCase):
     def test_map_url_none_when_no_table(self):
         layer = DataLayerFactory(type=DataLayerType.VECTOR, table=None)
         self.assertIsNone(layer.get_map_url())
+
+
+@override_settings(
+    FEATURE_FLAGS="RASTER_CDN",
+    GCS_BUCKET="planscape-datastore-test",
+    RASTER_CDN_BASE_URL="https://cdn.test.planscape.org",
+    RASTER_CDN_KEY_NAME="my-key",
+    RASTER_CDN_SIGNING_KEY="nZtRohdNF9m3cKM24IcK4w==",
+)
+class RasterCdnURLTests(TestCase):
+    GCS_SIGNED_URL = "https://storage.googleapis.com/signed"
+    CDN_PREFIX = "https://cdn.test.planscape.org/datalayers/1/a.tif?Expires="
+
+    def setUp(self):
+        self.raster = DataLayerFactory(
+            type=DataLayerType.RASTER,
+            storage_type=StorageTypeChoices.FILESYSTEM,
+            url="gs://planscape-datastore-test/datalayers/1/a.tif",
+        )
+        patcher = mock.patch(
+            "datasets.models.create_gcs_download_url",
+            return_value=self.GCS_SIGNED_URL,
+        )
+        self.create_gcs_download_url = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_flag_on_returns_cdn_url(self):
+        self.assertTrue(self.raster.get_public_url().startswith(self.CDN_PREFIX))
+        self.assertEqual(self.raster.get_public_url(), self.raster.get_public_url())
+        self.create_gcs_download_url.assert_not_called()
+
+    def test_flag_on_serializer_urls(self):
+        data = DataLayerSerializer(self.raster).data
+        self.assertTrue(data["public_url"].startswith(self.CDN_PREFIX))
+        self.assertTrue(data["map_url"].startswith(self.CDN_PREFIX))
+
+    @override_settings(FEATURE_FLAGS="")
+    def test_flag_off_returns_gcs_signed_url(self):
+        self.assertEqual(self.raster.get_public_url(), self.GCS_SIGNED_URL)
+        self.assertEqual(self.raster.get_map_url(), self.GCS_SIGNED_URL)
+
+    @override_settings(RASTER_CDN_SIGNING_KEY=None)
+    def test_missing_settings_falls_back_to_gcs_signed_url(self):
+        self.assertEqual(self.raster.get_public_url(), self.GCS_SIGNED_URL)
+
+    def test_vector_keeps_gcs_signed_url(self):
+        vector = DataLayerFactory(
+            type=DataLayerType.VECTOR,
+            storage_type=StorageTypeChoices.FILESYSTEM,
+            url="gs://planscape-datastore-test/datalayers/1/b.gpkg",
+        )
+        self.assertEqual(vector.get_public_url(), self.GCS_SIGNED_URL)
+
+    def test_other_bucket_falls_back_to_gcs_signed_url(self):
+        self.raster.url = "gs://another-bucket/datalayers/1/a.tif"
+        self.assertEqual(self.raster.get_public_url(), self.GCS_SIGNED_URL)

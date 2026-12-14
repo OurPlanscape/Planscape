@@ -2,30 +2,44 @@ import itertools
 import json
 import logging
 import mimetypes
+from copy import deepcopy
+from datetime import timedelta
 from pathlib import Path
-from typing import Any, Collection, Dict, Optional, Set, Tuple
+from typing import Any, Collection, Dict, List, Optional, Set, Tuple, Union
 from uuid import uuid4
 
 import mmh3
 from actstream import action
 from cacheops import cached, invalidate_model
-from core.flags import feature_enabled
 from core.gcs import create_upload_url as create_upload_url_gcs
+from core.gcs import delete_file as delete_gcs_file
 from core.gcs import is_gcs_file
 from core.s3 import create_upload_url as create_upload_url_s3
 from core.s3 import is_s3_file, s3_filename
-from datasets.events import publish_datalayer_favorited, publish_datalayer_unfavorited
+from datasets.events import (
+    DATALAYER_CREATED,
+    DATALAYER_DELETED,
+    DATALAYER_STATUS_CHANGED,
+    DATALAYER_UPDATED,
+    publish_datalayer_favorited,
+    publish_datalayer_unfavorited,
+    publish_upload_event,
+)
 from datasets.models import (
     Category,
     DataLayer,
     DataLayerHasStyle,
+    DataLayerOrigin,
     DataLayerStatus,
     DataLayerType,
     Dataset,
     GeometryType,
-    SearchResult,
+    MapServiceChoices,
+    PreferredDisplayType,
     SearchGroupBy,
+    SearchResult,
     SearchTab,
+    SelectionTypeOptions,
     SimpleCategory,
     StorageTypeChoices,
     Style,
@@ -38,11 +52,14 @@ from datasets.search import (
     simple_category_to_search_result,
 )
 from datasets.tasks import datalayer_uploaded
+from datasets.upload_metadata import write_upload_metadata
+from datasets.styles import DEFAULT_NO_DATA, get_upload_style
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.gis.geos import GEOSGeometry, Polygon
 from django.db import connection, transaction
 from django.db.models import BooleanField, QuerySet
+from django.utils import timezone
 from django.db.models.expressions import RawSQL
 from gis.geometry import geodjango_to_multi, to_geodjango_geometry
 from gis.rasters import get_estimated_mask as get_estimated_mask_raster
@@ -64,8 +81,20 @@ def get_bucket_url() -> str:
     return f"s3://{settings.S3_BUCKET}"
 
 
+def owner_properties(
+    organization: Optional[Organization], workspace: Optional[Workspace] = None
+) -> Dict[str, Any]:
+    """Analytics properties for whoever owns a datalayer or style."""
+    if organization:
+        return {
+            "organization_id": organization.pk,
+            "organization_name": organization.name,
+        }
+    return {"workspace_id": workspace.pk if workspace else None}
+
+
 def get_object_name(
-    organization_id: int,
+    organization_id: Union[int, str],
     uuid: str,
     original_name: Optional[str] = None,
     mimetype: Optional[str] = None,
@@ -80,7 +109,7 @@ def get_object_name(
 
 
 def get_storage_url(
-    organization_id: int,
+    organization_id: Union[int, str],
     uuid: str,
     original_name: str,
     mimetype: Optional[str] = None,
@@ -127,10 +156,11 @@ def get_storage_url_and_path(
 
 
 def create_upload_url_for_org(
-    organization_id: int,
+    organization_id: Union[int, str],
     uuid: str,
     original_name: str,
     mimetype: Optional[str] = None,
+    upload_session: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     if is_s3_file(original_name):
         log.info("The file is already in S3. No need to create a new URL.")
@@ -146,6 +176,7 @@ def create_upload_url_for_org(
         case "gcp":
             upload_url_response = create_upload_url_gcs(
                 object_name=object_name,
+                **(upload_session or {}),
             )
         case _:
             upload_url_response = create_upload_url_s3(
@@ -187,7 +218,7 @@ def geometry_from_info(
 @transaction.atomic()
 def create_dataset(
     name: str,
-    organization: Organization,
+    organization: Optional[Organization],
     workspace: Workspace,
     created_by: User,
     description: Optional[str] = None,
@@ -195,6 +226,7 @@ def create_dataset(
     version: Optional[str] = None,
     selection_type: Optional[str] = None,
     preferred_display_type: Optional[str] = None,
+    modules: Optional[List[str]] = None,
     **kwargs,
 ) -> Dataset:
     dataset = Dataset.objects.create(
@@ -207,13 +239,13 @@ def create_dataset(
         version=version,
         selection_type=selection_type,
         preferred_display_type=preferred_display_type,
+        modules=modules,
     )
     invalidate_model(Dataset)
     track_event(
         name="datasets.dataset.created",
         properties={
-            "organization_id": organization.pk,
-            "organization_name": organization.name,
+            **owner_properties(organization, workspace),
             "visibility": visibility,
             "email": created_by.email if created_by else None,
         },
@@ -222,17 +254,22 @@ def create_dataset(
     return dataset
 
 
+def style_hash(data: Dict[str, Any]) -> str:
+    return mmh3.hash_bytes(json.dumps(data)).hex()
+
+
 @transaction.atomic()
 def create_style(
     name: str,
-    organization: Organization,
+    organization: Optional[Organization],
     created_by: User,
     type: DataLayerType,
     data: Dict[str, Any],
     datalayers: Optional[Collection[DataLayer]] = None,
     **kwargs,
 ) -> Dict[str, Any]:
-    data_hash = mmh3.hash_bytes(json.dumps(data)).hex()
+    """Pass `workspace` in kwargs for a style owned by a workspace."""
+    data_hash = style_hash(data)
     hash_already_exists = Style.objects.filter(
         organization=organization,
         data_hash=data_hash,
@@ -244,13 +281,13 @@ def create_style(
         type=type,
         data=data,
         data_hash=data_hash,
+        **kwargs,
     )
     action.send(created_by, verb="created", action_object=style)
     track_event(
         name="datasets.style.created",
         properties={
-            "organization_id": organization.pk,
-            "organization_name": organization.name,
+            **owner_properties(organization, kwargs.get("workspace")),
             "type": type,
             "email": created_by.email if created_by else None,
         },
@@ -296,8 +333,7 @@ def assign_style(
     track_event(
         name="datasets.style.assigned",
         properties={
-            "organization_id": style.organization.id,
-            "organization_name": style.organization.name,
+            **owner_properties(style.organization, style.workspace),
             "datalayer_id": datalayer.pk,
             "datalayer_name": datalayer.name,
             "dataset_id": datalayer.dataset.pk,
@@ -310,6 +346,7 @@ def assign_style(
 
 DATALAYER_TRANSITIONS = {
     DataLayerStatus.PENDING: [DataLayerStatus.FAILED, DataLayerStatus.READY],
+    DataLayerStatus.PROCESSING: [DataLayerStatus.FAILED, DataLayerStatus.READY],
     DataLayerStatus.READY: [DataLayerStatus.READY],
     DataLayerStatus.FAILED: [DataLayerStatus.PENDING, DataLayerStatus.READY],
 }
@@ -317,7 +354,7 @@ DATALAYER_TRANSITIONS = {
 
 @transaction.atomic()
 def change_datalayer_status(
-    organization: Organization,
+    organization: Optional[Organization],
     user: User,
     datalayer: DataLayer,
     target_status: DataLayerStatus,
@@ -341,8 +378,9 @@ def change_datalayer_status(
     track_event(
         name="datasets.datalayer.changed_status",
         properties={
-            "organization_id": organization.pk,
-            "organization_name": organization.name,
+            **owner_properties(
+                organization or datalayer.organization, datalayer.workspace
+            ),
             "dataset_id": datalayer.dataset.pk,
             "dataset_name": datalayer.dataset.name,
             "email": user.email if user else None,
@@ -358,7 +396,7 @@ def change_datalayer_status(
 def create_datalayer(
     name: str,
     dataset: Dataset,
-    organization: Organization,
+    organization: Optional[Organization],
     created_by: User,
     original_name: Optional[str] = None,
     url: Optional[str] = None,
@@ -368,8 +406,13 @@ def create_datalayer(
     geometry_type: Optional[GeometryType] = None,
     info: Optional[Dict[str, Any]] = None,
     mimetype: Optional[str] = None,
+    upload_session: Optional[Dict[str, Any]] = None,
     **kwargs,
 ) -> Dict[str, Any]:
+    """
+    Creates a datalayer owned by an organization, or by the `workspace` in
+    kwargs when there is none. `upload_session` goes to the GCS upload session.
+    """
     metadata = kwargs.pop("metadata", None) or None
     style = kwargs.pop("style", None) or None
     uuid = str(uuid4())
@@ -391,9 +434,12 @@ def create_datalayer(
         upload_to = {}
         kwargs["status"] = DataLayerStatus.READY
 
+    workspace = kwargs.get("workspace")
+    owner = organization.pk if organization else f"workspaces/{workspace.pk}"
+
     if original_name:
         storage_url = get_storage_url(
-            organization_id=organization.pk,
+            organization_id=owner,
             uuid=uuid,
             original_name=original_name,
             mimetype=mimetype,
@@ -414,10 +460,11 @@ def create_datalayer(
             )
 
         upload_to = create_upload_url_for_org(
-            organization_id=organization.pk,
+            organization_id=owner,
             uuid=uuid,
             original_name=original_name,
             mimetype=mimetype,
+            upload_session=upload_session,
         )
 
     datalayer = DataLayer.objects.create(
@@ -452,8 +499,7 @@ def create_datalayer(
     track_event(
         name="datasets.datalayer.created",
         properties={
-            "organization_id": organization.pk,
-            "organization_name": organization.name,
+            **owner_properties(organization, workspace),
             "dataset_id": dataset.pk,
             "dataset_name": dataset.name,
             "email": created_by.email if created_by else None,
@@ -521,22 +567,24 @@ def browse_simple_category(
     )
 
 
-def browse_favorites(
-    workspace: Workspace,
+def browse_datalayers(
+    search_tab: str,
+    workspace: Optional[Workspace] = None,
     type: Optional[DataLayerType] = None,
     module: Optional[str] = None,
     geometry: Optional[GEOSGeometry] = None,
     user: Optional[User] = None,
 ) -> QuerySet[DataLayer]:
     """
-    Every datalayer favorited in the workspace, across all datasets.
+    The datalayers of a search tab (the workspace's favorites, or uploads),
+    across all datasets.
     """
     datalayers = filter_datalayers(
         DataLayer.objects.all(),
         type=type,
         module=module,
         geometry=geometry,
-        search_tab=SearchTab.FAVORITES,
+        search_tab=search_tab,
         user=user,
         workspace=workspace,
     )
@@ -555,26 +603,48 @@ def _escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+EXCLUDED_METADATA_KEYS = ("keywords_type", "language")
+
+
 def metadata_values_contain(term: str) -> RawSQL:
     """
-    Matches datalayers that have any string value in their metadata containing
-    `term` (case insensitive). Only values are searched, never keys, and the
-    internal `modules` configuration is ignored.
+    Matches datalayers whose `metadata.metadata.identification` has any string
+    value containing `term` (case insensitive), at any depth. Only values are
+    searched, never keys, and values under the keys in
+    `EXCLUDED_METADATA_KEYS` are ignored.
     """
     column = f'"{DataLayer._meta.db_table}"."metadata"'
+    excluded = ", ".join(["%s"] * len(EXCLUDED_METADATA_KEYS))
     sql = f"""EXISTS (
-    SELECT 1
-    FROM jsonb_path_query(
-        CASE
-            WHEN jsonb_typeof({column}) = 'object' THEN {column} - 'modules'
-            ELSE {column}
-        END,
-        'strict $.**'
-    ) AS value
-    WHERE jsonb_typeof(value) = 'string'
-    AND value #>> '{{}}' ILIKE %s
+    WITH RECURSIVE node(key, value) AS (
+        SELECT NULL::text, {column} #> '{{metadata,identification}}'
+        UNION ALL
+        SELECT child.key, child.value
+        FROM node
+        CROSS JOIN LATERAL (
+            SELECT e.key, e.value
+            FROM jsonb_each(
+                CASE WHEN jsonb_typeof(node.value) = 'object'
+                    THEN node.value ELSE '{{}}'::jsonb END
+            ) AS e
+            UNION ALL
+            SELECT NULL::text, a.value
+            FROM jsonb_array_elements(
+                CASE WHEN jsonb_typeof(node.value) = 'array'
+                    THEN node.value ELSE '[]'::jsonb END
+            ) AS a
+        ) AS child
+        WHERE child.key IS NULL OR child.key NOT IN ({excluded})
+    )
+    SELECT 1 FROM node
+    WHERE jsonb_typeof(node.value) = 'string'
+    AND node.value #>> '{{}}' ILIKE %s
 )"""
-    return RawSQL(sql, (f"%{_escape_like(term)}%",), output_field=BooleanField())
+    return RawSQL(
+        sql,
+        (*EXCLUDED_METADATA_KEYS, f"%{_escape_like(term)}%"),
+        output_field=BooleanField(),
+    )
 
 
 @cached(timeout=settings.FIND_ANYTHING_TTL)
@@ -593,14 +663,10 @@ def find_anything(
     Given a term, search for anything (datasets / datalayers).
 
     `group_by` picks what datalayers are browsed through: simple categories
-    or datasets. Without it, the DATA_ORGANIZATION flag decides.
+    (the default) or datasets.
     """
     if group_by is None:
-        group_by = (
-            SearchGroupBy.SIMPLE_CATEGORY
-            if feature_enabled("DATA_ORGANIZATION")
-            else SearchGroupBy.DATASET
-        )
+        group_by = SearchGroupBy.SIMPLE_CATEGORY
     datalayers = filter_datalayers(
         DataLayer.objects.all(),
         type=type or DataLayerType.RASTER,
@@ -616,8 +682,16 @@ def find_anything(
 
     simple_categories = SimpleCategory.objects.none()
     simple_category_datalayers = DataLayer.objects.none()
+    dataset_datalayers = DataLayer.objects.none()
+    organization_datalayers = DataLayer.objects.none()
     if group_by == SearchGroupBy.SIMPLE_CATEGORY:
-        # simple categories replace datasets as the way to browse datalayers
+        # simple categories replace datasets as the way to browse datalayers,
+        # so a dataset or organization name returns the datalayers instead of
+        # the dataset
+        dataset_datalayers = datalayers.filter(dataset__name__icontains=term)
+        organization_datalayers = datalayers.filter(
+            dataset__organization__name__icontains=term
+        )
         datasets = Dataset.objects.none()
         simple_categories = SimpleCategory.objects.filter(
             name__icontains=term,
@@ -643,6 +717,8 @@ def find_anything(
             for x in datalayers.filter(name__icontains=term)
         ],
         [datalayer_to_search_result(x) for x in simple_category_datalayers],
+        [datalayer_to_search_result(x) for x in dataset_datalayers],
+        [datalayer_to_search_result(x) for x in organization_datalayers],
         [
             datalayer_to_search_result(x)
             for x in datalayers.alias(
@@ -873,3 +949,265 @@ def enable_datalayer_module(
     datalayer.metadata = metadata
     datalayer.save(update_fields=["metadata", "updated_at"])
     return datalayer
+
+
+UPLOAD_MIMETYPE = "image/tiff"
+
+# The modules a workspace upload is exposed in, and its options in each. The
+# upload dataset lists the same modules: module options skip datasets that
+# don't.
+UPLOAD_MODULES: Dict[str, Dict[str, Any]] = {
+    "map": {"enabled": True},
+    "forsys": {
+        "enabled": True,
+        "capabilities": [
+            TreatmentGoalUsageType.PRIORITY.value,
+            TreatmentGoalUsageType.SECONDARY_METRIC.value,
+            TreatmentGoalUsageType.THRESHOLD.value,
+        ],
+    },
+    "advanced_stand_level_constraint": {"enabled": True},
+}
+
+
+class UploadsNotSupported(Exception):
+    pass
+
+
+def workspace_uploads_prefix() -> str:
+    """Where workspace uploads live; GCS finalize notifications watch it."""
+    return f"gs://{settings.GCS_BUCKET}/{settings.DATALAYERS_FOLDER}/workspaces/"
+
+
+def upload_dataset_name(user: User) -> str:
+    return f"{user.get_full_name() or user.email} uploaded data"
+
+
+def get_or_create_workspace_upload_dataset(
+    workspace: Workspace,
+    user: User,
+) -> Dataset:
+    """
+    The dataset that holds a user's uploads to a workspace, one per uploader.
+    Locks the workspace row so two first uploads can't create two datasets.
+    """
+    Workspace.objects.select_for_update().filter(pk=workspace.pk).first()
+    dataset = (
+        Dataset.objects.filter(workspace=workspace, created_by=user)
+        .order_by("pk")
+        .first()
+    )
+    if dataset:
+        return dataset
+    return create_dataset(
+        name=upload_dataset_name(user),
+        organization=None,
+        workspace=workspace,
+        created_by=user,
+        visibility=VisibilityOptions.PRIVATE,
+        preferred_display_type=PreferredDisplayType.MAIN_DATALAYERS,
+        selection_type=SelectionTypeOptions.SINGLE,
+        modules=list(UPLOAD_MODULES),
+    )
+
+
+_UNCHANGED = object()
+
+
+def with_metric_column(
+    metadata: Optional[Dict[str, Any]], metric_column: str
+) -> Dict[str, Any]:
+    """
+    Returns a copy of `metadata` with the StandMetric column ForSys and the
+    stand constraints read for this layer.
+    """
+    result = deepcopy(metadata) if isinstance(metadata, dict) else {}
+    modules = result.setdefault("modules", {})
+    forsys = modules.get("forsys")
+    modules["forsys"] = {
+        **(forsys if isinstance(forsys, dict) else {}),
+        "metric_column": metric_column,
+    }
+    return result
+
+
+@transaction.atomic
+def update_workspace_datalayer(
+    datalayer: DataLayer, user: User, **fields: Any
+) -> DataLayer:
+    """
+    Renames an upload, edits its metadata (see `upload_metadata`), its
+    metric column and/or sets its style (`style=None` goes back to the
+    automatic ramp).
+    """
+    name = fields.pop("name", None)
+    style = fields.pop("style", _UNCHANGED)
+    metric_column = fields.pop("metric_column", None)
+    if name is not None:
+        datalayer.name = name
+    if metric_column is not None:
+        datalayer.metadata = with_metric_column(datalayer.metadata, metric_column)
+    if fields:
+        datalayer.metadata = write_upload_metadata(datalayer.metadata, fields)
+    datalayer.save(update_fields=["name", "metadata", "updated_at"])
+    if style is not _UNCHANGED:
+        set_upload_style(datalayer, user, style)
+    invalidate_model(DataLayer)
+    publish_upload_event(DATALAYER_UPDATED, datalayer, actor=user)
+    return datalayer
+
+
+def set_upload_style(
+    datalayer: DataLayer, user: User, style_data: Optional[Dict[str, Any]]
+) -> Optional[Style]:
+    """Gives an upload its own style, or removes it when `style_data` is None."""
+    style = get_upload_style(datalayer)
+    if style_data is None:
+        if style:
+            # styles are soft-deleted, so the link has to go explicitly
+            DataLayerHasStyle.objects.filter(datalayer=datalayer, style=style).delete()
+            style.delete()
+            invalidate_model(Style)
+        return None
+
+    data = {
+        "map_type": style_data["map_type"],
+        "no_data": deepcopy(DEFAULT_NO_DATA),
+        "entries": [
+            {
+                "value": entry["value"],
+                "color": entry["color"],
+                "opacity": 1,
+                "label": entry.get("label", ""),
+            }
+            for entry in style_data["entries"]
+        ],
+    }
+    if not style:
+        return create_style(
+            name=f"upload-{datalayer.uuid}",
+            organization=None,
+            workspace=datalayer.workspace,
+            created_by=user,
+            type=DataLayerType.RASTER,
+            data=data,
+            datalayers=[datalayer],
+        )["style"]
+
+    style.data = data
+    style.data_hash = style_hash(data)
+    style.save(update_fields=["data", "data_hash", "updated_at"])
+    invalidate_model(Style)
+    return style
+
+
+@transaction.atomic()
+def create_workspace_upload(
+    workspace: Workspace,
+    created_by: User,
+    name: str,
+    original_name: str,
+    size: int,
+    origin: Optional[str] = None,
+    metric_column: Optional[str] = None,
+) -> Dict[str, Any]:
+    """A PENDING raster upload, plus the GCS session the browser PUTs it to."""
+    if settings.PROVIDER != "gcp":
+        raise UploadsNotSupported("Uploads are only supported on GCS storage.")
+
+    metadata: Dict[str, Any] = {"modules": deepcopy(UPLOAD_MODULES)}
+    if metric_column:
+        metadata = with_metric_column(metadata, metric_column)
+
+    result = create_datalayer(
+        name=name,
+        dataset=get_or_create_workspace_upload_dataset(workspace, created_by),
+        organization=None,
+        workspace=workspace,
+        created_by=created_by,
+        original_name=original_name,
+        mimetype=UPLOAD_MIMETYPE,
+        type=DataLayerType.RASTER,
+        geometry_type=GeometryType.RASTER,
+        map_service_type=MapServiceChoices.COG,
+        status=DataLayerStatus.PENDING,
+        file_size=size,
+        origin=DataLayerOrigin.USER,
+        metadata=metadata,
+        upload_session={
+            "content_type": UPLOAD_MIMETYPE,
+            "size": size,
+            "origin": origin,
+        },
+    )
+    publish_upload_event(DATALAYER_CREATED, result["datalayer"], actor=created_by)
+    return result
+
+
+def delete_upload_file(datalayer: DataLayer) -> None:
+    try:
+        delete_gcs_file(datalayer.url)
+    except Exception:
+        log.exception("Could not delete the file of datalayer %s", datalayer.pk)
+
+
+@transaction.atomic()
+def delete_workspace_datalayer(datalayer: DataLayer, user: User) -> None:
+    # READY layers keep their file like any soft-deleted datalayer
+    if datalayer.status != DataLayerStatus.READY:
+        transaction.on_commit(lambda: delete_upload_file(datalayer))
+    datalayer.delete()
+    action.send(user, verb="deleted", action_object=datalayer)
+    invalidate_model(DataLayer)
+    publish_upload_event(DATALAYER_DELETED, datalayer, actor=user)
+
+
+def publish_upload_status(datalayer: DataLayer) -> None:
+    """Tells the workspace the status an upload is in now."""
+    invalidate_model(DataLayer)
+    publish_upload_event(DATALAYER_STATUS_CHANGED, datalayer)
+
+
+def set_upload_status(
+    datalayer: DataLayer,
+    status: DataLayerStatus,
+    failure_reason: Optional[str] = None,
+) -> None:
+    datalayer.status = status
+    datalayer.failure_reason = failure_reason
+    datalayer.save(update_fields=["status", "failure_reason", "updated_at"])
+    publish_upload_status(datalayer)
+
+
+def expire_stale_uploads() -> int:
+    """
+    Fails uploads whose file never arrived and uploads stuck processing.
+    Returns how many were expired.
+    """
+    now = timezone.now()
+    pending_cutoff = now - timedelta(hours=settings.DATALAYER_UPLOAD_PENDING_TTL_HOURS)
+    processing_cutoff = now - timedelta(
+        hours=settings.DATALAYER_UPLOAD_PROCESSING_TTL_HOURS
+    )
+    uploads = DataLayer.objects.filter(origin=DataLayerOrigin.USER)
+    stale = (
+        (
+            uploads.filter(
+                status=DataLayerStatus.PENDING, created_at__lt=pending_cutoff
+            ),
+            "The upload never completed.",
+        ),
+        (
+            uploads.filter(
+                status=DataLayerStatus.PROCESSING, updated_at__lt=processing_cutoff
+            ),
+            "Processing timed out.",
+        ),
+    )
+
+    expired = 0
+    for datalayers, reason in stale:
+        for datalayer in datalayers:
+            set_upload_status(datalayer, DataLayerStatus.FAILED, reason)
+            expired += 1
+    return expired

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule, DecimalPipe, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { SectionComponent, StepDirective } from '@styleguide';
 import { NgxMaskModule } from 'ngx-mask';
 import {
@@ -43,14 +43,12 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 @UntilDestroy()
 @Component({
   selector: 'app-sub-units-treatment-target',
-  standalone: true,
   imports: [
     CommonModule,
     DecimalPipe,
     MatDividerModule,
     MatInputModule,
     MatFormFieldModule,
-    NgIf,
     NgxMaskModule,
     ReactiveFormsModule,
     SectionComponent,
@@ -67,6 +65,11 @@ import { ScenarioState } from '@app/scenario/scenario.state';
   styleUrl: './sub-units-treatment-target.component.scss',
 })
 export class SubUnitsTreatmentTargetComponent extends StepDirective<ScenarioDraftConfiguration> {
+  private newScenarioState = inject(NewScenarioState);
+  private scenarioState = inject(ScenarioState);
+  private scenarioService = inject(ScenarioService);
+  private route = inject(ActivatedRoute);
+
   minAcreage: number = 0;
   form!: FormGroup;
   subUnitDetails: SubUnitsDetail | null = null;
@@ -102,15 +105,6 @@ export class SubUnitsTreatmentTargetComponent extends StepDirective<ScenarioDraf
 
   getTotalTreated$!: Observable<number | null>;
   isCalculatingTotal = false;
-
-  constructor(
-    private newScenarioState: NewScenarioState,
-    private scenarioState: ScenarioState,
-    private scenarioService: ScenarioService,
-    private route: ActivatedRoute
-  ) {
-    super();
-  }
 
   override beforeStepLoad(): void {
     if (!this.form) {

@@ -1,8 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { BannerComponent, ModalComponent } from '@styleguide';
 import { PrescriptionAction, PRESCRIPTIONS } from '../prescriptions';
-import { AsyncPipe, KeyValuePipe, NgForOf, NgIf } from '@angular/common';
-import { KeyPipe } from '@standalone/key.pipe';
+import { AsyncPipe, KeyValuePipe } from '@angular/common';
 import { MatRadioModule } from '@angular/material/radio';
 import {
   FormControl,
@@ -24,25 +23,26 @@ import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-apply-treatment',
-  standalone: true,
   imports: [
     ModalComponent,
     KeyValuePipe,
-    NgForOf,
-    KeyPipe,
     MatRadioModule,
     MatOptionModule,
     MatSelectModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     AsyncPipe,
-    NgIf,
     BannerComponent,
   ],
   templateUrl: './apply-treatment.component.html',
   styleUrl: './apply-treatment.component.scss',
 })
 export class ApplyTreatmentComponent {
+  selectedStandsState = inject(SelectedStandsState);
+  treatmentsState = inject(TreatmentsState);
+  treatedStandsState = inject(TreatedStandsState);
+  snackBar = inject(MatSnackBar);
+
   projectAreaName$ = this.treatmentsState.activeProjectArea$.pipe(
     map((pa) => pa?.project_area_name)
   );
@@ -83,13 +83,6 @@ export class ApplyTreatmentComponent {
       Validators.required
     ),
   });
-
-  constructor(
-    public selectedStandsState: SelectedStandsState,
-    public treatmentsState: TreatmentsState,
-    public treatedStandsState: TreatedStandsState,
-    public snackBar: MatSnackBar
-  ) {}
 
   readonly prescriptions = PRESCRIPTIONS;
 

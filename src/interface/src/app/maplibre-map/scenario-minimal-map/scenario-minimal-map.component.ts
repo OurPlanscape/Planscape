@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import {
   EventData,
@@ -26,7 +26,6 @@ import { DataLayersStateService } from '@app/data-layers/data-layers.state.servi
 @UntilDestroy()
 @Component({
   selector: 'app-scenario-minimal-map',
-  standalone: true,
   imports: [
     CommonModule,
     MapComponent,
@@ -41,14 +40,14 @@ import { DataLayersStateService } from '@app/data-layers/data-layers.state.servi
   providers: [DataLayersStateService, MapConfigState],
 })
 export class ScenarioMinimalMapComponent {
-  constructor(
-    private mapConfigState: MapConfigState,
-    private authService: AuthService,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private mapConfigService: MapConfigService,
-    private newScenarioState: NewScenarioState
-  ) {
+  private mapConfigState = inject(MapConfigState);
+  private authService = inject(AuthService);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private mapConfigService = inject(MapConfigService);
+  private newScenarioState = inject(NewScenarioState);
+
+  constructor() {
     this.mapConfigService.initialize();
   }
 

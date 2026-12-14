@@ -1,7 +1,7 @@
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { Sort } from '@angular/material/sort';
-import { Inject, Injectable, InjectionToken } from '@angular/core';
+import { Injectable, InjectionToken, inject } from '@angular/core';
 import { filter } from 'rxjs/operators';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { HomeParametersStorageService } from '@services/local-storage.service';
@@ -21,15 +21,17 @@ export interface QueryParams extends Partial<Sort> {
 @UntilDestroy()
 @Injectable()
 export class QueryParamsService {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
+  private homeParametersStorageService = inject(HomeParametersStorageService);
+  private defaultSort = inject<Sort>(DEFAULT_SORT_OPTIONS);
+
   readonly defaultLimit = 10;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private location: Location,
-    private homeParametersStorageService: HomeParametersStorageService,
-    @Inject(DEFAULT_SORT_OPTIONS) private defaultSort: Sort
-  ) {
+  constructor() {
+    const router = this.router;
+
     router.events
       .pipe(
         untilDestroyed(this),

@@ -1,5 +1,5 @@
 <mat-icon class="icon">{{ customIcon ? customIcon : icon[type] }}</mat-icon>
 <ng-content></ng-content>
-<mat-icon *ngIf="dismissible" class="close" (click)="dismiss.emit()"
-  >close
-</mat-icon>
+@if (dismissible) {
+  <mat-icon class="close" (click)="dismiss.emit()">close </mat-icon>
+}

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { ScenarioSetupModalComponent } from '@app/scenario/scenario-setup-modal/scenario-setup-modal.component';
 import { Plan, SCENARIO_TYPE } from '@app/types';
 import { ActionCardComponent } from '@styleguide';
@@ -8,16 +8,15 @@ import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-project-areas-empty-list',
-  standalone: true,
   imports: [ActionCardComponent, MatIconModule],
   templateUrl: './project-areas-empty-list.component.html',
   styleUrl: './project-areas-empty-list.component.scss',
 })
 export class ProjectAreasEmptyListComponent {
+  private dialog = inject(MatDialog);
+
   @Input({ required: true }) plan!: Plan;
   @Input({ required: true }) projectAreaId!: number;
-
-  constructor(private dialog: MatDialog) {}
 
   get canAddScenarios() {
     return this.plan && canAddScenario(this.plan);

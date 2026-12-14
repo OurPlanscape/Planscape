@@ -6,14 +6,12 @@ import {
   Output,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { NgIf } from '@angular/common';
 
 export type BannerType = 'info' | 'warning' | 'error' | 'success';
 
 @Component({
   selector: 'sg-banner',
-  standalone: true,
-  imports: [MatIconModule, NgIf],
+  imports: [MatIconModule],
   templateUrl: './banner.component.html',
   styleUrl: './banner.component.scss',
 })

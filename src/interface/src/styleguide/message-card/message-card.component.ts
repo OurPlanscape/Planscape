@@ -3,7 +3,6 @@ import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'sg-message-card',
-  standalone: true,
   imports: [MatIconModule],
   templateUrl: './message-card.component.html',
   styleUrl: './message-card.component.scss',

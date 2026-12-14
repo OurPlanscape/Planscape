@@ -1,4 +1,5 @@
 import { STAND_SIZE } from '@plan/plan-helpers';
+import { EmbeddedDataLayer } from './data-sets';
 import { Geometry } from 'geojson';
 
 export type SCENARIO_STATUS = 'ACTIVE' | 'ARCHIVED';
@@ -198,8 +199,9 @@ export interface FeatureCollection extends GeoJSON.FeatureCollection {
 // Backend usage type entry for scenario outputs.
 export interface UsageType {
   usage_type: string;
-  datalayer: string;
+  datalayer: EmbeddedDataLayer;
   weight?: number;
+  threshold?: ThresholdCondition[] | null;
 }
 
 // Backend scenario goal metadata.
@@ -211,6 +213,7 @@ export interface ScenarioGoal {
   category: string;
   group: string;
   group_text: string;
+  usage_types?: UsageType[];
 }
 
 // Backend constraint definition (thresholds for stands).
@@ -249,6 +252,32 @@ export const CONSTRAINT_OPERATOR_MAP = new Map<
   CONSTRAINT_OPERATOR,
   OperatorDefinition
 >(CONSTRAINT_OPERATORS.map((op) => [op.value, op]));
+
+export type THRESHOLD_OPERATOR =
+  | 'eq'
+  | 'dne'
+  | 'in'
+  | 'nin'
+  | 'lt'
+  | 'lte'
+  | 'gt'
+  | 'gte';
+
+export interface ThresholdCondition {
+  operator: THRESHOLD_OPERATOR;
+  value: number | string;
+}
+
+export const THRESHOLD_OPERATOR_SYMBOLS: Record<THRESHOLD_OPERATOR, string> = {
+  eq: '=',
+  dne: '!=',
+  in: '=',
+  nin: '!=',
+  lt: '<',
+  lte: '≤',
+  gt: '>',
+  gte: '≥',
+};
 
 export interface ScenarioPriority {
   datalayer: number;

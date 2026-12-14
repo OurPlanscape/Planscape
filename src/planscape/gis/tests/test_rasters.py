@@ -1,15 +1,24 @@
 import json
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import rasterio
 from django.test import SimpleTestCase
 from fiona.transform import transform_geom
 from rasterio.transform import Affine
+from rio_cogeo.cogeo import cog_validate
 from typing import Any, Dict
 
-from gis.rasters import extract_band, get_profile, warp
+from gis.rasters import (
+    cog,
+    extract_band,
+    get_profile,
+    to_cog_streaming,
+    to_planscape_streaming,
+    warp,
+)
 
 
 def get_geojson_test_features():
@@ -158,3 +167,66 @@ class ExtractBandTest(SimpleTestCase):
         output = str(Path(self.tmp.name) / "band4.tif")
         with self.assertRaises(ValueError):
             extract_band(self.input, output, band=4)
+
+
+class ToPlanscapeStreamingTest(SimpleTestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.raw = str(self.tmp / "raw.tif")
+        self.data = np.arange(64 * 64, dtype="float32").reshape(64, 64)
+        with rasterio.open(
+            self.raw,
+            "w",
+            driver="GTiff",
+            width=64,
+            height=64,
+            count=1,
+            dtype="float32",
+            crs="EPSG:3857",
+            transform=Affine(30.0, 0.0, -13000000.0, 0.0, -30.0, 4500000.0),
+            nodata=-9999,
+        ) as dst:
+            dst.write(self.data, 1)
+
+    def test_converts_non_cog_to_cog(self):
+        output = str(self.tmp / "out.tif")
+        to_planscape_streaming(input_file=self.raw, output_file=output)
+
+        is_valid, _errors, _warnings = cog_validate(output, strict=True, quiet=True)
+        self.assertTrue(is_valid)
+        with rasterio.open(output) as src:
+            np.testing.assert_array_equal(src.read(1), self.data)
+
+    def test_valid_cog_is_copied_not_reencoded(self):
+        cog_file = str(self.tmp / "cog.tif")
+        to_cog_streaming(input_file=self.raw, output_file=cog_file)
+        output = str(self.tmp / "out.tif")
+
+        with mock.patch("gis.rasters.cog_translate") as translate:
+            to_planscape_streaming(input_file=cog_file, output_file=output)
+
+        translate.assert_not_called()
+        self.assertEqual(Path(output).read_bytes(), Path(cog_file).read_bytes())
+
+    def test_valid_cog_is_copied_to_cloud_destinations(self):
+        cog_file = str(self.tmp / "cog.tif")
+        to_cog_streaming(input_file=self.raw, output_file=cog_file)
+
+        for url, vsi_path in (
+            ("gs://bucket/out.tif", "/vsigs/bucket/out.tif"),
+            ("s3://bucket/out.tif", "/vsis3/bucket/out.tif"),
+        ):
+            with mock.patch("gis.rasters.copyfiles") as copyfiles:
+                to_planscape_streaming(input_file=cog_file, output_file=url)
+            copyfiles.assert_called_once_with(cog_file, vsi_path)
+
+    def test_intermediate_file_is_compressed(self):
+        output = str(self.tmp / "out.tif")
+        for convert in (cog, to_cog_streaming):
+            with mock.patch("gis.rasters.cog_translate") as translate:
+                convert(input_file=self.raw, output_file=output)
+            self.assertTrue(
+                translate.call_args.kwargs["allow_intermediate_compression"]
+            )

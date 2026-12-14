@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ScenarioSummaryComponent } from './scenario-summary.component';
 import { MockDeclaration } from 'ng-mocks';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SectionComponent } from '@styleguide';
 
 describe('ScenarioSummaryComponent', () => {
@@ -10,8 +11,11 @@ describe('ScenarioSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MockDeclaration(SectionComponent)],
-      imports: [ScenarioSummaryComponent],
+      imports: [
+        ScenarioSummaryComponent,
+        NoopAnimationsModule,
+        MockDeclaration(SectionComponent),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioSummaryComponent);
@@ -21,5 +25,21 @@ describe('ScenarioSummaryComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('names the planning approach rather than showing its key', () => {
+    fixture.componentRef.setInput('planningApproach', 'PRIORITIZE_SUB_UNITS');
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Prioritize Sub-Units');
+    expect(text).not.toContain('PRIORITIZE_SUB_UNITS');
+  });
+
+  it('leaves out the rows it was given nothing for', () => {
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Planning Approach'
+    );
   });
 });

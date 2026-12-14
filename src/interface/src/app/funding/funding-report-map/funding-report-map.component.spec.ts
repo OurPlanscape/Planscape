@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
@@ -9,6 +9,10 @@ import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { FundingMapConfigState } from '../funding-map-config-state';
 import { FundingReportMapComponent } from './funding-report-map.component';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FundingReportMapComponent', () => {
   let component: FundingReportMapComponent;
@@ -16,11 +20,7 @@ describe('FundingReportMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        FundingReportMapComponent,
-        HttpClientTestingModule,
-        MatSnackBarModule,
-      ],
+      imports: [FundingReportMapComponent, MatSnackBarModule],
       providers: [
         MockProvider(DataLayersStateService, {
           dataTree$: of(null),
@@ -29,6 +29,8 @@ describe('FundingReportMapComponent', () => {
         MockProvider(MapConfigState),
         MockProvider(FundingMapConfigState),
         MockProvider(MapConfigService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

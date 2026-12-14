@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -20,16 +20,14 @@ import {
 } from '@angular/material/dialog';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { CreatePlanDialogComponent } from '@explore/create-plan-dialog/create-plan-dialog.component';
-import { NgIf } from '@angular/common';
+
 import { getMapViewerPath, getPlanPath } from '@plan/plan-helpers';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-planning-area-menu',
-  standalone: true,
   imports: [
-    NgIf,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
@@ -40,21 +38,19 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: './planning-area-menu.component.scss',
 })
 export class PlanningAreaMenuComponent {
+  private authService = inject(AuthService);
+  private dialog = inject(MatDialog);
+  private snackbar = inject(MatSnackBar);
+  private planService = inject(PlanService);
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+
   @Input() plan!: Plan | PreviewPlan;
   @Input() showOpen = true;
   @Input() showViewMap = true;
   @Input() showRename = true;
   @Input() showShare = true;
   @Input() showDelete = true;
-
-  constructor(
-    private authService: AuthService,
-    private dialog: MatDialog,
-    private snackbar: MatSnackBar,
-    private planService: PlanService,
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute
-  ) {}
 
   get planPath() {
     return getPlanPath(this.plan.id, this.route.snapshot);

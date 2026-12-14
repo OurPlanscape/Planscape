@@ -6,6 +6,8 @@
   [checked]="checked"
   (click)="optionSelected.emit(value)" />
 <label [for]="'layer-' + value">{{ label }}</label>
-<sg-popover *ngIf="showTooltip">
-  <ng-content></ng-content>
-</sg-popover>
+@if (showTooltip) {
+  <sg-popover [modal]="tooltipInteractive" [contentTemplate]="tooltipTemplate">
+    <ng-content></ng-content>
+  </sg-popover>
+}

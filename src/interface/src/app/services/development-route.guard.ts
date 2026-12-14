@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '@env/environment';
 import { Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
@@ -7,7 +7,7 @@ import { Router, UrlTree } from '@angular/router';
   providedIn: 'root',
 })
 export class DevelopmentRouteGuard {
-  constructor(private router: Router) {}
+  private router = inject(Router);
 
   canActivate(): Observable<boolean | UrlTree> {
     const isLocalhost = window.location.hostname === 'localhost';

@@ -1,14 +1,13 @@
+import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import {
-  AsyncPipe,
-  NgClass,
-  NgForOf,
-  NgIf,
-  NgTemplateOutlet,
-} from '@angular/common';
-import { Component, HostBinding, Input, TemplateRef } from '@angular/core';
+  Component,
+  HostBinding,
+  Input,
+  TemplateRef,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCommonModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
@@ -24,12 +23,12 @@ import {
 import { UntilDestroy } from '@ngneat/until-destroy';
 import {
   ButtonComponent,
-  ExpanderSectionComponent,
+  EmptyStateComponent,
   NoResultsComponent,
   PaginatorComponent,
   SearchBarComponent,
 } from '@styleguide';
-import { BaseDataSet, SimpleCategory } from '@types';
+import { BaseDataSet, SearchTab, SimpleCategory } from '@types';
 import { FeatureService } from '@features/feature.service';
 import { FeaturesModule } from '@features/features.module';
 import {
@@ -48,19 +47,14 @@ import { groupSearchResults, Results } from './search';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layers',
-  standalone: true,
   imports: [
-    NgForOf,
     AsyncPipe,
     MatTreeModule,
     MatIconModule,
-    MatCommonModule,
     MatButtonModule,
-    NgIf,
-    ExpanderSectionComponent,
-    NgClass,
     MatProgressSpinnerModule,
     ButtonComponent,
+    EmptyStateComponent,
     MessageCardComponent,
     DataLayerTreeComponent,
     SearchBarComponent,
@@ -78,6 +72,9 @@ import { groupSearchResults, Results } from './search';
   styleUrls: ['./data-layers.component.scss'],
 })
 export class DataLayersComponent {
+  private dataLayersStateService = inject(DataLayersStateService);
+  private featureService = inject(FeatureService);
+
   @Input() displayAddButton = false;
   @Input() useClearFooter = true;
   // Off when the host renders the back navigation itself (map viewer panel header).
@@ -85,18 +82,29 @@ export class DataLayersComponent {
   // Rendered between the search bar and the list (map viewer map tabs)
   @Input() belowSearch?: TemplateRef<unknown>;
 
-  constructor(
-    private dataLayersStateService: DataLayersStateService,
-    private featureService: FeatureService
-  ) {}
+  @Input() set searchTab(tab: SearchTab) {
+    this.dataLayersStateService.setSearchTab(tab);
+    this.browseByCategory = this.dataLayersStateService.browseByCategory();
+    this.searchPlaceholder = this.placeholderFor(tab);
+    this.isUploadedTab = tab === 'uploaded';
+  }
 
   // With DATA_ORGANIZATION the clear button lives on the map's layer name instead.
   showClearButton = !this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
   @HostBinding('class.data-organization')
-  browseByCategory = this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
-  searchPlaceholder = this.browseByCategory
-    ? 'Search in data layers'
-    : 'Search by dataset, metric, category, org...';
+  dataOrganization = this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
+  browseByCategory = this.dataLayersStateService.browseByCategory();
+  searchPlaceholder = this.placeholderFor('general');
+  isUploadedTab = false;
+
+  private placeholderFor(tab: SearchTab): string {
+    if (tab === 'uploaded') {
+      return 'Search in uploaded';
+    }
+    return this.dataOrganization
+      ? 'Search in data layers'
+      : 'Search by dataset, metric, category, org...';
+  }
 
   loading$ = this.dataLayersStateService.loading$;
   loadError$ = this.dataLayersStateService.loadError$;
@@ -154,6 +162,21 @@ export class DataLayersComponent {
     map(([dataSets, loading]) => {
       return dataSets.length > 0 && !loading;
     })
+  );
+
+  showNoUploads$ = combineLatest([this.dataSets$, this.loading$]).pipe(
+    map(
+      ([dataSets, loading]) =>
+        this.isUploadedTab && !dataSets.length && !loading
+    )
+  );
+
+  noUploadsDescription$ = this.dataLayersStateService.canUploadDataLayers$.pipe(
+    map((canUpload) =>
+      canUpload
+        ? 'Layers you or your collaborators upload will appear here, visible only to people with access to this workspace.'
+        : 'There are no data layers uploaded to this workspace. Layers uploaded by owner and editors will appear here.'
+    )
   );
 
   showCategories$ = combineLatest([this.categories$, this.loading$]).pipe(

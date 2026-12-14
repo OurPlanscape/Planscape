@@ -3,19 +3,26 @@ import re
 from typing import List, Optional  # noqa
 
 import markdown
-from core.flags import feature_enabled
-from datasets.models import DataLayer, DataLayerStatus, DataLayerType, GeometryType
-from datasets.serializers import DataLayerSerializer
+from datasets.models import (
+    DataLayer,
+    DataLayerStatus,
+    DataLayerType,
+    GeometryType,
+    hydrate_category_ancestors,
+)
+from datasets.serializers import DataLayerEmbedSerializer
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
+from django.db import models
 from django.utils import timezone
 from planscape.analytics import track_event
 from planscape.exceptions import InvalidGeometry
 from rest_framework import serializers
+from rest_framework.settings import api_settings
 from rest_framework_gis import serializers as gis_serializers
 from stands.models import Stand, StandSizeChoices
 from workspaces.access import get_planning_area_permissions, get_planning_area_role
-from workspaces.models import Workspace, WorkspaceKind
+from workspaces.models import Workspace
 from workspaces.permissions import WorkspacePermission
 
 from planning.geometry import coerce_geojson, coerce_geometry
@@ -41,7 +48,14 @@ from planning.services import (
     calculate_scenario_treatable_area,
     get_acreage,
     get_min_project_area,
+    parse_threshold_expression,
     union_geojson,
+)
+
+
+NO_STANDS_IN_INCLUDED_AREAS_ERROR = (
+    "There are no stands with the selected ownership in your planning area.  "
+    "Please 'View' ownership options to see what area is available in your planning area."
 )
 
 
@@ -155,15 +169,11 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     workspace = serializers.PrimaryKeyRelatedField(
-        queryset=Workspace.objects.filter(kind=WorkspaceKind.PLANNING),
-        required=False,
-        allow_null=True,
-        help_text="Optional Workspace to create the Planning Area in.",
+        queryset=Workspace.objects.all(),
+        help_text="Workspace to create the Planning Area in.",
     )
 
     def validate_workspace(self, workspace):
-        if workspace is None:
-            return workspace
         user = self.context["request"].user
         if not WorkspacePermission.can_add(user, workspace):
             raise serializers.ValidationError(
@@ -172,14 +182,10 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
         return workspace
 
     def validate(self, attrs):
-        workspace = attrs.get("workspace")
-        if (
-            workspace is not None
-            and PlanningArea.objects.filter(
-                workspace=workspace,
-                name=attrs["name"],
-            ).exists()
-        ):
+        if PlanningArea.objects.filter(
+            workspace=attrs["workspace"],
+            name=attrs["name"],
+        ).exists():
             raise serializers.ValidationError(
                 {"name": "A planning area with this name already exists."}
             )
@@ -232,8 +238,7 @@ class UpdatePlanningAreaSerializer(serializers.ModelSerializer):
             )
         instance = self.instance
         if (
-            instance.workspace_id is not None
-            and PlanningArea.objects.filter(
+            PlanningArea.objects.filter(
                 workspace_id=instance.workspace_id,
                 name=attrs["name"],
             )
@@ -881,29 +886,6 @@ class UpsertConfigurationV3Serializer(ConfigurationV3Serializer):
 
         return included_areas
 
-    def validate(self, attrs):
-        included_areas = attrs.get("included_areas_ids")
-        if included_areas:
-            scenario = self.parent.instance
-            treatable_area = calculate_scenario_treatable_area(
-                scenario=scenario, includes=included_areas
-            )
-
-            if not treatable_area or treatable_area.area == 0:
-                raise serializers.ValidationError(
-                    "There are no stands with the selected ownership in your planning area.  "
-                    "Please 'View' ownership options to see what area is available in your planning area."
-                )
-            stand_size = attrs.get("stand_size") or scenario.get_stand_size()
-
-            if not Stand.objects.within_polygon(treatable_area, stand_size).exists():
-                raise serializers.ValidationError(
-                    "There are no stands with the selected ownership in your planning area.  "
-                    "Please 'View' ownership options to see what area is available in your planning area."
-                )
-
-        return super().validate(attrs)
-
     def update(self, instance, validated_data):
         instance.configuration = {
             **(instance.configuration or {}),
@@ -913,17 +895,46 @@ class UpsertConfigurationV3Serializer(ConfigurationV3Serializer):
         return instance
 
 
+class TreatmentGoalUsageListSerializer(serializers.ListSerializer):
+    """
+    Avoids N+1 queries when serializing usages: loads each usage's data layer,
+    category and styles in bulk, and batch-loads category ancestors when the
+    full DataLayer is embedded. Usages that were already prefetched (e.g. by
+    TreatmentGoalViewSet) are used as they are.
+    """
+
+    def to_representation(self, data):
+        if isinstance(data, models.manager.BaseManager):
+            data = data.all()
+        if isinstance(data, models.QuerySet) and data._result_cache is None:
+            data = data.select_related(
+                "datalayer", "datalayer__category", "datalayer__dataset"
+            ).prefetch_related("datalayer__styles")
+        usages = list(data)
+        hydrate_category_ancestors(usage.datalayer.category for usage in usages)
+        return super().to_representation(usages)
+
+
 class TreatmentGoalUsageSerializer(serializers.ModelSerializer):
     datalayer = serializers.SerializerMethodField()
+    threshold = serializers.SerializerMethodField(
+        help_text=(
+            "Threshold as a list of constraint-like conditions, e.g. "
+            '`[{"operator": "gte", "value": 60}, {"operator": "lte", "value": 61}]` '
+            "for `value >= 60 & value <= 61`."
+        )
+    )
+
+    def get_threshold(self, instance):
+        return parse_threshold_expression(instance.threshold)
 
     def get_datalayer(self, instance):
-        if feature_enabled("IMPROVED_TREATMENT_GOAL"):
-            return DataLayerSerializer(instance.datalayer, context=self.context).data
-        return instance.datalayer.name
+        return DataLayerEmbedSerializer(instance.datalayer, context=self.context).data
 
     class Meta:
         model = TreatmentGoalUsesDataLayer
-        fields = ("usage_type", "datalayer")
+        fields = ("usage_type", "datalayer", "threshold")
+        list_serializer_class = TreatmentGoalUsageListSerializer
 
 
 class TreatmentGoalSerializer(serializers.ModelSerializer):
@@ -1177,24 +1188,34 @@ class ScenarioV3Serializer(ListScenarioSerializer, serializers.ModelSerializer):
             ids = [*priority_ids, *cobenefit_ids]
             if not ids:
                 return []
-            names = dict(DataLayer.objects.filter(pk__in=ids).values_list("id", "name"))
+            datalayers = (
+                DataLayer.objects.filter(pk__in=ids)
+                .select_related("dataset", "category")
+                .prefetch_related("styles")
+                .in_bulk()
+            )
+            hydrate_category_ancestors(dl.category for dl in datalayers.values())
+
+            def embed(datalayer: DataLayer) -> dict:
+                return DataLayerEmbedSerializer(datalayer, context=self.context).data
+
             return [
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.PRIORITY,
-                        "datalayer": names[pid],
+                        "datalayer": embed(datalayers[pid]),
                         "weight": weight,
                     }
                     for pid, weight in priority_entries
-                    if names.get(pid)
+                    if pid in datalayers
                 ),
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.SECONDARY_METRIC,
-                        "datalayer": name,
+                        "datalayer": embed(datalayers[cid]),
                     }
-                    for name in (names.get(i) for i in cobenefit_ids)
-                    if name
+                    for cid in cobenefit_ids
+                    if cid in datalayers
                 ),
             ]
         if scenario.treatment_goal:
@@ -1359,15 +1380,74 @@ class PatchScenarioV3Serializer(serializers.ModelSerializer):
         model = Scenario
         fields = ("planning_approach", "treatment_goal", "configuration", "parent")
 
+    def _get_pending_scenario(self, attrs) -> Scenario:
+        """
+        Unsaved copy of the scenario with this request's changes applied, so
+        the treatable area is validated against the planning approach, parent
+        and sub-units layer that will actually be saved.
+        """
+        instance = self.instance
+        parent = attrs["parent"] if "parent" in attrs else instance.parent
+        return Scenario(
+            planning_area=parent.planning_area if parent else instance.planning_area,
+            planning_approach=attrs.get(
+                "planning_approach", instance.planning_approach
+            ),
+            parent=parent,
+            configuration={
+                **(instance.configuration or {}),
+                **(attrs.get("configuration") or {}),
+            },
+        )
+
+    def validate(self, attrs):
+        configuration = attrs.get("configuration") or {}
+        included_areas = configuration.get("included_areas_ids")
+        if included_areas and self.instance is not None:
+            scenario = self._get_pending_scenario(attrs)
+            treatable_area = calculate_scenario_treatable_area(
+                scenario=scenario, includes=included_areas
+            )
+            stand_size = configuration.get("stand_size") or scenario.get_stand_size()
+
+            if (
+                not treatable_area
+                or treatable_area.area == 0
+                or not Stand.objects.within_polygon(treatable_area, stand_size).exists()
+            ):
+                raise serializers.ValidationError(
+                    {
+                        "configuration": {
+                            api_settings.NON_FIELD_ERRORS_KEY: [
+                                NO_STANDS_IN_INCLUDED_AREAS_ERROR
+                            ]
+                        }
+                    }
+                )
+
+        return super().validate(attrs)
+
     def update(self, instance: Scenario, validated_data):
         if "treatment_goal" in validated_data:
             instance.treatment_goal = validated_data["treatment_goal"]
+
+        # Planning approach and parent must be applied before the treatable
+        # area is calculated, since both change which geometry it is clipped to.
+        if "planning_approach" in validated_data:
+            instance.planning_approach = validated_data["planning_approach"]
+
+        if "parent" in validated_data:
+            instance.parent = validated_data["parent"]
+            if instance.parent:
+                instance.planning_area = instance.parent.planning_area
 
         if "configuration" in validated_data:
             cfg = instance.configuration or {}
             incoming = validated_data["configuration"]
             cfg.update(incoming)
             instance.configuration = cfg
+            # `sub_unit_datalayer` is a cached_property derived from configuration.
+            instance.__dict__.pop("sub_unit_datalayer", None)
 
             included_areas_ids = incoming.get("included_areas_ids")
             if included_areas_ids:
@@ -1376,14 +1456,6 @@ class PatchScenarioV3Serializer(serializers.ModelSerializer):
                     scenario=instance, includes=included_areas
                 )
                 instance.treatable_area = treatable_area
-
-        if "planning_approach" in validated_data:
-            instance.planning_approach = validated_data["planning_approach"]
-
-        if "parent" in validated_data:
-            instance.parent = validated_data["parent"]
-            if instance.parent:
-                instance.planning_area = instance.parent.planning_area
 
         instance.save(
             update_fields=[

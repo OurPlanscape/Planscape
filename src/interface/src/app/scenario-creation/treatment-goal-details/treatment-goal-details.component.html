@@ -1,0 +1,53 @@
+<h3 class="header">
+  Treatment Goal Details
+  <button
+    sg-button
+    type="button"
+    variant="icon-only"
+    icon="close"
+    [outlined]="true"
+    class="close-button"
+    aria-label="Close treatment goal details"
+    (click)="closed.emit()"></button>
+</h3>
+
+<div class="content">
+  @if (goal.description) {
+    <p class="description" [innerHTML]="goal.description"></p>
+  }
+
+  @if (previewGroups.length) {
+    <section class="preview-layers">
+      <h4 class="preview-title">Preview layers</h4>
+      @for (group of previewGroups; track trackByGroup($index, group)) {
+        <div class="group">
+          <div class="group-label">{{ group.label }}</div>
+          <ul class="layers">
+            @for (row of group.rows; track trackByRow($index, row)) {
+              <li>
+                <sg-toggle
+                  align="top"
+                  [checked]="previewedRow === row"
+                  (changed)="toggleLayer(row, $event)">
+                  <span class="layer">
+                    <span class="layer-title">
+                      <span class="layer-name">{{ row.layer.name }}</span>
+                      @if (row.threshold) {
+                        <span class="layer-threshold">{{ row.threshold }}</span>
+                      }
+                    </span>
+                    @if (sourceOf(row.layer)) {
+                      <span class="layer-source">{{
+                        sourceOf(row.layer)
+                      }}</span>
+                    }
+                  </span>
+                </sg-toggle>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  }
+</div>

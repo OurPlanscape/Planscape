@@ -1,6 +1,7 @@
 import csv
 import json
 import shutil
+import zipfile
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,21 +10,22 @@ from unittest import mock
 import fiona
 from cacheops import invalidate_all
 from datasets.dynamic_models import qualify_for_django
-from datasets.models import DataLayerType, GeometryType
+from datasets.models import DataLayer, DataLayerType, GeometryType
 from datasets.tasks import datalayer_uploaded
 from datasets.tests.factories import DataLayerFactory
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.db import connection
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from fiona.crs import to_string
 from stands.models import Stand, StandSizeChoices
 from stands.services import calculate_stand_vector_stats_with_stand_list
 from stands.tests.factories import StandFactory, StandMetricFactory
+from workspaces.tests.factories import PlanningWorkspaceFactory
 
 from planning.models import (
-    PlanningArea,
+    GeoPackageStatus,
     PlanningAreaMapStatus,
     Scenario,
     ScenarioPlanningApproach,
@@ -33,30 +35,37 @@ from planning.models import (
     TreatmentGoalUsageType,
 )
 from planning.services import (
+    _get_operation,
     build_run_configuration,
     calculate_and_update_scenario_result,
+    calculate_scenario_treatable_area,
     clone_scenario,
     create_planning_area,
     create_scenario,
     create_scenario_from_upload,
+    export_datalayer_names_file,
     export_planning_area_to_geopackage,
     export_scenario_inputs_to_geopackage,
     export_scenario_stand_outputs_to_geopackage,
     export_scenario_sub_units_outputs_to_geopackage,
     export_to_geopackage,
     export_to_shapefile,
+    export_treatable_area_to_geopackage,
     get_acreage,
     get_available_stand_ids,
     get_available_stands,
     get_constrained_stands,
     get_excluded_stands,
     get_flatten_geojson,
+    get_intersection_from_sub_units,
     get_max_area_project,
     get_max_treatable_area,
     get_max_treatable_stand_count,
     get_scenario_configuration_details,
     get_schema,
+    get_stands_from_sub_units,
     get_sub_units_details,
+    parse_threshold_expression,
     sanitize_shp_field_name,
     trigger_scenario_run,
     validate_scenario_configuration,
@@ -121,6 +130,104 @@ class MaxAreaProjectTest(TestCase):
         )
         max_project_area = get_max_area_project(scenario=scenario)
         self.assertEqual(max_project_area, 494.0)
+
+
+class ParseThresholdExpressionTest(SimpleTestCase):
+    def test_empty_returns_none(self):
+        self.assertIsNone(parse_threshold_expression(None))
+        self.assertIsNone(parse_threshold_expression(""))
+        self.assertIsNone(parse_threshold_expression("   "))
+
+    def test_single_comparison(self):
+        self.assertEqual(
+            parse_threshold_expression("value < 1"),
+            [{"operator": "lt", "value": 1}],
+        )
+        self.assertEqual(
+            parse_threshold_expression("value == 1"),
+            [{"operator": "eq", "value": 1}],
+        )
+        self.assertEqual(
+            parse_threshold_expression("value != 1"),
+            [{"operator": "dne", "value": 1}],
+        )
+
+    def test_float_value(self):
+        self.assertEqual(
+            parse_threshold_expression("value > 77.84"),
+            [{"operator": "gt", "value": 77.84}],
+        )
+
+    def test_decimal_between_zero_and_one(self):
+        for expression in ("value > 0.5", "value >  0.5", "value > .5"):
+            with self.subTest(expression=expression):
+                self.assertEqual(
+                    parse_threshold_expression(expression),
+                    [{"operator": "gt", "value": 0.5}],
+                )
+        self.assertEqual(
+            parse_threshold_expression("value > -.5"),
+            [{"operator": "gt", "value": -0.5}],
+        )
+        self.assertEqual(
+            parse_threshold_expression("value >= .25 & value <= .75"),
+            [{"operator": "gte", "value": 0.25}, {"operator": "lte", "value": 0.75}],
+        )
+
+    def test_negative_value(self):
+        self.assertEqual(
+            parse_threshold_expression("value >= -5"),
+            [{"operator": "gte", "value": -5}],
+        )
+
+    def test_combined_conditions(self):
+        self.assertEqual(
+            parse_threshold_expression("value >= 60 & value <= 61"),
+            [{"operator": "gte", "value": 60}, {"operator": "lte", "value": 61}],
+        )
+
+    def test_without_spaces(self):
+        self.assertEqual(
+            parse_threshold_expression("value>=60&value<=61"),
+            [{"operator": "gte", "value": 60}, {"operator": "lte", "value": 61}],
+        )
+
+    def test_in_and_nin(self):
+        self.assertEqual(
+            parse_threshold_expression('value %in% c(1, 2, "abc")'),
+            [{"operator": "in", "value": "1,2,abc"}],
+        )
+        self.assertEqual(
+            parse_threshold_expression('!(value %in% c(1, "abc"))'),
+            [{"operator": "nin", "value": "1,abc"}],
+        )
+
+    def test_unparseable_returns_none(self):
+        self.assertIsNone(parse_threshold_expression("value > 1 | value < 0"))
+        self.assertIsNone(parse_threshold_expression("foo bar"))
+
+    def test_round_trip_with_get_operation(self):
+        cases = [
+            ("eq", "1", [{"operator": "eq", "value": 1}]),
+            ("dne", "1", [{"operator": "dne", "value": 1}]),
+            ("lt", "1.5", [{"operator": "lt", "value": 1.5}]),
+            ("lte", "2", [{"operator": "lte", "value": 2}]),
+            ("gt", "3", [{"operator": "gt", "value": 3}]),
+            ("gte", "4", [{"operator": "gte", "value": 4}]),
+            (
+                "btw",
+                "60,61",
+                [{"operator": "gte", "value": 60}, {"operator": "lte", "value": 61}],
+            ),
+            ("in", "1,abc", [{"operator": "in", "value": "1,abc"}]),
+            ("nin", "1,abc", [{"operator": "nin", "value": "1,abc"}]),
+        ]
+        for operator, value, expected in cases:
+            with self.subTest(operator=operator):
+                self.assertEqual(
+                    parse_threshold_expression(_get_operation(operator, value)),
+                    expected,
+                )
 
 
 class BuildRunConfigurationTest(TestCase):
@@ -272,7 +379,7 @@ class ValidateScenarioTreatmentRatioTest(TestCase):
         # Test Polygon is 12165389.42118729 spherical acres
 
         self.test_poly = GEOSGeometry("POLYGON ((0 0, 0 2, 2 2, 2 0, 0 0))", srid=4269)
-        self.test_area = PlanningArea.objects.create(
+        self.test_area = PlanningAreaFactory.create(
             region_name="sierra-nevada",
             name="mytest",
             geometry=MultiPolygon([self.test_poly]),
@@ -1047,6 +1154,139 @@ class TestExportToGeopackage(TestCase):
         layers = fiona.listlayers(self.preset_scenario_output_path)
         self.assertNotIn("stand_outputs", layers)
 
+    def _expected_names(self, datalayers):
+        return {f"datalayer_{dl.pk}": dl.name for dl in datalayers}
+
+    def test_export_datalayer_names_file_preset_scenario(self):
+        output = export_datalayer_names_file(self.preset_scenario)
+
+        self.assertTrue(output.exists())
+        self.assertEqual(output.parent, Path(settings.TEMP_GEOPACKAGE_FOLDER))
+        self.assertEqual(output.name, f"datalayers_{self.preset_scenario.pk}.json")
+        with open(output, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), self._expected_names(self.datalayers))
+
+    def test_export_datalayer_names_file_custom_scenario(self):
+        output = export_datalayer_names_file(self.custom_scenario)
+
+        self.assertTrue(output.exists())
+        with open(output, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), self._expected_names(self.datalayers))
+
+    def test_export_datalayer_names_file_creates_missing_folder(self):
+        folder = Path("/tmp/planscape-test-output/missing/nested/geopackages")
+        shutil.rmtree(folder, ignore_errors=True)
+        self.assertFalse(folder.exists())
+
+        with self.settings(TEMP_GEOPACKAGE_FOLDER=str(folder)):
+            output = export_datalayer_names_file(self.preset_scenario)
+
+        self.assertTrue(folder.exists())
+        self.assertEqual(output.parent, folder)
+        self.assertTrue(output.exists())
+
+    def test_export_datalayer_names_file_overwrites_existing_file(self):
+        first = export_datalayer_names_file(self.preset_scenario)
+        first.write_text('{"stale": "content"}', encoding="utf-8")
+
+        second = export_datalayer_names_file(self.preset_scenario)
+
+        self.assertEqual(first, second)
+        with open(second, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), self._expected_names(self.datalayers))
+
+    def test_export_datalayer_names_file_keeps_non_ascii_names(self):
+        datalayer = DataLayerFactory.create(
+            type=DataLayerType.RASTER, name="Água ñandú"
+        )
+        scenario = ScenarioFactory.create(
+            planning_area=self.planning,
+            user=self.user,
+            type=ScenarioType.CUSTOM,
+            with_priorities=[datalayer],
+        )
+
+        output = export_datalayer_names_file(scenario)
+
+        content = output.read_text(encoding="utf-8")
+        self.assertIn("Água ñandú", content)
+        self.assertNotIn("\\u", content)
+        self.assertEqual(
+            json.loads(content), {f"datalayer_{datalayer.pk}": "Água ñandú"}
+        )
+
+    def test_export_datalayer_names_file_excludes_vector_datalayers(self):
+        raster = DataLayerFactory.create(type=DataLayerType.RASTER)
+        vector = DataLayerFactory.create(type=DataLayerType.VECTOR)
+        scenario = ScenarioFactory.create(
+            planning_area=self.planning,
+            user=self.user,
+            type=ScenarioType.CUSTOM,
+            with_priorities=[raster],
+            with_cobenefits=[vector],
+        )
+
+        output = export_datalayer_names_file(scenario)
+
+        with open(output, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(data, {f"datalayer_{raster.pk}": raster.name})
+        self.assertNotIn(f"datalayer_{vector.pk}", data)
+
+    @mock.patch("planning.services.upload_file_via_cli", autospec=True)
+    def test_export_geopackage_zip_contains_datalayer_names(self, upload_mock):
+        invalidate_all()
+        output = export_to_geopackage(self.preset_scenario)
+        self.assertIsNotNone(output)
+
+        temp_folder = Path(settings.TEMP_GEOPACKAGE_FOLDER)
+        zip_path = temp_folder / f"{self.preset_scenario.uuid}.gpkg.zip"
+        self.assertTrue(zip_path.exists())
+        with zipfile.ZipFile(zip_path) as zipf:
+            self.assertIn("datalayer_names.json", zipf.namelist())
+            data = json.loads(zipf.read("datalayer_names.json").decode("utf-8"))
+        self.assertEqual(data, self._expected_names(self.datalayers))
+
+        # temporary names file is cleaned up after the upload
+        names_file = temp_folder / f"datalayers_{self.preset_scenario.pk}.json"
+        self.assertFalse(names_file.exists())
+
+    @mock.patch("planning.services.export_datalayer_names_file", autospec=True)
+    @mock.patch("planning.services.upload_file_via_cli", autospec=True)
+    def test_export_geopackage_fails_when_names_file_export_fails(
+        self, upload_mock, names_mock
+    ):
+        invalidate_all()
+        names_mock.side_effect = OSError("disk full")
+
+        with self.assertRaises(OSError):
+            export_to_geopackage(self.preset_scenario)
+
+        self.preset_scenario.refresh_from_db()
+        self.assertEqual(
+            self.preset_scenario.geopackage_status, GeoPackageStatus.FAILED
+        )
+        self.assertIsNone(self.preset_scenario.geopackage_url)
+        self.assertFalse(upload_mock.called)
+
+    @mock.patch("planning.services.upload_file_via_cli", autospec=True)
+    def test_export_geopackage_cleans_temp_files_when_upload_fails(self, upload_mock):
+        invalidate_all()
+        upload_mock.side_effect = RuntimeError("upload failed")
+
+        with self.assertRaises(RuntimeError):
+            export_to_geopackage(self.preset_scenario)
+
+        temp_folder = Path(settings.TEMP_GEOPACKAGE_FOLDER)
+        names_file = temp_folder / f"datalayers_{self.preset_scenario.pk}.json"
+        gpkg_file = temp_folder / f"{self.preset_scenario.uuid}.gpkg"
+        self.assertFalse(names_file.exists())
+        self.assertFalse(gpkg_file.exists())
+        self.preset_scenario.refresh_from_db()
+        self.assertEqual(
+            self.preset_scenario.geopackage_status, GeoPackageStatus.FAILED
+        )
+
     def tearDown(self) -> None:
         self.preset_scenario_output_path.unlink(missing_ok=True)
         self.custom_scenario_output_path.unlink(missing_ok=True)
@@ -1333,7 +1573,6 @@ class TestRemoveExcludes(TestCase):
         self.assertEqual(17, len(stands))
         self.assertEqual(len(stand_ids), len(stands))
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_ids_add_includes(self):
         stand_ids = get_available_stand_ids(self.scenario, StandSizeChoices.LARGE)
         stands = self.planning_area.get_stands(StandSizeChoices.LARGE)
@@ -1464,7 +1703,6 @@ class TestRemoveExcludes(TestCase):
             ],
         }
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_with_treatable_area(self):
         kwargs = self._setup_treatable_area_with_constraints()
         result = get_available_stands(self.scenario, **kwargs)
@@ -1480,13 +1718,12 @@ class TestRemoveExcludes(TestCase):
             sorted(index_by_id[i] for i in unavailable["by_thresholds"]),
         )
         summary = result["summary"]
-        self.assertAlmostEqual(7118.095268765973, summary["total_area"])
+        self.assertAlmostEqual(10083.785658234909, summary["total_area"])
         self.assertAlmostEqual(1779.5074267977302, summary["available_area"])
         self.assertAlmostEqual(593.0808673452595, summary["treatable_area"])
         self.assertAlmostEqual(6525.0144014207135, summary["unavailable_area"])
         self.assertEqual(1, summary["treatable_stand_count"])
 
-    @override_settings(FEATURE_FLAGS="ADD_INCLUDES")
     def test_get_available_stands_does_not_send_geometry_in_queries(self):
         kwargs = self._setup_treatable_area_with_constraints()
         with CaptureQueriesContext(connection) as context:
@@ -1495,6 +1732,104 @@ class TestRemoveExcludes(TestCase):
         geometry_hex = self.scenario.treatable_area.ewkb.hex()
         for query in context.captured_queries:
             self.assertNotIn(geometry_hex, query["sql"].lower())
+
+    def _setup_sub_unit_scenario_with_treatable_area(self, configuration=None):
+        extent = MultiPolygon(
+            [stand.geometry for stand in self.stands[:8]], srid=4269
+        ).extent
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            planning_approach=ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS,
+            configuration=configuration or {},
+            treatable_area=MultiPolygon(Polygon.from_bbox(extent), srid=4269),
+        )
+        stand_to_remove = self.stands[0]
+        sub_unit_stands = Stand.objects.filter(
+            id__in=[stand.id for stand in self.stands]
+        ).exclude(id=stand_to_remove.pk)
+        return scenario, stand_to_remove, sub_unit_stands
+
+    def _planning_area_total_area(self, scenario, **kwargs):
+        with override_settings(FEATURE_FLAGS=""):
+            with mock.patch("planning.services.get_stands_from_sub_units"):
+                result = get_available_stands(
+                    scenario, stand_size=StandSizeChoices.LARGE, **kwargs
+                )
+        return result["summary"]["total_area"]
+
+    def test_get_available_stands_with_treatable_area_and_scenario_sub_unit_uses_treatable_area(
+        self,
+    ):
+        scenario, stand_to_remove, sub_unit_stands = (
+            self._setup_sub_unit_scenario_with_treatable_area(
+                configuration={"sub_units_layer": self.datalayer.pk}
+            )
+        )
+        planning_area_total_area = self._planning_area_total_area(scenario)
+
+        with mock.patch(
+            "planning.services.get_stands_from_sub_units", return_value=sub_unit_stands
+        ) as get_stands_from_sub_units_mock:
+            result = get_available_stands(scenario, stand_size=StandSizeChoices.LARGE)
+
+        get_stands_from_sub_units_mock.assert_called_once()
+        self.assertLess(get_stands_from_sub_units_mock.call_args.args[0].count(), 17)
+        self.assertEqual(
+            self.datalayer, get_stands_from_sub_units_mock.call_args.args[3]
+        )
+        self.assertAlmostEqual(
+            planning_area_total_area, result["summary"]["total_area"]
+        )
+        self.assertLess(result["summary"]["available_area"], planning_area_total_area)
+        self.assertEqual(
+            {stand_to_remove.pk}, set(result["unavailable"]["by_exclusions"])
+        )
+
+    def test_get_available_stands_with_treatable_area_and_explicit_sub_unit_uses_planning_area(
+        self,
+    ):
+        scenario, stand_to_remove, sub_unit_stands = (
+            self._setup_sub_unit_scenario_with_treatable_area()
+        )
+        self.assertIsNone(scenario.sub_unit_datalayer)
+        expected_total_area = self._planning_area_total_area(
+            scenario, sub_unit=self.datalayer
+        )
+
+        with mock.patch(
+            "planning.services.get_stands_from_sub_units", return_value=sub_unit_stands
+        ) as get_stands_from_sub_units_mock:
+            result = get_available_stands(
+                scenario,
+                stand_size=StandSizeChoices.LARGE,
+                sub_unit=self.datalayer,
+            )
+
+        get_stands_from_sub_units_mock.assert_called_once()
+        self.assertEqual(17, get_stands_from_sub_units_mock.call_args.args[0].count())
+        self.assertEqual(
+            self.datalayer, get_stands_from_sub_units_mock.call_args.args[3]
+        )
+        self.assertAlmostEqual(expected_total_area, result["summary"]["total_area"])
+        self.assertIn(stand_to_remove.pk, result["unavailable"]["by_exclusions"])
+
+    def test_get_available_stands_with_treatable_area_without_sub_unit_uses_treatable_area(
+        self,
+    ):
+        scenario, _, _ = self._setup_sub_unit_scenario_with_treatable_area()
+        planning_area_total_area = self._planning_area_total_area(scenario)
+
+        with mock.patch(
+            "planning.services.get_stands_from_sub_units"
+        ) as get_stands_from_sub_units_mock:
+            result = get_available_stands(scenario, stand_size=StandSizeChoices.LARGE)
+
+        get_stands_from_sub_units_mock.assert_not_called()
+        self.assertAlmostEqual(
+            planning_area_total_area, result["summary"]["total_area"]
+        )
+        self.assertLess(result["summary"]["available_area"], planning_area_total_area)
+        self.assertLess(result["summary"]["treatable_stand_count"], 17)
 
     def test_get_available_stands_applies_aslc_constraint(self):
         self.datalayer.metadata = {
@@ -2148,18 +2483,20 @@ class CreateScenarioGuardTest(TestCase):
         self.assertIn("oversize", str(ctx.exception).lower())
 
 
-@override_settings(OVERSIZE_PLANNING_AREA_ACRES=100)
+@override_settings(OVERSIZE_PLANNING_AREA_ACRES=13_000_000)
 class CreatePlanningAreaOversizeTest(TestCase):
     def setUp(self):
         self.user = UserFactory.create()
+        self.workspace = PlanningWorkspaceFactory.create(created_by=self.user)
         self.geom = GEOSGeometry(
             "MULTIPOLYGON (((0 0, 0 2, 2 2, 2 0, 0 0)))", srid=4269
         )
 
-    @mock.patch("planning.services.get_acreage", return_value=150)
+    @mock.patch("planning.services.get_acreage", return_value=13_000_001)
     def test_oversize_planning_area_sets_status_oversize(self, _mock_get_acreage):
         pa = create_planning_area(
             user=self.user,
+            workspace=self.workspace,
             name="Oversize PA",
             region_name="sierra-nevada",
             geometry=self.geom,
@@ -2167,6 +2504,32 @@ class CreatePlanningAreaOversizeTest(TestCase):
 
         pa.refresh_from_db()
         self.assertEqual(pa.map_status, PlanningAreaMapStatus.OVERSIZE)
+
+    @mock.patch("planning.services.get_acreage", return_value=10_000_000)
+    def test_planning_area_above_previous_limit_is_pending(self, _mock_get_acreage):
+        pa = create_planning_area(
+            user=self.user,
+            workspace=self.workspace,
+            name="Large PA",
+            region_name="sierra-nevada",
+            geometry=self.geom,
+        )
+
+        pa.refresh_from_db()
+        self.assertEqual(pa.map_status, PlanningAreaMapStatus.PENDING)
+
+    @mock.patch("planning.services.get_acreage", return_value=13_000_000)
+    def test_planning_area_equal_to_limit_is_pending(self, _mock_get_acreage):
+        pa = create_planning_area(
+            user=self.user,
+            workspace=self.workspace,
+            name="Maximum Size PA",
+            region_name="sierra-nevada",
+            geometry=self.geom,
+        )
+
+        pa.refresh_from_db()
+        self.assertEqual(pa.map_status, PlanningAreaMapStatus.PENDING)
 
 
 class TriggerScenarioRunGuardTest(TestCase):
@@ -2490,3 +2853,357 @@ class GetScenarioConfigurationDetailsTest(TestCase):
         self.assertIsNone(details["treatment_goal"])
         self.assertEqual(details["excluded_areas"], [])
         self.assertEqual(details["stand_level_constraints"], [])
+
+
+def _square(x0, y0, x1, y1, srid=4269):
+    return Polygon(((x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)), srid=srid)
+
+
+def _mock_dynamic_model(model_from_fiona_mock, rows=None, aggregate_geometry=None):
+    """
+    Configures `model_from_fiona_mock` so that
+    `DynamicModel.objects.filter(...).filter(...).all()` returns `rows`
+    and `.aggregate(...)` returns `{"geometry": aggregate_geometry}`.
+    Returns the mocked `objects` manager so callers can assert on filters.
+    """
+    objects = mock.MagicMock()
+    objects.filter.return_value = objects
+    objects.all.return_value = objects
+    objects.__iter__.side_effect = lambda: iter(rows or [])
+    objects.aggregate.return_value = {"geometry": aggregate_geometry}
+    model_from_fiona_mock.return_value.objects = objects
+    return objects
+
+
+class GetIntersectionFromSubUnitsTest(TestCase):
+    def setUp(self):
+        self.planning_area = PlanningAreaFactory.create(
+            geometry=MultiPolygon([_square(0, 0, 1, 1)], srid=4269)
+        )
+        self.datalayer = DataLayerFactory.create(type=DataLayerType.VECTOR)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_returns_none_when_there_are_no_sub_units(self, model_from_fiona_mock):
+        _mock_dynamic_model(model_from_fiona_mock, rows=[])
+
+        result = get_intersection_from_sub_units(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+        self.assertIsNone(result)
+        model_from_fiona_mock.assert_called_once_with(self.datalayer)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_clips_single_sub_unit_to_planning_area(self, model_from_fiona_mock):
+        sub_unit = _square(0.5, 0.5, 2, 2)
+        objects = _mock_dynamic_model(
+            model_from_fiona_mock, rows=[SimpleNamespace(geometry=sub_unit)]
+        )
+
+        result = get_intersection_from_sub_units(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+        self.assertEqual(result.geom_type, "MultiPolygon")
+        self.assertTrue(result.equals(_square(0.5, 0.5, 1, 1)))
+        objects.filter.assert_any_call(geometry__bboverlaps=self.planning_area.geometry)
+        objects.filter.assert_any_call(geometry__intersects=self.planning_area.geometry)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_unions_multiple_sub_units(self, model_from_fiona_mock):
+        rows = [
+            SimpleNamespace(geometry=_square(-1, -1, 0.25, 0.25)),
+            SimpleNamespace(geometry=_square(0.75, 0.75, 2, 2)),
+        ]
+        _mock_dynamic_model(model_from_fiona_mock, rows=rows)
+
+        result = get_intersection_from_sub_units(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+        self.assertEqual(result.geom_type, "MultiPolygon")
+        self.assertEqual(len(result), 2)
+        expected = MultiPolygon(
+            [_square(0, 0, 0.25, 0.25), _square(0.75, 0.75, 1, 1)], srid=4269
+        )
+        self.assertTrue(result.equals(expected))
+        self.assertAlmostEqual(result.area, 0.125)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_sub_unit_touching_only_the_boundary_is_ignored(
+        self, model_from_fiona_mock
+    ):
+        # The second sub-unit only shares an edge with the planning area, so
+        # PA ∩ union is a GeometryCollection(Polygon, LineString).
+        rows = [
+            SimpleNamespace(geometry=_square(0.25, 0.25, 0.75, 0.75)),
+            SimpleNamespace(geometry=_square(1, 0.2, 2, 0.4)),
+        ]
+        _mock_dynamic_model(model_from_fiona_mock, rows=rows)
+
+        result = get_intersection_from_sub_units(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+        self.assertEqual(result.geom_type, "MultiPolygon")
+        self.assertTrue(result.equals(_square(0.25, 0.25, 0.75, 0.75)))
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_returns_none_when_sub_units_only_touch_the_boundary(
+        self, model_from_fiona_mock
+    ):
+        rows = [SimpleNamespace(geometry=_square(1, 0, 2, 1))]
+        _mock_dynamic_model(model_from_fiona_mock, rows=rows)
+
+        result = get_intersection_from_sub_units(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+        self.assertIsNone(result)
+
+
+class GetStandsFromSubUnitsTest(TestCase):
+    def setUp(self):
+        invalidate_all()
+        self.planning_area = PlanningAreaFactory.create(
+            geometry=MultiPolygon([_square(0, 0, 1, 1)], srid=4269)
+        )
+        self.datalayer = DataLayerFactory.create(type=DataLayerType.VECTOR)
+        self.inside = StandFactory.create(
+            size=StandSizeChoices.LARGE, geometry=_square(0.1, 0.1, 0.2, 0.2)
+        )
+        self.outside = StandFactory.create(
+            size=StandSizeChoices.LARGE, geometry=_square(0.8, 0.8, 0.9, 0.9)
+        )
+        self.stands = Stand.objects.filter(id__in=[self.inside.pk, self.outside.pk])
+
+    def tearDown(self):
+        invalidate_all()
+
+    @mock.patch("planning.services.get_intersection_from_sub_units")
+    def test_returns_stands_within_intersection(self, intersection_mock):
+        intersection_mock.return_value = MultiPolygon(
+            [_square(0, 0, 0.5, 0.5)], srid=4269
+        )
+
+        result = get_stands_from_sub_units(
+            self.stands, self.planning_area, StandSizeChoices.LARGE, self.datalayer
+        )
+
+        self.assertEqual([s.pk for s in result], [self.inside.pk])
+        intersection_mock.assert_called_once_with(
+            planning_area=self.planning_area, datalayer=self.datalayer
+        )
+
+    @mock.patch("planning.services.get_intersection_from_sub_units", return_value=None)
+    def test_returns_no_stands_without_intersection(self, intersection_mock):
+        result = get_stands_from_sub_units(
+            self.stands, self.planning_area, StandSizeChoices.LARGE, self.datalayer
+        )
+
+        self.assertEqual(list(result), [])
+        intersection_mock.assert_called_once()
+
+
+@mock.patch("planning.services.model_from_fiona", autospec=True)
+@mock.patch("planning.services.get_intersection_from_sub_units")
+class CalculateScenarioTreatableAreaTest(TestCase):
+    def setUp(self):
+        self.pa_geometry = MultiPolygon([_square(0, 0, 1, 1)], srid=4269)
+        self.planning_area = PlanningAreaFactory.create(geometry=self.pa_geometry)
+        self.sub_units_layer = DataLayerFactory.create(type=DataLayerType.VECTOR)
+        self.included = DataLayerFactory.create(type=DataLayerType.VECTOR)
+        self.includes = DataLayer.objects.filter(pk=self.included.pk)
+        # Included area covers the whole PA and beyond.
+        self.layer_geometry = MultiPolygon([_square(-1, -1, 2, 2)], srid=4269)
+        self.sub_units_intersection = MultiPolygon([_square(0, 0, 0.5, 0.5)], srid=4269)
+
+    def _scenario(self, **kwargs):
+        return ScenarioFactory.create(planning_area=self.planning_area, **kwargs)
+
+    def _sub_units_scenario(self, **kwargs):
+        return self._scenario(
+            planning_approach=ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS,
+            configuration={"sub_units_layer": self.sub_units_layer.pk},
+            **kwargs,
+        )
+
+    def test_uses_planning_area_for_default_approach(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        objects = _mock_dynamic_model(
+            model_from_fiona_mock, aggregate_geometry=self.layer_geometry
+        )
+        scenario = self._scenario(
+            planning_approach=ScenarioPlanningApproach.OPTIMIZE_PROJECT_AREAS,
+            configuration={"sub_units_layer": self.sub_units_layer.pk},
+        )
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        intersection_mock.assert_not_called()
+        objects.filter.assert_any_call(geometry__bboverlaps=self.pa_geometry)
+        self.assertEqual(result.geom_type, "MultiPolygon")
+        self.assertTrue(result.equals(self.pa_geometry))
+
+    def test_clips_to_sub_units_intersection(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        intersection_mock.return_value = self.sub_units_intersection
+        objects = _mock_dynamic_model(
+            model_from_fiona_mock, aggregate_geometry=self.layer_geometry
+        )
+        scenario = self._sub_units_scenario()
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        intersection_mock.assert_called_once_with(
+            planning_area=self.planning_area, datalayer=self.sub_units_layer
+        )
+        objects.filter.assert_any_call(geometry__bboverlaps=self.sub_units_intersection)
+        objects.filter.assert_any_call(geometry__intersects=self.sub_units_intersection)
+        self.assertEqual(result.geom_type, "MultiPolygon")
+        self.assertTrue(result.equals(self.sub_units_intersection))
+
+    def test_returns_none_when_sub_units_do_not_intersect(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        intersection_mock.return_value = None
+        scenario = self._sub_units_scenario()
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        self.assertIsNone(result)
+        model_from_fiona_mock.assert_not_called()
+
+    def test_uses_planning_area_when_sub_units_layer_is_missing(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        objects = _mock_dynamic_model(
+            model_from_fiona_mock, aggregate_geometry=self.layer_geometry
+        )
+        scenario = self._scenario(
+            planning_approach=ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS,
+        )
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        intersection_mock.assert_not_called()
+        objects.filter.assert_any_call(geometry__bboverlaps=self.pa_geometry)
+        self.assertTrue(result.equals(self.pa_geometry))
+
+    def test_project_areas_child_ignores_sub_units(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        objects = _mock_dynamic_model(
+            model_from_fiona_mock, aggregate_geometry=self.layer_geometry
+        )
+        parent = self._scenario(type=ScenarioType.PROJECT_AREAS)
+        scenario = self._sub_units_scenario(parent=parent)
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        intersection_mock.assert_not_called()
+        objects.filter.assert_any_call(geometry__bboverlaps=self.pa_geometry)
+        self.assertTrue(result.equals(self.pa_geometry))
+
+    def test_skips_raster_includes(self, intersection_mock, model_from_fiona_mock):
+        intersection_mock.return_value = self.sub_units_intersection
+        raster = DataLayerFactory.create(type=DataLayerType.RASTER)
+        scenario = self._sub_units_scenario()
+
+        result = calculate_scenario_treatable_area(
+            scenario, DataLayer.objects.filter(pk=raster.pk)
+        )
+
+        self.assertIsNone(result)
+        model_from_fiona_mock.assert_not_called()
+
+    def test_returns_none_when_layer_does_not_intersect(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        intersection_mock.return_value = self.sub_units_intersection
+        _mock_dynamic_model(model_from_fiona_mock, aggregate_geometry=None)
+        scenario = self._sub_units_scenario()
+
+        result = calculate_scenario_treatable_area(scenario, self.includes)
+
+        self.assertIsNone(result)
+
+    def test_returns_none_without_includes(
+        self, intersection_mock, model_from_fiona_mock
+    ):
+        intersection_mock.return_value = self.sub_units_intersection
+        scenario = self._sub_units_scenario()
+
+        self.assertIsNone(calculate_scenario_treatable_area(scenario, None))
+
+
+class ExportTreatableAreaToGeopackageTest(TestCase):
+    def setUp(self):
+        self.pa_geometry = MultiPolygon([_square(0, 0, 1, 1)], srid=4269)
+        self.planning_area = PlanningAreaFactory.create(geometry=self.pa_geometry)
+        self.included = DataLayerFactory.create(
+            type=DataLayerType.VECTOR,
+            name="Federal",
+            info={
+                "ownership": {
+                    "schema": {
+                        "geometry": "Polygon",
+                        "properties": {"owner": "str:80"},
+                    }
+                }
+            },
+        )
+        self.treatable_area = MultiPolygon([_square(0, 0, 0.5, 0.5)], srid=4269)
+        self.scenario = ScenarioFactory.create(
+            planning_area=self.planning_area,
+            treatable_area=self.treatable_area,
+            configuration={"included_areas_ids": [self.included.pk]},
+        )
+        self.output_path = Path("test_export_treatable_area.gpkg")
+        self.addCleanup(self.output_path.unlink, missing_ok=True)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_clips_features_to_treatable_area(self, model_from_fiona_mock):
+        rows = [SimpleNamespace(geometry=_square(-1, -1, 2, 2), owner="USFS")]
+        objects = _mock_dynamic_model(model_from_fiona_mock, rows=rows)
+
+        export_treatable_area_to_geopackage(self.scenario, self.output_path)
+
+        objects.filter.assert_any_call(geometry__bboverlaps=self.treatable_area)
+        with fiona.open(self.output_path, layer="treatable_area") as src:
+            features = list(src)
+            self.assertEqual(
+                to_string(src.crs), to_string(settings.CRS_GEOPACKAGE_EXPORT)
+            )
+
+        self.assertEqual(len(features), 1)
+        properties = features[0]["properties"]
+        self.assertEqual(properties["owner"], "USFS")
+        self.assertEqual(properties["ownership"], "Federal")
+        geometry = GEOSGeometry(json.dumps(dict(features[0]["geometry"])), srid=4326)
+        self.assertEqual(geometry.geom_type, "MultiPolygon")
+        self.assertAlmostEqual(geometry.area, 0.25, places=3)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_skips_raster_includes(self, model_from_fiona_mock):
+        self.included.type = DataLayerType.RASTER
+        self.included.save(update_fields=["type"])
+
+        export_treatable_area_to_geopackage(self.scenario, self.output_path)
+
+        model_from_fiona_mock.assert_not_called()
+        with fiona.open(self.output_path, layer="treatable_area") as src:
+            self.assertEqual(len(src), 0)
+
+    @mock.patch("planning.services.model_from_fiona", autospec=True)
+    def test_skips_legacy_scenarios(self, model_from_fiona_mock):
+        self.scenario.configuration = {}
+        self.scenario.save(update_fields=["configuration"])
+
+        with self.assertLogs("planning.services", level="WARNING"):
+            export_treatable_area_to_geopackage(self.scenario, self.output_path)
+
+        model_from_fiona_mock.assert_not_called()
+        self.assertFalse(self.output_path.exists())

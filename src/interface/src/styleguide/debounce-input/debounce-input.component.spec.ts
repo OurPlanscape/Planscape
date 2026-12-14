@@ -31,8 +31,11 @@ describe('DebounceInputComponent', () => {
   });
 
   it('sets edit mode when starting with an empty value', () => {
-    component.textValue = '';
-    component.currentMode$ = new BehaviorSubject<DebounceEditState>('INITIAL');
+    fixture.componentRef.setInput('textValue', '');
+    fixture.componentRef.setInput(
+      'currentMode$',
+      new BehaviorSubject<DebounceEditState>('INITIAL')
+    );
 
     fixture.detectChanges();
 
@@ -40,8 +43,11 @@ describe('DebounceInputComponent', () => {
   });
 
   it('keeps initial mode when starting with a value', () => {
-    component.textValue = 'Original';
-    component.currentMode$ = new BehaviorSubject<DebounceEditState>('INITIAL');
+    fixture.componentRef.setInput('textValue', 'Original');
+    fixture.componentRef.setInput(
+      'currentMode$',
+      new BehaviorSubject<DebounceEditState>('INITIAL')
+    );
 
     fixture.detectChanges();
 
@@ -50,13 +56,13 @@ describe('DebounceInputComponent', () => {
   });
 
   it('emits debounced updates from saveText', fakeAsync(() => {
-    component.debounceInterval = 0;
-    component.textValue = 'Original';
+    fixture.componentRef.setInput('debounceInterval', 0);
+    fixture.componentRef.setInput('textValue', 'Original');
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.textValueUpdated, 'emit');
 
-    component.textValue = 'Updated';
+    fixture.componentRef.setInput('textValue', 'Updated');
     component.saveText();
     tick();
 
@@ -65,12 +71,12 @@ describe('DebounceInputComponent', () => {
   }));
 
   it('restores original text on blur when empty', () => {
-    component.textValue = 'Original';
+    fixture.componentRef.setInput('textValue', 'Original');
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.textValueUpdated, 'emit');
 
-    component.textValue = '';
+    fixture.componentRef.setInput('textValue', '');
     component.onBlur();
 
     expect(component.textValue).toBe('Original');
@@ -79,13 +85,13 @@ describe('DebounceInputComponent', () => {
   });
 
   it('emits debounced updates on blur when value changes', fakeAsync(() => {
-    component.debounceInterval = 0;
-    component.textValue = 'Original';
+    fixture.componentRef.setInput('debounceInterval', 0);
+    fixture.componentRef.setInput('textValue', 'Original');
     fixture.detectChanges();
 
     const emitSpy = spyOn(component.textValueUpdated, 'emit');
 
-    component.textValue = 'New value';
+    fixture.componentRef.setInput('textValue', 'New value');
     component.onBlur();
     tick();
 

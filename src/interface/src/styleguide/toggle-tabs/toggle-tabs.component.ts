@@ -1,4 +1,3 @@
-import { NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import {
   MatButtonToggleChange,
@@ -15,8 +14,7 @@ export interface ToggleButtonsConfig {
 
 @Component({
   selector: 'sg-toggle-tabs',
-  standalone: true,
-  imports: [MatButtonToggleModule, MatIconModule, MatTabsModule, NgFor],
+  imports: [MatButtonToggleModule, MatIconModule, MatTabsModule],
   templateUrl: './toggle-tabs.component.html',
   styleUrl: './toggle-tabs.component.scss',
 })

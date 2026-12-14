@@ -1,9 +1,8 @@
-<ng-container *ngIf="canAddPlanningArea$ | async; else awaiting">
+@if (canAddPlanningArea$ | async) {
   <img
     class="image"
     src="assets/svg/planning_area_placeholder.svg"
     alt="empty planning area" />
-
   <div class="text-content">
     <h4 class="title">Start by Adding a Planning Area</h4>
     <p class="subtitle">
@@ -12,17 +11,13 @@
       occur.
     </p>
   </div>
-
   <div class="action-row">
     <button sg-button (click)="handleDraw()">Draw Planning Area</button>
-
     <button sg-button variant="primary" (click)="handleUpload()">
       Upload Planning Area
     </button>
   </div>
-</ng-container>
-
-<ng-template #awaiting>
+} @else {
   <div class="awaiting-block">
     <div class="icon-row">
       <mat-icon class="material-symbols-outlined search-icon">
@@ -36,4 +31,4 @@
       request Collaborator permissions.
     </div>
   </div>
-</ng-template>
+}

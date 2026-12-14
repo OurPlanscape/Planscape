@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -15,8 +15,7 @@ export interface SidebarRailItem {
 
 @Component({
   selector: 'app-sidebar-icon-rail',
-  standalone: true,
-  imports: [NgFor, MatIconModule, MatTooltipModule],
+  imports: [MatIconModule, MatTooltipModule],
   templateUrl: './sidebar-icon-rail.component.html',
   styleUrl: './sidebar-icon-rail.component.scss',
 })

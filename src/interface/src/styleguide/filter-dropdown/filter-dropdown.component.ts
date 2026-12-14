@@ -13,7 +13,6 @@ import { MatMenuModule, MenuCloseReason } from '@angular/material/menu';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
 import { SearchBarComponent } from '@styleguide/search-bar/search-bar.component';
-import { InputFieldComponent } from '@styleguide/input/input-field.component';
 import { ButtonComponent } from '@styleguide/button/button.component';
 
 /**
@@ -21,13 +20,11 @@ import { ButtonComponent } from '@styleguide/button/button.component';
  */
 @Component({
   selector: 'sg-filter-dropdown',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,
     MatMenuModule,
     MatCheckboxModule,
-    InputFieldComponent,
     SearchBarComponent,
     FormsModule,
     ButtonComponent,

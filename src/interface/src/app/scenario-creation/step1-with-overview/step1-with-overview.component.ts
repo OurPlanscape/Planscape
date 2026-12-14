@@ -18,7 +18,6 @@ import {
 } from '@scenario/scenario.constants';
 import { STAND_SIZE } from '@plan/plan-helpers';
 import { PlanningApproachComponent } from '@scenario-creation/planning-approach/planning-approach.component';
-import { NgIf } from '@angular/common';
 
 type Step1WithOverviewForm = FormGroup<{
   stand_size: FormControl<STAND_SIZE | null>;
@@ -27,9 +26,7 @@ type Step1WithOverviewForm = FormGroup<{
 
 @Component({
   selector: 'app-step1-with-overview',
-  standalone: true,
   imports: [
-    NgIf,
     ReactiveFormsModule,
     ProcessOverviewComponent,
     StandSizeSelectorComponent,

@@ -21,85 +21,89 @@
         near 100, and areas with very little carbon would receive scores near 0.
       </p>
       <!-- Data layers list Header-->
-      <div class="data-layers-header" *ngIf="selectedDataLayers.length > 0">
-        <span class="header title">Data layers</span>
-        <span class="value-subtitle">
-          <span class="header">Favorable</span>
-          <div class="header-col">
-            <span class="header">Low Values</span>
-            <span class="header">High Values</span>
-          </div>
-        </span>
-      </div>
+      @if (selectedDataLayers.length > 0) {
+        <div class="data-layers-header">
+          <span class="header title">Data layers</span>
+          <span class="value-subtitle">
+            <span class="header">Favorable</span>
+            <div class="header-col">
+              <span class="header">Low Values</span>
+              <span class="header">High Values</span>
+            </div>
+          </span>
+        </div>
+      }
       <!-- Data layers list -->
       <div class="data-layers-list">
-        <mat-spinner
-          class="no-selection"
-          *ngIf="selectedDataLayers.length === 0"
-          diameter="24"></mat-spinner>
+        @if (selectedDataLayers.length === 0) {
+          <mat-spinner class="no-selection" diameter="24"></mat-spinner>
+        }
 
-        <ng-container *ngIf="selectedDataLayers.length > 0">
-          <div
-            *ngFor="let layer of selectedDataLayers; let i = index"
-            class="layer-favorability-item"
-            [class.active]="i === currentLayerIndex"
-            (click)="selectLayer(i)">
-            <span class="layer-name">{{ layer.name }}</span>
-            <div class="favorability-options">
-              <mat-radio-group
-                [value]="getFavorability(layer.id)"
-                (change)="setFavorability(layer.id, $event.value)"
-                class="favorability-radio-group">
-                <mat-radio-button [value]="false" class="radio-option">
-                </mat-radio-button>
-                <mat-radio-button [value]="true" class="radio-option">
-                </mat-radio-button>
-              </mat-radio-group>
+        @if (selectedDataLayers.length > 0) {
+          @for (layer of selectedDataLayers; track layer.id; let i = $index) {
+            <div
+              class="layer-favorability-item"
+              [class.active]="i === currentLayerIndex"
+              (click)="selectLayer(i)">
+              <span class="layer-name">{{ layer.name }}</span>
+              <div class="favorability-options">
+                <mat-radio-group
+                  [value]="getFavorability(layer.id)"
+                  (change)="setFavorability(layer.id, $event.value)"
+                  class="favorability-radio-group">
+                  <mat-radio-button [value]="false" class="radio-option">
+                  </mat-radio-button>
+                  <mat-radio-button [value]="true" class="radio-option">
+                  </mat-radio-button>
+                </mat-radio-group>
+              </div>
             </div>
-          </div>
-        </ng-container>
+          }
+        }
       </div>
     </sg-section>
   </div>
   <div class="favorability-right-panel">
-    <div class="chart-container" *ngIf="currentLayer">
-      <div class="chart-header">
-        <mat-icon
-          class="nav-icon"
-          (click)="previousLayer()"
-          [class.disabled-icon]="!hasPreviousLayer"
-          >chevron_left</mat-icon
-        >
-        <h3 class="chart-title">{{ currentLayer.name }}</h3>
-        <mat-icon
-          mat-icon-button
-          [class.disabled-icon]="!hasNextLayer"
-          (click)="nextLayer()"
-          class="nav-icon"
-          >chevron_right</mat-icon
-        >
-      </div>
-      <div class="chart-content">
-        <div class="chart-loading" *ngIf="!isCurrentLayerStatisticsReady">
-          <mat-spinner diameter="50"></mat-spinner>
-          <p>Calculating statistics for this layer...</p>
+    @if (currentLayer) {
+      <div class="chart-container">
+        <div class="chart-header">
+          <mat-icon
+            class="nav-icon"
+            (click)="previousLayer()"
+            [class.disabled-icon]="!hasPreviousLayer"
+            >chevron_left</mat-icon
+          >
+          <h3 class="chart-title">{{ currentLayer.name }}</h3>
+          <mat-icon
+            mat-icon-button
+            [class.disabled-icon]="!hasNextLayer"
+            (click)="nextLayer()"
+            class="nav-icon"
+            >chevron_right</mat-icon
+          >
         </div>
-
-        <div
-          class="chart-wrapper"
-          *ngIf="isCurrentLayerStatisticsReady && chartData && chartOptions">
-          <canvas
-            baseChart
-            [data]="chartData"
-            [options]="chartOptions"
-            [type]="'bar'">
-          </canvas>
+        <div class="chart-content">
+          @if (!isCurrentLayerStatisticsReady) {
+            <div class="chart-loading">
+              <mat-spinner diameter="50"></mat-spinner>
+              <p>Calculating statistics for this layer...</p>
+            </div>
+          }
+          @if (isCurrentLayerStatisticsReady && chartData && chartOptions) {
+            <div class="chart-wrapper">
+              <canvas
+                baseChart
+                [data]="chartData"
+                [options]="chartOptions"
+                [type]="'bar'">
+              </canvas>
+            </div>
+          }
         </div>
       </div>
-    </div>
-    <mat-spinner
-      *ngIf="!currentLayer"
-      class="no-datalayers-selected"
-      diameter="24"></mat-spinner>
+    }
+    @if (!currentLayer) {
+      <mat-spinner class="no-datalayers-selected" diameter="24"></mat-spinner>
+    }
   </div>
 </div>

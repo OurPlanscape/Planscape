@@ -6,7 +6,7 @@ export type RasterColorType = 'RAMP' | 'INTERVALS' | 'VALUES';
 export interface BaseDataSet {
   id: number;
   name: string;
-  organization: IdNamePair;
+  organization: IdNamePair | null;
 }
 
 export interface SimpleCategory {
@@ -108,7 +108,7 @@ export interface Styles {
 
 export interface DataLayer {
   id: number;
-  organization: IdNamePair;
+  organization: IdNamePair | null;
   dataset: IdNamePair;
   simple_categories?: SimpleCategory[];
   path: string[]; // Array of category names describing the tree path
@@ -125,6 +125,88 @@ export interface DataLayer {
   map_url: string | null;
   is_favorite?: boolean | null;
 }
+
+export type WorkspaceDataLayerStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'READY'
+  | 'FAILED';
+
+export interface WorkspaceDataLayer {
+  id: number;
+  uuid: string;
+  name: string;
+  type: string;
+  status: WorkspaceDataLayerStatus;
+  failure_reason: string | null;
+  original_name: string | null;
+  file_size: number | null;
+  created_at: string;
+  updated_at: string;
+  created_by: number;
+  creator_name: string;
+}
+
+export interface WorkspaceDataLayerMetadata {
+  description: string;
+  units: string;
+  vintage: string;
+  geographic_coverage: string;
+  source_url: string;
+}
+
+// how a stand's value is aggregated from the raster pixels it covers
+export type StandMetricColumn =
+  | 'min'
+  | 'avg'
+  | 'median'
+  | 'max'
+  | 'sum'
+  | 'count'
+  | 'majority'
+  | 'minority';
+
+export interface WorkspaceDataLayerDetail
+  extends WorkspaceDataLayer,
+    WorkspaceDataLayerMetadata {
+  metric_column: StandMetricColumn;
+  // [west, south, east, north] in lon/lat
+  bbox: [number, number, number, number] | null;
+  custom_style: boolean;
+  // what the layer is drawn with: its custom style or the automatic one
+  style: StyleJson;
+  default_style: StyleJson;
+}
+
+export interface WorkspaceDataLayerStylePayload {
+  map_type: RasterColorType;
+  entries: { value: number; color: string; label: string }[];
+}
+
+export type WorkspaceDataLayerUpdate = Partial<
+  WorkspaceDataLayerMetadata & {
+    name: string;
+    metric_column: StandMetricColumn;
+  }
+> & {
+  // null goes back to the automatic style
+  style?: WorkspaceDataLayerStylePayload | null;
+};
+
+export interface WorkspaceDataLayerCreated {
+  datalayer: WorkspaceDataLayer;
+  upload_to: { url: string };
+}
+
+/**
+ * Lightweight DataLayer preview used in list responses.
+ * Signed URLs are omitted to avoid slow GCS requests.
+ * Fetch the full layer or signed URLs from their respective endpoints when needed
+ */
+export type EmbeddedDataLayer = Pick<
+  DataLayer,
+  'id' | 'name' | 'dataset' | 'type' | 'styles' | 'info' | 'metadata'
+>;
 
 export interface BaseLayer extends Omit<DataLayer, 'styles'> {
   map_url: string;
@@ -161,7 +243,13 @@ export interface SearchQuery {
   module?: string;
   geometry?: Geometry;
   workspaceId?: number | null;
+  searchTab?: SearchTab;
+  groupBy?: SearchGroupBy;
 }
+
+export type SearchTab = 'general' | 'favorites' | 'uploaded';
+
+export type SearchGroupBy = 'simple_category' | 'dataset';
 
 export interface DataSetSearchResult extends SearchResult {
   type: 'DATASET';

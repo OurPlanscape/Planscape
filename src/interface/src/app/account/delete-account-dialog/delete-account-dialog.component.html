@@ -32,5 +32,7 @@
     </div>
   </form>
 
-  <p *ngIf="error">{{ error }}</p>
+  @if (error) {
+    <p>{{ error }}</p>
+  }
 </div>

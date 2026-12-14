@@ -13,15 +13,15 @@
       (clickTooltip)="openTooltipLink()"></sg-tool-info-card>
   </div>
 
-  <div
-    right-column
-    class="right-side"
-    *ngIf="currentScenario$ | async as scenario">
-    <app-treatment-plans-list
-      *ngIf="currentPlan$ | async as currentPlan"
-      [scenarioId]="scenario.id"
-      [isProjectArea]="scenario.type === 'PROJECT_AREAS'"
-      [planningArea]="currentPlan">
-    </app-treatment-plans-list>
-  </div>
+  @if (currentScenario$ | async; as scenario) {
+    <div right-column class="right-side">
+      @if (currentPlan$ | async; as currentPlan) {
+        <app-treatment-plans-list
+          [scenarioId]="scenario.id"
+          [isProjectArea]="scenario.type === 'PROJECT_AREAS'"
+          [planningArea]="currentPlan">
+        </app-treatment-plans-list>
+      }
+    </div>
+  }
 </sg-dashboard-layout>

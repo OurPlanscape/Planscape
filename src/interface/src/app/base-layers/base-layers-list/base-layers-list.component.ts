@@ -1,10 +1,9 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   AfterViewInit,
   Component,
   ElementRef,
   EventEmitter,
-  Inject,
   inject,
   Input,
   OnChanges,
@@ -28,10 +27,7 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-base-layers-list',
-  standalone: true,
   imports: [
-    NgIf,
-    NgFor,
     AsyncPipe,
     MatCheckboxModule,
     MatProgressSpinnerModule,
@@ -45,6 +41,9 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
   styleUrl: './base-layers-list.component.scss',
 })
 export class BaseLayersListComponent implements OnChanges, AfterViewInit {
+  private matSnackBar = inject(MatSnackBar);
+  private mapModuleName = inject(MAP_MODULE_NAME);
+
   @Input() dataSet!: MapDataDataSet;
   @Input() allSelectedLayersIds: number[] = [];
   @Input() initialExpanded = false;
@@ -71,11 +70,6 @@ export class BaseLayersListComponent implements OnChanges, AfterViewInit {
   baseLayers: BaseLayer[] = [];
 
   loaded = false;
-
-  constructor(
-    private matSnackBar: MatSnackBar,
-    @Inject(MAP_MODULE_NAME) private mapModuleName: string
-  ) {}
 
   ngAfterViewInit(): void {
     if (this.expanded) {

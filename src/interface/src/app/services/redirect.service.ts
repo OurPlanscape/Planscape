@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { LoginRedirectStorageService } from './local-storage.service';
 
 export interface RedirectData {
@@ -10,9 +10,7 @@ export interface RedirectData {
   providedIn: 'root',
 })
 export class RedirectService {
-  constructor(
-    private loginRedirectStorageService: LoginRedirectStorageService
-  ) {}
+  private loginRedirectStorageService = inject(LoginRedirectStorageService);
 
   setRedirect(url: string, user?: string) {
     const userHash = user ? Buffer.from(user).toString('base64') : null;

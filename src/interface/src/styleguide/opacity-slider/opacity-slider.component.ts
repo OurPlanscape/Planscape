@@ -4,7 +4,7 @@ import { MatSliderDragEvent, MatSliderModule } from '@angular/material/slider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { NgIf } from '@angular/common';
+
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 /**
@@ -13,14 +13,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
  */
 @Component({
   selector: 'sg-opacity-slider',
-  standalone: true,
   imports: [
     MatSliderModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     FormsModule,
-    NgIf,
     MatTooltipModule,
   ],
   templateUrl: './opacity-slider.component.html',

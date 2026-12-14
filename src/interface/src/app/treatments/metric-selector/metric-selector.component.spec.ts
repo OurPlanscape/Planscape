@@ -17,7 +17,7 @@ describe('MetricSelectorComponent', () => {
 
     fixture = TestBed.createComponent(MetricSelectorComponent);
     component = fixture.componentInstance;
-    component.metrics = METRICS;
+    fixture.componentRef.setInput('metrics', METRICS);
     fixture.detectChanges();
   });
 

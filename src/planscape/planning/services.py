@@ -25,7 +25,6 @@ from actstream import action
 from cacheops import cached
 from celery import chord, group
 from collaboration.permissions import PlanningAreaPermission, ScenarioPermission
-from core.flags import feature_enabled
 from core.gcs import upload_file_via_cli
 from datasets.dynamic_models import model_from_fiona
 from datasets.models import DataLayer, DataLayerType
@@ -64,6 +63,7 @@ from stands.models import (
 )
 from stands.services import get_datalayer_metric, get_stand_grid_key_search_precision
 from utils.geometry import to_multi
+from workspaces.models import Workspace
 
 from planning.events import (
     publish_planning_area_deleted,
@@ -76,6 +76,7 @@ from planning.geometry import (
     coerce_geometry,
     fix_geometry,
     to_multipolygon,
+    to_polygonal_or_none,
 )
 from planning.models import (
     GeoPackageStatus,
@@ -136,10 +137,10 @@ def get_truncated_stands_grid_keys(
 def create_planning_area(
     user: User,
     name: str,
+    workspace: Workspace,
     region_name: str | None = None,
     geometry: Any = None,
     notes: str | None = None,
-    workspace: Any = None,
 ) -> PlanningArea:
     from planning.tasks import (
         async_create_stands,
@@ -168,7 +169,7 @@ def create_planning_area(
     planning_area.capabilities = compute_planning_area_capabilities(planning_area)
     planning_area.save(update_fields=["capabilities"])
     acres = get_acreage(planning_area.geometry)
-    if acres >= settings.OVERSIZE_PLANNING_AREA_ACRES:
+    if acres > settings.OVERSIZE_PLANNING_AREA_ACRES:
         planning_area.map_status = PlanningAreaMapStatus.OVERSIZE
         planning_area.save(update_fields=["map_status"])
         action.send(user, verb="created", action_object=planning_area)
@@ -235,18 +236,12 @@ def delete_planning_area(
             f"User does not have permission to delete planning area {planning_area.pk}.",
         )
 
-    right_now = now()
     action.send(user, verb="deleted", action_object=planning_area)
     planning_area.delete()
     publish_planning_area_deleted(planning_area, actor=user)
-    Scenario.objects.filter(planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
-    )
-    ScenarioResult.objects.filter(scenario__planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
-    )
-    ProjectArea.objects.filter(scenario__planning_area__pk=planning_area.pk).update(
-        deleted_at=right_now
+    soft_delete_planning_areas(
+        PlanningArea.dead_or_alive.filter(pk=planning_area.pk),
+        planning_area.deleted_at,
     )
     track_event(
         name="planning.planning_area.deleted",
@@ -257,6 +252,26 @@ def delete_planning_area(
         user_id=user.pk,
     )
     return (True, "deleted")
+
+
+def soft_delete_planning_areas(
+    planning_areas: QuerySet[PlanningArea],
+    deleted_at: datetime | None = None,
+) -> None:
+    """Soft-deletes the planning areas along with their scenarios, scenario
+    results and project areas. No permission checks or events."""
+    deleted_at = deleted_at or now()
+    ids = list(planning_areas.values_list("pk", flat=True))
+    PlanningArea.dead_or_alive.filter(pk__in=ids, deleted_at=None).update(
+        deleted_at=deleted_at
+    )
+    Scenario.objects.filter(planning_area_id__in=ids).update(deleted_at=deleted_at)
+    ScenarioResult.objects.filter(scenario__planning_area_id__in=ids).update(
+        deleted_at=deleted_at
+    )
+    ProjectArea.objects.filter(scenario__planning_area_id__in=ids).update(
+        deleted_at=deleted_at
+    )
 
 
 def get_treatment_goal_from_configuration(
@@ -884,9 +899,23 @@ def calculate_child_project_areas(scenario: Scenario) -> list[ProjectArea]:
     return project_areas
 
 
+R_OPERATOR_MAP = {
+    "eq": "==",
+    "dne": "!=",
+    "lt": "<",
+    "lte": "<=",
+    "gt": ">",
+    "gte": ">=",
+}
+R_OPERATOR_REVERSE_MAP = {v: k for k, v in R_OPERATOR_MAP.items()}
+
+
+_NUMBER_PATTERN = r"-?(?:\d+(?:\.\d*)?|\.\d+)"
+
+
 def _format_in_value(value: str) -> str:
     # numbers are kept as is, words are quoted
-    if re.match(r"^-?\d+(\.\d+)?$", value):
+    if re.match(rf"^{_NUMBER_PATTERN}$", value):
         return value
     return f'"{value}"'
 
@@ -906,16 +935,70 @@ def _get_operation(operator: str, value: str) -> str:
         case _:
             # normal cases
             # constraints datalayers from scenario configuration
-            OPERATOR_MAP = {
-                "eq": "==",
-                "dne": "!=",
-                "lt": "<",
-                "lte": "<=",
-                "gt": ">",
-                "gte": ">=",
-            }
+            return f"value {R_OPERATOR_MAP.get(operator, operator)} {value}"
 
-            return f"value {OPERATOR_MAP.get(operator, operator)} {value}"
+
+_THRESHOLD_COMPARISON_RE = re.compile(
+    rf"""^value\s*(>=|<=|==|!=|>|<)\s*({_NUMBER_PATTERN}|"[^"]*"|'[^']*'|\w+)$"""
+)
+_THRESHOLD_IN_RE = re.compile(r"^value\s*%in%\s*c\((.*)\)$")
+_THRESHOLD_NIN_RE = re.compile(r"^!\(\s*value\s*%in%\s*c\((.*)\)\s*\)$")
+
+
+def _parse_threshold_literal(raw: str) -> int | float | str:
+    raw = raw.strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
+        return raw[1:-1]
+    if re.match(r"^-?\d+$", raw):
+        return int(raw)
+    try:
+        return float(raw)
+    except ValueError:
+        return raw
+
+
+def _parse_threshold_list(raw: str) -> str:
+    items = [str(_parse_threshold_literal(item)) for item in raw.split(",")]
+    return ",".join(item for item in items if item)
+
+
+def parse_threshold_expression(
+    expression: str | None,
+) -> list[dict[str, Any]] | None:
+    """
+    Converts an R-like threshold expression (e.g. `value >= 60 & value <= 61`)
+    into a list of constraint-like conditions, e.g.
+    `[{"operator": "gte", "value": 60}, {"operator": "lte", "value": 61}]`.
+
+    Returns None when the expression is empty or cannot be parsed.
+    """
+    if not expression or not expression.strip():
+        return None
+
+    conditions = []
+    for clause in expression.split("&"):
+        clause = clause.strip()
+        if match := _THRESHOLD_NIN_RE.match(clause):
+            conditions.append(
+                {"operator": "nin", "value": _parse_threshold_list(match.group(1))}
+            )
+        elif match := _THRESHOLD_IN_RE.match(clause):
+            conditions.append(
+                {"operator": "in", "value": _parse_threshold_list(match.group(1))}
+            )
+        elif match := _THRESHOLD_COMPARISON_RE.match(clause):
+            r_operator, raw_value = match.groups()
+            conditions.append(
+                {
+                    "operator": R_OPERATOR_REVERSE_MAP[r_operator],
+                    "value": _parse_threshold_literal(raw_value),
+                }
+            )
+        else:
+            logger.warning("Unable to parse threshold expression: %s", expression)
+            return None
+
+    return conditions
 
 
 def build_run_configuration(scenario: "Scenario") -> dict[str, Any]:
@@ -1870,8 +1953,8 @@ def export_treatable_area_to_geopackage(
         logger.warning("Scenario has no treatable area (Legacy). Skipping.")
         return
 
-    planning_area = scenario.planning_area
-    pa_geometry = planning_area.geometry
+    treatable_area_geometry = scenario.treatable_area
+
     included_areas_ids = scenario.configuration.get("included_areas_ids")
 
     includes = DataLayer.objects.filter(pk__in=included_areas_ids)
@@ -1900,11 +1983,13 @@ def export_treatable_area_to_geopackage(
 
                     DynamicModel = model_from_fiona(included)
                     queryset = DynamicModel.objects.filter(
-                        geometry__bboverlaps=pa_geometry
-                    ).filter(geometry__intersects=pa_geometry)
+                        geometry__bboverlaps=treatable_area_geometry
+                    ).filter(geometry__intersects=treatable_area_geometry)
 
                     for feature in queryset.all():
-                        feature_geometry = pa_geometry.intersection(feature.geometry)
+                        feature_geometry = treatable_area_geometry.intersection(
+                            feature.geometry
+                        )
                         geometry_json = json.loads(
                             feature_geometry.transform(
                                 settings.CRS_GEOPACKAGE_EXPORT, clone=True
@@ -1975,7 +2060,24 @@ def export_planning_area_to_geopackage(
         raise e
 
 
+def export_datalayer_names_file(scenario: Scenario) -> Path:
+    datalayers = scenario.get_raster_datalayers()
+    translation_dict = {
+        f"datalayer_{datalayer.pk}": datalayer.name for datalayer in datalayers
+    }
+    temp_folder = Path(settings.TEMP_GEOPACKAGE_FOLDER)
+    if not temp_folder.exists():
+        temp_folder.mkdir(parents=True)
+    temp_file = temp_folder / f"datalayers_{scenario.pk}.json"
+    with open(temp_file, "w", encoding="utf-8") as file:
+        json.dump(translation_dict, file, indent=4, ensure_ascii=False)
+
+    return temp_file
+
+
 def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
+    temp_file: Path | None = None
+    datalayers_names_file: Path | None = None
     try:
         if not regenerate and scenario.geopackage_url:
             logger.info(
@@ -1997,8 +2099,7 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
         publish_scenario_event("planning.scenario.geopackage_status_changed", scenario)
 
         export_planning_area_to_geopackage(scenario.planning_area, temp_file)
-        if feature_enabled("ADD_INCLUDES"):
-            export_treatable_area_to_geopackage(scenario, temp_file)
+        export_treatable_area_to_geopackage(scenario, temp_file)
         stand_inputs = export_scenario_inputs_to_geopackage(scenario, temp_file)
 
         if scenario.result_status == ScenarioResultStatus.SUCCESS:
@@ -2023,6 +2124,7 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
         if zip_file.exists():
             zip_file.unlink()
         forsys_inputs_file = scenario.get_forsys_folder() / f"{scenario.uuid}.json"
+        datalayers_names_file = export_datalayer_names_file(scenario=scenario)
         with zipfile.ZipFile(zip_file, "w", zipfile.ZIP_DEFLATED) as zipf:
             zipf.write(temp_file, arcname=temp_file.name)
             if forsys_inputs_file.exists():
@@ -2034,6 +2136,8 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
                     forsys_inputs_file,
                 )
 
+            zipf.write(datalayers_names_file, arcname="datalayer_names.json")
+
         upload_file_via_cli(
             object_name=geopackage_path.replace(
                 f"gs://{settings.GCS_MEDIA_BUCKET}/", ""
@@ -2042,7 +2146,6 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
             bucket_name=settings.GCS_MEDIA_BUCKET,
         )
 
-        temp_file.unlink(missing_ok=True)
         scenario.geopackage_url = geopackage_path
         scenario.geopackage_status = GeoPackageStatus.SUCCEEDED
         scenario.save(
@@ -2060,6 +2163,11 @@ def export_to_geopackage(scenario: Scenario, regenerate=False) -> str | None:
         )
         publish_scenario_event("planning.scenario.geopackage_status_changed", scenario)
         raise
+    finally:
+        if temp_file is not None:
+            temp_file.unlink(missing_ok=True)
+        if datalayers_names_file is not None:
+            datalayers_names_file.unlink(missing_ok=True)
 
 
 @transaction.atomic()
@@ -2171,13 +2279,10 @@ def get_constrained_stands(
     return stands_qs.exclude(Exists(matching_metrics)).values_list("id", flat=True)
 
 
-@cached(timeout=settings.SUB_UNITS_DETAILS_TTL)
-def get_stands_from_sub_units(
-    stands: QuerySet[Stand],
+def get_intersection_from_sub_units(
     planning_area: PlanningArea,
-    stand_size: str,
     datalayer: DataLayer,
-) -> QuerySet[Stand]:
+) -> GEOSGeometry | None:
     geometry = planning_area.geometry
     DynamicModel = model_from_fiona(datalayer)
 
@@ -2192,8 +2297,25 @@ def get_stands_from_sub_units(
         else:
             merged_geometry = merged_geometry.union(sub_unit.geometry)
 
-    if merged_geometry is not None:
-        intersection = geometry.intersection(merged_geometry)
+    if merged_geometry is None:
+        return None
+
+    return to_polygonal_or_none(geometry.intersection(merged_geometry))
+
+
+@cached(timeout=settings.SUB_UNITS_DETAILS_TTL)
+def get_stands_from_sub_units(
+    stands: QuerySet[Stand],
+    planning_area: PlanningArea,
+    stand_size: str,
+    datalayer: DataLayer,
+) -> QuerySet[Stand]:
+    intersection = get_intersection_from_sub_units(
+        planning_area=planning_area,
+        datalayer=datalayer,
+    )
+
+    if intersection is not None:
         return stands.within_polygon(intersection, stand_size)
 
     return stands.none()
@@ -2215,22 +2337,37 @@ def get_available_stands(
         excludes = list()
     if not constraints:
         constraints = list()
-    if not sub_unit:
-        sub_unit = scenario.sub_unit_datalayer
 
     planning_area = scenario.planning_area
     area_transform = Area(Transform("geometry", settings.AREA_SRID))
-    if feature_enabled("ADD_INCLUDES") and scenario.treatable_area is not None:
+    planning_area_geometry = PlanningArea.objects.filter(pk=planning_area.pk).values(
+        "geometry"
+    )
+    uses_treatable_area = scenario.treatable_area is not None and sub_unit is None
+    if uses_treatable_area:
         geometry = Scenario.objects.filter(pk=scenario.pk).values("treatable_area")
     else:
-        geometry = PlanningArea.objects.filter(pk=planning_area.pk).values("geometry")
+        geometry = planning_area_geometry
+
+    if not sub_unit:
+        sub_unit = scenario.sub_unit_datalayer
 
     # the database reads the geometry, so it is not sent with every query below
     stands = Stand.objects.within_geometry(Subquery(geometry[:1]), stand_size)
     stands = stands.annotate(area=area_transform)
 
-    total_area = stands.aggregate(total_area_m2=Sum("area"))["total_area_m2"]
-    potential_area = total_area
+    potential_area = stands.aggregate(total_area_m2=Sum("area"))["total_area_m2"]
+    # the total is always the whole planning area, whatever the treatable area is
+    if uses_treatable_area:
+        total_area = (
+            Stand.objects.within_geometry(
+                Subquery(planning_area_geometry[:1]), stand_size
+            )
+            .annotate(area=area_transform)
+            .aggregate(total_area_m2=Sum("area"))["total_area_m2"]
+        )
+    else:
+        total_area = potential_area
 
     if is_project_areas_child(scenario):
         project_area_stand_ids = get_project_areas_child_stand_ids(
@@ -2347,10 +2484,8 @@ def get_available_stand_ids(
                 stand_size=stand_size,
             )
         )
-    elif feature_enabled("ADD_INCLUDES"):
-        stands = scenario.get_treatable_area_stands(stand_size=stand_size)
     else:
-        stands = planning_area.get_stands(stand_size=stand_size)
+        stands = scenario.get_treatable_area_stands(stand_size=stand_size)
 
     if (
         not is_project_areas_child(scenario)
@@ -2440,6 +2575,20 @@ def calculate_scenario_treatable_area(
     planning_area = scenario.planning_area
     pa_geometry = planning_area.geometry
 
+    useful_geometry = pa_geometry
+    if (
+        not is_project_areas_child(scenario)
+        and scenario.planning_approach == ScenarioPlanningApproach.PRIORITIZE_SUB_UNITS
+        and scenario.sub_unit_datalayer
+    ):
+        useful_geometry = get_intersection_from_sub_units(
+            planning_area=planning_area,
+            datalayer=scenario.sub_unit_datalayer,
+        )
+
+    if useful_geometry is None:
+        return None
+
     included_geometry = None
     if includes:
         for included in includes:
@@ -2449,14 +2598,14 @@ def calculate_scenario_treatable_area(
 
             DynamicModel = model_from_fiona(included)
             queryset = DynamicModel.objects.filter(
-                geometry__bboverlaps=pa_geometry
-            ).filter(geometry__intersects=pa_geometry)
+                geometry__bboverlaps=useful_geometry
+            ).filter(geometry__intersects=useful_geometry)
             layer_geometry = queryset.all().aggregate(geometry=UnionOp("geometry"))[
                 "geometry"
             ]
             if not layer_geometry:
                 continue
-            layer_geometry = layer_geometry.intersection(pa_geometry)
+            layer_geometry = layer_geometry.intersection(useful_geometry)
 
             if not included_geometry:
                 included_geometry = layer_geometry

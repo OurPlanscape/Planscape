@@ -1,10 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { FormMessageType } from '@types';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-form-message',
   templateUrl: './form-message-box.component.html',
   styleUrls: ['./form-message-box.component.scss'],
+  imports: [NgClass],
 })
 export class FormMessageBoxComponent {
   @Input() title?: string | null;

@@ -23,9 +23,9 @@ describe('FilterDropdownComponent', () => {
 
     fixture = TestBed.createComponent(FilterDropdownComponent<Item>);
     component = fixture.componentInstance;
-    component.menuLabel = 'Filters';
-    component.menuItems = items;
-    component.displayField = 'name';
+    fixture.componentRef.setInput('menuLabel', 'Filters');
+    fixture.componentRef.setInput('menuItems', items);
+    fixture.componentRef.setInput('displayField', 'name');
   });
 
   it('should create', () => {
@@ -56,7 +56,7 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('builds selection text from display field', () => {
-    component.selectedItems = [items[0], items[2]];
+    fixture.componentRef.setInput('selectedItems', [items[0], items[2]]);
 
     expect(component.selectionText).toBe(': Alpha, Gamma');
   });
@@ -72,11 +72,11 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('restores selections on cancel', () => {
-    component.selectedItems = [items[1]];
-    component.searchTerm = 'be';
+    fixture.componentRef.setInput('selectedItems', [items[1]]);
+    fixture.componentRef.setInput('searchTerm', 'be');
     component.openFilterPanel();
 
-    component.selectedItems = [items[0]];
+    fixture.componentRef.setInput('selectedItems', [items[0]]);
     component.handleCancel();
 
     expect(component.selectedItems).toEqual([items[1]]);
@@ -84,8 +84,8 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('clears selections and emits when clearing', () => {
-    component.selectedItems = [items[0]];
-    component.searchTerm = 'al';
+    fixture.componentRef.setInput('selectedItems', [items[0]]);
+    fixture.componentRef.setInput('searchTerm', 'al');
     const emitSpy = spyOn(component.changedSelection, 'emit');
     const event = { stopPropagation: jasmine.createSpy('stopPropagation') } as
       | Event
@@ -100,7 +100,7 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('confirms selections on apply', () => {
-    component.selectedItems = [items[2]];
+    fixture.componentRef.setInput('selectedItems', [items[2]]);
     const confirmSpy = spyOn(component.confirmedSelection, 'emit');
 
     component.applyChanges({} as Event);
@@ -109,7 +109,7 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('uses size host bindings', () => {
-    component.size = 'large';
+    fixture.componentRef.setInput('size', 'large');
     fixture.detectChanges();
 
     expect(component.isLarge).toBeTrue();
@@ -118,9 +118,9 @@ describe('FilterDropdownComponent', () => {
   });
 
   it('cancels selections when menu closes without click', () => {
-    component.selectedItems = [items[0]];
+    fixture.componentRef.setInput('selectedItems', [items[0]]);
     component.openFilterPanel();
-    component.selectedItems = [items[2]];
+    fixture.componentRef.setInput('selectedItems', [items[2]]);
 
     component.handleClosedMenu('keydown' as MenuCloseReason);
 

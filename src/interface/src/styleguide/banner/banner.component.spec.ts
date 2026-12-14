@@ -12,6 +12,7 @@ import { Component } from '@angular/core';
       [dismissible]="dismissible"
       (dismiss)="onDismiss()"></sg-banner>
   `,
+  imports: [BannerComponent],
 })
 class TestHostComponent {
   type: BannerType = 'info';
@@ -31,8 +32,12 @@ describe('BannerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MatIconModule, NoopAnimationsModule, BannerComponent],
-      declarations: [TestHostComponent],
+      imports: [
+        MatIconModule,
+        NoopAnimationsModule,
+        BannerComponent,
+        TestHostComponent,
+      ],
     }).compileComponents();
   });
 
@@ -41,6 +46,7 @@ describe('BannerComponent', () => {
     hostComponent = hostFixture.componentInstance;
     fixture = TestBed.createComponent(BannerComponent);
     component = fixture.componentInstance;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
 
@@ -55,21 +61,25 @@ describe('BannerComponent', () => {
 
   it('should apply correct class based on type input', () => {
     const bannerElement = fixture.debugElement.nativeElement;
-    component.type = 'warning';
+    fixture.componentRef.setInput('type', 'warning');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(bannerElement.classList).toContain('warning');
 
-    component.type = 'error';
+    fixture.componentRef.setInput('type', 'error');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(bannerElement.classList).toContain('error');
 
-    component.type = 'success';
+    fixture.componentRef.setInput('type', 'success');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(bannerElement.classList).toContain('success');
   });
 
   it('should display dismiss icon when dismissible is true', () => {
     hostComponent.dismissible = true;
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     const dismissIcon = hostFixture.debugElement.query(By.css('.close'));
     expect(dismissIcon).toBeTruthy();
@@ -77,6 +87,7 @@ describe('BannerComponent', () => {
 
   it('should emit dismiss event when dismiss icon is clicked', () => {
     hostComponent.dismissible = true;
+    hostFixture.changeDetectorRef.markForCheck();
     hostFixture.detectChanges();
     const dismissIcon = hostFixture.debugElement.query(By.css('.close'));
     dismissIcon.triggerEventHandler('click', null);

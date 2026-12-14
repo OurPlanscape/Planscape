@@ -1,10 +1,7 @@
-import { Component } from '@angular/core';
-import { CommonModule, NgFor, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {
-  InputDirective,
-  InputFieldComponent,
   NoResultsComponent,
-  OpacitySliderComponent,
   SearchBarComponent,
   TreatmentPrescriptionComponent,
 } from '@styleguide';
@@ -23,15 +20,9 @@ import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-project-area-tx-tab',
-  standalone: true,
   imports: [
     CommonModule,
-    InputDirective,
-    InputFieldComponent,
     MatIconModule,
-    NgIf,
-    NgFor,
-    OpacitySliderComponent,
     SearchBarComponent,
     LeftLoadingOverlayComponent,
     FeaturesModule,
@@ -42,10 +33,8 @@ import { FeaturesModule } from '@features/features.module';
   styleUrl: './treatments-tab.component.scss',
 })
 export class ProjectAreaTreatmentsTabComponent {
-  constructor(
-    private mapConfigState: MapConfigState,
-    private treatmentsState: TreatmentsState
-  ) {}
+  private mapConfigState = inject(MapConfigState);
+  private treatmentsState = inject(TreatmentsState);
 
   opacity$ = this.mapConfigState.treatedStandsOpacity$;
   searchString: string = '';

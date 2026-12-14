@@ -1,13 +1,13 @@
 import {
   Component,
   EventEmitter,
-  Inject,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  inject,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -27,14 +27,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MapConfigState } from '../map-config.state';
 import { baseMapStyles } from '../map-base-layers';
 import { MapBaseLayersComponent } from '@maplibre-map/map-base-layers/map-base-layers.component';
-import { TerraDrawPolygonMode, TerraDrawSelectMode } from 'terra-draw';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MultiMapConfigState } from '../multi-map-config.state';
 import { firstValueFrom, map, switchMap, take, tap } from 'rxjs';
 import { MapDrawingToolboxComponent } from '@maplibre-map/map-drawing-toolbox/map-drawing-toolbox.component';
-import { DefaultSelectConfig, DrawService } from '../draw.service';
+import { DrawService } from '../draw.service';
 import { MapTooltipComponent } from '@treatments/map-tooltip/map-tooltip.component';
-import { FeatureId } from 'terra-draw/dist/extend';
+import { TerraDrawExtend } from 'terra-draw';
+
+type FeatureId = TerraDrawExtend.FeatureId;
 import { MapDataLayerComponent } from '@maplibre-map/map-data-layer/map-data-layer.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { DataLayersRegistryService } from '@explore/data-layers-registry';
@@ -54,14 +55,12 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 @UntilDestroy()
 @Component({
   selector: 'app-synced-map',
-  standalone: true,
   imports: [
     NgClass,
     AsyncPipe,
     MapComponent,
     MatIconModule,
     ControlComponent,
-    NgIf,
     MapBaseLayersComponent,
     MapDrawingToolboxComponent,
     MapTooltipComponent,
@@ -78,6 +77,18 @@ import { ScenarioState } from '@app/scenario/scenario.state';
   styleUrl: './synced-map.component.scss',
 })
 export class SyncedMapComponent implements OnInit, OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private multimapStorage = inject(MultiMapsStorageService);
+  private authService = inject(AuthService);
+  private drawService = inject(DrawService);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private registry = inject(DataLayersRegistryService);
+  private planState = inject(PlanState);
+  private readonly multiDataLayerView = inject(MULTIMAP_STORAGE);
+  private route = inject(ActivatedRoute);
+  private scenarioState = inject(ScenarioState);
+
   /**
    * Maplibre defaults
    */
@@ -156,20 +167,7 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
     map((scenario) => scenario.planning_approach ?? 'OPTIMIZE_PROJECT_AREAS')
   );
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private multiMapConfigState: MultiMapConfigState,
-    private multimapStorage: MultiMapsStorageService,
-    private authService: AuthService,
-    private drawService: DrawService,
-    private dataLayersStateService: DataLayersStateService,
-    private registry: DataLayersRegistryService,
-    private planState: PlanState,
-    @Inject(MULTIMAP_STORAGE)
-    private readonly multiDataLayerView: boolean,
-    private route: ActivatedRoute,
-    private scenarioState: ScenarioState
-  ) {
+  constructor() {
     this.mapConfigState.mapInteractionMode$
       .pipe(untilDestroyed(this))
       .subscribe((mode) => {
@@ -277,34 +275,13 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
   mapLoaded(map: MapLibreMap) {
     this.mapLibreMap = map;
     this.mapCreated.emit({ map: map, mapNumber: this.mapNumber });
-    this.initDrawingModes();
+
     // the draw mode may have been entered before terra draw was initialized
     this.mapConfigState.mapInteractionMode$.pipe(take(1)).subscribe((mode) => {
       if (mode === 'draw') {
         this.enablePolygonDrawingMode();
       }
     });
-  }
-
-  initDrawingModes() {
-    const polygonMode = new TerraDrawPolygonMode({
-      styles: {
-        fillColor: '#A5C8D7',
-        fillOpacity: 0.5,
-        outlineColor: '#000000',
-        outlineWidth: 2,
-        closingPointColor: '#ffffff',
-        closingPointWidth: 6,
-        closingPointOutlineColor: '#0000ee',
-        closingPointOutlineWidth: 2,
-      },
-      pointerDistance: 10, // reduce snap distance / auto-finish sensitivity
-    });
-    const selectMode = new TerraDrawSelectMode(DefaultSelectConfig);
-    this.drawService.initializeTerraDraw(this.mapLibreMap, [
-      polygonMode,
-      selectMode,
-    ]);
   }
 
   onMapMouseMove(event: MapMouseEvent): void {

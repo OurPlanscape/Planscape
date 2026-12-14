@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   HttpErrorResponse,
   HttpEvent,
@@ -13,10 +13,10 @@ import { AuthService } from './auth.service';
   providedIn: 'root',
 })
 export class JwtInterceptor implements HttpInterceptor {
+  private auth = inject(AuthService);
+
   private readonly maxRetryAttempts = 3;
   private retryCount = 0;
-
-  constructor(private auth: AuthService) {}
 
   intercept(
     request: HttpRequest<any>,

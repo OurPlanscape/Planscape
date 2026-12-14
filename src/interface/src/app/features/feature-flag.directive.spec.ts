@@ -10,9 +10,8 @@ describe('FeatureFlagDirective', () => {
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-      declarations: [FeatureFlagDirective, TestComponent],
       providers: [{ provide: FEATURES_JSON, useValue: { valid: true } }],
-      imports: [FeaturesModule],
+      imports: [FeaturesModule, FeatureFlagDirective, TestComponent],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -50,5 +49,6 @@ describe('FeatureFlagDirective', () => {
     <h3 *appFeatureFlag="'valid'; hide: true">Hidden</h3>
     <h4 *appFeatureFlag="'valid'; hide: false">Visible</h4>
   `,
+  imports: [FeatureFlagDirective],
 })
 class TestComponent {}

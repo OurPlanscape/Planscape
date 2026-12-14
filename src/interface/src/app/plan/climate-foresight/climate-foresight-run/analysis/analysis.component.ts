@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { delay, finalize, map, startWith, switchMap, take } from 'rxjs';
@@ -28,7 +28,6 @@ import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MatMenuModule } from '@angular/material/menu';
-import { PopoverComponent } from '@styleguide/popover/popover.component';
 import { MultiMapConfigState } from '@app/maplibre-map/multi-map-config.state';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { SyncedMapsComponent } from '@app/maplibre-map/synced-maps/synced-maps.component';
@@ -36,7 +35,6 @@ import { MapNavbarComponent } from '@app/maplibre-map/map-nav-bar/map-nav-bar.co
 import { MultiMapControlComponent } from '@app/maplibre-map/multi-map-control/multi-map-control.component';
 import { DataLayersRegistryService } from '@app/explore/data-layers-registry';
 import { DynamicClimateLayersComponent } from '../dynamic-climate-layers/dynamic-climate-layers.component';
-import { ClimateLayersComponent } from '../climate-layers/climate-layers.component';
 import { MULTIMAP_STORAGE } from '@app/services/multimap-storage.token';
 import { DrawService } from '@app/maplibre-map/draw.service';
 import { BaseLayersStateService } from '@app/base-layers/base-layers.state.service';
@@ -56,7 +54,6 @@ export interface ResultsLayer {
 @UntilDestroy()
 @Component({
   selector: 'app-analysis',
-  standalone: true,
   imports: [
     CommonModule,
     SharedModule,
@@ -67,19 +64,16 @@ export interface ResultsLayer {
     MatProgressSpinnerModule,
     SectionComponent,
     MatMenuModule,
-    PopoverComponent,
     SyncedMapsComponent,
     MapNavbarComponent,
     OpacitySliderComponent,
     MultiMapControlComponent,
     DynamicClimateLayersComponent,
-    ClimateLayersComponent,
     NavBarComponent,
   ],
   providers: [
     // 1. Create a single instance of the subclass
     { provide: MapConfigState, useClass: MultiMapConfigState },
-
     // 2. Alias its own type to that same instance
     { provide: MultiMapConfigState, useExisting: MapConfigState },
     MapConfigService,
@@ -91,6 +85,15 @@ export interface ResultsLayer {
   styleUrls: ['./analysis.component.scss'],
 })
 export class AnalysisComponent implements OnInit, OnDestroy {
+  private breadcrumbService = inject(BreadcrumbService);
+  private route = inject(ActivatedRoute);
+  private climateForesightService = inject(ClimateForesightService);
+  private dataLayersState = inject(DataLayersStateService);
+  private mapConfigService = inject(MapConfigService);
+  private multimapStateService = inject(MultiMapConfigState);
+  private snackBar = inject(MatSnackBar);
+  private dataLayersRegistryService = inject(DataLayersRegistryService);
+
   run: ClimateForesightRun | null = null;
   runId: number | null = null;
   planId: number | null = null;
@@ -122,16 +125,7 @@ export class AnalysisComponent implements OnInit, OnDestroy {
 
   opacity$ = this.multimapStateService.dataLayersOpacity$;
 
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute,
-    private climateForesightService: ClimateForesightService,
-    private dataLayersState: DataLayersStateService,
-    private mapConfigService: MapConfigService,
-    private multimapStateService: MultiMapConfigState,
-    private snackBar: MatSnackBar,
-    private dataLayersRegistryService: DataLayersRegistryService
-  ) {
+  constructor() {
     this.mapConfigService.initialize();
     this.multimapStateService.setSelectedMap(1);
   }

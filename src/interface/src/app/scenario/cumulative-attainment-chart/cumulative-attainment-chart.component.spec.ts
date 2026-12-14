@@ -2,7 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CumulativeAttainmentChartComponent } from './cumulative-attainment-chart.component';
 import { ScenarioResult } from '@types';
 import { TooltipItem, TooltipModel } from 'chart.js';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('CumulativeAttainmentChartComponent', () => {
   let component: CumulativeAttainmentChartComponent;
@@ -32,12 +36,16 @@ describe('CumulativeAttainmentChartComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CumulativeAttainmentChartComponent, HttpClientTestingModule],
+      imports: [CumulativeAttainmentChartComponent],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CumulativeAttainmentChartComponent);
     component = fixture.componentInstance;
-    component.scenarioResult = mockScenarioResult;
+    fixture.componentRef.setInput('scenarioResult', mockScenarioResult);
     fixture.detectChanges();
   });
 

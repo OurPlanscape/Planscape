@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { LANDSCAPE_OUTPUTS_URL, SharedModule } from '@shared';
 import { TreatmentsState } from '../treatments.state';
 import { map } from 'rxjs';
@@ -20,14 +20,11 @@ import { TreatmentFilterComponent } from '@treatments/treatment-filter/treatment
 
 @Component({
   selector: 'app-expanded-change-over-time-chart',
-  standalone: true,
   imports: [
     AsyncPipe,
     SharedModule,
     MatIconModule,
     MatSelectModule,
-    NgIf,
-    NgFor,
     ButtonComponent,
     FormsModule,
     MetricFiltersComponent,
@@ -41,17 +38,16 @@ import { TreatmentFilterComponent } from '@treatments/treatment-filter/treatment
   styleUrl: './expanded-change-over-time-chart.component.scss',
 })
 export class ExpandedChangeOverTimeChartComponent {
+  private treatmentsState = inject(TreatmentsState);
+  private mapConfigState = inject(MapConfigState);
+  private directImpactsStateService = inject(DirectImpactsStateService);
+  dialogRef =
+    inject<MatDialogRef<ExpandedChangeOverTimeChartComponent>>(MatDialogRef);
+
   loading = false;
   scenario: Scenario | null = null;
 
   public readonly LANDSCAPE_OUTPUTS_URL = LANDSCAPE_OUTPUTS_URL;
-
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private mapConfigState: MapConfigState,
-    private directImpactsStateService: DirectImpactsStateService,
-    public dialogRef: MatDialogRef<ExpandedChangeOverTimeChartComponent>
-  ) {}
 
   treatmentPlan$ = this.treatmentsState.treatmentPlan$;
 
