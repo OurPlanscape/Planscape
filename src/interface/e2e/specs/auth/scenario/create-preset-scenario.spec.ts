@@ -17,8 +17,15 @@ test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, pl
 
 
   await test.step('select treatment goal', async () => {
-    await page.getByText('Prioritize Areas with High Expected Tree Volume Loss from Wildfire').click();
-    await page.getByRole('button', { name: 'Save & Continue' }).click({ timeout: 60000 });
+
+    await page.getByText('Forest Health').click();
+    await expect(page.getByRole('radio', { name: 'Prioritize Areas with High' })).toBeVisible();
+    await page.getByText('Prioritize Areas with High').click();
+    await page.getByRole('radio', { name: 'Prioritize Areas with High' }).check();
+    await expect(page.getByRole('region', { name: 'Select a Treatment Goal * 1/1' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Save & Continue' }).click({ timeout: 10_000 });
+
   });
 
   await test.step('include/exclude areas', async () => {

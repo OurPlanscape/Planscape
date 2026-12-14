@@ -54,8 +54,13 @@ export class ScenarioPage {
     }
 
     async runScenario() {
+
         await expect(this.page.getByText('Ready to run the scenario?')).toBeVisible();
-        await this.page.getByRole('button', { name: 'Run Scenario' }).click();
+
+        const runButton = this.page.getByRole('button', { name: 'Run Scenario' });
+        await expect(runButton).toBeEnabled({ timeout: 30_000 });
+        await runButton.click();
+        
         await expect(this.page.getByText('Your Scenario Analysis is in')).toBeVisible();
         await this.page.getByRole('button', { name: 'Close' }).click();
     }

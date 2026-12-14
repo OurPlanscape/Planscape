@@ -46,8 +46,6 @@ test('user can create a Custom Scenario', { tag: ['@smoke'] }, async ({ page, wo
   await test.step('set stand-level constraints', async () => {
     const slope = page.getByRole('spinbutton', { name: 'Max Slope' });
     await slope.fill('99');
-    await slope.press('Tab');
-    await page.getByRole('textbox', { name: 'Max Distance From Roads' }).fill('100000');
     await wizard.saveAndContinue();
   });
 
