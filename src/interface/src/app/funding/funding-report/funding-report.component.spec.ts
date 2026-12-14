@@ -13,7 +13,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
-import { of, Subject } from 'rxjs';
+import { filter, of, Subject } from 'rxjs';
 import { FundingMapConfigState } from '../funding-map-config-state';
 import { FundingModuleService } from '@services/funding-module.service';
 import { DataLayersService, WebSocketService } from '@app/services';
@@ -84,9 +84,17 @@ describe('FundingReportComponent', () => {
       );
     getReport = jasmine.createSpy('getReport');
     updates$ = new Subject<WorkspaceEvent | null>();
+
     scenarioUpdates$ = jasmine
       .createSpy('scenarioUpdates$')
-      .and.returnValue(updates$);
+      .and.callFake((_id: number, types: readonly string[]) =>
+        updates$.pipe(
+          filter(
+            (event): event is WorkspaceEvent =>
+              !!event && types.includes(event.type as string)
+          )
+        )
+      );
 
     await TestBed.configureTestingModule({
       imports: [
@@ -275,7 +283,7 @@ describe('FundingReportComponent', () => {
           seedStatus(status as FundingReport['burn_simulation_status']);
           fixture.detectChanges();
 
-          // expect(scenarioUpdates$).not.toHaveBeenCalled();
+          expect(scenarioUpdates$).not.toHaveBeenCalled();
           expect(component.pollingForBurnSimulation$.value).toBeFalse();
         });
       });
@@ -284,7 +292,7 @@ describe('FundingReportComponent', () => {
         seedStatus(undefined);
         fixture.detectChanges();
 
-        expect(component.report.burn_simulation_status).toBe('PENDING');
+        expect(component.burnSimulationStatus).toBe('PENDING');
         expect(scenarioUpdates$).toHaveBeenCalled();
       });
 
@@ -304,7 +312,7 @@ describe('FundingReportComponent', () => {
         seedStatus('RUNNING');
         fixture.detectChanges();
 
-        expect(component.report.burn_simulation_status).toBe('RUNNING');
+        expect(component.burnSimulationStatus).toBe('RUNNING');
       });
 
       it('moves from PENDING to RUNNING and keeps waiting', () => {
@@ -316,7 +324,7 @@ describe('FundingReportComponent', () => {
 
         burnSimulationChanged();
 
-        expect(component.report.burn_simulation_status).toBe('RUNNING');
+        expect(component.burnSimulationStatus).toBe('RUNNING');
         expect(component.pollingForBurnSimulation$.value).toBeTrue();
       });
 
@@ -330,7 +338,7 @@ describe('FundingReportComponent', () => {
 
         burnSimulationChanged();
 
-        expect(component.report.burn_simulation_status).toBe('SUCCESS');
+        expect(component.burnSimulationStatus).toBe('SUCCESS');
         expect(component.pollingForBurnSimulation$.value).toBeFalse();
       });
 
@@ -343,7 +351,7 @@ describe('FundingReportComponent', () => {
 
         burnSimulationChanged();
 
-        expect(component.report.burn_simulation_status).toBe('FAILED');
+        expect(component.burnSimulationStatus).toBe('FAILED');
         expect(component.pollingForBurnSimulation$.value).toBeFalse();
       });
 
@@ -367,65 +375,5 @@ describe('FundingReportComponent', () => {
         expect(getReport).toHaveBeenCalledTimes(3);
       });
     });
-
-
-    // Selectors TBD
-
-    // describe('what the page shows', () => {
-    //   const byId = (id: string): HTMLElement | null =>
-    //     fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
-
-    //   it('leaves the section out when there is nothing to report (EMPTY)', () => {
-    //     seedStatus('EMPTY');
-    //     fixture.detectChanges();
-
-    //     expect(byId('burn-simulation-section')).toBeNull();
-    //   });
-
-    //   ['PENDING', 'RUNNING'].forEach((status) => {
-    //     it(`shows the in-progress message while ${status}`, () => {
-    //       seedStatus(status as FundingReport['burn_simulation_status']);
-    //       fixture.detectChanges();
-
-    //       expect(byId('burn-simulation-section')).not.toBeNull();
-    //       expect(byId('burn-simulation-in-progress')).not.toBeNull();
-    //       expect(byId('burn-simulation-results')).toBeNull();
-    //       expect(byId('burn-simulation-failed')).toBeNull();
-    //     });
-    //   });
-
-    //   it('shows the failure message when it failed', () => {
-    //     seedStatus('FAILED');
-    //     fixture.detectChanges();
-
-    //     expect(byId('burn-simulation-failed')).not.toBeNull();
-    //     expect(byId('burn-simulation-in-progress')).toBeNull();
-    //     expect(byId('burn-simulation-results')).toBeNull();
-    //   });
-
-    //   it('shows the results when it succeeded', () => {
-    //     seedStatus('SUCCESS');
-    //     fixture.detectChanges();
-
-    //     expect(byId('burn-simulation-results')).not.toBeNull();
-    //     expect(byId('burn-simulation-in-progress')).toBeNull();
-    //     expect(byId('burn-simulation-failed')).toBeNull();
-    //   });
-
-    //   it('swaps in the results when the status changes while the page is open', () => {
-    //     getReport.and.returnValue(
-    //       of({ burn_simulation_status: 'SUCCESS' } as any)
-    //     );
-    //     seedStatus('RUNNING');
-    //     fixture.detectChanges();
-    //     expect(byId('burn-simulation-in-progress')).not.toBeNull();
-
-    //     burnSimulationChanged();
-    //     fixture.detectChanges();
-
-    //     expect(byId('burn-simulation-in-progress')).toBeNull();
-    //     expect(byId('burn-simulation-results')).not.toBeNull();
-    //   });
-    // });
   });
 });

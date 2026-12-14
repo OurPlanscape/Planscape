@@ -278,8 +278,8 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
       );
   }
 
-  get burnSimulationStatus() {
-    return this.burnSimulationStatus$.pipe(take(1));
+  get burnSimulationStatus(): BurnSimulationStatus {
+    return this.burnSimulationStatusSubject$.value;
   }
 
   isBurnSimulationTerminal(status: string) {
@@ -476,6 +476,11 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     // Fires before ngOnInit on first render, so this also does the initial build.
     // Redraw whenever the report or the selected project areas change.
+    if (changes['report']) {
+      this.burnSimulationStatusSubject$.next(
+        this.report?.burn_simulation_status ?? 'PENDING'
+      );
+    }
     if (changes['report'] || changes['projectAreas']) {
       this.buildCharts();
     }
@@ -844,8 +849,10 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get burnSimulationPending() {
-    // TODO: setting to true for debugging
-    return true || this.report.burn_simulation_status === 'PENDING';
+    return (
+      this.burnSimulationStatus === 'PENDING' ||
+      this.burnSimulationStatus === 'RUNNING'
+    );
   }
 
   get hasBurnSimulationResults() {
