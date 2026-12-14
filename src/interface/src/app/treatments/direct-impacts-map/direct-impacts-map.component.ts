@@ -1,13 +1,7 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
-import {
-  ControlComponent,
-  LayerComponent,
-  MapComponent,
-} from '@maplibre/ngx-maplibre-gl';
-import { MapRectangleComponent } from '@treatments/map-rectangle/map-rectangle.component';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { LayerComponent, MapComponent } from '@maplibre/ngx-maplibre-gl';
 import { MapStandsComponent } from '@treatments/map-stands/map-stands.component';
-import { MapTooltipComponent } from '@treatments/map-tooltip/map-tooltip.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { AuthService } from '@services';
 import {
@@ -36,16 +30,11 @@ import { FrontendConstants } from '@map/map.constants';
 @UntilDestroy()
 @Component({
   selector: 'app-direct-impacts-map',
-  standalone: true,
   imports: [
     AsyncPipe,
     MapComponent,
     MapProjectAreasComponent,
-    MapRectangleComponent,
     MapStandsComponent,
-    MapTooltipComponent,
-    NgIf,
-    ControlComponent,
     MapStandsTxResultComponent,
     MapActionButtonComponent,
     FeaturesModule,
@@ -59,11 +48,9 @@ import { FrontendConstants } from '@map/map.constants';
   styleUrl: './direct-impacts-map.component.scss',
 })
 export class DirectImpactsMapComponent {
-  constructor(
-    private mapConfigState: MapConfigState,
-    private directImpactsStateService: DirectImpactsStateService,
-    private authService: AuthService
-  ) {}
+  private mapConfigState = inject(MapConfigState);
+  private directImpactsStateService = inject(DirectImpactsStateService);
+  private authService = inject(AuthService);
 
   readonly labels = YEAR_INTERVAL_LABELS;
 

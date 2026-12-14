@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataLayer, ScenarioResult, UsageType } from '@types';
 import { ScenarioMetricsLegendComponent } from './scenario-metrics-legend.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MockProvider } from 'ng-mocks';
 import { FeatureService } from '@features/feature.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 function layer(id: number, name: string) {
   return { id, name } as DataLayer;
@@ -37,13 +41,17 @@ describe('ScenarioMetricsLegendComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, ScenarioMetricsLegendComponent],
-      providers: [MockProvider(FeatureService)],
+      imports: [ScenarioMetricsLegendComponent],
+      providers: [
+        MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScenarioMetricsLegendComponent);
     component = fixture.componentInstance;
-    component.scenarioResult = mockScenarioResult;
+    fixture.componentRef.setInput('scenarioResult', mockScenarioResult);
 
     fixture.detectChanges();
   });
@@ -54,7 +62,7 @@ describe('ScenarioMetricsLegendComponent', () => {
 
   describe('splitting the metrics of the run', () => {
     function renderWith(usageTypes: UsageType[]) {
-      component.usageTypes = usageTypes;
+      fixture.componentRef.setInput('usageTypes', usageTypes);
       component.ngOnInit();
     }
 
@@ -66,13 +74,6 @@ describe('ScenarioMetricsLegendComponent', () => {
       expect(component.priorities).toEqual(['X']);
       expect(component.cobenefits).toEqual(['Y']);
       expect(component.priorityWeights).toEqual({ X: 3 });
-    });
-
-    it('reads a payload that still sends the name on its own', () => {
-      renderWith([{ usage_type: 'PRIORITY', datalayer: 'X', weight: 3 }]);
-
-      expect(component.priorities).toEqual(['X']);
-      expect(component.cobenefits).toEqual(['Y']);
     });
 
     it('weighs a priority the run gave no weight evenly', () => {

@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgClass, NgForOf, NgIf } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { DataLayer, DataLayerSearchResult } from '@types';
 import {
@@ -25,13 +25,9 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-data-set',
-  standalone: true,
   imports: [
-    NgForOf,
     MatIconModule,
     ButtonComponent,
-    NgIf,
-    NgClass,
     MatProgressSpinnerModule,
     MatRadioModule,
     HighlighterDirective,
@@ -49,6 +45,8 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
   styleUrl: './data-set.component.scss',
 })
 export class DataSetComponent {
+  protected dataLayersStateService = inject(DataLayersStateService);
+
   @Input() name = '';
   @Input() organizationName = '';
   /** Only set for simple categories; null shows the generic category icon. */
@@ -94,8 +92,6 @@ export class DataSetComponent {
     }
     return '';
   }
-
-  constructor(protected dataLayersStateService: DataLayersStateService) {}
 
   selectDataLayer(dataLayer: DataLayer, event: Event) {
     const target = event.target as HTMLInputElement;

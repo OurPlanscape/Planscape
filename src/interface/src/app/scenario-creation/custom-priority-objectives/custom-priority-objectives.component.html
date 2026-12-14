@@ -37,59 +37,63 @@
   [headlineHint]="(selectionCount$ | async) + '/' + maxLayers + ' Selected'">
   <form [formGroup]="form">
     <div class="padding-section">
-      <span
-        class="error-message ng-invalid"
-        *ngIf="
-          form.get('dataLayers')?.touched &&
-          form.get('dataLayers')?.hasError('required')
-        ">
-        Please select a priority objective to continue
-      </span>
+      @if (
+        form.get('dataLayers')?.touched &&
+        form.get('dataLayers')?.hasError('required')
+      ) {
+        <span class="error-message ng-invalid">
+          Please select a priority objective to continue
+        </span>
+      }
       <div>
         <p>
           Select 1 or {{ maxLayers }} Priority Objectives to guide where ForSys
           will focus treatments.
         </p>
       </div>
-      <mat-spinner class="loader" diameter="20" *ngIf="uiLoading"></mat-spinner>
+      @if (uiLoading) {
+        <mat-spinner class="loader" diameter="20"></mat-spinner>
+      }
 
       <sg-chip-selector
         [items]="(selectedItems$ | async) ?? []"
         (removeItem)="handleRemoveItem($event)"></sg-chip-selector>
 
-      <div *ngIf="hasMoreThanOneSelected$ | async" class="weighting-info">
-        <div class="weighting-info-title">
-          Priority Objective Weighting
-
-          <button
-            sg-button
-            variant="icon-only"
-            icon="edit"
-            [outlined]="true"
-            class="weighting-info-edit"
-            [matMenuTriggerFor]="weightingMenu"></button>
-
-          <mat-menu
-            #weightingMenu="matMenu"
-            xPosition="after"
-            yPosition="below"
-            class="weighting-menu-panel">
-            <div (click)="$event.stopPropagation()">
-              <app-priority-weighting
-                [items]="(weightingItems$ | async) ?? []"
-                (applied)="onWeightsApplied($event)"
-                (closed)="closeWeightingMenu()"></app-priority-weighting>
+      @if (hasMoreThanOneSelected$ | async) {
+        <div class="weighting-info">
+          <div class="weighting-info-title">
+            Priority Objective Weighting
+            <button
+              sg-button
+              variant="icon-only"
+              icon="edit"
+              [outlined]="true"
+              class="weighting-info-edit"
+              [matMenuTriggerFor]="weightingMenu"></button>
+            <mat-menu
+              #weightingMenu="matMenu"
+              xPosition="after"
+              yPosition="below"
+              class="weighting-menu-panel">
+              <div (click)="$event.stopPropagation()">
+                <app-priority-weighting
+                  [items]="(weightingItems$ | async) ?? []"
+                  (applied)="onWeightsApplied($event)"
+                  (closed)="closeWeightingMenu()"></app-priority-weighting>
+              </div>
+            </mat-menu>
+          </div>
+          @for (
+            item of (selectedItemsWithWeights$ | async) ?? [];
+            track item.id
+          ) {
+            <div class="weighting-info-item">
+              <div>{{ item.name }}</div>
+              <div class="weighting-info-weight">{{ item.weight }}x</div>
             </div>
-          </mat-menu>
+          }
         </div>
-
-        <div
-          *ngFor="let item of (selectedItemsWithWeights$ | async) ?? []"
-          class="weighting-info-item">
-          <div>{{ item.name }}</div>
-          <div class="weighting-info-weight">{{ item.weight }}x</div>
-        </div>
-      </div>
+      }
     </div>
     <section class="datalayers-section">
       <app-data-layers-rail

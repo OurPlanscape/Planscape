@@ -1,11 +1,15 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { FEATURES_JSON, FeaturesConfig } from './features-config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FeatureService {
-  constructor(@Inject(FEATURES_JSON) private readonly config: FeaturesConfig) {
+  private readonly config = inject<FeaturesConfig>(FEATURES_JSON);
+
+  constructor() {
+    const config = this.config;
+
     this.config = config;
   }
 

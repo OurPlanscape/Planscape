@@ -3,7 +3,6 @@ import { PrescriptionSingleAction } from '@treatments/prescriptions';
 
 @Component({
   selector: 'sg-treatment-type-icon',
-  standalone: true,
   imports: [],
   templateUrl: './treatment-type-icon.component.html',
   styleUrl: './treatment-type-icon.component.scss',

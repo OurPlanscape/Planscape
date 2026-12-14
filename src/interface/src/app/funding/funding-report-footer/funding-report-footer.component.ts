@@ -1,5 +1,5 @@
-import { NgClass, NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,23 +8,20 @@ import { FeaturesModule } from '@features/features.module';
 
 @Component({
   selector: 'app-funding-report-footer',
-  standalone: true,
   imports: [
     ButtonComponent,
     FeaturesModule,
     MatIconModule,
     MatMenuModule,
-    NgIf,
     NgClass,
   ],
   templateUrl: './funding-report-footer.component.html',
   styleUrl: './funding-report-footer.component.scss',
 })
 export class FundingReportFooterComponent {
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   // allow for arbitrary disabling, such as when the map is still loading
   @Input() buttonDisabled = false;
   @Input() footerType: 'preview' | 'full' = 'preview';

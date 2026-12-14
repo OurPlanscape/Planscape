@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import jsPDF from 'jspdf';
 import {
   descriptionsForAction,
@@ -40,11 +40,9 @@ const treatmentIcons: Record<PrescriptionAction, string> = {
 
 @Injectable()
 export class TreatmentToPDFService {
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private treatedStandsState: TreatedStandsState,
-    private authService: AuthService
-  ) {}
+  private treatmentsState = inject(TreatmentsState);
+  private treatedStandsState = inject(TreatedStandsState);
+  private authService = inject(AuthService);
 
   activeMap: MapLibreMap | null = null;
   pdfDoc: jsPDF | null = null;

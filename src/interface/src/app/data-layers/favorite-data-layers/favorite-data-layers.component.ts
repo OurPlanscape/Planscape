@@ -1,5 +1,5 @@
-import { Component, Input, TemplateRef } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { Component, Input, TemplateRef, inject } from '@angular/core';
+import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_CHECKBOX_DEFAULT_OPTIONS,
@@ -27,11 +27,8 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 
 @Component({
   selector: 'app-favorite-data-layers',
-  standalone: true,
   imports: [
     AsyncPipe,
-    NgIf,
-    NgForOf,
     NgTemplateOutlet,
     FormsModule,
     MatCheckboxModule,
@@ -59,6 +56,8 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
   ],
 })
 export class FavoriteDataLayersComponent {
+  protected dataLayersStateService = inject(DataLayersStateService);
+
   @Input() belowSearch?: TemplateRef<unknown>;
 
   @Input() displayAddButton = false;
@@ -99,8 +98,6 @@ export class FavoriteDataLayersComponent {
   viewedDataLayerId$ = this.dataLayersStateService.viewedDataLayer$.pipe(
     map((layer) => layer?.id)
   );
-
-  constructor(protected dataLayersStateService: DataLayersStateService) {}
 
   trackById(_index: number, layer: DataLayer) {
     return layer.id;

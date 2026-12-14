@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Metric } from '../metrics';
 
 @Component({
   selector: 'app-metric-selector',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatSelectModule],
+  imports: [FormsModule, MatIconModule, MatSelectModule],
   templateUrl: './metric-selector.component.html',
   styleUrl: './metric-selector.component.scss',
 })

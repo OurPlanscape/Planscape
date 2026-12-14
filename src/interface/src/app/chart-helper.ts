@@ -165,9 +165,7 @@ export function getGroupedAttainment(features: FeatureCollection[]) {
 }
 
 export function usageTypeLayerName(usage: UsageType): string {
-  return typeof usage.datalayer === 'string'
-    ? usage.datalayer
-    : (usage.datalayer?.name ?? '');
+  return usage.datalayer?.name ?? '';
 }
 
 function lookupUsageTypeByName(layer: string, usageTypes: UsageType[]): string {

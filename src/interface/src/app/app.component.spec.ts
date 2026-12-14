@@ -1,17 +1,22 @@
 import { BehaviorSubject, of } from 'rxjs';
 import { AuthService, WebSocketService } from '@services';
 import { User } from '@types';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { FeaturesModule } from '@features/features.module';
-import { MockDeclaration, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 import { TopBarComponent } from '@shared/top-bar/top-bar.component';
+import { DataLayerUploadsTrayComponent } from '@app/data-layers/data-layer-uploads-tray/data-layer-uploads-tray.component';
 import { PlanDeletedListenerService } from '@plan/plan-deleted-listener.service';
 import { WorkspaceDeletedListenerService } from '@app/workspaces/workspace-deleted-listener.service';
 import { DataLayerUploadListenerService } from '@app/workspaces/data-layer-upload-listener.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -35,8 +40,7 @@ describe('AppComponent', () => {
       { isLoggedIn$, loggedInUser$ }
     );
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, FeaturesModule],
-      declarations: [AppComponent, MockDeclaration(TopBarComponent)],
+      imports: [RouterTestingModule, FeaturesModule, AppComponent],
       providers: [
         { provide: AuthService, useValue: fakeAuthService },
         MockProvider(WebSocketService),
@@ -44,8 +48,20 @@ describe('AppComponent', () => {
         MockProvider(WorkspaceDeletedListenerService),
         MockProvider(PlanDeletedListenerService),
         MockProvider(DataLayerUploadListenerService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(AppComponent, {
+        remove: { imports: [TopBarComponent, DataLayerUploadsTrayComponent] },
+        add: {
+          imports: [
+            MockComponent(TopBarComponent),
+            MockComponent(DataLayerUploadsTrayComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     spyOn(TestBed.inject(WorkspaceDeletedListenerService), 'start');
     spyOn(TestBed.inject(PlanDeletedListenerService), 'start');

@@ -1,9 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ProjectAreaDashboardComponent } from './project-area-dashboard.component';
 import { ActivatedRoute } from '@angular/router';
 import { MockProvider } from 'ng-mocks';
 import { FeatureService } from '@features/feature.service';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ProjectAreaDashboardComponent', () => {
   let component: ProjectAreaDashboardComponent;
@@ -11,10 +17,16 @@ describe('ProjectAreaDashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, ProjectAreaDashboardComponent],
+      imports: [
+        ProjectAreaDashboardComponent,
+        MatDialogModule,
+        MatSnackBarModule,
+      ],
       providers: [
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
         MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

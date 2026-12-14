@@ -10,8 +10,7 @@ describe('MapTooltipComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MapTooltipComponent],
-      declarations: [MockDeclarations(PopupComponent)],
+      imports: [MapTooltipComponent, MockDeclarations(PopupComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MapTooltipComponent);

@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import {
   AbstractControl,
@@ -84,7 +83,6 @@ export const splitValueValidator: ValidatorFn = (
 
 @Component({
   selector: 'app-adv-stand-level-constraints-modal',
-  standalone: true,
   imports: [
     InputDirective,
     InputFieldComponent,
@@ -93,7 +91,6 @@ export const splitValueValidator: ValidatorFn = (
     MatSelectModule,
     ModalComponent,
     ModalInfoComponent,
-    NgIf,
     ReactiveFormsModule,
   ],
   templateUrl: './adv-stand-level-constraints-modal.component.html',

@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  inject,
+} from '@angular/core';
 import {
   LayerComponent,
   VectorSourceComponent,
@@ -13,7 +20,7 @@ import {
   Point,
 } from 'maplibre-gl';
 import { MatIconModule } from '@angular/material/icon';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MARTIN_SOURCES } from '@treatments/map.sources';
 import { BASE_COLORS, LABEL_PAINT } from '@treatments/map.styles';
 import { filter, map, Subject } from 'rxjs';
@@ -34,18 +41,14 @@ type MapLayerData = {
 @UntilDestroy()
 @Component({
   selector: 'app-map-project-areas',
-  standalone: true,
-  imports: [
-    LayerComponent,
-    VectorSourceComponent,
-    MatIconModule,
-    NgIf,
-    AsyncPipe,
-  ],
+  imports: [LayerComponent, VectorSourceComponent, MatIconModule, AsyncPipe],
   templateUrl: './map-project-areas.component.html',
   styleUrl: './map-project-areas.component.scss',
 })
 export class MapProjectAreasComponent implements OnInit {
+  private mapConfigState = inject(MapConfigState);
+  private scenarioState = inject(ScenarioState);
+
   @Input() mapLibreMap!: MapLibreMap;
   @Input() visible = true;
   @Input() showHoveredProjectAreas: boolean = true;
@@ -119,11 +122,6 @@ export class MapProjectAreasComponent implements OnInit {
       return this.martinSource.tilesUrl + `?scenario_id=${scenarioId}`;
     })
   );
-
-  constructor(
-    private mapConfigState: MapConfigState,
-    private scenarioState: ScenarioState
-  ) {}
 
   ngOnInit(): void {
     if (this.projectAreasCount) {

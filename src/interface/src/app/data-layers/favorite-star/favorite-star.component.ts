@@ -1,5 +1,5 @@
 import { Component, inject, Input } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { combineLatest, map, Observable, of } from 'rxjs';
@@ -16,12 +16,13 @@ const NO_PERMISSION_TOOLTIP = "You don't have permission to modify favorites";
  */
 @Component({
   selector: 'app-favorite-star',
-  standalone: true,
-  imports: [NgIf, AsyncPipe, MatIconModule, MatTooltipModule],
+  imports: [AsyncPipe, MatIconModule, MatTooltipModule],
   templateUrl: './favorite-star.component.html',
   styleUrl: './favorite-star.component.scss',
 })
 export class FavoriteStarComponent {
+  private dataLayersStateService = inject(DataLayersStateService);
+
   @Input({ required: true }) set layer(layer: DataLayer) {
     this._layer = layer;
     this.isFavorite$ = this.dataLayersStateService.isFavorite$(layer);
@@ -50,8 +51,6 @@ export class FavoriteStarComponent {
     );
 
   tooltip$: Observable<string> = of('');
-
-  constructor(private dataLayersStateService: DataLayersStateService) {}
 
   private showStar = inject(SHOW_FAVORITE_STAR);
 

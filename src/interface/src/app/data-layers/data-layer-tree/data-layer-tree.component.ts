@@ -1,6 +1,6 @@
 import { NestedTreeControl } from '@angular/cdk/tree';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
-import { Component, ElementRef, Input, ViewChild } from '@angular/core';
+import { AsyncPipe, NgClass } from '@angular/common';
+import { Component, ElementRef, Input, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_CHECKBOX_DEFAULT_OPTIONS,
@@ -26,13 +26,11 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
 @UntilDestroy()
 @Component({
   selector: 'app-data-layer-tree',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     MatProgressSpinnerModule,
     MatTreeModule,
-    NgIf,
     NgClass,
     MatRadioModule,
     MatTooltipModule,
@@ -55,9 +53,11 @@ import { SingleOpenMenuDirective } from '@standalone/single-open-menu-directive/
   ],
 })
 export class DataLayerTreeComponent {
+  protected dataLayersStateService = inject(DataLayersStateService);
+
   @Input() displayAddButton = false;
 
-  constructor(protected dataLayersStateService: DataLayersStateService) {
+  constructor() {
     this.dataLayersStateService.paths$
       .pipe(
         untilDestroyed(this),

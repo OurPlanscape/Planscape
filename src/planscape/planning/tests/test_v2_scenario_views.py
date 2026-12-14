@@ -14,7 +14,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from modules.base import compute_scenario_capabilities
 from rest_framework import status
@@ -731,6 +731,14 @@ class ListScenariosForPlanningAreaTest(APITestCase):
         )
 
 
+def usage_type_names(data):
+    """Flattens embedded usage_types datalayers to their names for comparison."""
+    return [
+        {**usage, "datalayer": usage["datalayer"]["name"]}
+        for usage in data.get("usage_types")
+    ]
+
+
 class ScenarioDetailTest(APITestCase):
     def setUp(self):
         self.owner_user = UserFactory.create()
@@ -817,28 +825,6 @@ class ScenarioDetailTest(APITestCase):
     def test_detail_scenario_v2_with_usage_types(self):
         self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
         self.scenario.save()
-
-        self.client.force_authenticate(self.owner_user)
-        response = self.client.get(
-            reverse(
-                "api:planning:scenarios-detail",
-                kwargs={
-                    "pk": self.scenario.pk,
-                },
-            ),
-            content_type="application/json",
-        )
-        data = response.json()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(data.get("usage_types")), 3)
-        for entry in data.get("usage_types"):
-            self.assertIn("usage_type", entry)
-            self.assertIn("datalayer", entry)
-
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_detail_scenario_v2_with_improved_usage_types(self):
-        self.scenario.treatment_goal = TreatmentGoalFactory.create(with_datalayers=True)
-        self.scenario.save()
         expected_ids = set(
             self.scenario.treatment_goal.datalayer_usages.values_list(
                 "datalayer_id", flat=True
@@ -903,7 +889,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -913,6 +899,14 @@ class ScenarioDetailTest(APITestCase):
                 {"usage_type": "SECONDARY_METRIC", "datalayer": "Cobenefit Layer"},
             ],
         )
+        usage_types = data.get("usage_types")
+        self.assertEqual(
+            [entry["datalayer"]["id"] for entry in usage_types],
+            [priority.pk, cobenefit.pk],
+        )
+        for entry in usage_types:
+            self.assertIsInstance(entry["datalayer"]["dataset"], dict)
+            self.assertIn("styles", entry["datalayer"])
 
     def test_detail_scenario_v3_custom_usage_types_with_weight(self):
         priority = DataLayerFactory(name="Priority Layer")
@@ -942,7 +936,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -981,7 +975,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {
                     "usage_type": "PRIORITY",
@@ -1024,7 +1018,7 @@ class ScenarioDetailTest(APITestCase):
         data = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            data.get("usage_types"),
+            usage_type_names(data),
             [
                 {"usage_type": "PRIORITY", "datalayer": "Priority A", "weight": 3},
                 {"usage_type": "PRIORITY", "datalayer": "Priority B", "weight": 2},
@@ -3901,6 +3895,36 @@ class ScenarioUsageTypesQueryCountTest(TestCase):
         )
         return Scenario.objects.get(pk=scenario.pk)
 
+    def _custom_scenario_with_layers(self, count):
+        dataset = DatasetFactory.create()
+        kwargs = {
+            "organization": dataset.organization,
+            "created_by": dataset.created_by,
+            "dataset": dataset,
+        }
+        root = Category.add_root(name="Root", **kwargs)
+        child = root.add_child(name="Child", **kwargs)
+        grandchild = child.add_child(name="Grandchild", **kwargs)
+        categories = [grandchild, child, root]
+        layers = [
+            DataLayerFactory.create(
+                dataset=DatasetFactory.create(),
+                category=categories[i % len(categories)],
+                style=StyleFactory.create() if i % 2 else None,
+            )
+            for i in range(count)
+        ]
+        priorities, cobenefits = layers[::2], layers[1::2]
+        scenario = ScenarioFactory.create(
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "priorities": [{"datalayer": dl.pk, "weight": 1} for dl in priorities],
+                "cobenefits": [dl.pk for dl in cobenefits],
+            },
+        )
+        return Scenario.objects.get(pk=scenario.pk)
+
     def _count_queries(self, serializer_class, scenario):
         with CaptureQueriesContext(connection) as ctx:
             data = serializer_class(scenario).data
@@ -3929,13 +3953,6 @@ class ScenarioUsageTypesQueryCountTest(TestCase):
         return data
 
     def test_v2_usage_types_constant_queries(self):
-        self._assert_constant_queries(ScenarioV2Serializer)
-
-    def test_v3_usage_types_constant_queries(self):
-        self._assert_constant_queries(ScenarioV3Serializer)
-
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_v2_improved_usage_types_constant_queries(self):
         data = self._assert_constant_queries(ScenarioV2Serializer)
         nested = next(
             u["datalayer"]
@@ -3948,9 +3965,18 @@ class ScenarioUsageTypesQueryCountTest(TestCase):
         self.assertTrue(any(u["datalayer"]["styles"] for u in data["usage_types"]))
         self._assert_embedded_datasets(data)
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_v3_improved_usage_types_constant_queries(self):
+    def test_v3_usage_types_constant_queries(self):
         data = self._assert_constant_queries(ScenarioV3Serializer)
         self.assertTrue(all(isinstance(u["datalayer"], dict) for u in data["usage_types"]))
         self._assert_embedded_datasets(data)
+
+    def test_v3_custom_usage_types_constant_queries(self):
+        small = self._custom_scenario_with_layers(2)
+        large = self._custom_scenario_with_layers(9)
+        small_count, _ = self._count_queries(ScenarioV3Serializer, small)
+        large_count, data = self._count_queries(ScenarioV3Serializer, large)
+        self.assertEqual(small_count, large_count)
+        self.assertEqual(len(data["usage_types"]), 9)
+        self._assert_embedded_datasets(data)
+        self.assertTrue(any(u["datalayer"]["styles"] for u in data["usage_types"]))
 

@@ -3,6 +3,7 @@ import {
   Component,
   Injector,
   ViewChild,
+  inject,
 } from '@angular/core';
 
 import {
@@ -21,7 +22,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { SelectedStandsState } from '@treatments/treatment-map/selected-stands.state';
 import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { FeaturesModule } from '@features/features.module';
 import { SharedModule } from '@shared';
 import { ButtonComponent, OverlayLoaderComponent } from '@styleguide';
@@ -47,12 +48,10 @@ import { getPlanPath } from '@plan/plan-helpers';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-layout',
-  standalone: true,
   imports: [
     RouterOutlet,
     TreatmentMapComponent,
     AsyncPipe,
-    NgIf,
     FeaturesModule,
     SharedModule,
     ButtonComponent,
@@ -80,6 +79,17 @@ import { getPlanPath } from '@plan/plan-helpers';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TreatmentConfigComponent {
+  private treatmentsState = inject(TreatmentsState);
+  private mapConfig = inject(MapConfigState);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  private pdfService = inject(TreatmentToPDFService);
+  private injector = inject(Injector);
+  private analiticsService = inject(AnalyticsService);
+  private planState = inject(PlanState);
+  private breadcrumbService = inject(BreadcrumbService);
+
   projectAreaId$ = this.treatmentsState.projectAreaId$;
 
   summary$ = this.treatmentsState.summary$;
@@ -95,18 +105,7 @@ export class TreatmentConfigComponent {
 
   loading = true;
 
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private mapConfig: MapConfigState,
-    private route: ActivatedRoute,
-    private router: Router,
-    private dialog: MatDialog,
-    private pdfService: TreatmentToPDFService,
-    private injector: Injector, // Angular's injector for passing shared services
-    private analiticsService: AnalyticsService,
-    private planState: PlanState,
-    private breadcrumbService: BreadcrumbService
-  ) {
+  constructor() {
     this.router.events
       .pipe(
         untilDestroyed(this),

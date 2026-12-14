@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ButtonComponent } from '@styleguide';
 import { CreateTreatmentDialogComponent } from '@scenario/create-treatment-dialog/create-treatment-dialog.component';
@@ -9,24 +9,20 @@ import { TreatmentsService } from '@services/treatments.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { AnalyticsService } from '@services/analytics.service';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-new-treatment-footer',
-  standalone: true,
-  imports: [MatProgressSpinnerModule, ButtonComponent, NgIf],
+  imports: [MatProgressSpinnerModule, ButtonComponent],
   templateUrl: './new-treatment-footer.component.html',
   styleUrl: './new-treatment-footer.component.scss',
 })
 export class NewTreatmentFooterComponent {
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private treatmentsService: TreatmentsService,
-    private matSnackBar: MatSnackBar,
-    private dialog: MatDialog,
-    private analyticsService: AnalyticsService
-  ) {}
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private treatmentsService = inject(TreatmentsService);
+  private matSnackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private analyticsService = inject(AnalyticsService);
 
   @Input() scenarioId!: number | undefined;
 

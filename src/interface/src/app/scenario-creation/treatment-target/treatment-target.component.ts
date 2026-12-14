@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule, DecimalPipe, NgIf } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { SectionComponent, StepDirective } from '@styleguide';
 import { ScenarioDraftConfiguration } from '@types';
 import { NgxMaskModule } from 'ngx-mask';
@@ -24,14 +24,12 @@ import { STAND_SIZES } from '@plan/plan-helpers';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-target',
-  standalone: true,
   imports: [
     CommonModule,
     DecimalPipe,
     MatDividerModule,
     MatInputModule,
     MatFormFieldModule,
-    NgIf,
     NgxMaskModule,
     ReactiveFormsModule,
     SectionComponent,
@@ -46,16 +44,14 @@ export class TreatmentTargetComponent
   extends StepDirective<ScenarioDraftConfiguration>
   implements OnInit
 {
+  private newScenarioState = inject(NewScenarioState);
+
   minAcreage: number = 0;
   maxAreaValue: number = 1;
   maxProjectValue = 1;
   form!: FormGroup;
 
   summary$ = this.newScenarioState.availableStands$.pipe(map((s) => s.summary));
-
-  constructor(private newScenarioState: NewScenarioState) {
-    super();
-  }
 
   ngOnInit(): void {
     this.summary$.pipe(untilDestroyed(this)).subscribe((summary) => {

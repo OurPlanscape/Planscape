@@ -10,7 +10,7 @@ describe('LearnMoreComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LearnMoreComponent, MockComponent(HorizonalCardComponent)],
+      imports: [LearnMoreComponent, MockComponent(HorizonalCardComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LearnMoreComponent);

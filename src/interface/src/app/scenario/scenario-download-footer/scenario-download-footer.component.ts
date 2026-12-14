@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ButtonComponent } from '@styleguide';
 import { FileSaverService } from '@services';
@@ -16,9 +16,7 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
 
 @Component({
   selector: 'app-scenario-download-footer',
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     MatProgressSpinnerModule,
     ButtonComponent,
@@ -30,12 +28,10 @@ import { ScenarioConfigListOverlayComponent } from '../scenario-config-list-over
   styleUrl: './scenario-download-footer.component.scss',
 })
 export class ScenarioDownloadFooterComponent {
-  constructor(
-    private scenarioState: ScenarioState,
-    private fileSaverService: FileSaverService,
-    private snackbar: MatSnackBar,
-    private dialog: MatDialog
-  ) {}
+  private scenarioState = inject(ScenarioState);
+  private fileSaverService = inject(FileSaverService);
+  private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
 
   @Input() scenarioId!: number | undefined;
   @Input() scenarioName!: string;

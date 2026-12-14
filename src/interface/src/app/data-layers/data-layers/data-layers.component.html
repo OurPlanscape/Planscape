@@ -1,4 +1,4 @@
-<ng-container *ngIf="(loadError$ | async) !== true; else loadError">
+@if ((loadError$ | async) !== true) {
   <div class="side-search-container" [class.no-border]="belowSearch">
     <sg-search-bar
       class="search-bar"
@@ -12,124 +12,124 @@
   <ng-container *ngTemplateOutlet="belowSearch ?? null"></ng-container>
   <div class="scrollable">
     <!--When performing search, show results.-->
-    <ng-container *ngIf="(isBrowsing$ | async) === false">
-      <ng-container *ngIf="searchTerm$ | async as searchTerm">
-        <div *ngIf="searchResults$ | async">
-          <div *ngIf="resultCount" class="result-count sticky">
-            {{ resultCount }} Results for "{{ searchTerm }}"
+    @if ((isBrowsing$ | async) === false) {
+      @if (searchTerm$ | async; as searchTerm) {
+        @if (searchResults$ | async) {
+          <div>
+            @if (resultCount) {
+              <div class="result-count sticky">
+                {{ resultCount }} Results for "{{ searchTerm }}"
+              </div>
+            }
+            @if (browseByCategory) {
+              <app-category-search-results
+                [searchTerm]="searchTerm"
+                [results]="categoryResults$ | async"
+                [displayAddButton]="
+                  displayAddButton
+                "></app-category-search-results>
+            } @else {
+              <app-search-results
+                [searchTerm]="searchTerm"
+                [results]="results$ | async"
+                [displayAddButton]="displayAddButton"></app-search-results>
+            }
+            @if (resultCount === 0) {
+              <div>
+                <sg-no-results></sg-no-results>
+              </div>
+            }
           </div>
-          <app-category-search-results
-            *ngIf="browseByCategory; else datasetResults"
-            [searchTerm]="searchTerm"
-            [results]="categoryResults$ | async"
-            [displayAddButton]="displayAddButton"></app-category-search-results>
-          <ng-template #datasetResults>
-            <app-search-results
-              [searchTerm]="searchTerm"
-              [results]="results$ | async"
-              [displayAddButton]="displayAddButton"></app-search-results>
-          </ng-template>
-          <div *ngIf="resultCount === 0">
-            <sg-no-results></sg-no-results>
-          </div>
-        </div>
-      </ng-container>
-    </ng-container>
-
+        }
+      }
+    }
     <!--When browsing-->
     <!--When a dataset or category is selected-->
-    <ng-container *ngIf="isBrowsing$ | async">
+    @if (isBrowsing$ | async) {
       <!--show link back to the list-->
-      <ng-container *ngIf="selection$ | async as selection; else browseList">
-        <div
-          *ngIf="showSelectionHeader"
-          (click)="goBack()"
-          class="data-set sticky">
-          <mat-icon class="icon-back">arrow_back </mat-icon>
-          <div class="data-set-data">
-            <div class="selected-name">{{ selection.name }}</div>
-            <div class="selected-org" *ngIf="selection.organization">
-              {{ selection.organization.name }}
+      @if (selection$ | async; as selection) {
+        @if (showSelectionHeader) {
+          <div (click)="goBack()" class="data-set sticky">
+            <mat-icon class="icon-back">arrow_back </mat-icon>
+            <div class="data-set-data">
+              <div class="selected-name">{{ selection.name }}</div>
+              @if (selection.organization) {
+                <div class="selected-org">
+                  {{ selection.organization.name }}
+                </div>
+              }
             </div>
           </div>
-        </div>
-
-        <app-data-layer-tree
-          *ngIf="(hasNoData$ | async) === false"
-          [displayAddButton]="displayAddButton"></app-data-layer-tree>
-
-        <div *ngIf="hasNoData$ | async" class="no-data">
-          No data layers available for this planning area location.
-        </div>
-      </ng-container>
-
-      <ng-template #browseList>
-        <ng-container
-          *ngIf="browseByCategory; then listCategories; else listDataSets">
-        </ng-container>
-      </ng-template>
-
+        }
+        @if ((hasNoData$ | async) === false) {
+          <app-data-layer-tree
+            [displayAddButton]="displayAddButton"></app-data-layer-tree>
+        }
+        @if (hasNoData$ | async) {
+          <div class="no-data">
+            No data layers available for this planning area location.
+          </div>
+        }
+      } @else {
+        @if (browseByCategory) {
+          @if (showCategories$ | async) {
+            @if (categories$ | async; as categories) {
+              @for (category of categories; track category.id) {
+                <app-data-set
+                  (selectDataset)="viewCategoryLayers(category)"
+                  [name]="category.name">
+                </app-data-set>
+              }
+            }
+          }
+        } @else {
+          @if (showDatasets$ | async) {
+            @if (dataSets$ | async; as dataSets) {
+              @for (dataSet of dataSets; track dataSet.id) {
+                <app-data-set
+                  (selectDataset)="viewDatasetCategories(dataSet)"
+                  [name]="dataSet.name"
+                  [organizationName]="dataSet.organization?.name ?? ''">
+                </app-data-set>
+              }
+            }
+          }
+          @if (showNoUploads$ | async) {
+            <sg-empty-state
+              icon="drive_folder_upload"
+              [outlined]="true"
+              class="no-uploads"
+              title="No Uploaded Data Yet"
+              [description]="
+                (noUploadsDescription$ | async) || ''
+              "></sg-empty-state>
+          }
+        }
+      }
       <!--Listing Categories, no selection yet-->
-      <ng-template #listCategories>
-        <ng-container *ngIf="showCategories$ | async">
-          <ng-container *ngIf="categories$ | async; let categories">
-            <app-data-set
-              *ngFor="let category of categories"
-              (selectDataset)="viewCategoryLayers(category)"
-              [name]="category.name">
-            </app-data-set>
-          </ng-container>
-        </ng-container>
-      </ng-template>
-
       <!--Listing Datasets, no selection yet-->
-      <ng-template #listDataSets>
-        <ng-container *ngIf="showDatasets$ | async">
-          <ng-container *ngIf="dataSets$ | async; let dataSets">
-            <app-data-set
-              *ngFor="let dataSet of dataSets"
-              (selectDataset)="viewDatasetCategories(dataSet)"
-              [name]="dataSet.name"
-              [organizationName]="dataSet.organization?.name ?? ''">
-            </app-data-set>
-          </ng-container>
-        </ng-container>
-        <sg-empty-state
-          *ngIf="showNoUploads$ | async"
-          icon="drive_folder_upload"
-          [outlined]="true"
-          class="no-uploads"
-          title="No Uploaded Data Yet"
-          [description]="
-            (noUploadsDescription$ | async) || ''
-          "></sg-empty-state>
-      </ng-template>
-    </ng-container>
-    <mat-spinner
-      *ngIf="loading$ | async"
-      diameter="20"
-      class="loader"></mat-spinner>
+    }
+    @if (loading$ | async) {
+      <mat-spinner diameter="20" class="loader"></mat-spinner>
+    }
   </div>
-
-  <div class="footer" *ngIf="useClearFooter && (showFooter$ | async)">
-    <!-- Search pagination -->
-    <ng-container *ngIf="pages && (isBrowsing$ | async) === false">
-      <sg-paginator
-        [compact]="true"
-        [pageCount]="pages"
-        (pageChanged)="showPage($event)"></sg-paginator>
-    </ng-container>
-    <button
-      sg-button
-      (click)="clearViewedDataLayer()"
-      class="clear-btn"
-      *ngIf="showClearButton && (viewedDataLayer$ | async)">
-      Clear
-    </button>
-  </div>
-</ng-container>
-
-<ng-template #loadError>
+  @if (useClearFooter && (showFooter$ | async)) {
+    <div class="footer">
+      <!-- Search pagination -->
+      @if (pages && (isBrowsing$ | async) === false) {
+        <sg-paginator
+          [compact]="true"
+          [pageCount]="pages"
+          (pageChanged)="showPage($event)"></sg-paginator>
+      }
+      @if (showClearButton && (viewedDataLayer$ | async)) {
+        <button sg-button (click)="clearViewedDataLayer()" class="clear-btn">
+          Clear
+        </button>
+      }
+    </div>
+  }
+} @else {
   <sg-message-card
     class="load-error"
     cardType="error"
@@ -142,4 +142,4 @@
       </button>
     </div>
   </sg-message-card>
-</ng-template>
+}

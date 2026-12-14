@@ -45,7 +45,7 @@ export const SCENARIO_OVERVIEW_STEPS: ScenarioStepConfig[] = [
     includeConstraints: false,
     includeExcludedAreas: false,
     refreshAvailableStands: true,
-    hasMap: false,
+    hasMap: true,
     includeSubUnits: true,
     hideExcludedStands: true,
   },

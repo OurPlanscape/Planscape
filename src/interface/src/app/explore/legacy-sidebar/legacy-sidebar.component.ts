@@ -5,7 +5,7 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { MatTabsModule } from '@angular/material/tabs';
 import { ButtonComponent } from '@styleguide';
 import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
@@ -18,9 +18,7 @@ import { SidebarTabs } from '@explore/sidebar-tabs';
  */
 @Component({
   selector: 'app-legacy-sidebar',
-  standalone: true,
   imports: [
-    NgIf,
     MatTabsModule,
     ButtonComponent,
     BaseLayersComponent,

@@ -1,5 +1,5 @@
 import { Component, HostBinding, Input } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -13,8 +13,7 @@ export type ModalDialogVariant = 'success' | 'error' | 'pending';
  */
 @Component({
   selector: 'sg-modal-confirmation-dialog',
-  standalone: true,
-  imports: [NgIf, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatIconModule, MatProgressSpinnerModule],
   templateUrl: './modal-confirmation-dialog.component.html',
   styleUrl: './modal-confirmation-dialog.component.scss',
 })

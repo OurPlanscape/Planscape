@@ -1,7 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { ChartConfiguration } from 'chart.js';
 import { NgChartsModule } from 'ng2-charts';
-import { AsyncPipe, NgIf, PercentPipe } from '@angular/common';
+import { AsyncPipe, PercentPipe } from '@angular/common';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import {
   distinctUntilChanged,
@@ -31,23 +31,22 @@ import { getBasicChartOptions, updateYAxisRange } from '@app/chart-helper';
 @UntilDestroy()
 @Component({
   selector: 'app-stand-data-chart',
-  standalone: true,
   imports: [
     NgChartsModule,
-    NgIf,
     AsyncPipe,
     TreatmentTypeIconComponent,
     MatTableModule,
     NonForestedDataComponent,
     MatProgressSpinnerModule,
     MetricSelectorComponent,
-
     PercentPipe,
   ],
   templateUrl: './stand-data-chart.component.html',
   styleUrl: './stand-data-chart.component.scss',
 })
 export class StandDataChartComponent implements OnInit {
+  private directImpactsStateService = inject(DirectImpactsStateService);
+
   /**
    * flag to determine if we dont want to wait for the initial change on active metric
    * and map standsTxSourceLoaded$
@@ -98,8 +97,6 @@ export class StandDataChartComponent implements OnInit {
   baseOptions = getBasicChartOptions();
 
   slotColor = SLOT_COLORS['blue'];
-
-  constructor(private directImpactsStateService: DirectImpactsStateService) {}
 
   ngOnInit() {
     // this puts a loader when we change the metric

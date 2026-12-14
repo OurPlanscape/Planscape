@@ -8,14 +8,15 @@
     [spyRoot]="scrollElement || scrollContainer"
     (activeSection)="activeId = $event"
     #spy="appScrollSpy">
-    <a
-      mat-tab-link
-      *ngFor="let s of sections"
-      [active]="activeId === s.id"
-      [href]="'#' + s.id"
-      (click)="$event.preventDefault(); spy.scrollTo(s.id)">
-      {{ s.label }}
-    </a>
+    @for (s of sections; track s.id) {
+      <a
+        mat-tab-link
+        [active]="activeId === s.id"
+        [href]="'#' + s.id"
+        (click)="$event.preventDefault(); spy.scrollTo(s.id)">
+        {{ s.label }}
+      </a>
+    }
   </nav>
   <mat-tab-nav-panel #tabPanel></mat-tab-nav-panel>
 
@@ -28,17 +29,24 @@
       (clickedClose)="close()">
       <div modalBodyContent class="tooltip-content">
         <div class="tooltip-copy" [innerHTML]="currentTooltip?.copy"></div>
-        <div class="tooltip-links" *ngIf="currentTooltip?.links?.length">
-          <h5 class="tooltip-links-heading">Learn more:</h5>
-          <ul class="tooltip-links-list">
-            <li *ngFor="let link of currentTooltip?.links">
-              <a [href]="link.url" target="_blank" rel="noopener noreferrer">
-                {{ link.label }}
-                <mat-icon>open_in_new</mat-icon>
-              </a>
-            </li>
-          </ul>
-        </div>
+        @if (currentTooltip?.links?.length) {
+          <div class="tooltip-links">
+            <h5 class="tooltip-links-heading">Learn more:</h5>
+            <ul class="tooltip-links-list">
+              @for (link of currentTooltip?.links; track link.url) {
+                <li>
+                  <a
+                    [href]="link.url"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    {{ link.label }}
+                    <mat-icon>open_in_new</mat-icon>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
       </div>
     </sg-modal>
   </ng-template>
@@ -47,16 +55,19 @@
     class="report-sections"
     #scrollContainer
     [ngClass]="{ fullview: !isPreview }">
-    <section id="map" class="report-section" *ngIf="isPreview">
-      <div class="map-container">
-        <app-funding-report-map
-          *ngIf="report?.treatment_datalayer as treatmentDataLayerId"
-          [allowInteraction]="false"
-          [treatmentDataLayerId]="
-            treatmentDataLayerId
-          "></app-funding-report-map>
-      </div>
-    </section>
+    @if (isPreview) {
+      <section id="map" class="report-section">
+        <div class="map-container">
+          @if (report.treatment_datalayer; as treatmentDataLayerId) {
+            <app-funding-report-map
+              [allowInteraction]="false"
+              [treatmentDataLayerId]="
+                treatmentDataLayerId
+              "></app-funding-report-map>
+          }
+        </div>
+      </section>
+    }
 
     <sg-section
       id="carbon"
@@ -68,40 +79,74 @@
       (tooltipClicked)="tooltipName = 'Carbon'"
       [isCollapsible]="true"
       [defaultExpanded]="true">
-      <div class="summary-card" *ngIf="!isPreview">
-        <app-funding-map-layers
-          heading="Map Layers"
-          [loading]="loadingSectionLayers"
-          [layers]="sectionLayers['carbon']"
-          [selectedLayerId]="viewedLayerId$ | async"
-          [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
-          (selectedLayer)="onLayerSelected($event)"
-          (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
-      </div>
+      @if (!isPreview) {
+        <div class="summary-card">
+          <app-funding-map-layers
+            heading="Map Layers"
+            [loading]="loadingSectionLayers"
+            [layers]="sectionLayers['carbon']"
+            [selectedLayerId]="viewedLayerId$ | async"
+            [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
+            (selectedLayer)="onLayerSelected($event)"
+            (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
+        </div>
+      }
 
       <div>
         <h5>Unhealthy Smoke Production</h5>
-        <p class="chart-subtitle" *ngIf="smokeHasData">
-          (%) Percentage Change After Treatment
-        </p>
-        <sg-chart
-          *ngIf="smokeHasData; else noData"
-          class="no-margin"
-          [data]="smokeChart.data"
-          [options]="smokeChart.options"
-          type="bar"></sg-chart>
+        @if (smokeHasData) {
+          <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
+        }
+        @if (smokeHasData) {
+          <sg-chart
+            class="no-margin"
+            [data]="smokeChart.data"
+            [options]="smokeChart.options"
+            type="bar"></sg-chart>
+        } @else {
+          <sg-message-card
+            cardType="warning"
+            cardTitle="Data Unavailable"
+            class="no-data-card"
+            [withBorders]="false">
+            We couldn’t find data for your selected area. To proceed, please:
+            <ul>
+              <li>Select a different Outcome from the dropdown menu.</li>
+              <li>
+                Adjust your Planning or Project boundaries to a location with
+                available data and run again.
+              </li>
+            </ul>
+          </sg-message-card>
+        }
       </div>
       <div class="top-section-divider">
         <h5>Standing Aboveground Live Tree Carbon</h5>
-        <p class="chart-subtitle" *ngIf="treeCarbonHasData">
-          (%) Percentage Change After Treatment
-        </p>
-        <sg-chart
-          *ngIf="treeCarbonHasData; else noData"
-          class="no-margin"
-          [data]="treeCarbonChart.data"
-          [options]="treeCarbonChart.options"
-          type="bar"></sg-chart>
+        @if (treeCarbonHasData) {
+          <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
+        }
+        @if (treeCarbonHasData) {
+          <sg-chart
+            class="no-margin"
+            [data]="treeCarbonChart.data"
+            [options]="treeCarbonChart.options"
+            type="bar"></sg-chart>
+        } @else {
+          <sg-message-card
+            cardType="warning"
+            cardTitle="Data Unavailable"
+            class="no-data-card"
+            [withBorders]="false">
+            We couldn’t find data for your selected area. To proceed, please:
+            <ul>
+              <li>Select a different Outcome from the dropdown menu.</li>
+              <li>
+                Adjust your Planning or Project boundaries to a location with
+                available data and run again.
+              </li>
+            </ul>
+          </sg-message-card>
+        }
       </div>
     </sg-section>
 
@@ -111,16 +156,18 @@
       headline="Wildfire Risk Reduction"
       [isCollapsible]="true"
       [defaultExpanded]="true">
-      <div class="summary-card" *ngIf="!isPreview">
-        <app-funding-map-layers
-          heading="Map Layers"
-          [loading]="loadingSectionLayers"
-          [layers]="sectionLayers['wildfire']"
-          [selectedLayerId]="viewedLayerId$ | async"
-          [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
-          (selectedLayer)="onLayerSelected($event)"
-          (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
-      </div>
+      @if (!isPreview) {
+        <div class="summary-card">
+          <app-funding-map-layers
+            heading="Map Layers"
+            [loading]="loadingSectionLayers"
+            [layers]="sectionLayers['wildfire']"
+            [selectedLayerId]="viewedLayerId$ | async"
+            [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
+            (selectedLayer)="onLayerSelected($event)"
+            (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
+        </div>
+      }
       <div>
         <h5>
           Flame Length
@@ -130,41 +177,61 @@
             [contentTemplate]="tooltipContent"
             (opened)="tooltipName = 'Flame Length'"></sg-popover>
         </h5>
-        <div class="summary-card" *ngIf="!isPreview && configEditable">
-          <label class="flame-length-label" for="flame-length-interval">
-            Percentage of project area(s) with flame length reduced from:
-          </label>
-          <mat-form-field
-            appearance="outline"
-            subscriptSizing="dynamic"
-            class="flame-length-select">
-            <mat-select
-              id="flame-length-interval"
-              [formControl]="flameLengthInterval">
-              <mat-option
-                *ngFor="let option of flameLengthOptions"
-                [value]="option.value">
-                {{ option.label }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="summary-card" *ngIf="!isPreview && configReadonly">
-          <label class="flame-length-label">
-            Percentage of project area(s) with flame length reduced from:
-          </label>
-          <p class="flame-length-static">{{ selectedFlameLengthLabel }}</p>
-        </div>
-        <p class="chart-subtitle" *ngIf="isPreview && flameLengthHasData">
-          (%) Percentage Change After Treatment
-        </p>
+        @if (!isPreview && configEditable) {
+          <div class="summary-card">
+            <label class="flame-length-label" for="flame-length-interval">
+              Percentage of project area(s) with flame length reduced from:
+            </label>
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="flame-length-select">
+              <mat-select
+                id="flame-length-interval"
+                [formControl]="flameLengthInterval">
+                @for (option of flameLengthOptions; track option.value) {
+                  <mat-option [value]="option.value">
+                    {{ option.label }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+        @if (!isPreview && configReadonly) {
+          <div class="summary-card">
+            <label class="flame-length-label">
+              Percentage of project area(s) with flame length reduced from:
+            </label>
+            <p class="flame-length-static">{{ selectedFlameLengthLabel }}</p>
+          </div>
+        }
+        @if (isPreview && flameLengthHasData) {
+          <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
+        }
         <div class="chart-wrapper">
-          <sg-chart
-            *ngIf="flameLengthHasData; else noData"
-            class="no-margin"
-            [data]="flameLengthChart.data"
-            [options]="flameLengthChart.options"
-            type="bar"></sg-chart>
+          @if (flameLengthHasData) {
+            <sg-chart
+              class="no-margin"
+              [data]="flameLengthChart.data"
+              [options]="flameLengthChart.options"
+              type="bar"></sg-chart>
+          } @else {
+            <sg-message-card
+              cardType="warning"
+              cardTitle="Data Unavailable"
+              class="no-data-card"
+              [withBorders]="false">
+              We couldn’t find data for your selected area. To proceed, please:
+              <ul>
+                <li>Select a different Outcome from the dropdown menu.</li>
+                <li>
+                  Adjust your Planning or Project boundaries to a location with
+                  available data and run again.
+                </li>
+              </ul>
+            </sg-message-card>
+          }
         </div>
       </div>
 
@@ -180,59 +247,65 @@
       </div>
 
       <ng-container *appFeatureFlag="'CATASTROPHIC_REDUCTION'">
-        <div *ngIf="hasBurnSimulationResults">
-          <h5>
-            Catastrophic Wildfire Reduction
-            <sg-popover
-              [modal]="true"
-              icon="info"
-              [contentTemplate]="tooltipContent"
-              (opened)="
-                tooltipName = 'Catastrophic Fire Reduction Info'
-              "></sg-popover>
-          </h5>
-          <div
-            class="catastrophic-reduction"
-            *ngIf="this.report.burn_simulation_status === 'SUCCESS'">
-            <div class="biomass-intro">
-              This data will not change with your project area selection.
-            </div>
-            <div class="summary-card" *ngIf="!isPreview">
-              <app-funding-map-layers
-                heading="Map Layers"
-                [loading]="loadingSectionLayers"
-                [layers]="sectionLayers['burn_simulation']"
-                [selectedLayerId]="viewedLayerId$ | async"
-                [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
-                (selectedLayer)="onLayerSelected($event)"
-                (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
-            </div>
-            <div class="stat-cards-wrapper">
-              <div class="stat-cards">
-                <div class="stat-card">
-                  <div class="stat-value">
-                    {{ catastrophicFire.acresReduced | number: '1.0-0'
-                    }}<span class="stat-unit">acres</span>
+        @if (hasBurnSimulationResults) {
+          <div>
+            <h5>
+              Catastrophic Wildfire Reduction
+              <sg-popover
+                [modal]="true"
+                icon="info"
+                [contentTemplate]="tooltipContent"
+                (opened)="
+                  tooltipName = 'Catastrophic Fire Reduction Info'
+                "></sg-popover>
+            </h5>
+            @if (this.report.burn_simulation_status === 'SUCCESS') {
+              <div class="catastrophic-reduction">
+                <div class="biomass-intro">
+                  This data will not change with your project area selection.
+                </div>
+                @if (!isPreview) {
+                  <div class="summary-card">
+                    <app-funding-map-layers
+                      heading="Map Layers"
+                      [loading]="loadingSectionLayers"
+                      [layers]="sectionLayers['burn_simulation']"
+                      [selectedLayerId]="viewedLayerId$ | async"
+                      [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
+                      (selectedLayer)="onLayerSelected($event)"
+                      (clearedLayer)="
+                        onLayerCleared()
+                      "></app-funding-map-layers>
                   </div>
-                  <div class="stat-label">
-                    where Catastrophic Wildfire was avoided
+                }
+                <div class="stat-cards-wrapper">
+                  <div class="stat-cards">
+                    <div class="stat-card">
+                      <div class="stat-value">
+                        {{ catastrophicFire.acresReduced | number: '1.0-0'
+                        }}<span class="stat-unit">acres</span>
+                      </div>
+                      <div class="stat-label">
+                        where Catastrophic Wildfire was avoided
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            }
+            @if (this.report.burn_simulation_status === 'FAILED') {
+              <sg-message-card
+                cardType="warning"
+                cardTitle="Data Unavailable"
+                class="no-catastrophic-data-card"
+                [withBorders]="false">
+                We couldn't generate the burn simulation for your selected area.
+                Please
+                <a [href]="SUPPORT_URL" target="_blank">contact support.</a>
+              </sg-message-card>
+            }
           </div>
-          <ng-container *ngIf="this.report.burn_simulation_status === 'FAILED'">
-            <sg-message-card
-              cardType="warning"
-              cardTitle="Data Unavailable"
-              class="no-catastrophic-data-card"
-              [withBorders]="false">
-              We couldn't generate the burn simulation for your selected area.
-              Please
-              <a [href]="SUPPORT_URL" target="_blank">contact support.</a>
-            </sg-message-card>
-          </ng-container>
-        </div>
+        }
       </ng-container>
     </sg-section>
 
@@ -245,46 +318,51 @@
       (tooltipClicked)="tooltipName = 'Water'"
       [isCollapsible]="true"
       [defaultExpanded]="true">
-      <div class="summary-card" *ngIf="!isPreview">
-        <app-funding-map-layers
-          heading="Map Layers"
-          [loading]="loadingSectionLayers"
-          [layers]="sectionLayers['water']"
-          [selectedLayerId]="viewedLayerId$ | async"
-          [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
-          (selectedLayer)="onLayerSelected($event)"
-          (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
-      </div>
-      <div class="summary-card" *ngIf="!isPreview && configEditable">
-        <div class="summary-water">
-          Water availability increased by:
-          <sg-input-field
-            suffix="%"
-            [error]="waterAvailabilityControl.invalid"
-            class="water-input">
-            <input
-              sgInput
-              type="text"
-              inputmode="numeric"
-              maxlength="3"
-              required
-              [formControl]="waterAvailabilityControl"
-              (input)="onWaterAvailabilityInput($event)" />
-          </sg-input-field>
+      @if (!isPreview) {
+        <div class="summary-card">
+          <app-funding-map-layers
+            heading="Map Layers"
+            [loading]="loadingSectionLayers"
+            [layers]="sectionLayers['water']"
+            [selectedLayerId]="viewedLayerId$ | async"
+            [loadingLayerIds]="(loadingLayerIds$ | async) ?? []"
+            (selectedLayer)="onLayerSelected($event)"
+            (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
         </div>
-
-        <div class="field-error" *ngIf="waterAvailabilityControl.invalid">
-          Field is required
+      }
+      @if (!isPreview && configEditable) {
+        <div class="summary-card">
+          <div class="summary-water">
+            Water availability increased by:
+            <sg-input-field
+              suffix="%"
+              [error]="waterAvailabilityControl.invalid"
+              class="water-input">
+              <input
+                sgInput
+                type="text"
+                inputmode="numeric"
+                maxlength="3"
+                required
+                [formControl]="waterAvailabilityControl"
+                (input)="onWaterAvailabilityInput($event)" />
+            </sg-input-field>
+          </div>
+          @if (waterAvailabilityControl.invalid) {
+            <div class="field-error">Field is required</div>
+          }
         </div>
-      </div>
-      <div class="summary-card" *ngIf="!isPreview && configReadonly">
-        <div class="summary-water">
-          Water availability increased by:
-          <span class="water-static"
-            >{{ waterAvailabilityControl.value }}%</span
-          >
+      }
+      @if (!isPreview && configReadonly) {
+        <div class="summary-card">
+          <div class="summary-water">
+            Water availability increased by:
+            <span class="water-static"
+              >{{ waterAvailabilityControl.value }}%</span
+            >
+          </div>
         </div>
-      </div>
+      }
       <div class="stat-cards-wrapper">
         <div
           class="stat-cards"
@@ -314,9 +392,11 @@
             <div class="stat-label">where Water Availability was increased</div>
           </div>
         </div>
-        <div class="chart-loader" *ngIf="updatingWaterAvailability">
-          <mat-spinner diameter="36"></mat-spinner>
-        </div>
+        @if (updatingWaterAvailability) {
+          <div class="chart-loader">
+            <mat-spinner diameter="36"></mat-spinner>
+          </div>
+        }
       </div>
     </sg-section>
 
@@ -334,66 +414,74 @@
         <br />
         This data will not change with your project area selection.
       </div>
-      <div class="summary-card" *ngIf="!isPreview">
-        <app-funding-map-layers
-          heading="Map Layers (Mills & other biomass facilities)"
-          [loading]="loadingSectionLayers"
-          [multiSelect]="true"
-          [layers]="sectionLayers['biomass']"
-          [selectedLayerIds]="(selectedBaseLayerIds$ | async) ?? []"
-          [loadingLayerIds]="(loadingBaseLayerIds$ | async) ?? []"
-          (selectedLayer)="onBaseLayerToggled($event)"></app-funding-map-layers>
-      </div>
-      <div *ngIf="biomass; else noData">
-        <table class="biomass-table">
-          <thead>
-            <tr>
-              <th>Tree Class</th>
-              <th>Hardwood</th>
-              <th>Softwood</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Merchantable Volume (bf)</th>
-              <td>
-                {{ biomass.merchantable_hardwood_bf | abbreviatedNumber }}
-              </td>
-              <td>
-                {{ biomass.merchantable_softwood_bf | abbreviatedNumber }}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Non-Merchantable Volume (ft³)</th>
-              <td>
-                {{ biomass.non_merchantable_hardwood_cuft | abbreviatedNumber }}
-              </td>
-              <td>
-                {{ biomass.non_merchantable_softwood_cuft | abbreviatedNumber }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      @if (!isPreview) {
+        <div class="summary-card">
+          <app-funding-map-layers
+            heading="Map Layers (Mills & other biomass facilities)"
+            [loading]="loadingSectionLayers"
+            [multiSelect]="true"
+            [layers]="sectionLayers['biomass']"
+            [selectedLayerIds]="(selectedBaseLayerIds$ | async) ?? []"
+            [loadingLayerIds]="(loadingBaseLayerIds$ | async) ?? []"
+            (selectedLayer)="
+              onBaseLayerToggled($event)
+            "></app-funding-map-layers>
+        </div>
+      }
+      @if (biomass) {
+        <div>
+          <table class="biomass-table">
+            <thead>
+              <tr>
+                <th>Tree Class</th>
+                <th>Hardwood</th>
+                <th>Softwood</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Merchantable Volume (bf)</th>
+                <td>
+                  {{ biomass.merchantable_hardwood_bf | abbreviatedNumber }}
+                </td>
+                <td>
+                  {{ biomass.merchantable_softwood_bf | abbreviatedNumber }}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Non-Merchantable Volume (ft³)</th>
+                <td>
+                  {{
+                    biomass.non_merchantable_hardwood_cuft | abbreviatedNumber
+                  }}
+                </td>
+                <td>
+                  {{
+                    biomass.non_merchantable_softwood_cuft | abbreviatedNumber
+                  }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <sg-message-card
+          cardType="warning"
+          cardTitle="Data Unavailable"
+          class="no-data-card"
+          [withBorders]="false">
+          We couldn’t find data for your selected area. To proceed, please:
+          <ul>
+            <li>Select a different Outcome from the dropdown menu.</li>
+            <li>
+              Adjust your Planning or Project boundaries to a location with
+              available data and run again.
+            </li>
+          </ul>
+        </sg-message-card>
+      }
     </sg-section>
   </div>
-
-  <ng-template #noData>
-    <sg-message-card
-      cardType="warning"
-      cardTitle="Data Unavailable"
-      class="no-data-card"
-      [withBorders]="false">
-      We couldn’t find data for your selected area. To proceed, please:
-      <ul>
-        <li>Select a different Outcome from the dropdown menu.</li>
-        <li>
-          Adjust your Planning or Project boundaries to a location with
-          available data and run again.
-        </li>
-      </ul>
-    </sg-message-card>
-  </ng-template>
 } @else {
   <div
     class="no-project-area-data-view"

@@ -19,6 +19,7 @@ describe('StandDataChartComponent', () => {
         MockProvider(DirectImpactsStateService, {
           activeStand$: new BehaviorSubject(null),
           activeMetric$: new BehaviorSubject(METRICS[0]),
+          standsTxSourceLoaded$: new BehaviorSubject(false),
         }),
       ],
     }).compileComponents();

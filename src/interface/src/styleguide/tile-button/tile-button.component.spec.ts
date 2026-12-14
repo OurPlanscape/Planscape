@@ -27,7 +27,7 @@ describe('TileButtonComponent', () => {
   });
 
   it('should not emit tileClick event when disabled', () => {
-    component.disabled = true;
+    fixture.componentRef.setInput('disabled', true);
     spyOn(component.tileClick, 'emit');
     const event = new MouseEvent('click');
     component.handleClick(event);

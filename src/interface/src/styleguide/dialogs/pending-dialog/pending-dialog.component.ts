@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DialogData } from '../dialogs';
@@ -7,16 +7,12 @@ import { ModalConfirmationDialogComponent } from '@styleguide/modal-confirmation
 
 @Component({
   selector: 'sg-pending-dialog',
-  standalone: true,
   imports: [ModalComponent, ModalConfirmationDialogComponent],
   templateUrl: './pending-dialog.component.html',
 })
 export class PendingDialogComponent {
-  constructor(
-    @Inject(MAT_DIALOG_DATA)
-    public data: DialogData,
-    public dialogRef: MatDialogRef<PendingDialogComponent>
-  ) {}
+  data = inject<DialogData>(MAT_DIALOG_DATA);
+  dialogRef = inject<MatDialogRef<PendingDialogComponent>>(MatDialogRef);
 
   close(): void {
     this.dialogRef.close(false);

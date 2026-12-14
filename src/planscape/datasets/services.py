@@ -11,7 +11,6 @@ from uuid import uuid4
 import mmh3
 from actstream import action
 from cacheops import cached, invalidate_model
-from core.flags import feature_enabled
 from core.gcs import create_upload_url as create_upload_url_gcs
 from core.gcs import delete_file as delete_gcs_file
 from core.gcs import is_gcs_file
@@ -664,14 +663,10 @@ def find_anything(
     Given a term, search for anything (datasets / datalayers).
 
     `group_by` picks what datalayers are browsed through: simple categories
-    or datasets. Without it, the DATA_ORGANIZATION flag decides.
+    (the default) or datasets.
     """
     if group_by is None:
-        group_by = (
-            SearchGroupBy.SIMPLE_CATEGORY
-            if feature_enabled("DATA_ORGANIZATION")
-            else SearchGroupBy.DATASET
-        )
+        group_by = SearchGroupBy.SIMPLE_CATEGORY
     datalayers = filter_datalayers(
         DataLayer.objects.all(),
         type=type or DataLayerType.RASTER,
@@ -1019,18 +1014,39 @@ def get_or_create_workspace_upload_dataset(
 _UNCHANGED = object()
 
 
+def with_metric_column(
+    metadata: Optional[Dict[str, Any]], metric_column: str
+) -> Dict[str, Any]:
+    """
+    Returns a copy of `metadata` with the StandMetric column ForSys and the
+    stand constraints read for this layer.
+    """
+    result = deepcopy(metadata) if isinstance(metadata, dict) else {}
+    modules = result.setdefault("modules", {})
+    forsys = modules.get("forsys")
+    modules["forsys"] = {
+        **(forsys if isinstance(forsys, dict) else {}),
+        "metric_column": metric_column,
+    }
+    return result
+
+
 @transaction.atomic
 def update_workspace_datalayer(
     datalayer: DataLayer, user: User, **fields: Any
 ) -> DataLayer:
     """
-    Renames an upload, edits its metadata (see `upload_metadata`) and/or sets
-    its style (`style=None` goes back to the automatic ramp).
+    Renames an upload, edits its metadata (see `upload_metadata`), its
+    metric column and/or sets its style (`style=None` goes back to the
+    automatic ramp).
     """
     name = fields.pop("name", None)
     style = fields.pop("style", _UNCHANGED)
+    metric_column = fields.pop("metric_column", None)
     if name is not None:
         datalayer.name = name
+    if metric_column is not None:
+        datalayer.metadata = with_metric_column(datalayer.metadata, metric_column)
     if fields:
         datalayer.metadata = write_upload_metadata(datalayer.metadata, fields)
     datalayer.save(update_fields=["name", "metadata", "updated_at"])
@@ -1093,10 +1109,15 @@ def create_workspace_upload(
     original_name: str,
     size: int,
     origin: Optional[str] = None,
+    metric_column: Optional[str] = None,
 ) -> Dict[str, Any]:
     """A PENDING raster upload, plus the GCS session the browser PUTs it to."""
     if settings.PROVIDER != "gcp":
         raise UploadsNotSupported("Uploads are only supported on GCS storage.")
+
+    metadata: Dict[str, Any] = {"modules": deepcopy(UPLOAD_MODULES)}
+    if metric_column:
+        metadata = with_metric_column(metadata, metric_column)
 
     result = create_datalayer(
         name=name,
@@ -1112,7 +1133,7 @@ def create_workspace_upload(
         status=DataLayerStatus.PENDING,
         file_size=size,
         origin=DataLayerOrigin.USER,
-        metadata={"modules": deepcopy(UPLOAD_MODULES)},
+        metadata=metadata,
         upload_session={
             "content_type": UPLOAD_MIMETYPE,
             "size": size,

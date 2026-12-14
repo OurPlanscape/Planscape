@@ -326,7 +326,6 @@ class TestGetTableMask(TestCase):
 
 
 class TestSearch(TestCase):
-    @override_settings(FEATURE_FLAGS=[])
     def test_end_to_end_with_spatial(self):
         unit_square = MultiPolygon(
             GEOSGeometry(
@@ -403,6 +402,7 @@ class TestSearch(TestCase):
             "fire",
             type=DataLayerType.RASTER,
             geometry=unit_square,
+            group_by=SearchGroupBy.DATASET,
         )
         names = [r.name for r in results.values()]
         # in
@@ -418,7 +418,6 @@ class TestSearch(TestCase):
         self.assertNotIn(subcategory2.name, names)
         self.assertNotIn(cat1_datalayer3.name, names)
 
-    @override_settings(FEATURE_FLAGS=[])
     def test_end_to_end(self):
         organization = OrganizationFactory.create(name="my cool fire org")
         dataset = DatasetFactory(
@@ -507,6 +506,7 @@ class TestSearch(TestCase):
         results = find_anything(
             "fire",
             type=DataLayerType.RASTER,
+            group_by=SearchGroupBy.DATASET,
         )
         names = [r.name for r in results.values()]
         # in
@@ -525,7 +525,6 @@ class TestSearch(TestCase):
         self.assertNotIn(cat2_datalayer1.name, names)
         self.assertNotIn(cat2_datalayer2.name, names)
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_simple_category_name_returns_datalayers(self):
         dataset = DatasetFactory(visibility="PUBLIC")
         wildlife = SimpleCategoryFactory.create(name="Wildlife Habitat")
@@ -561,7 +560,6 @@ class TestSearch(TestCase):
         # its layers are already listed, so the category isn't
         self.assertNotIn(f"SIMPLE_CATEGORY:{wildlife.pk}", results)
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_simple_category_is_dropped_when_its_datalayers_are_returned(self):
         dataset = DatasetFactory(visibility="PUBLIC")
         forest = SimpleCategoryFactory.create(name="Conifers")
@@ -587,8 +585,7 @@ class TestSearch(TestCase):
             {f"DATALAYER:{canopy.pk}", f"DATALAYER:{height.pk}"},
         )
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
-    def test_datasets_are_not_returned_with_flag(self):
+    def test_datasets_are_not_returned_by_default(self):
         organization = OrganizationFactory.create(name="Manzanita Org")
         dataset = DatasetFactory(
             organization=organization, name="Manzanita dataset", visibility="PUBLIC"
@@ -605,8 +602,7 @@ class TestSearch(TestCase):
 
         self.assertEqual(set(results), {f"DATALAYER:{datalayer.pk}"})
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
-    def test_dataset_name_returns_datalayers_with_flag(self):
+    def test_dataset_name_returns_datalayers(self):
         juniper = DatasetFactory(name="Juniper woodlands", visibility="PUBLIC")
         other = DatasetFactory(name="Roads", visibility="PUBLIC")
         cover = DataLayerFactory.create(
@@ -633,8 +629,7 @@ class TestSearch(TestCase):
         self.assertEqual(set(results), {f"DATALAYER:{cover.pk}"})
         self.assertNotIn(f"DATALAYER:{vector_layer.pk}", results)
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
-    def test_organization_name_returns_datalayers_with_flag(self):
+    def test_organization_name_returns_datalayers(self):
         cottonwood = OrganizationFactory.create(name="Cottonwood Institute")
         other_org = OrganizationFactory.create(name="Road agency")
         dataset = DatasetFactory(
@@ -669,8 +664,7 @@ class TestSearch(TestCase):
 
         self.assertEqual(set(results), {f"DATALAYER:{cover.pk}"})
 
-    @override_settings(FEATURE_FLAGS=[])
-    def test_simple_categories_are_not_searched_without_flag(self):
+    def test_simple_categories_are_not_searched_when_grouped_by_dataset(self):
         dataset = DatasetFactory(visibility="PUBLIC")
         category = SimpleCategoryFactory.create(name="Ponderosa forests")
         DataLayerFactory.create(
@@ -681,11 +675,12 @@ class TestSearch(TestCase):
             simple_categories=[category],
         )
 
-        results = find_anything("ponderosa", type=DataLayerType.RASTER)
+        results = find_anything(
+            "ponderosa", type=DataLayerType.RASTER, group_by=SearchGroupBy.DATASET
+        )
 
         self.assertEqual(results, {})
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_simple_category_without_matching_datalayers_is_not_returned(self):
         dataset = DatasetFactory(visibility="PUBLIC")
         vector_only = SimpleCategoryFactory.create(name="Tamarisk stands")
@@ -825,7 +820,6 @@ class TestSearch(TestCase):
 
         self.assertEqual(find_anything("can%height", type=DataLayerType.RASTER), {})
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_metadata_and_simple_category_respect_geometry(self):
         unit_square = GEOSGeometry(
             "MULTIPOLYGON (((0 0, 1 0, 1 1, 0 1, 0 0)))", srid=4269
@@ -868,7 +862,6 @@ class TestSearch(TestCase):
         self.assertIn(inside.name, names)
         self.assertNotIn(outside.name, names)
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_metadata_and_simple_category_respect_access(self):
         user = UserFactory.create()
         public_dataset = DatasetFactory(visibility=VisibilityOptions.PUBLIC)
@@ -941,13 +934,14 @@ class TestSearchFavorites(TestCase):
             simple_categories=[self.other_category],
         )
 
-    def search(self, term="wildfire", workspace=None):
+    def search(self, term="wildfire", workspace=None, group_by=None):
         return find_anything(
             term,
             type=DataLayerType.RASTER,
             search_tab=SearchTab.FAVORITES,
             user=self.user,
             workspace=workspace or self.workspace,
+            group_by=group_by,
         )
 
     def favorite_in(self, workspace, datalayer):
@@ -976,25 +970,22 @@ class TestSearchFavorites(TestCase):
         self.assertIn(f"DATALAYER:{self.favorite.pk}", results)
         self.assertNotIn(f"DATALAYER:{self.not_favorite.pk}", results)
 
-    @override_settings(FEATURE_FLAGS=[])
     def test_datasets_restricted_to_ones_with_favorites(self):
         self.favorite_in(self.workspace, self.favorite)
 
-        results = self.search()
+        results = self.search(group_by=SearchGroupBy.DATASET)
 
         self.assertIn(f"DATASET:{self.favorite_dataset.pk}", results)
         self.assertNotIn(f"DATASET:{self.other_dataset.pk}", results)
 
-    @override_settings(FEATURE_FLAGS=[])
     def test_organization_match_restricted_to_datasets_with_favorites(self):
         self.favorite_in(self.workspace, self.favorite)
 
-        results = self.search(term="sierra")
+        results = self.search(term="sierra", group_by=SearchGroupBy.DATASET)
 
         self.assertIn(f"DATASET:{self.favorite_dataset.pk}", results)
         self.assertNotIn(f"DATASET:{self.other_dataset.pk}", results)
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_simple_categories_restricted_to_ones_with_favorites(self):
         self.favorite_in(self.workspace, self.favorite)
 
@@ -1091,7 +1082,6 @@ class TestBrowseFindAnythingParity(TestCase):
             **kwargs,
         }
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
     def test_browse_and_find_anything_return_the_same_datalayers(self):
         by_category = {
             datalayer.pk
@@ -1112,8 +1102,7 @@ class TestBrowseFindAnythingParity(TestCase):
         self.assertEqual(by_dataset, {self.visible.pk})
         self.assertEqual(found, {self.visible.pk})
 
-    @override_settings(FEATURE_FLAGS=["DATA_ORGANIZATION"])
-    def test_group_by_dataset_overrides_flag(self):
+    def test_group_by_dataset(self):
         results = find_anything(
             "sequoia dataset", group_by=SearchGroupBy.DATASET, **self._filters()
         )
@@ -1123,8 +1112,7 @@ class TestBrowseFindAnythingParity(TestCase):
             any(r.type == "SIMPLE_CATEGORY" for r in results.values())
         )
 
-    @override_settings(FEATURE_FLAGS=[])
-    def test_group_by_simple_category_overrides_flag(self):
+    def test_group_by_simple_category(self):
         results = find_anything(
             "sequoia", group_by=SearchGroupBy.SIMPLE_CATEGORY, **self._filters()
         )
@@ -1132,9 +1120,10 @@ class TestBrowseFindAnythingParity(TestCase):
         self.assertIn(f"DATALAYER:{self.visible.pk}", results)
         self.assertFalse(any(r.type == "DATASET" for r in results.values()))
 
-    @override_settings(FEATURE_FLAGS=[])
     def test_find_anything_hides_datasets_without_visible_datalayers(self):
-        results = find_anything("sequoia dataset", **self._filters())
+        results = find_anything(
+            "sequoia dataset", group_by=SearchGroupBy.DATASET, **self._filters()
+        )
 
         self.assertIn(f"DATASET:{self.dataset.pk}", results)
         self.assertNotIn(f"DATASET:{self.base_dataset.pk}", results)

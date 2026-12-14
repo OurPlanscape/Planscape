@@ -1,22 +1,24 @@
 <!--Patterns-->
-<mgl-image
-  *ngFor="let patternName of patternNames"
-  [id]="patternName"
-  [url]="'/assets/png/patterns/' + patternName + '.png'"
-  (imageLoaded)="patternLoaded[patternName] = true"></mgl-image>
+@for (patternName of patternNames; track patternName) {
+  <mgl-image
+    [id]="patternName"
+    [url]="'/assets/png/patterns/' + patternName + '.png'"
+    (imageLoaded)="patternLoaded[patternName] = true"></mgl-image>
+}
 
 <mgl-vector-source
   [id]="sourceId"
   [tiles]="[vectorLayerUrl]"
   [promoteId]="'id'"></mgl-vector-source>
 
-<mgl-vector-source
-  *ngIf="projectAreaId$ | async"
-  id="aggregate"
-  [tiles]="[aggregateLayerUrl]"
-  [promoteId]="'id'"></mgl-vector-source>
+@if (projectAreaId$ | async) {
+  <mgl-vector-source
+    id="aggregate"
+    [tiles]="[aggregateLayerUrl]"
+    [promoteId]="'id'"></mgl-vector-source>
+}
 
-<ng-container *ngIf="allPatternsLoaded()">
+@if (allPatternsLoaded()) {
   <mgl-layer
     [id]="layers.standsOutline.name"
     type="line"
@@ -25,7 +27,6 @@
     [paint]="layers.standsOutline.paint"
     [sourceLayer]="layers.standsOutline.sourceLayer"
     [before]="before"></mgl-layer>
-
   <mgl-layer
     [id]="layers.sequenceStands.name"
     type="fill"
@@ -34,7 +35,6 @@
     [filter]="combinedFilter$ | async"
     [sourceLayer]="layers.sequenceStands.sourceLayer"
     [before]="layers.standsOutline.name"></mgl-layer>
-
   <mgl-layer
     [id]="layers.stands.name"
     type="fill"
@@ -47,7 +47,6 @@
     [filter]="projectAreaFilter$ | async"
     [sourceLayer]="layers.stands.sourceLayer"
     [before]="layers.sequenceStands.name"></mgl-layer>
-
   <mgl-layer
     [id]="layers.selectedStands.name"
     type="fill"
@@ -55,12 +54,12 @@
     [filter]="projectAreaFilter$ | async"
     [paint]="layers.selectedStands.paint"
     [sourceLayer]="layers.selectedStands.sourceLayer"></mgl-layer>
-
-  <mgl-layer
-    *ngIf="projectAreaId$ | async"
-    [id]="layers.projectAreaOutline.name"
-    type="line"
-    source="aggregate"
-    [paint]="layers.projectAreaOutline.paint"
-    [sourceLayer]="layers.projectAreaOutline.sourceLayer"></mgl-layer>
-</ng-container>
+  @if (projectAreaId$ | async) {
+    <mgl-layer
+      [id]="layers.projectAreaOutline.name"
+      type="line"
+      source="aggregate"
+      [paint]="layers.projectAreaOutline.paint"
+      [sourceLayer]="layers.projectAreaOutline.sourceLayer"></mgl-layer>
+  }
+}

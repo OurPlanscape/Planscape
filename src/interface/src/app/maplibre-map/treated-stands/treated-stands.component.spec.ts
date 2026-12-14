@@ -16,8 +16,8 @@ describe('TreatedStandsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TreatedStandsComponent],
-      declarations: [
+      imports: [
+        TreatedStandsComponent,
         MockDeclarations(LayerComponent, VectorSourceComponent, ImageComponent),
       ],
       providers: [

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -13,26 +13,30 @@ import { timeout, TimeoutError } from 'rxjs';
 import { EMAIL_VALIDATION_REGEX, SharedModule } from '@shared';
 import { PasswordStateMatcher } from '@validators/error-matchers';
 import { passwordsMustMatchValidator } from '@validators/passwords';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { InfoCardComponent } from '@standalone/info-card/info-card.component';
-import { CommonModule } from '@angular/common';
+
 import { ButtonComponent } from '@styleguide';
 
 @Component({
   selector: 'app-signup',
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.scss'],
-  standalone: true,
   imports: [
-    CommonModule,
     InfoCardComponent,
-    LegacyMaterialModule,
+    MatFormFieldModule,
+    MatInputModule,
     ReactiveFormsModule,
     SharedModule,
     ButtonComponent,
   ],
 })
 export class SignupComponent {
+  private authService = inject(AuthService);
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+
   errors: string[] = [];
   form: FormGroup;
   submitting: boolean = false;
@@ -42,11 +46,7 @@ export class SignupComponent {
 
   showHint = false;
 
-  constructor(
-    private authService: AuthService,
-    private formBuilder: FormBuilder,
-    private router: Router
-  ) {
+  constructor() {
     this.form = this.formBuilder.group(
       {
         firstName: this.formBuilder.control('', Validators.required),

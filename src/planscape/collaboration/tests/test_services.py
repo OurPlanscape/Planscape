@@ -5,6 +5,7 @@ from collaboration.services import link_invites, validate_ownership, get_permiss
 from workspaces.access import OWNER_PERMISSIONS
 from planning.models import PlanningArea
 from django.contrib.auth.models import User
+from workspaces.tests.factories import WorkspaceFactory
 
 
 class TestValidateOwnership(TestCase):
@@ -32,10 +33,14 @@ class TestGetPermissions(TestCase):
             username="INVITER", email="i-invite-you@bar.com"
         )
         self.planning_area1 = PlanningArea.objects.create(
-            user=self.user1, region_name="a"
+            user=self.user1,
+            workspace=WorkspaceFactory.create(created_by=self.user1),
+            region_name="a"
         )
         self.planning_area2 = PlanningArea.objects.create(
-            user=self.user2, region_name="b"
+            user=self.user2,
+            workspace=WorkspaceFactory.create(created_by=self.user2),
+            region_name="b"
         )
         self.content_type = ContentType.objects.get_for_model(PlanningArea)
         self.user_object_role1 = UserObjectRole.objects.create(
@@ -69,10 +74,14 @@ class TestLinkInvites(TestCase):
         self.user1 = User.objects.create(username="foo", email="foo@foo.com")
 
         self.planning_area1 = PlanningArea.objects.create(
-            user=self.user1, region_name="a"
+            user=self.user1,
+            workspace=WorkspaceFactory.create(created_by=self.user1),
+            region_name="a"
         )
         self.planning_area2 = PlanningArea.objects.create(
-            user=self.user1, region_name="b"
+            user=self.user1,
+            workspace=WorkspaceFactory.create(created_by=self.user1),
+            region_name="b"
         )
         self.content_type = ContentType.objects.get_for_model(PlanningArea)
         self.user_object_role1 = UserObjectRole.objects.create(

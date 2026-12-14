@@ -17,7 +17,6 @@ import { ButtonComponent } from '@styleguide/button/button.component';
  */
 @Component({
   selector: 'sg-popover',
-  standalone: true,
   exportAs: 'sgPopover',
   imports: [CommonModule, MatMenuModule, MatIconModule, ButtonComponent],
   templateUrl: './popover.component.html',

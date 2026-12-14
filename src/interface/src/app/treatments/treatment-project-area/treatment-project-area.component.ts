@@ -1,4 +1,10 @@
-import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { SharedModule } from '@shared';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -18,7 +24,6 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 @UntilDestroy()
 @Component({
   selector: 'app-project-area',
-  standalone: true,
   imports: [
     MatDialogModule,
     MatDividerModule,
@@ -34,14 +39,14 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
   styleUrl: './treatment-project-area.component.scss',
 })
 export class TreatmentProjectAreaComponent implements OnDestroy, AfterViewInit {
+  private selectedStandsState = inject(SelectedStandsState);
+  private treatmentsState = inject(TreatmentsState);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
   @ViewChild('tabGroup') tabGroup!: MatTabGroup;
 
-  constructor(
-    private selectedStandsState: SelectedStandsState,
-    private treatmentsState: TreatmentsState,
-    private dataLayersStateService: DataLayersStateService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
+  constructor() {
     this.dataLayersStateService.paths$
       .pipe(untilDestroyed(this), skip(1))
       .subscribe((path) => {

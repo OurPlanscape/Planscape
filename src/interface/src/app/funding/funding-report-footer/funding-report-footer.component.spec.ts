@@ -2,8 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FundingReportFooterComponent } from './funding-report-footer.component';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FundingReportFooterComponent', () => {
   let component: FundingReportFooterComponent;
@@ -11,12 +15,12 @@ describe('FundingReportFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        FundingReportFooterComponent,
-        MatSnackBarModule,
+      imports: [FundingReportFooterComponent, MatSnackBarModule],
+      providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: {} } },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
-      providers: [{ provide: ActivatedRoute, useValue: { snapshot: {} } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FundingReportFooterComponent);

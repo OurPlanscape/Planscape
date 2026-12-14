@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { TileButtonComponent } from '@styleguide';
 import { Capabilities } from '@types';
 import { map } from 'rxjs';
@@ -16,18 +16,13 @@ interface ScenarioTool {
 
 @Component({
   selector: 'app-scenario-tools',
-  standalone: true,
-  imports: [
-    AsyncPipe,
-    DetailsCardComponent,
-    NgForOf,
-    NgIf,
-    TileButtonComponent,
-  ],
+  imports: [AsyncPipe, DetailsCardComponent, TileButtonComponent],
   templateUrl: './scenario-tools.component.html',
   styleUrl: './scenario-tools.component.scss',
 })
 export class ScenarioToolsComponent {
+  private scenarioState = inject(ScenarioState);
+
   @Output() toolClicked = new EventEmitter<string>();
   @Input() cardTitle = '';
   @Input() subtitle = '';
@@ -35,8 +30,6 @@ export class ScenarioToolsComponent {
   scenarioDashboardTools$ = this.scenarioState.scenarioCapabilities$.pipe(
     map((capabilities) => this.buildTools(capabilities))
   );
-
-  constructor(private scenarioState: ScenarioState) {}
 
   private buildTools(capabilities: Capabilities[]): ScenarioTool[] {
     const tools: ScenarioTool[] = [];

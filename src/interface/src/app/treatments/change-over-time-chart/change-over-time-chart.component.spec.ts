@@ -2,8 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockProvider } from 'ng-mocks';
 import { ChangeOverTimeChartComponent } from './change-over-time-chart.component';
 import { BehaviorSubject } from 'rxjs';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeOverTimeChartService } from './change-over-time-chart.service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ChangeOverTimeChartComponent', () => {
   let component: ChangeOverTimeChartComponent;
@@ -16,12 +20,14 @@ describe('ChangeOverTimeChartComponent', () => {
     hasChartData$ = new BehaviorSubject(false);
 
     await TestBed.configureTestingModule({
-      imports: [ChangeOverTimeChartComponent, HttpClientTestingModule],
+      imports: [ChangeOverTimeChartComponent],
       providers: [
         MockProvider(ChangeOverTimeChartService, {
           barChartData$,
           hasChartData$,
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

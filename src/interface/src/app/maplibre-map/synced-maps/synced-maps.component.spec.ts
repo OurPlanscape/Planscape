@@ -22,12 +22,11 @@ describe('SyncedMapsComponent', () => {
     (state.layoutMode$ as any) = of(1);
 
     await TestBed.configureTestingModule({
-      imports: [SyncedMapsComponent],
+      imports: [SyncedMapsComponent, MockDeclaration(SyncedMapComponent)],
       providers: [
         MockProvider(MultiMapConfigState, state),
         MockProvider(DrawService),
       ],
-      declarations: [MockDeclaration(SyncedMapComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SyncedMapsComponent);

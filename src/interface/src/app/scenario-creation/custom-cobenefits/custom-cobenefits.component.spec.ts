@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { CustomCobenefitsComponent } from './custom-cobenefits.component';
@@ -7,6 +7,10 @@ import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { NewScenarioState } from '../new-scenario.state';
 import { FeaturesModule } from '@features/features.module';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('CustomCobenefitsComponent', () => {
   let component: CustomCobenefitsComponent;
@@ -16,7 +20,6 @@ describe('CustomCobenefitsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         CustomCobenefitsComponent,
-        HttpClientTestingModule,
         NoopAnimationsModule,
         FeaturesModule,
       ],
@@ -36,6 +39,8 @@ describe('CustomCobenefitsComponent', () => {
           searchResults$: of(null),
           canUploadDataLayers$: of(false),
         }),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

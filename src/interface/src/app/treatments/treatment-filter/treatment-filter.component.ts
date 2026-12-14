@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { TreatmentsState } from '../treatments.state';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 @UntilDestroy()
 @Component({
   selector: 'app-treatment-filter',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,
@@ -29,14 +28,12 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
   styleUrl: './treatment-filter.component.scss',
 })
 export class TreatmentFilterComponent implements OnInit {
+  private treatmentsState = inject(TreatmentsState);
+  private directImpactsState = inject(DirectImpactsStateService);
+
   @Input() disabled: boolean = false;
 
   unconfirmedSelection: PrescriptionAction[] = [];
-
-  constructor(
-    private treatmentsState: TreatmentsState,
-    private directImpactsState: DirectImpactsStateService
-  ) {}
 
   treatmentTypeOptions$ = this.treatmentsState.treatmentTypeOptions$;
 

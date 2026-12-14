@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
@@ -8,7 +8,7 @@ import {
   TreatmentStatus,
 } from '@app/types';
 import { ButtonComponent, TreatmentPlanCardComponent } from '@styleguide';
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { TreatmentsService } from '@app/services/treatments.service';
 import {
   canCloneTreatmentPlan,
@@ -41,20 +41,26 @@ import { AnalyticsService } from '@app/services/analytics.service';
 
 @Component({
   selector: 'app-treatment-plans-list',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
     MatIconModule,
     MatProgressSpinnerModule,
-    NgIf,
-    NgFor,
     TreatmentPlanCardComponent,
   ],
   templateUrl: './treatment-plans-list.component.html',
   styleUrl: './treatment-plans-list.component.scss',
 })
 export class TreatmentPlansListComponent {
+  private treatmentsService = inject(TreatmentsService);
+  private webSocketService = inject(WebSocketService);
+  private breadcrumbService = inject(BreadcrumbService);
+  private analyticsService = inject(AnalyticsService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private matSnackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+
   sortSelection$ = new BehaviorSubject<string>('-created_at');
   loading$ = new BehaviorSubject<boolean>(false);
   @Input() scenarioId!: number;
@@ -94,17 +100,6 @@ export class TreatmentPlansListComponent {
   trackByFn(index: number, item: TreatmentPlan) {
     return item.id;
   }
-
-  constructor(
-    private treatmentsService: TreatmentsService,
-    private webSocketService: WebSocketService,
-    private breadcrumbService: BreadcrumbService,
-    private analyticsService: AnalyticsService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private matSnackBar: MatSnackBar,
-    private dialog: MatDialog
-  ) {}
 
   goToTreatment(treatment: TreatmentPlan, status: TreatmentStatus) {
     const route = ['.', treatment.id];

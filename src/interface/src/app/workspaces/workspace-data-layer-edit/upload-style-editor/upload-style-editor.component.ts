@@ -1,16 +1,16 @@
 import { Component, Input } from '@angular/core';
-import { DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ButtonComponent, ToggleComponent } from '@styleguide';
-import { RasterColorType, StyleJson } from '@types';
+import { ButtonComponent } from '@styleguide';
+import { RasterColorType } from '@types';
 import {
   createStyleEntry,
   MAX_STYLE_ENTRIES,
   minStyleEntries,
-  resetStyleForm,
   UploadStyleForm,
 } from './upload-style-form';
 import {
@@ -20,37 +20,22 @@ import {
   StylePalette,
 } from './upload-style-palettes';
 
-const MAP_TYPES: { value: RasterColorType; label: string; hint: string }[] = [
-  {
-    value: 'RAMP',
-    label: 'Ramp (smooth gradient)',
-    hint: 'Colors blend smoothly between breaks.',
-  },
-  {
-    value: 'INTERVALS',
-    label: 'Intervals (color up to each value)',
-    hint: 'Each color fills values up to its break.',
-  },
-  {
-    value: 'VALUES',
-    label: 'Values (color per exact value)',
-    hint: 'Only pixels that exactly match a value are colored.',
-  },
+const MAP_TYPES: { value: RasterColorType; name: string; detail: string }[] = [
+  { value: 'RAMP', name: 'Ramp', detail: 'smooth gradient' },
+  { value: 'INTERVALS', name: 'Intervals', detail: 'color up to each value' },
+  { value: 'VALUES', name: 'Values', detail: 'color per exact value' },
 ];
 
 @Component({
   selector: 'app-upload-style-editor',
-  standalone: true,
   imports: [
     DecimalPipe,
-    NgFor,
-    NgIf,
     ReactiveFormsModule,
+    MatCheckboxModule,
     MatIconModule,
     MatSelectModule,
     MatTooltipModule,
     ButtonComponent,
-    ToggleComponent,
   ],
   templateUrl: './upload-style-editor.component.html',
   styleUrl: './upload-style-editor.component.scss',
@@ -59,20 +44,16 @@ export class UploadStyleEditorComponent {
   @Input({ required: true }) form!: UploadStyleForm;
   /** The raster's value range, for even breaks. */
   @Input() range: { min: number; max: number } | null = null;
-  /** The automatic color scale, which Reset goes back to. */
-  @Input() automaticStyle: StyleJson | null = null;
 
   readonly mapTypes = MAP_TYPES;
   readonly palettes = STYLE_PALETTES;
   readonly maxEntries = MAX_STYLE_ENTRIES;
 
-  get custom() {
-    return this.form.controls.custom.value;
-  }
+  inverted = false;
 
-  get mapTypeHint() {
+  get mapType() {
     const type = this.form.controls.map_type.value;
-    return MAP_TYPES.find((t) => t.value === type)?.hint ?? '';
+    return MAP_TYPES.find((t) => t.value === type);
   }
 
   get entries() {
@@ -97,7 +78,7 @@ export class UploadStyleEditorComponent {
   }
 
   paletteGradient(palette: StylePalette) {
-    return `linear-gradient(to right, ${palette.colors.join(', ')})`;
+    return `linear-gradient(to right, ${this.orient(palette.colors).join(', ')})`;
   }
 
   /** Whether the breaks are colored exactly as `palette` would color them. */
@@ -105,23 +86,27 @@ export class UploadStyleEditorComponent {
     const colors = this.entries.controls.map((entry) =>
       entry.controls.color.value.toLowerCase()
     );
-    return paletteColors(palette, colors.length).every(
+    return this.paletteColorsFor(palette, colors.length).every(
       (color, i) => color.toLowerCase() === colors[i]
     );
   }
 
   applyPalette(palette: StylePalette) {
-    const colors = paletteColors(palette, this.entries.length);
+    const colors = this.paletteColorsFor(palette, this.entries.length);
     this.entries.controls.forEach((entry, i) =>
       entry.controls.color.setValue(colors[i])
     );
     this.entries.markAsDirty();
   }
 
-  reset() {
-    if (this.automaticStyle) {
-      resetStyleForm(this.form, this.automaticStyle);
-    }
+  toggleInverted() {
+    this.inverted = !this.inverted;
+    const colors = this.entries.controls.map((e) => e.controls.color.value);
+    colors.reverse();
+    this.entries.controls.forEach((entry, i) =>
+      entry.controls.color.setValue(colors[i])
+    );
+    this.entries.markAsDirty();
   }
 
   applyEvenBreaks() {
@@ -160,5 +145,13 @@ export class UploadStyleEditorComponent {
     }
     this.entries.removeAt(index);
     this.entries.markAsDirty();
+  }
+
+  private orient(colors: string[]) {
+    return this.inverted ? [...colors].reverse() : colors;
+  }
+
+  private paletteColorsFor(palette: StylePalette, count: number) {
+    return this.orient(paletteColors(palette, count));
   }
 }

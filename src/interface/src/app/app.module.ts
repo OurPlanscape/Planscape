@@ -3,8 +3,9 @@ import { LayoutModule } from '@angular/cdk/layout';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import {
   HTTP_INTERCEPTORS,
-  HttpClientModule,
-  HttpClientXsrfModule,
+  provideHttpClient,
+  withInterceptorsFromDi,
+  withXsrfConfiguration,
 } from '@angular/common/http';
 import { ErrorHandler, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -23,8 +24,6 @@ import { ChipInputComponent } from '@styleguide/chip-input/chip-input.component'
 import { FeaturesModule } from '@features/features.module';
 import { JwtInterceptor, WINDOW_PROVIDERS } from '@services';
 
-import { LegacyMaterialModule } from '@material/legacy-material.module';
-
 import { NgxMaskModule } from 'ngx-mask';
 
 import { SharedModule } from '@shared';
@@ -32,11 +31,12 @@ import { environment } from '@env/environment';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import * as Sentry from '@sentry/angular';
 import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
 
 @NgModule({
-  declarations: [AppComponent],
+  bootstrap: [AppComponent],
   imports: [
     AppRoutingModule,
     BrowserAnimationsModule,
@@ -44,25 +44,21 @@ import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
     CommonModule,
     FeaturesModule,
     FormsModule,
-    HttpClientModule,
-    HttpClientXsrfModule.withOptions({
-      cookieName: 'csrftoken',
-      headerName: 'X-CSRFTOKEN',
-    }),
     LayoutModule,
-    LegacyMaterialModule,
     NgxGoogleAnalyticsModule.forRoot(environment.google_analytics_id),
     NgxGoogleAnalyticsRouterModule,
     RouterModule,
     SharedModule,
     ReactiveFormsModule,
     MatDialogModule,
+    MatSnackBarModule,
     NgxMaskModule.forRoot(),
     ButtonComponent,
     DeleteDialogComponent,
     OverlayLoaderComponent,
     ChipInputComponent,
     DataLayerUploadsTrayComponent,
+    AppComponent,
   ],
   providers: [
     WINDOW_PROVIDERS,
@@ -81,7 +77,13 @@ import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
       provide: ErrorHandler,
       useValue: Sentry.createErrorHandler(),
     },
+    provideHttpClient(
+      withInterceptorsFromDi(),
+      withXsrfConfiguration({
+        cookieName: 'csrftoken',
+        headerName: 'X-CSRFTOKEN',
+      })
+    ),
   ],
-  bootstrap: [AppComponent],
 })
 export class AppModule {}

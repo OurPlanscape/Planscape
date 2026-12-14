@@ -1,4 +1,4 @@
-<ng-container *ngIf="boundaryShape$ | async as boundaryShape">
+@if (boundaryShape$ | async; as boundaryShape) {
   <mgl-geojson-source id="caboundary" [data]="boundaryShape">
   </mgl-geojson-source>
   <mgl-layer
@@ -10,4 +10,4 @@
       'line-width': 2,
     }">
   </mgl-layer>
-</ng-container>
+}

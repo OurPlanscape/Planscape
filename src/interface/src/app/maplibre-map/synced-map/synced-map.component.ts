@@ -1,13 +1,13 @@
 import {
   Component,
   EventEmitter,
-  Inject,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  inject,
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import {
   ControlComponent,
   LayerComponent,
@@ -33,7 +33,9 @@ import { firstValueFrom, map, switchMap, take, tap } from 'rxjs';
 import { MapDrawingToolboxComponent } from '@maplibre-map/map-drawing-toolbox/map-drawing-toolbox.component';
 import { DrawService } from '../draw.service';
 import { MapTooltipComponent } from '@treatments/map-tooltip/map-tooltip.component';
-import { FeatureId } from 'terra-draw/dist/extend';
+import { TerraDrawExtend } from 'terra-draw';
+
+type FeatureId = TerraDrawExtend.FeatureId;
 import { MapDataLayerComponent } from '@maplibre-map/map-data-layer/map-data-layer.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { DataLayersRegistryService } from '@explore/data-layers-registry';
@@ -53,14 +55,12 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 @UntilDestroy()
 @Component({
   selector: 'app-synced-map',
-  standalone: true,
   imports: [
     NgClass,
     AsyncPipe,
     MapComponent,
     MatIconModule,
     ControlComponent,
-    NgIf,
     MapBaseLayersComponent,
     MapDrawingToolboxComponent,
     MapTooltipComponent,
@@ -77,6 +77,18 @@ import { ScenarioState } from '@app/scenario/scenario.state';
   styleUrl: './synced-map.component.scss',
 })
 export class SyncedMapComponent implements OnInit, OnDestroy {
+  private mapConfigState = inject(MapConfigState);
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private multimapStorage = inject(MultiMapsStorageService);
+  private authService = inject(AuthService);
+  private drawService = inject(DrawService);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private registry = inject(DataLayersRegistryService);
+  private planState = inject(PlanState);
+  private readonly multiDataLayerView = inject(MULTIMAP_STORAGE);
+  private route = inject(ActivatedRoute);
+  private scenarioState = inject(ScenarioState);
+
   /**
    * Maplibre defaults
    */
@@ -155,20 +167,7 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
     map((scenario) => scenario.planning_approach ?? 'OPTIMIZE_PROJECT_AREAS')
   );
 
-  constructor(
-    private mapConfigState: MapConfigState,
-    private multiMapConfigState: MultiMapConfigState,
-    private multimapStorage: MultiMapsStorageService,
-    private authService: AuthService,
-    private drawService: DrawService,
-    private dataLayersStateService: DataLayersStateService,
-    private registry: DataLayersRegistryService,
-    private planState: PlanState,
-    @Inject(MULTIMAP_STORAGE)
-    private readonly multiDataLayerView: boolean,
-    private route: ActivatedRoute,
-    private scenarioState: ScenarioState
-  ) {
+  constructor() {
     this.mapConfigState.mapInteractionMode$
       .pipe(untilDestroyed(this))
       .subscribe((mode) => {

@@ -84,15 +84,17 @@ class AsyncCalculateStandMetricsTest(TestCase):
             },
         )
 
-    def test_async_calculate_stand_metrics(self):
-        self.assertEqual(StandMetric.objects.count(), 0)
-
+    @mock.patch("planning.tasks.calculate_stand_zonal_stats_api")
+    def test_async_calculate_stand_metrics(self, zonal_stats_api):
         async_calculate_stand_metrics_with_stand_list(
             stand_ids=self.stand_ids,
             datalayer_id=self.datalayer.pk,
         )
 
-        self.assertNotEqual(StandMetric.objects.count(), Stand.objects.count())
+        zonal_stats_api.assert_called_once()
+        stands, datalayer = zonal_stats_api.call_args.args
+        self.assertCountEqual(stands.values_list("id", flat=True), self.stand_ids)
+        self.assertEqual(datalayer, self.datalayer)
 
     def test_async_calculate_stand_metrics_no_stands(self):
         self.assertEqual(StandMetric.objects.count(), 0)
@@ -155,6 +157,7 @@ class AsyncPreForsysProcessTest(TestCase):
             configuration=configuration,
             type=ScenarioType.PRESET,
             planning_approach=ScenarioPlanningApproach.OPTIMIZE_PROJECT_AREAS,
+            treatable_area=self.planning_area.geometry,
         )
 
     def test_async_pre_forsys_process(self):
@@ -227,6 +230,7 @@ class AsyncPreForsysProcessTest(TestCase):
             treatment_goal=None,
             type=ScenarioType.CUSTOM,
             configuration=configuration,
+            treatable_area=self.planning_area.geometry,
         )
 
         async_pre_forsys_process(scenario.pk)

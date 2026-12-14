@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawService } from '../draw.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MapBoundaryLayerComponent } from './map-boundary-layer.component';
 import { FeatureService } from '@features/feature.service';
 import { MockProvider } from 'ng-mocks';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('MapBoundaryLayerComponent', () => {
   let component: MapBoundaryLayerComponent;
@@ -11,8 +15,13 @@ describe('MapBoundaryLayerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MapBoundaryLayerComponent],
-      providers: [DrawService, MockProvider(FeatureService)],
+      imports: [MapBoundaryLayerComponent],
+      providers: [
+        DrawService,
+        MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MapBoundaryLayerComponent);

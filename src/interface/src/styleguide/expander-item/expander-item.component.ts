@@ -6,7 +6,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { NgIf, NgSwitchCase } from '@angular/common';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { PopoverComponent } from '@styleguide/popover/popover.component';
@@ -18,15 +18,7 @@ import { PopoverComponent } from '@styleguide/popover/popover.component';
  */
 @Component({
   selector: 'sg-expander-item',
-  standalone: true,
-  imports: [
-    MatIconModule,
-    MatMenuModule,
-    NgSwitchCase,
-    NgIf,
-    MatButtonModule,
-    PopoverComponent,
-  ],
+  imports: [MatIconModule, MatMenuModule, MatButtonModule, PopoverComponent],
   templateUrl: './expander-item.component.html',
   styleUrl: './expander-item.component.scss',
 })

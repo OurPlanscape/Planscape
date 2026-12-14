@@ -45,8 +45,10 @@ from datasets.upload_metadata import read_upload_metadata, write_upload_metadata
 from datasets.tests.factories import DataLayerFactory
 from modules.base import MODULE_HANDLERS, filter_datalayers, get_module
 from planning.models import TreatmentGoalUsageType
+from planscape.exceptions import CloudRunJobException
 from planscape.tests.factories import UserFactory
 from rasterio.errors import RasterioIOError
+from stands.services import get_datalayer_metric
 
 ASSETS = Path(__file__).parent / "assets"
 BUCKET = "test-bucket"
@@ -136,6 +138,25 @@ class CreateWorkspaceDataLayerTest(APITestCase):
             size=self.payload["size"],
             origin="http://localhost:4200",
         )
+
+    def test_create_with_metric_column(self, upload_url):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            self.url, {**self.payload, "metric_column": "majority"}, format="json"
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        datalayer = DataLayer.objects.get(pk=response.json()["datalayer"]["id"])
+        self.assertEqual(
+            datalayer.metadata["modules"]["forsys"],
+            {**UPLOAD_MODULES["forsys"], "metric_column": "majority"},
+        )
+
+    def test_create_rejects_unknown_metric_column(self, upload_url):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            self.url, {**self.payload, "metric_column": "mean"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
 
     def test_unknown_origin_is_not_passed(self, upload_url):
         self.client.force_authenticate(self.owner)
@@ -375,6 +396,28 @@ class GCSUploadWebhookTest(APITestCase):
         self.datalayer.status = DataLayerStatus.PROCESSING
         self.datalayer.save()
         self.assertEqual(self.push().status_code, 204)
+        delay.assert_not_called()
+
+    @override_settings(DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB=True)
+    @mock.patch("datasets.webhooks.run_django_command_job")
+    def test_starts_cloud_run_job_when_enabled(self, run_job, verify, delay):
+        verify.return_value = self.claims
+        response = self.push()
+        self.assertEqual(response.status_code, 204)
+        run_job.assert_called_once_with(
+            "process_uploaded_datalayer", str(self.datalayer.pk)
+        )
+        delay.assert_not_called()
+
+    @override_settings(DATALAYER_UPLOADS_USE_CLOUD_RUN_JOB=True)
+    @mock.patch(
+        "datasets.webhooks.run_django_command_job",
+        side_effect=CloudRunJobException("boom"),
+    )
+    def test_asks_for_redelivery_when_job_fails_to_start(self, run_job, verify, delay):
+        verify.return_value = self.claims
+        response = self.push()
+        self.assertEqual(response.status_code, 503)
         delay.assert_not_called()
 
 
@@ -814,6 +857,45 @@ class EditWorkspaceDataLayerTest(APITestCase):
         self.assertEqual(
             self.client.patch(url, {"units": "x"}, format="json").status_code, 404
         )
+
+    def test_retrieve_defaults_metric_column_to_avg(self):
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.get(self.url).json()["metric_column"], "avg")
+
+    def test_patch_metric_column_writes_forsys_module(self):
+        self.datalayer.metadata = {"modules": deepcopy(UPLOAD_MODULES)}
+        self.datalayer.save()
+        self.client.force_authenticate(self.owner)
+        response = self.client.patch(
+            self.url, {"metric_column": "max"}, format="json"
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["metric_column"], "max")
+
+        self.datalayer.refresh_from_db()
+        modules = self.datalayer.metadata["modules"]
+        self.assertEqual(
+            modules["forsys"], {**UPLOAD_MODULES["forsys"], "metric_column": "max"}
+        )
+        self.assertEqual(modules["map"], UPLOAD_MODULES["map"])
+        self.assertEqual(get_datalayer_metric(self.datalayer), "max")
+
+    def test_patch_metric_column_keeps_other_metadata(self):
+        self.client.force_authenticate(self.owner)
+        self.client.patch(self.url, {"units": "Percent"}, format="json")
+        response = self.client.patch(
+            self.url, {"metric_column": "median"}, format="json"
+        )
+        self.assertEqual(response.json()["units"], "Percent")
+        self.assertEqual(response.json()["metric_column"], "median")
+
+    def test_patch_rejects_unknown_metric_column(self):
+        self.client.force_authenticate(self.owner)
+        for value in ("mean", "geometry", ""):
+            response = self.client.patch(
+                self.url, {"metric_column": value}, format="json"
+            )
+            self.assertEqual(response.status_code, 400, value)
 
     def test_put_is_not_allowed(self):
         self.client.force_authenticate(self.owner)

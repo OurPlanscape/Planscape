@@ -1,5 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { AuthService } from '@services';
 import { map, take } from 'rxjs';
 import {
@@ -9,6 +15,16 @@ import {
 import { FormMessageType } from '@types';
 import { PasswordStateMatcher } from '../../validators/error-matchers';
 import { MIN_PASSWORD_LENGTH } from '@shared';
+import { FormMessageBoxComponent } from '../../shared/form-message-box/form-message-box.component';
+import {
+  MatLabel,
+  MatFormField,
+  MatInput,
+  MatError,
+  MatHint,
+} from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { AsyncPipe } from '@angular/common';
 
 type State = 'view' | 'editing' | 'saving';
 
@@ -16,8 +32,23 @@ type State = 'view' | 'editing' | 'saving';
   selector: 'app-change-password',
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss'],
+  imports: [
+    FormMessageBoxComponent,
+    FormsModule,
+    ReactiveFormsModule,
+    MatLabel,
+    MatFormField,
+    MatInput,
+    MatError,
+    MatHint,
+    MatButton,
+    AsyncPipe,
+  ],
 })
 export class ChangePasswordComponent {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+
   @Input() currentValue = '';
 
   @Output() saved = new EventEmitter<string>();
@@ -43,10 +74,7 @@ export class ChangePasswordComponent {
 
   readonly FormMessageType = FormMessageType;
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService
-  ) {
+  constructor() {
     this.form = this.createForm();
   }
 

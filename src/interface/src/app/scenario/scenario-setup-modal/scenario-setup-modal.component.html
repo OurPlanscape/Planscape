@@ -28,16 +28,19 @@
           name="scenarioName"
           cdkFocusInitial
           formControlName="scenarioName" />
-        <mat-spinner *ngIf="loading" diameter="20" class="loader"></mat-spinner>
+        @if (loading) {
+          <mat-spinner diameter="20" class="loader"></mat-spinner>
+        }
       </sg-input-field>
-      <div
-        *ngIf="
-          data.fromClone === true &&
-          (data.scenario?.version === 'V2' || data.scenario?.version === 'V1')
-        ">
-        The scenario creation steps have been updated and may be different from
-        this original version.
-      </div>
+      @if (
+        data.fromClone === true &&
+        (data.scenario?.version === 'V2' || data.scenario?.version === 'V1')
+      ) {
+        <div>
+          The scenario creation steps have been updated and may be different
+          from this original version.
+        </div>
+      }
     </form>
   </div>
 </sg-modal>

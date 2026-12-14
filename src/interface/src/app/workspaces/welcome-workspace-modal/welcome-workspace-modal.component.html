@@ -4,12 +4,14 @@
   <h2 class="title">Welcome to Your Workspace</h2>
 
   <ul class="highlights">
-    <li class="highlight" *ngFor="let highlight of highlights">
-      <mat-icon class="material-symbols-outlined">{{
-        highlight.icon
-      }}</mat-icon>
-      <span>{{ highlight.text }}</span>
-    </li>
+    @for (highlight of highlights; track highlight.text) {
+      <li class="highlight">
+        <mat-icon class="material-symbols-outlined">{{
+          highlight.icon
+        }}</mat-icon>
+        <span>{{ highlight.text }}</span>
+      </li>
+    }
   </ul>
 
   <div class="actions">

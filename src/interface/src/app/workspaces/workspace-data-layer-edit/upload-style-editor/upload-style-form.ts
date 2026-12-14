@@ -29,7 +29,6 @@ export type StyleEntryForm = FormGroup<{
 }>;
 
 export type UploadStyleForm = FormGroup<{
-  custom: FormControl<boolean>;
   map_type: FormControl<RasterColorType>;
   entries: FormArray<StyleEntryForm>;
 }>;
@@ -55,7 +54,6 @@ export function createStyleEntry(
 export function createStyleForm(): UploadStyleForm {
   return new FormGroup(
     {
-      custom: new FormControl(false, { nonNullable: true }),
       map_type: new FormControl<RasterColorType>('RAMP', {
         nonNullable: true,
       }),
@@ -66,14 +64,9 @@ export function createStyleForm(): UploadStyleForm {
 }
 
 /** Refills the form from a saved style, as untouched. */
-export function fillStyleForm(
-  form: UploadStyleForm,
-  style: StyleJson,
-  custom: boolean
-) {
+export function fillStyleForm(form: UploadStyleForm, style: StyleJson) {
   fillEntries(form, style);
-  form.patchValue({ custom, map_type: style.map_type });
-  setCustomStyle(form, custom);
+  form.patchValue({ map_type: style.map_type });
   form.markAsPristine();
 }
 
@@ -99,17 +92,22 @@ function fillEntries(form: UploadStyleForm, style: StyleJson) {
   }
 }
 
-/** The editor only applies while the custom style is on. */
-export function setCustomStyle(form: UploadStyleForm, custom: boolean) {
-  const options = { emitEvent: false };
-  if (custom) {
-    form.controls.map_type.enable(options);
-    form.controls.entries.enable(options);
-  } else {
-    form.controls.map_type.disable(options);
-    form.controls.entries.disable(options);
-  }
-  form.updateValueAndValidity();
+/** Whether the form holds exactly `style`'s map type and breaks. */
+export function matchesStyle(form: UploadStyleForm, style: StyleJson) {
+  const { map_type, entries } = form.getRawValue();
+  return (
+    map_type === style.map_type &&
+    entries.length === style.entries.length &&
+    entries.every((entry, i) => {
+      const other = style.entries[i];
+      return (
+        entry.value === other.value &&
+        entry.color.toLowerCase() ===
+          (other.color ?? '#000000').toLowerCase() &&
+        entry.label === (other.label ?? '')
+      );
+    })
+  );
 }
 
 export function stylePayload(
@@ -159,9 +157,6 @@ const entriesOrderValidator: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
   const form = control as UploadStyleForm;
-  if (form.controls.entries.disabled) {
-    return null;
-  }
   if (
     form.controls.entries.length < minStyleEntries(form.controls.map_type.value)
   ) {

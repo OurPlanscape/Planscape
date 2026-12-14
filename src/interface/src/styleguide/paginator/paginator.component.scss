@@ -19,8 +19,8 @@
   }
 
   ::ng-deep
-  .mat-mdc-text-field-wrapper.mdc-text-field--outlined
-  .mat-mdc-form-field-infix {
+    .mat-mdc-text-field-wrapper.mdc-text-field--outlined
+    .mat-mdc-form-field-infix {
     padding-top: 0px;
     padding-bottom: 0px;
     min-height: 0;
@@ -175,7 +175,7 @@
   padding-top: 0px;
   border: $color-black;
   --mat-select-trigger-text-font: 'Public Sans';
-  --mdc-outlined-text-field-outline-color: $color-soft-gray;
+  --mat-form-field-outlined-outline-color: $color-soft-gray;
   background-color: $color-white;
 
   &.disabled {
@@ -209,7 +209,7 @@
 
 ::ng-deep .picker-field .mdc-notched-outline .mdc-notched-outline__trailing,
 ::ng-deep .picker-field .mdc-notched-outline .mdc-notched-outline__leading {
-  --mdc-outlined-text-field-focus-outline-width: 1px;
+  --mat-form-field-outlined-focus-outline-width: 1px;
   color: $color-soft-gray;
 }
 
@@ -223,10 +223,9 @@
   }
   .pages-container:not(.compact) {
     display: none;
-    
+
     .page-select-container {
       display: flex;
     }
   }
-
 }

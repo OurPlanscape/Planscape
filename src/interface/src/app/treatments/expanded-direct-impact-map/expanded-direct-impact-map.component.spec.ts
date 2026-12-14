@@ -15,16 +15,16 @@ describe('ExpandedDirectImpactMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExpandedDirectImpactMapComponent],
+      imports: [
+        ExpandedDirectImpactMapComponent,
+        MockDeclarations(DirectImpactsMapComponent, TreatmentLegendComponent),
+      ],
       providers: [
         MockProvider(TreatedStandsState, {
           treatmentActionsUsed$: of([]),
         }),
         MockProvider(MapConfigState),
         { provide: MatDialogRef, useValue: {} },
-      ],
-      declarations: [
-        MockDeclarations(DirectImpactsMapComponent, TreatmentLegendComponent),
       ],
     }).compileComponents();
 

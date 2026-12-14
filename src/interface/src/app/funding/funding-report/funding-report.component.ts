@@ -10,6 +10,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -128,7 +129,6 @@ export type ReportInteractivity = boolean | 'readonly';
 @UntilDestroy()
 @Component({
   selector: 'app-funding-report',
-  standalone: true,
   imports: [
     CommonModule,
     FeaturesModule,
@@ -162,21 +162,19 @@ export type ReportInteractivity = boolean | 'readonly';
   styleUrl: './funding-report.component.scss',
 })
 export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
-  constructor(
-    private pdfService: FundingReportToPdfService,
-    private zipService: FundingReportToZipService,
-    private fundingMapConfigState: FundingMapConfigState,
-    private fundingModuleService: FundingModuleService,
-    private fundingReportService: FundingReportService,
-    private dataLayersStateService: DataLayersStateService,
-    private baseLayersStateService: BaseLayersStateService,
-    private snackbar: MatSnackBar,
-    private fileSaverService: FileSaverService,
-    private dataLayersService: DataLayersService,
-    private dialog: MatDialog,
-    private scenarioState: ScenarioState,
-    private webSocketService: WebSocketService
-  ) {}
+  private pdfService = inject(FundingReportToPdfService);
+  private zipService = inject(FundingReportToZipService);
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private fundingModuleService = inject(FundingModuleService);
+  private fundingReportService = inject(FundingReportService);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+  private snackbar = inject(MatSnackBar);
+  private fileSaverService = inject(FileSaverService);
+  private dataLayersService = inject(DataLayersService);
+  private dialog = inject(MatDialog);
+  private scenarioState = inject(ScenarioState);
+  private webSocketService = inject(WebSocketService);
 
   /**
    * Open the share modal for this report, seeded with the currently-selected

@@ -1,11 +1,14 @@
-<div class="leading-icon-box" *ngIf="leadingIcon">
-  <mat-icon class="leading-icon">{{ leadingIcon }}</mat-icon>
-</div>
+@if (leadingIcon) {
+  <div class="leading-icon-box">
+    <mat-icon class="leading-icon">{{ leadingIcon }}</mat-icon>
+  </div>
+}
 <div class="message-content">{{ message }}</div>
 <div class="right-icon">
-  <mat-icon *ngIf="infoType === 'complete'">check</mat-icon>
-  <mat-spinner
-    *ngIf="infoType === 'inProgress'"
-    class="main-loader"
-    diameter="24"></mat-spinner>
+  @if (infoType === 'complete') {
+    <mat-icon>check</mat-icon>
+  }
+  @if (infoType === 'inProgress') {
+    <mat-spinner class="main-loader" diameter="24"></mat-spinner>
+  }
 </div>

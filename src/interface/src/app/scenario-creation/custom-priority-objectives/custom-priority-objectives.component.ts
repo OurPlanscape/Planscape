@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { ButtonComponent, SectionComponent, StepDirective } from '@styleguide';
 import { CommonModule } from '@angular/common';
 import {
@@ -29,7 +29,6 @@ const MAX_SELECTABLE_LAYERS = 2;
 @UntilDestroy()
 @Component({
   selector: 'app-custom-priority-objectives',
-  standalone: true,
   imports: [
     ChipSelectorComponent,
     CommonModule,
@@ -50,6 +49,9 @@ const MAX_SELECTABLE_LAYERS = 2;
   styleUrl: './custom-priority-objectives.component.scss',
 })
 export class CustomPriorityObjectivesComponent extends StepDirective<ScenarioDraftConfiguration> {
+  private dataLayersStateService = inject(DataLayersStateService);
+  private newScenarioState = inject(NewScenarioState);
+
   @ViewChild(MatMenuTrigger) weightingMenuTrigger?: MatMenuTrigger;
 
   form = new FormGroup({
@@ -88,10 +90,7 @@ export class CustomPriorityObjectivesComponent extends StepDirective<ScenarioDra
 
   maxLayers = MAX_SELECTABLE_LAYERS;
 
-  constructor(
-    private dataLayersStateService: DataLayersStateService,
-    private newScenarioState: NewScenarioState
-  ) {
+  constructor() {
     super();
 
     this.dataLayersStateService.setMaxSelectedLayers(MAX_SELECTABLE_LAYERS);

@@ -1,15 +1,20 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   TerraDraw,
   TerraDrawPolygonMode,
   TerraDrawSelectMode,
 } from 'terra-draw';
-import { FeatureId, TerraDrawBaseDrawMode } from 'terra-draw/dist/extend';
+import { TerraDrawExtend } from 'terra-draw';
+
+type FeatureId = TerraDrawExtend.FeatureId;
+type TerraDrawBaseDrawMode<T extends TerraDrawExtend.CustomStyling> =
+  TerraDrawExtend.TerraDrawBaseDrawMode<T>;
 import bbox from '@turf/bbox';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import { acresForFeature } from './maplibre.helper';
-import { Feature, feature, MultiPolygon, Polygon } from '@turf/helpers';
+import { feature } from '@turf/helpers';
+import { Feature, MultiPolygon, Polygon } from 'geojson';
 import {
   BehaviorSubject,
   catchError,
@@ -48,6 +53,8 @@ export const DefaultSelectConfig = {
 
 @Injectable()
 export class DrawService {
+  private http = inject(HttpClient);
+
   private _terraDraw: TerraDraw | null = null;
   private _currentDrawingMode$ = new BehaviorSubject<string>('');
 
@@ -67,8 +74,6 @@ export class DrawService {
   private _mapRef: MapLibreMap | null = null;
 
   private _uploadedShape: GeoJSON.GeoJSON | null = null;
-
-  constructor(private http: HttpClient) {}
 
   createDefaultModes(): TerraDrawBaseDrawMode<any>[] {
     const polygonMode = new TerraDrawPolygonMode({
@@ -199,7 +204,8 @@ export class DrawService {
   }
 
   getBboxFromUploadedShape() {
-    return bbox(this.getUploadedShape());
+    const shape = this.getUploadedShape();
+    return shape ? bbox(shape) : null;
   }
 
   getBboxFromDrawingContext() {

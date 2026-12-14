@@ -88,8 +88,7 @@ def publish_workspace_event(
     """
     Sends `event_type` to every client connected to the workspace.
 
-    No-op when `workspace_id` is None (legacy planning areas without a
-    workspace). The send happens after the current transaction commits, so
+    No-op when `workspace_id` is None (data layers outside a workspace). The send happens after the current transaction commits, so
     clients that refetch on the event see the committed state; outside a
     transaction it happens right away. `data` may be a callable, called at
     send time so it can serialize the committed object; returning None drops

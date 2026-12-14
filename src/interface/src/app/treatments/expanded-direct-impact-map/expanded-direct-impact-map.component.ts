@@ -1,9 +1,7 @@
-import { Component } from '@angular/core';
-import { AsyncPipe, NgIf } from '@angular/common';
-import { ExpandedPanelComponent, ModalComponent } from '@styleguide';
-import { StandDataChartComponent } from '@treatments/stand-data-chart/stand-data-chart.component';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { ExpandedPanelComponent } from '@styleguide';
 import { MatDialogRef } from '@angular/material/dialog';
-import { TreatmentMapComponent } from '@treatments/treatment-map/treatment-map.component';
 import { TreatmentLegendComponent } from '@treatments/treatment-legend/treatment-legend.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { DirectImpactsMapComponent } from '@treatments/direct-impacts-map/direct-impacts-map.component';
@@ -11,14 +9,9 @@ import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.sta
 
 @Component({
   selector: 'app-expanded-direct-impact-map',
-  standalone: true,
   imports: [
     AsyncPipe,
-    ModalComponent,
-    StandDataChartComponent,
-    TreatmentMapComponent,
     TreatmentLegendComponent,
-    NgIf,
     ExpandedPanelComponent,
     DirectImpactsMapComponent,
   ],
@@ -26,11 +19,10 @@ import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.sta
   styleUrl: './expanded-direct-impact-map.component.scss',
 })
 export class ExpandedDirectImpactMapComponent {
-  constructor(
-    private mapConfigState: MapConfigState,
-    private treatedStandsState: TreatedStandsState,
-    public dialogRef: MatDialogRef<ExpandedDirectImpactMapComponent>
-  ) {}
+  private mapConfigState = inject(MapConfigState);
+  private treatedStandsState = inject(TreatedStandsState);
+  dialogRef =
+    inject<MatDialogRef<ExpandedDirectImpactMapComponent>>(MatDialogRef);
 
   showTreatmentLegend$ = this.mapConfigState.showTreatmentLegend$;
   treatmentActionsUsed$ = this.treatedStandsState.treatmentActionsUsed$;

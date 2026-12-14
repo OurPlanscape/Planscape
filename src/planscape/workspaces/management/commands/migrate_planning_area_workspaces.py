@@ -28,7 +28,8 @@ class Command(BaseCommand):
     help = (
         "Move every planning area into a planning workspace. Planning areas that "
         "were shared get their own workspace, with the people they were shared "
-        "with added to it. The rest go to their creator's Default workspace."
+        "with added to it. The rest, and deleted planning areas, go to their "
+        "creator's Default workspace."
     )
 
     def add_arguments(self, parser):
@@ -47,7 +48,10 @@ class Command(BaseCommand):
         dry_run: bool = options["dry_run"]
         planning_area_id: int | None = options.get("planning_area_id")
 
-        planning_areas = PlanningArea.objects.select_related("user", "workspace")
+        # deleted planning areas need a workspace too, or the column can't be NOT NULL.
+        # No select_related("workspace"): the field is NOT NULL in the model, so it
+        # would INNER JOIN and drop the very rows that have no workspace.
+        planning_areas = PlanningArea.dead_or_alive.select_related("user")
         if planning_area_id is not None:
             planning_areas = planning_areas.filter(pk=planning_area_id)
 
@@ -66,8 +70,14 @@ class Command(BaseCommand):
             return
 
         for planning_area in planning_areas.iterator():
-            shares = self._shares_of(planning_area)
-            workspace = planning_area.workspace
+            # deleted planning areas don't need their shares carried over
+            shares = [] if planning_area.deleted_at else self._shares_of(planning_area)
+            # reading planning_area.workspace raises when it is missing (NOT NULL field)
+            workspace = (
+                Workspace.dead_or_alive.get(pk=planning_area.workspace_id)
+                if planning_area.workspace_id
+                else None
+            )
 
             if workspace:
                 skipped += 1
@@ -115,7 +125,11 @@ class Command(BaseCommand):
                     )
                 else:
                     planning_area.workspace = workspace
-                    planning_area.save(update_fields=["workspace"])
+                    if planning_area.deleted_at is None:
+                        planning_area.name = self._unique_planning_area_name(
+                            planning_area.name, workspace
+                        )
+                    planning_area.save(update_fields=["workspace", "name"])
                     self.stdout.write(
                         f"[OK] Moved PlanningArea {planning_area.pk} to Default "
                         f"Workspace {workspace.pk}."
@@ -220,6 +234,19 @@ class Command(BaseCommand):
     def _workspace_name_for(self, planning_area: PlanningArea) -> str:
         max_length = Workspace._meta.get_field("name").max_length
         return (planning_area.name or "Planning Area")[:max_length]
+
+    def _unique_planning_area_name(self, name: str, workspace: Workspace) -> str:
+        """Disambiguates `name` with a `-1`, `-2`, ... suffix if the workspace
+        already has a live planning area with that name (the DB enforces unique
+        planning area names per workspace)."""
+        max_length = PlanningArea._meta.get_field("name").max_length
+        candidate = name
+        attempt = 0
+        while PlanningArea.objects.filter(workspace=workspace, name=candidate).exists():
+            attempt += 1
+            tail = f"-{attempt}"
+            candidate = f"{name[: max_length - len(tail)]}{tail}"
+        return candidate
 
     def _unique_workspace_name(
         self, name: str, owner: Optional[AbstractUser]

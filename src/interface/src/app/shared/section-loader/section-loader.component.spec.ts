@@ -8,7 +8,7 @@ describe('SectionLoaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SectionLoaderComponent],
+      imports: [SectionLoaderComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SectionLoaderComponent);

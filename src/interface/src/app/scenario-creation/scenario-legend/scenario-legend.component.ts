@@ -1,27 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ButtonComponent } from '@styleguide';
 
 import { NewScenarioState } from '../new-scenario.state';
-import { AsyncPipe, DecimalPipe, NgIf, PercentPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe, PercentPipe } from '@angular/common';
 
 @Component({
   selector: 'app-scenario-legend',
-  standalone: true,
   imports: [
     AsyncPipe,
     DecimalPipe,
     MatTooltipModule,
     ButtonComponent,
-    NgIf,
     PercentPipe,
   ],
   templateUrl: './scenario-legend.component.html',
   styleUrl: './scenario-legend.component.scss',
 })
 export class ScenarioLegendComponent {
+  private newScenarioState = inject(NewScenarioState);
+
   summary$ = this.newScenarioState.availableStands$.pipe(map((s) => s.summary));
 
   showExcludedStands$ = combineLatest([
@@ -64,6 +64,4 @@ export class ScenarioLegendComponent {
   showAvailablePercent$ = this.newScenarioState.currentStep$.pipe(
     map((s) => !!s?.includeExcludedAreas && s.includeConstraints)
   );
-
-  constructor(private newScenarioState: NewScenarioState) {}
 }

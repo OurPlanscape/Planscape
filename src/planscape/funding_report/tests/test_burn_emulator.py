@@ -1,9 +1,11 @@
+import json
 from datetime import timedelta
 from unittest import mock
 
 import requests
 from celery.exceptions import Retry
-from django.contrib.gis.geos import MultiPolygon, Polygon
+from django.conf import settings
+from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from funding_report.burn_emulator import (
@@ -201,21 +203,55 @@ class BurnEmulatorTaskTest(TestCase):
         planning_area.geometry = geometry
         planning_area.save(update_fields=["geometry"])
 
+    def submitted_geometry(self):
+        data = self.api.call_args.kwargs["geometry"]
+        return GEOSGeometry(json.dumps(data), srid=4326)
+
+    def test_project_areas_flag_defaults_to_true(self):
+        self.assertIs(settings.BURN_EMULATOR_PROJECT_AREAS, True)
+
+    @override_settings(BURN_EMULATOR_PROJECT_AREAS=False)
     def test_submission_uses_planning_area_geometry(self):
         geometry = MultiPolygon(Polygon.from_bbox((-122, 38, -120, 40)), srid=4326)
         self.set_planning_area_geometry(geometry.transform(3857, clone=True))
         self.project((-118, 38, -117, 39))
         async_call_burn_emulator(self.report.pk, self.run_id)
-        data = self.api.call_args.kwargs["geometry"]
-        import json
-
-        from django.contrib.gis.geos import GEOSGeometry
-
-        submitted = GEOSGeometry(json.dumps(data), srid=4326)
+        submitted = self.submitted_geometry()
         self.assertAlmostEqual(submitted.area, 4.0, places=4)
         self.assertEqual(submitted.geom_type, "MultiPolygon")
         self.assertEqual(self.refresh().burn_simulation_job_id, JOB_ID)
         self.assertEqual(self.report.burn_simulation_status, S.RUNNING)
+
+    @override_settings(BURN_EMULATOR_PROJECT_AREAS=True)
+    def test_submission_uses_project_areas_union(self):
+        geometry = MultiPolygon(Polygon.from_bbox((-122, 38, -120, 40)), srid=4326)
+        self.set_planning_area_geometry(geometry.transform(3857, clone=True))
+        self.project((-121, 38, -120, 39))
+        self.project((-118, 38, -117, 39))
+        async_call_burn_emulator(self.report.pk, self.run_id)
+        submitted = self.submitted_geometry()
+        self.assertAlmostEqual(submitted.area, 2.0, places=4)
+        xmin, ymin, xmax, ymax = submitted.extent
+        self.assertAlmostEqual(xmin, -121, places=4)
+        self.assertAlmostEqual(ymin, 38, places=4)
+        self.assertAlmostEqual(xmax, -117, places=4)
+        self.assertAlmostEqual(ymax, 39, places=4)
+        self.assertEqual(self.refresh().burn_simulation_job_id, JOB_ID)
+        self.assertEqual(self.report.burn_simulation_status, S.RUNNING)
+
+    @override_settings(BURN_EMULATOR_PROJECT_AREAS=True)
+    def test_submission_overlapping_project_areas_are_unioned(self):
+        self.project((-121, 38, -120, 39))
+        self.project((-120.5, 38, -119.5, 39))
+        async_call_burn_emulator(self.report.pk, self.run_id)
+        self.assertAlmostEqual(self.submitted_geometry().area, 1.5, places=4)
+
+    @override_settings(BURN_EMULATOR_PROJECT_AREAS=True)
+    def test_submission_without_project_areas_fails(self):
+        async_call_burn_emulator(self.report.pk, self.run_id)
+        self.assertEqual(self.refresh().burn_simulation_status, S.FAILED)
+        self.assertIn("no project areas", self.report.burn_simulation_response["error"])
+        self.api.assert_not_called()
 
     def test_cached_submission_registers_output_datalayer(self):
         self.project((-121, 38, -120, 39))
@@ -318,6 +354,7 @@ class BurnEmulatorTaskTest(TestCase):
             async_call_burn_emulator(self.report.pk, self.run_id)
         self.assertEqual(self.refresh().burn_simulation_status, S.FAILED)
 
+    @override_settings(BURN_EMULATOR_PROJECT_AREAS=False)
     def test_submission_validation_failure(self):
         self.set_planning_area_geometry(None)
         async_call_burn_emulator(self.report.pk, self.run_id)

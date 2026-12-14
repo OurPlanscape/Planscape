@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import jsPDF from 'jspdf';
 import { firstValueFrom } from 'rxjs';
 import { FundingReport, ProjectArea } from '@app/types';
@@ -14,6 +14,9 @@ import { FundingReportCaptureService } from './funding-report-capture.service';
  */
 @Injectable()
 export class FundingReportToPdfService {
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private capture = inject(FundingReportCaptureService);
+
   // ---- PDF page geometry (A4 portrait, mm) ----
   private static readonly PAGE_WIDTH_MM = 210;
   private static readonly PAGE_HEIGHT_MM = 297;
@@ -23,11 +26,6 @@ export class FundingReportToPdfService {
   private static readonly LOGO_PATH = 'assets/svg/theapp-color-logo.svg';
   private static readonly MAP_ASPECT = 0.666;
   private static readonly PIXEL_WIDTH = 1600;
-
-  constructor(
-    private fundingMapConfigState: FundingMapConfigState,
-    private capture: FundingReportCaptureService
-  ) {}
 
   async exportPDFReport(
     element: HTMLElement,

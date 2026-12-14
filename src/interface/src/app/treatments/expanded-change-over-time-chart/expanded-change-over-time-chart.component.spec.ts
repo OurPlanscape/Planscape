@@ -8,11 +8,15 @@ import { TreatmentsState } from '../treatments.state';
 import { MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, of } from 'rxjs';
 import { StandDataChartComponent } from '@treatments/stand-data-chart/stand-data-chart.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TreatedStandsState } from '@treatments/treatment-map/treated-stands.state';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ExpandedChangeOverTimeChartComponent', () => {
   let component: ExpandedChangeOverTimeChartComponent;
@@ -31,8 +35,8 @@ describe('ExpandedChangeOverTimeChartComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ExpandedChangeOverTimeChartComponent,
-        HttpClientTestingModule,
         BrowserAnimationsModule,
+        MockDeclaration(StandDataChartComponent),
       ],
       providers: [
         TreatmentsState,
@@ -43,7 +47,7 @@ describe('ExpandedChangeOverTimeChartComponent', () => {
           filteredTreatmentTypes$: new BehaviorSubject([]),
           activeStand$: new BehaviorSubject(null),
           selectedProjectArea$: of('All' as any),
-          reportMetrics$: of(null as any),
+          reportMetrics$: of({} as any),
         }),
         MockProvider(ChangeOverTimeChartService, {
           barChartData$: of(undefined),
@@ -51,8 +55,9 @@ describe('ExpandedChangeOverTimeChartComponent', () => {
           loading$: of(false),
         }),
         { provide: MatDialogRef, useValue: {} },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
-      declarations: [MockDeclaration(StandDataChartComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExpandedChangeOverTimeChartComponent);

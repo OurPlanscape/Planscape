@@ -1,106 +1,112 @@
-<mgl-map
-  *ngIf="bounds$ | async as bounds"
-  [id]="'map_' + mapNumber"
-  [boxZoom]="false"
-  [dragRotate]="false"
-  [interactive]="true"
-  [maxZoom]="maxZoom"
-  [minZoom]="minZoom"
-  [style]="initialBaseMap"
-  [pitchWithRotate]="false"
-  [fitBounds]="bounds"
-  [fitBoundsOptions]="(boundOptions$ | async) || undefined"
-  (mapLoad)="mapLoaded($event)"
-  [attributionControl]="false"
-  (mapMouseMove)="onMapMouseMove($event)"
-  [transformRequest]="transformRequest"
-  (mapClick)="selectMapIfInViewMode()"
-  [ngClass]="{
-    'highlighted-map': showMapNumber && (isSelected$ | async) === true,
-    'padded-map': mapNumber === 1 || mapNumber === 2,
-  }">
-  <app-map-base-layers
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"></app-map-base-layers>
-
-  <app-map-data-layer
-    *ngIf="mapLibreMap"
-    [mapLibreMap]="mapLibreMap"></app-map-data-layer>
-
-  <mgl-layer
-    type="background"
-    id="bottom-layer"
-    [layout]="{ visibility: 'none' }">
-  </mgl-layer>
-
-  <app-planning-area-layer
-    *ngIf="mapLibreMap && (planId$ | async)"></app-planning-area-layer>
-
-  <ng-container *ngIf="scenarioId">
-    <app-map-project-areas
-      *ngIf="projectAreaCount$ | async as projectAreasCount"
-      [projectAreasCount]="projectAreasCount"
-      [showHoveredProjectAreas]="false"
-      [mapLibreMap]="mapLibreMap"
-      [labelField]="'rank'"
-      [planningApproach]="
-        (planningApproach$ | async) || 'OPTIMIZE_PROJECT_AREAS'
-      ">
-    </app-map-project-areas>
-  </ng-container>
-
-  <mgl-control
-    position="bottom-left"
-    class="map-label-control custom-bottom-left-control"
-    *ngIf="showMapNumber || (selectedLayer$ | async)">
-    <div class="label" [class.selected-map]="(isSelected$ | async) === true">
-      <span class="map-number" *ngIf="showMapNumber"> Map {{ mapNumber }}</span>
-
-      <span class="map-layer" *ngIf="selectedLayer$ | async as selectedLayer">
-        <span *ngIf="showMapNumber">: </span>
-        <a
-          sg-button
-          variant="link"
-          class="label-button"
-          (click)="goToSelectedLayer(selectedLayer)">
-          <i class="material-symbols-outlined">arrow_back</i
-          >{{ selectedLayer.name }}
-        </a>
-        <button
-          *appFeatureFlag="'DATA_ORGANIZATION'"
-          type="button"
-          class="label-button clear-layer"
-          aria-label="Clear data layer"
-          (click)="clearSelectedLayer()">
-          <i class="material-symbols-outlined">close</i>
-        </button>
-      </span>
-    </div>
-  </mgl-control>
-
-  <app-map-boundary-layer *ngIf="(mapInteractionMode$ | async) !== 'view'">
-  </app-map-boundary-layer>
-
-  <app-map-tooltip
-    *ngIf="
+@if (bounds$ | async; as bounds) {
+  <mgl-map
+    [id]="'map_' + mapNumber"
+    [boxZoom]="false"
+    [dragRotate]="false"
+    [interactive]="true"
+    [maxZoom]="maxZoom"
+    [minZoom]="minZoom"
+    [style]="initialBaseMap"
+    [pitchWithRotate]="false"
+    [fitBounds]="bounds"
+    [fitBoundsOptions]="(boundOptions$ | async) || undefined"
+    (mapLoad)="mapLoaded($event)"
+    [attributionControl]="false"
+    (mapMouseMove)="onMapMouseMove($event)"
+    [transformRequest]="transformRequest"
+    (mapClick)="selectMapIfInViewMode()"
+    [ngClass]="{
+      'highlighted-map': showMapNumber && (isSelected$ | async) === true,
+      'padded-map': mapNumber === 1 || mapNumber === 2,
+    }">
+    @if (mapLibreMap) {
+      <app-map-base-layers [mapLibreMap]="mapLibreMap"></app-map-base-layers>
+    }
+    @if (mapLibreMap) {
+      <app-map-data-layer [mapLibreMap]="mapLibreMap"></app-map-data-layer>
+    }
+    <mgl-layer
+      type="background"
+      id="bottom-layer"
+      [layout]="{ visibility: 'none' }">
+    </mgl-layer>
+    @if (mapLibreMap && (planId$ | async)) {
+      <app-planning-area-layer></app-planning-area-layer>
+    }
+    @if (scenarioId) {
+      @if (projectAreaCount$ | async; as projectAreasCount) {
+        <app-map-project-areas
+          [projectAreasCount]="projectAreasCount"
+          [showHoveredProjectAreas]="false"
+          [mapLibreMap]="mapLibreMap"
+          [labelField]="'rank'"
+          [planningApproach]="
+            (planningApproach$ | async) || 'OPTIMIZE_PROJECT_AREAS'
+          ">
+        </app-map-project-areas>
+      }
+    }
+    @if (showMapNumber || (selectedLayer$ | async)) {
+      <mgl-control
+        position="bottom-left"
+        class="map-label-control custom-bottom-left-control">
+        <div
+          class="label"
+          [class.selected-map]="(isSelected$ | async) === true">
+          @if (showMapNumber) {
+            <span class="map-number"> Map {{ mapNumber }}</span>
+          }
+          @if (selectedLayer$ | async; as selectedLayer) {
+            <span class="map-layer">
+              @if (showMapNumber) {
+                <span>: </span>
+              }
+              <a
+                sg-button
+                variant="link"
+                class="label-button"
+                (click)="goToSelectedLayer(selectedLayer)">
+                <i class="material-symbols-outlined">arrow_back</i
+                >{{ selectedLayer.name }}
+              </a>
+              <button
+                *appFeatureFlag="'DATA_ORGANIZATION'"
+                type="button"
+                class="label-button clear-layer"
+                aria-label="Clear data layer"
+                (click)="clearSelectedLayer()">
+                <i class="material-symbols-outlined">close</i>
+              </button>
+            </span>
+          }
+        </div>
+      </mgl-control>
+    }
+    @if ((mapInteractionMode$ | async) !== 'view') {
+      <app-map-boundary-layer> </app-map-boundary-layer>
+    }
+    @if (
       (mapInteractionMode$ | async) === 'draw' &&
       (currentDrawingMode$ | async) !== 'none' &&
       mouseLngLat &&
       drawModeTooltipContent
-    "
-    [lngLat]="mouseLngLat"
-    >{{ drawModeTooltipContent }}</app-map-tooltip
-  >
-  <mgl-layer
-    id="drawing-hook"
-    type="background"
-    [layout]="{ visibility: 'none' }"></mgl-layer>
-  <app-map-drawing-toolbox
-    *ngIf="(mapInteractionMode$ | async) === 'draw'"></app-map-drawing-toolbox>
-  <mgl-control position="top-left">
-    <app-map-layer-color-legend
-      [size]="
-        (layoutMode$ | async) === 4 ? 'compact' : 'full'
-      "></app-map-layer-color-legend>
-  </mgl-control>
-</mgl-map>
+    ) {
+      <app-map-tooltip [lngLat]="mouseLngLat">{{
+        drawModeTooltipContent
+      }}</app-map-tooltip>
+    }
+    <mgl-layer
+      id="drawing-hook"
+      type="background"
+      [layout]="{ visibility: 'none' }"></mgl-layer>
+    @if ((mapInteractionMode$ | async) === 'draw') {
+      <app-map-drawing-toolbox></app-map-drawing-toolbox>
+    }
+    <mgl-control position="top-left">
+      <app-map-layer-color-legend
+        [size]="
+          (layoutMode$ | async) === 4 ? 'compact' : 'full'
+        "></app-map-layer-color-legend>
+    </mgl-control>
+  </mgl-map>
+}

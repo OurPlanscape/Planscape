@@ -22,13 +22,12 @@
             formControlName="firstName"
             matInput
             autocomplete="given-name" />
-          <mat-error
-            *ngIf="
-              form.get('firstName')?.hasError('required') &&
-              form.get('firstName')?.touched
-            ">
-            This field must contain a value.
-          </mat-error>
+          @if (
+            form.get('firstName')?.hasError('required') &&
+            form.get('firstName')?.touched
+          ) {
+            <mat-error> This field must contain a value. </mat-error>
+          }
         </mat-form-field>
 
         <mat-label class="standard-label"
@@ -42,13 +41,12 @@
             formControlName="lastName"
             matInput
             autocomplete="family-name" />
-          <mat-error
-            *ngIf="
-              form.get('lastName')?.hasError('required') &&
-              form.get('lastName')?.touched
-            ">
-            This field must contain a value.
-          </mat-error>
+          @if (
+            form.get('lastName')?.hasError('required') &&
+            form.get('lastName')?.touched
+          ) {
+            <mat-error> This field must contain a value. </mat-error>
+          }
         </mat-form-field>
 
         <mat-label class="standard-label"
@@ -63,12 +61,13 @@
             matInput
             autocomplete="email"
             (blur)="getEmailError()" />
-          <mat-error
-            *ngIf="
-              form.controls['email'].touched && !!form.controls['email'].errors
-            ">
-            {{ getEmailError() }}
-          </mat-error>
+          @if (
+            form.controls['email'].touched && !!form.controls['email'].errors
+          ) {
+            <mat-error>
+              {{ getEmailError() }}
+            </mat-error>
+          }
         </mat-form-field>
 
         <mat-label class="standard-label"
@@ -83,14 +82,15 @@
             matInput
             autocomplete="new-password"
             [errorStateMatcher]="passwordStateMatcher" />
-          <mat-error
-            *ngIf="
-              (form.get('password1')?.hasError('required') ||
-                form.get('password1')?.hasError('minlength')) &&
-              form.get('password1')?.touched
-            ">
-            Your password needs to be at least 8 characters long.
-          </mat-error>
+          @if (
+            (form.get('password1')?.hasError('required') ||
+              form.get('password1')?.hasError('minlength')) &&
+            form.get('password1')?.touched
+          ) {
+            <mat-error>
+              Your password needs to be at least 8 characters long.
+            </mat-error>
+          }
         </mat-form-field>
 
         <mat-label class="standard-label"
@@ -104,14 +104,15 @@
             formControlName="password2"
             autocomplete="new-password"
             matInput />
-          <mat-error
-            *ngIf="
-              form.get('password2')?.hasError('required') ||
-              (form.get('password2')?.hasError('minlength') &&
-                form.get('password2')?.touched)
-            ">
-            Your password needs to be at least 8 characters long.
-          </mat-error>
+          @if (
+            form.get('password2')?.hasError('required') ||
+            (form.get('password2')?.hasError('minlength') &&
+              form.get('password2')?.touched)
+          ) {
+            <mat-error>
+              Your password needs to be at least 8 characters long.
+            </mat-error>
+          }
         </mat-form-field>
 
         <!-- Form errrors -->

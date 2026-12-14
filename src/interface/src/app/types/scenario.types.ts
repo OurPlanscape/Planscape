@@ -199,7 +199,7 @@ export interface FeatureCollection extends GeoJSON.FeatureCollection {
 // Backend usage type entry for scenario outputs.
 export interface UsageType {
   usage_type: string;
-  datalayer: string | EmbeddedDataLayer;
+  datalayer: EmbeddedDataLayer;
   weight?: number;
   threshold?: ThresholdCondition[] | null;
 }

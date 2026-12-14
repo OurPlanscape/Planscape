@@ -1,5 +1,7 @@
-<div class="icon-row" *ngIf="displayIcon() !== null">
-  <mat-icon class="centered-icon">{{ displayIcon() }}</mat-icon>
-</div>
+@if (displayIcon() !== null) {
+  <div class="icon-row">
+    <mat-icon class="centered-icon">{{ displayIcon() }}</mat-icon>
+  </div>
+}
 <div class="headline">{{ headline }}</div>
 <div class="message">{{ message }}</div>

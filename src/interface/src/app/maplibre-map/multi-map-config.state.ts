@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Subject, take } from 'rxjs';
 import { MapConfigState } from './map-config.state';
 import { MultiMapsStorageService } from '@services/local-storage.service';
@@ -10,6 +10,9 @@ export type LayoutOption = 1 | 2 | 4;
 
 @Injectable()
 export class MultiMapConfigState extends MapConfigState {
+  private multiMapsStorageService = inject(MultiMapsStorageService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
   // adds additional logic and config for multi map view.
   private _layoutMode$ = new BehaviorSubject<LayoutOption>(1);
   public layoutMode$ = this._layoutMode$.asObservable();
@@ -26,10 +29,7 @@ export class MultiMapConfigState extends MapConfigState {
   private _layerNameClicked$ = new Subject<number>();
   public layerNameClicked$ = this._layerNameClicked$.asObservable();
 
-  constructor(
-    private multiMapsStorageService: MultiMapsStorageService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
+  constructor() {
     super();
     this._mapExtent$.next(MAP_WEST_CONUS_BOUNDS);
   }

@@ -89,6 +89,14 @@ $panel-side-padding: 16px;
   overflow: auto;
 }
 
+.panel-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 16px;
+  border-top: 1px solid $color-soft-gray;
+}
+
 // Search spacing for this design only; the legacy sidebar keeps the
 // defaults from data-layers.component.scss. Extra selectors to outrank
 // that component's own :host ::ng-deep rules.

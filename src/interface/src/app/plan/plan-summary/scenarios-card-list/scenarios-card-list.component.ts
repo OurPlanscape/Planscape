@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor } from '@angular/common';
-import { OverlayLoaderComponent, ScenarioCardComponent } from '@styleguide';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+
+import { ScenarioCardComponent } from '@styleguide';
 import {
   SharedModule,
   SNACK_BOTTOM_NOTICE_CONFIG,
@@ -31,18 +31,20 @@ export interface ScenarioRow extends Scenario {
 
 @Component({
   selector: 'app-scenarios-card-list',
-  standalone: true,
-  imports: [
-    ScenarioCardComponent,
-    NgFor,
-    SharedModule,
-    OverlayLoaderComponent,
-    MatTooltipModule,
-  ],
+  imports: [ScenarioCardComponent, SharedModule, MatTooltipModule],
   templateUrl: './scenarios-card-list.component.html',
   styleUrl: './scenarios-card-list.component.scss',
 })
 export class ScenariosCardListComponent {
+  private authService = inject(AuthService);
+  private snackbar = inject(MatSnackBar);
+  private scenarioService = inject(ScenarioService);
+  private treatmentsService = inject(TreatmentsService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private overlayLoaderService = inject(OverlayLoaderService);
+  private dialog = inject(MatDialog);
+
   selectedCard: ScenarioRow | null = null;
   @Input() scenarios: ScenarioRow[] = [];
   @Input() plan: Plan | null = null;
@@ -53,17 +55,6 @@ export class ScenariosCardListComponent {
   @Output() scenarioDeleted = new EventEmitter<ScenarioRow>();
 
   open_statuses = ['SUCCESS', 'FAILURE', 'PANIC', 'DRAFT'];
-
-  constructor(
-    private authService: AuthService,
-    private snackbar: MatSnackBar,
-    private scenarioService: ScenarioService,
-    private treatmentsService: TreatmentsService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private overlayLoaderService: OverlayLoaderService,
-    private dialog: MatDialog
-  ) {}
 
   numberOfAreas(scenario: Scenario) {
     return scenario.scenario_result?.result?.features?.length;

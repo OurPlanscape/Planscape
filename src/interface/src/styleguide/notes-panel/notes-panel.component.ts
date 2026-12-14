@@ -17,7 +17,6 @@ import { MatInputModule } from '@angular/material/input';
 export type NotesPanelState = 'SAVING' | 'READY' | 'INITIAL';
 
 @Component({
-  standalone: true,
   selector: 'sg-notes-panel',
   templateUrl: './notes-panel.component.html',
   styleUrls: ['./notes-panel.component.scss'],

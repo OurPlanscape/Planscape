@@ -7,7 +7,8 @@ from datasets.models import (
 )
 from datasets.tests.factories import DataLayerFactory, DatasetFactory
 from django.urls import reverse
-from planning.tests.factories import PlanningAreaFactory
+from planning.models import Scenario
+from planning.tests.factories import PlanningAreaFactory, ScenarioFactory
 from planscape.tests.factories import UserFactory
 from rest_framework.test import APITestCase
 
@@ -378,22 +379,31 @@ class DeleteWorkspaceTest(APITestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_delete_keeps_planning_areas_reachable(self):
+    def test_delete_soft_deletes_planning_areas(self):
         planning_area = PlanningAreaFactory.create(
             user=self.user, workspace=self.workspace
         )
+        scenario = ScenarioFactory.create(planning_area=planning_area)
+        other = PlanningAreaFactory.create(user=self.user)
         self.client.force_authenticate(user=self.user)
         self.client.delete(reverse(DETAIL_URL, kwargs={"pk": self.workspace.pk}))
 
         planning_area.refresh_from_db()
-        self.assertIsNone(planning_area.workspace)
-        self.assertIsNone(planning_area.deleted_at)
+        self.assertEqual(planning_area.workspace_id, self.workspace.pk)
+        self.assertIsNotNone(planning_area.deleted_at)
+        self.assertTrue(
+            Scenario.dead_or_alive.filter(
+                pk=scenario.pk, deleted_at__isnull=False
+            ).exists()
+        )
+        other.refresh_from_db()
+        self.assertIsNone(other.deleted_at)
 
 
 class PlanningAreaWorkspaceTest(APITestCase):
     """
-    Planning areas must work with and without a workspace, and the unscoped
-    planning area endpoints must keep returning all of them either way.
+    Planning areas are created in a workspace, and the unscoped planning area
+    endpoints return them from every workspace.
     """
 
     def setUp(self):
@@ -432,11 +442,11 @@ class PlanningAreaWorkspaceTest(APITestCase):
             ],
         }
 
-    def test_create_without_workspace(self):
+    def test_create_without_workspace_returns_400(self):
         response = self._create({"name": "No Workspace", "geometry": self.geometry})
 
-        self.assertEqual(response.status_code, 201, response.json())
-        self.assertIsNone(response.json()["workspace"])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("workspace", response.json()["errors"])
 
     def test_create_with_workspace(self):
         response = self._create(
@@ -464,9 +474,9 @@ class PlanningAreaWorkspaceTest(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("workspace", response.json()["errors"])
 
-    def test_list_returns_planning_areas_with_and_without_workspace(self):
+    def test_list_returns_planning_areas_from_every_workspace(self):
         PlanningAreaFactory.create(user=self.user, workspace=self.workspace)
-        PlanningAreaFactory.create(user=self.user, workspace=None)
+        PlanningAreaFactory.create(user=self.user)
 
         response = self.client.get(reverse("api:planning:planningareas-list"))
 
@@ -475,7 +485,7 @@ class PlanningAreaWorkspaceTest(APITestCase):
 
     def test_list_can_be_filtered_by_workspace(self):
         inside = PlanningAreaFactory.create(user=self.user, workspace=self.workspace)
-        PlanningAreaFactory.create(user=self.user, workspace=None)
+        PlanningAreaFactory.create(user=self.user)
 
         response = self.client.get(
             reverse("api:planning:planningareas-list"),
@@ -484,18 +494,6 @@ class PlanningAreaWorkspaceTest(APITestCase):
 
         ids = [row["id"] for row in response.json()["results"]]
         self.assertEqual(ids, [inside.pk])
-
-    def test_list_can_be_filtered_to_planning_areas_without_workspace(self):
-        PlanningAreaFactory.create(user=self.user, workspace=self.workspace)
-        loose = PlanningAreaFactory.create(user=self.user, workspace=None)
-
-        response = self.client.get(
-            reverse("api:planning:planningareas-list"),
-            {"without_workspace": "true"},
-        )
-
-        ids = [row["id"] for row in response.json()["results"]]
-        self.assertEqual(ids, [loose.pk])
 
 
 class InviteWorkspaceMemberTest(APITestCase):
@@ -888,7 +886,7 @@ class WorkspacePlanningAreasListTest(APITestCase):
             user=self.owner, workspace=self.workspace
         )
         PlanningAreaFactory.create(user=self.owner, workspace=self.workspace).delete()
-        PlanningAreaFactory.create(user=self.owner, workspace=None)
+        PlanningAreaFactory.create(user=self.owner)
 
     def test_member_sees_all_workspace_planning_areas(self):
         self.client.force_authenticate(user=self.viewer)

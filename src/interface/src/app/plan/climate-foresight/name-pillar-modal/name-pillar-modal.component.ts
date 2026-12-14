@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -18,9 +17,7 @@ import { Pillar } from '@types';
 
 @Component({
   selector: 'app-name-pillar-modal',
-  standalone: true,
   imports: [
-    CommonModule,
     ModalComponent,
     ReactiveFormsModule,
     InputFieldComponent,
@@ -31,6 +28,11 @@ import { Pillar } from '@types';
   styleUrl: './name-pillar-modal.component.scss',
 })
 export class NamePillarModalComponent implements OnInit {
+  data = inject<{
+    pillar: Pillar | null;
+    runId: number;
+  }>(MAT_DIALOG_DATA);
+
   form: FormGroup = new FormGroup({
     pillarName: new FormControl(null, [Validators.required]),
   });
@@ -40,11 +42,6 @@ export class NamePillarModalComponent implements OnInit {
 
   submitting = false;
   displayError = false;
-
-  constructor(
-    @Inject(MAT_DIALOG_DATA)
-    public data: { pillar: Pillar | null; runId: number }
-  ) {}
 
   ngOnInit(): void {
     if (this.editMode) {

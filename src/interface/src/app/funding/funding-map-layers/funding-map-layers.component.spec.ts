@@ -61,15 +61,15 @@ describe('FundingMapLayersComponent', () => {
   });
 
   it('shows a placeholder instead of the list while loading', () => {
-    component.layers = [{ id: 1, name: 'Layer A' }];
-    component.loading = true;
+    fixture.componentRef.setInput('layers', [{ id: 1, name: 'Layer A' }]);
+    fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.layers-loading')).toBeTruthy();
     expect(el.querySelector('sg-toggle')).toBeNull();
 
-    component.loading = false;
+    fixture.componentRef.setInput('loading', false);
     fixture.detectChanges();
 
     expect(el.querySelector('.layers-loading')).toBeNull();
@@ -77,15 +77,15 @@ describe('FundingMapLayersComponent', () => {
   });
 
   it('shows the checkbox list once loaded in multi-select', () => {
-    component.multiSelect = true;
-    component.layers = [{ id: 1, name: 'Layer A' }];
-    component.loading = true;
+    fixture.componentRef.setInput('multiSelect', true);
+    fixture.componentRef.setInput('layers', [{ id: 1, name: 'Layer A' }]);
+    fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('mat-checkbox')).toBeNull();
 
-    component.loading = false;
+    fixture.componentRef.setInput('loading', false);
     fixture.detectChanges();
 
     expect(el.querySelector('mat-checkbox')).toBeTruthy();
@@ -94,14 +94,14 @@ describe('FundingMapLayersComponent', () => {
   it('marks only the layer matching `selectedLayerId` as selected', () => {
     const layerA: MapLayer = { id: 1, name: 'Layer A' };
     const layerB: MapLayer = { id: 2, name: 'Layer B' };
-    component.layers = [layerA, layerB];
-    component.selectedLayerId = 2;
+    fixture.componentRef.setInput('layers', [layerA, layerB]);
+    fixture.componentRef.setInput('selectedLayerId', 2);
 
     expect(component.isSelected(layerA)).toBe(false);
     expect(component.isSelected(layerB)).toBe(true);
 
     // The active layer lives in another section: nothing here is on.
-    component.selectedLayerId = 99;
+    fixture.componentRef.setInput('selectedLayerId', 99);
     expect(component.isSelected(layerA)).toBe(false);
     expect(component.isSelected(layerB)).toBe(false);
   });

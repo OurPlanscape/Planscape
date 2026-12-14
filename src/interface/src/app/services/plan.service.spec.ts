@@ -1,12 +1,16 @@
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Plan } from '@types';
 import { PlanService } from './plan.service';
 import { MOCK_PLAN } from './mocks';
 import { environment } from '@env/environment';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('PlanService', () => {
   let httpTestingController: HttpTestingController;
@@ -16,8 +20,12 @@ describe('PlanService', () => {
   beforeEach(() => {
     mockPlan = MOCK_PLAN;
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [PlanService],
+      imports: [],
+      providers: [
+        PlanService,
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(PlanService);
     httpTestingController = TestBed.inject(HttpTestingController);

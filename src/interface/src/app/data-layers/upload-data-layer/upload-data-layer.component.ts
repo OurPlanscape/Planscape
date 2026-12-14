@@ -1,5 +1,4 @@
 import { Component, OnDestroy, inject } from '@angular/core';
-import { NgIf } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -40,9 +39,7 @@ const SUPPORTED_TYPES: MimeType[] = [
 
 @Component({
   selector: 'app-upload-data-layer',
-  standalone: true,
   imports: [
-    NgIf,
     ReactiveFormsModule,
     MatDialogModule,
     ModalComponent,

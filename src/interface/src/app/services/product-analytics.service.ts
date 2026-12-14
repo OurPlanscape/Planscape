@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { MixpanelService } from '@services/mixpanel.service';
 
@@ -22,7 +22,7 @@ import { MixpanelService } from '@services/mixpanel.service';
   providedIn: 'root',
 })
 export class ProductAnalyticsService {
-  constructor(private mixpanelService: MixpanelService) {}
+  private mixpanelService = inject(MixpanelService);
 
   /** Starts the SDK. Safe to call more than once. */
   init(): void {

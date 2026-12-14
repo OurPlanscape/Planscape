@@ -23,15 +23,6 @@ describe('Chart helpers', () => {
       expect(usageTypeLayerName(usage)).toBe('Fire Severity');
     });
 
-    it('reads a payload that still sends the name on its own', () => {
-      const usage = {
-        usage_type: 'PRIORITY',
-        datalayer: 'Fire Severity',
-      } as UsageType;
-
-      expect(usageTypeLayerName(usage)).toBe('Fire Severity');
-    });
-
     it('reads no name rather than throwing on a layer that is missing', () => {
       const usage = { usage_type: 'PRIORITY' } as unknown as UsageType;
 

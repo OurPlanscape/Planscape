@@ -1,11 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnalyticsService {
-  constructor(private gaEventService: GoogleAnalyticsService) {}
+  private gaEventService = inject(GoogleAnalyticsService);
 
   /**
    * Emit a Google Analytics event

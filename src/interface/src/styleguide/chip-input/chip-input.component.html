@@ -1,14 +1,13 @@
 <mat-form-field appearance="outline" subscriptSizing="dynamic">
   <mat-chip-grid #chipList aria-label="Emails">
-    <mat-chip-row
-      class="custom-chip"
-      *ngFor="let email of emails"
-      (removed)="removeEmail.emit(email)">
-      {{ email }}
-      <button matChipRemove [attr.aria-label]="'remove ' + email">
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-chip-row>
+    @for (email of emails; track email) {
+      <mat-chip-row class="custom-chip" (removed)="removeEmail.emit(email)">
+        {{ email }}
+        <button matChipRemove [attr.aria-label]="'remove ' + email">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-chip-row>
+    }
     <input
       cdkFocusInitial
       type="email"

@@ -9,7 +9,6 @@ import { MultiMapConfigState } from '@app/maplibre-map/multi-map-config.state';
 
 @Component({
   selector: 'app-climate-layers',
-  standalone: true,
   imports: [CommonModule, MatIconModule, PopoverComponent],
   templateUrl: './climate-layers.component.html',
   styleUrl: './climate-layers.component.scss',

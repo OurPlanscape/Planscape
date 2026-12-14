@@ -2,13 +2,11 @@ import json
 from unittest import mock
 
 from collaboration.models import Role
-from collaboration.tests.factories import UserObjectRoleFactory
 from datasets.models import Category, DataLayer
 from datasets.tests.factories import DataLayerFactory, DatasetFactory, StyleFactory
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon
-from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.renderers import JSONRenderer
@@ -33,6 +31,7 @@ from planning.models import (
 )
 from planning.serializers import TreatmentGoalSerializer
 from planning.tests.factories import (
+    share_planning_area,
     PlanningAreaFactory,
     ScenarioFactory,
     TreatmentGoalFactory,
@@ -113,21 +112,9 @@ class CreatorsTest(APITestCase):
     # Test - if planning areas are shared w/ logged in user,
     # then any creator in that list will appear
     def test_list_creators_shared(self):
-        UserObjectRoleFactory(
-            inviter=self.user_b,
-            collaborator=self.user_a,
-            email=self.user_a.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.test_pa_user_b[0],
-        )
+        share_planning_area(self.test_pa_user_b[0], self.user_a, Role.COLLABORATOR)
 
-        UserObjectRoleFactory(
-            inviter=self.user_e,
-            collaborator=self.user_a,
-            email=self.user_a.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.test_pa_user_e[0],
-        )
+        share_planning_area(self.test_pa_user_e[0], self.user_a, Role.COLLABORATOR)
         self.client.force_authenticate(self.user_a)
         response = self.client.get(
             reverse("api:planning:creators-list"), {}, content_type="application/json"
@@ -370,13 +357,7 @@ class GetPlanningAreaTest(APITestCase):
     def test_filter_planning_areas_multiple_users_some_shared(self):
         # This allows user2 to see all 13 of their own areas, plus 10 from self.user
         for pa in self.test_pa_sn:
-            UserObjectRoleFactory(
-                inviter=self.user,
-                collaborator=self.user2,
-                email=self.user2.email,
-                role=Role.COLLABORATOR,
-                associated_model=pa,
-            )
+            share_planning_area(pa, self.user2, Role.COLLABORATOR)
 
         self.client.force_authenticate(self.user2)
         query_params = [("creator", str(self.user.id)), ("creator", str(self.user2.id))]
@@ -391,13 +372,7 @@ class GetPlanningAreaTest(APITestCase):
 
     def test_filter_planning_areas_by_multiple_user_ids(self):
         # share user2's planning area with user
-        UserObjectRoleFactory(
-            inviter=self.user2,
-            collaborator=self.user,
-            email=self.user.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.test_pa_user2_nc[0],
-        )
+        share_planning_area(self.test_pa_user2_nc[0], self.user, Role.COLLABORATOR)
         # auth as user1
         self.client.force_authenticate(self.user)
         query_params = [("creator", str(self.user.id)), ("creator", str(self.user2.id))]
@@ -566,34 +541,10 @@ class ListPlanningAreaSortingTest(APITestCase):
         )
 
         # user1 can see all of user2 PA records as a collaborator
-        UserObjectRoleFactory(
-            inviter=self.user2,
-            collaborator=self.user1,
-            email=self.user1.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.pa7,
-        )
-        UserObjectRoleFactory(
-            inviter=self.user2,
-            collaborator=self.user1,
-            email=self.user1.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.pa8,
-        )
-        UserObjectRoleFactory(
-            inviter=self.user2,
-            collaborator=self.user1,
-            email=self.user1.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.pa9,
-        )
-        UserObjectRoleFactory(
-            inviter=self.user2,
-            collaborator=self.user1,
-            email=self.user1.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.pa10,
-        )
+        share_planning_area(self.pa7, self.user1, Role.COLLABORATOR)
+        share_planning_area(self.pa8, self.user1, Role.COLLABORATOR)
+        share_planning_area(self.pa9, self.user1, Role.COLLABORATOR)
+        share_planning_area(self.pa10, self.user1, Role.COLLABORATOR)
 
     def test_list_planning_areas_sort_by_name(self):
         self.client.force_authenticate(self.user1)
@@ -628,7 +579,9 @@ class ListPlanningAreaSortingTest(APITestCase):
 class CreatePlanningAreaTest(APITestCase):
     def setUp(self):
         self.user = UserFactory()
+        self.workspace = PlanningWorkspaceFactory.create(created_by=self.user)
         self.valid_data = {
+            "workspace": self.workspace.pk,
             "region_name": "sierra-nevada",
             "name": "my dear planning area",
             "geometry": {
@@ -687,15 +640,16 @@ class CreatePlanningAreaTest(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_create_without_workspace_allows_taken_name(self):
-        PlanningAreaFactory.create(user=self.user, name=self.valid_data["name"])
+    def test_create_without_workspace_fails(self):
         self.client.force_authenticate(self.user)
+        data = {k: v for k, v in self.valid_data.items() if k != "workspace"}
         response = self.client.post(
             reverse("api:planning:planningareas-list"),
-            self.valid_data,
+            data,
             format="json",
         )
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("workspace", response.json()["errors"])
 
 
 class CreatePlanningAreaNoRegionV2Test(APITestCase):
@@ -719,6 +673,7 @@ class CreatePlanningAreaNoRegionV2Test(APITestCase):
             {
                 "name": "V2 No-Region Plan",
                 "geometry": self.geometry,
+                "workspace": PlanningWorkspaceFactory.create(created_by=self.user).pk,
             },
             format="json",
         )
@@ -772,20 +727,8 @@ class ListPlanningAreasWithPermissionsTest(APITestCase):
             name="Not Shared Area",
             geometry=stored_geometry,
         )
-        UserObjectRoleFactory(
-            inviter=self.creator_user,
-            collaborator=self.collab_user,
-            email=self.collab_user.email,
-            role=Role.COLLABORATOR,
-            associated_model=self.planning_area_w_collab,
-        )
-        UserObjectRoleFactory(
-            inviter=self.creator_user,
-            collaborator=self.viewer_user,
-            email=self.viewer_user.email,
-            role=Role.VIEWER,
-            associated_model=self.planning_area_w_viewer,
-        )
+        share_planning_area(self.planning_area_w_collab, self.collab_user, Role.COLLABORATOR)
+        share_planning_area(self.planning_area_w_viewer, self.viewer_user, Role.VIEWER)
 
     def test_planningareas_list_for_creator(self):
         self.client.force_authenticate(self.creator_user)
@@ -943,7 +886,7 @@ class UpdatePlanningAreaTest(APITestCase):
         self.planning_area.refresh_from_db()
         self.assertEqual(self.planning_area.name, "Another Area")
 
-    def test_rename_without_workspace_allows_taken_name(self):
+    def test_rename_allows_name_taken_in_another_workspace(self):
         PlanningAreaFactory.create(user=self.creator, name="Another Area")
         self.client.force_authenticate(self.creator)
         response = self.client.patch(
@@ -1044,7 +987,7 @@ class DeletePlanningAreaTest(APITestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(PlanningArea.objects.count(), 0)
 
-    def test_delete_planning_area_as_owner(self):
+    def test_delete_planning_area_as_workspace_owner(self):
         self.client.force_authenticate(self.owner)
         response = self.client.delete(
             reverse(
@@ -1054,8 +997,8 @@ class DeletePlanningAreaTest(APITestCase):
             {},
             content_type="application/json",
         )
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(PlanningArea.objects.count(), 1)
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(PlanningArea.objects.count(), 0)
 
     def test_delete_planning_area_as_collaborator(self):
         self.client.force_authenticate(self.collaborator)
@@ -1412,7 +1355,14 @@ class TreatmentGoalViewSetTest(APITestCase):
             TreatmentGoalGroup(self.first_treatment_goal.group).label,
         )
         self.assertCountEqual(
-            first_treatment_goal["usage_types"],
+            [
+                {
+                    "usage_type": u["usage_type"],
+                    "datalayer": u["datalayer"]["name"],
+                    "threshold": u["threshold"],
+                }
+                for u in first_treatment_goal["usage_types"]
+            ],
             [
                 {"usage_type": "PRIORITY", "datalayer": "Layer 1", "threshold": None},
                 {
@@ -1426,8 +1376,7 @@ class TreatmentGoalViewSetTest(APITestCase):
             ],
         )
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_usage_types(self):
+    def test_list_treatment_goals_usage_types(self):
         self.client.force_authenticate(self.user)
         response = self.client.get(
             reverse("api:planning:treatment-goals-list"),
@@ -1472,8 +1421,7 @@ class TreatmentGoalViewSetTest(APITestCase):
                 },
             )
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_detail_treatment_goal_improved_usage_types_dataset(self):
+    def test_detail_treatment_goal_usage_types_dataset(self):
         self.client.force_authenticate(self.user)
         response = self.client.get(
             reverse(
@@ -1630,17 +1578,6 @@ class TreatmentGoalViewSetTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         return len(ctx.captured_queries), response.json()
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_constant_queries(self):
-        self.client.force_authenticate(self.user)
-        self._add_goals_with_nested_datalayers(2)
-        baseline, _ = self._count_list_queries()
-
-        self._add_goals_with_nested_datalayers(5)
-        after, _ = self._count_list_queries()
-
-        self.assertEqual(baseline, after)
-
     def test_list_treatment_goals_constant_queries(self):
         self.client.force_authenticate(self.user)
         self._add_goals_with_nested_datalayers(2)
@@ -1651,8 +1588,7 @@ class TreatmentGoalViewSetTest(APITestCase):
 
         self.assertEqual(baseline, after)
 
-    @override_settings(FEATURE_FLAGS=["IMPROVED_TREATMENT_GOAL"])
-    def test_list_treatment_goals_improved_matches_unoptimized_output(self):
+    def test_list_treatment_goals_matches_unoptimized_output(self):
         self.client.force_authenticate(self.user)
         self._add_goals_with_nested_datalayers(3)
         _, data = self._count_list_queries()

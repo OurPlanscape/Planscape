@@ -14,92 +14,92 @@
 <!-- DATA_ORGANIZATION metadata card -->
 <ng-container *appFeatureFlag="'DATA_ORGANIZATION'">
   <div class="content">
-    <h4
-      *ngIf="description; else plainName"
-      type="button"
-      class="layer-name-toggle"
-      [attr.aria-expanded]="descriptionExpanded"
-      (click)="toggleDescription($event)">
-      <span
-        class="layer-name"
-        [sgHighlighter]="searchText"
-        [sgHighlighterText]="layer.name || '--'"></span>
-      <mat-icon class="material-symbols-outlined">
-        {{ descriptionExpanded ? 'expand_more' : 'expand_less' }}
-      </mat-icon>
-    </h4>
-
-    <ng-template #plainName>
+    @if (description) {
+      <h4
+        type="button"
+        class="layer-name-toggle"
+        [attr.aria-expanded]="descriptionExpanded"
+        (click)="toggleDescription($event)">
+        <span
+          class="layer-name"
+          [sgHighlighter]="searchText"
+          [sgHighlighterText]="layer.name || '--'"></span>
+        <mat-icon class="material-symbols-outlined">
+          {{ descriptionExpanded ? 'expand_more' : 'expand_less' }}
+        </mat-icon>
+      </h4>
+    } @else {
       <div
         class="layer-name"
         [sgHighlighter]="searchText"
         [sgHighlighterText]="layer.name || '--'"></div>
-    </ng-template>
+    }
 
-    <p
-      class="description"
-      *ngIf="description && descriptionExpanded"
-      [sgHighlighter]="searchText"
-      [sgHighlighterText]="description"></p>
+    @if (description && descriptionExpanded) {
+      <p
+        class="description"
+        [sgHighlighter]="searchText"
+        [sgHighlighterText]="description"></p>
+    }
 
     <dl class="metadata">
-      <ng-container *ngIf="showAllData">
+      @if (showAllData) {
         <dt>Dataset Name</dt>
         <dd
           [sgHighlighter]="searchText"
           [sgHighlighterText]="datasetName || '--'"></dd>
-      </ng-container>
+      }
 
       <dt>Data Creator</dt>
       <dd
         [sgHighlighter]="searchText"
         [sgHighlighterText]="dataCreator || '--'"></dd>
 
-      <ng-container *ngIf="showAllData">
+      @if (showAllData) {
         <dt>Geographic Coverage</dt>
         <dd
           [sgHighlighter]="searchText"
           [sgHighlighterText]="geographicCoverage"></dd>
-
         <dt>Value Range</dt>
         <dd>{{ valueRange || '--' }}</dd>
-
         <dt>Units</dt>
         <dd [sgHighlighter]="searchText" [sgHighlighterText]="getUnits()"></dd>
-      </ng-container>
+      }
 
       <dt>Vintage</dt>
       <dd>{{ vintageDate ? (vintageDate | date: 'yyyy') : '--' }}</dd>
     </dl>
   </div>
 
-  <div class="footer" *ngIf="showDownload || sourceUrl">
-    <ng-container
-      *ngIf="showDownload"
-      [ngTemplateOutlet]="downloadAction"></ng-container>
+  @if (showDownload || sourceUrl) {
+    <div class="footer">
+      @if (showDownload) {
+        <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
+      }
 
-    <a
-      *ngIf="sourceUrl"
-      sg-button
-      variant="primary"
-      icon="open_in_new"
-      class="learn-more-link"
-      [href]="sourceUrl"
-      target="_blank"
-      rel="noopener noreferrer">
-      Learn More
-    </a>
-  </div>
+      @if (sourceUrl) {
+        <a
+          sg-button
+          variant="primary"
+          icon="open_in_new"
+          class="learn-more-link"
+          [href]="sourceUrl"
+          target="_blank"
+          rel="noopener noreferrer">
+          Learn More
+        </a>
+      }
+    </div>
+  }
 </ng-container>
 
 <!-- TODO: Remove this block once DATA_ORGANIZATION be released -->
 <ng-container *appFeatureFlag="'DATA_ORGANIZATION'; hide: true">
   <div class="content">
     <dl>
-      <ng-container *ngIf="showAllData">
+      @if (showAllData) {
         <dt>Layer Name</dt>
         <dd>{{ layer.name || '--' }}</dd>
-
         <dt>Value Range</dt>
         <dd>
           @if (hasMinMax()) {
@@ -109,29 +109,26 @@
             --
           }
         </dd>
-
         <dt>Units</dt>
         <dd>
           {{ getUnits() }}
         </dd>
-      </ng-container>
+      }
 
       <dt>Source</dt>
 
       <dd>
-        <div
-          *ngIf="getRichSource() as richSource; else normalSource"
-          [innerHTML]="richSource"></div>
-
-        <ng-template #normalSource>
-          <a
-            *ngIf="getSourceDownload() as source; else noSource"
-            [href]="source.url"
-            target="_blank">
-            {{ source.name }}
-          </a>
-          <ng-template #noSource>--</ng-template>
-        </ng-template>
+        @if (getRichSource(); as richSource) {
+          <div [innerHTML]="richSource"></div>
+        } @else {
+          @if (getSourceDownload(); as source) {
+            <a [href]="source.url" target="_blank">
+              {{ source.name }}
+            </a>
+          } @else {
+            --
+          }
+        }
       </dd>
 
       <dt>Vintage</dt>
@@ -140,39 +137,39 @@
       </dd>
     </dl>
   </div>
-  <div class="footer" *ngIf="showAllData && showDownload">
-    <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
-  </div>
+  @if (showAllData && showDownload) {
+    <div class="footer">
+      <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
+    </div>
+  }
 </ng-container>
 
 <ng-template #downloadAction>
-  <ng-container *ngIf="downloadState$ | async as downloadState">
-    <button
-      *ngIf="downloadState.status === 'loading'"
-      class="download-link"
-      sg-button
-      [disabled]="true"
-      [loading]="true">
-      Download Dataset
-    </button>
-
-    <a
-      *ngIf="downloadState.status === 'available'"
-      class="download-link"
-      sg-button
-      [download]="downloadState.filename"
-      [href]="downloadState.link">
-      <i class="material-symbols-outlined">download</i>
-      Download Dataset
-    </a>
-
-    <button
-      *ngIf="downloadState.status === 'unavailable'"
-      class="download-link"
-      sg-button
-      disabled>
-      <i class="material-symbols-outlined">download</i>
-      Dataset Unavailable
-    </button>
-  </ng-container>
+  @if (downloadState$ | async; as downloadState) {
+    @if (downloadState.status === 'loading') {
+      <button
+        class="download-link"
+        sg-button
+        [disabled]="true"
+        [loading]="true">
+        Download Dataset
+      </button>
+    }
+    @if (downloadState.status === 'available') {
+      <a
+        class="download-link"
+        sg-button
+        [download]="downloadState.filename"
+        [href]="downloadState.link">
+        <i class="material-symbols-outlined">download</i>
+        Download Dataset
+      </a>
+    }
+    @if (downloadState.status === 'unavailable') {
+      <button class="download-link" sg-button disabled>
+        <i class="material-symbols-outlined">download</i>
+        Dataset Unavailable
+      </button>
+    }
+  }
 </ng-template>

@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import {
@@ -21,10 +21,8 @@ import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { Scenario, SCENARIO_DETAIL_EVENTS } from '@types';
 import { filter } from 'rxjs/operators';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { ScenarioDownloadFooterComponent } from '@scenario/scenario-download-footer/scenario-download-footer.component';
-import { NewTreatmentFooterComponent } from '@scenario/new-treatment-footer/new-treatment-footer.component';
-import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { FeaturesModule } from '@features/features.module';
@@ -58,13 +56,9 @@ enum ScenarioTabs {
 
 @UntilDestroy()
 @Component({
-  standalone: true,
   imports: [
-    NgIf,
     AsyncPipe,
     ScenarioDownloadFooterComponent,
-    NewTreatmentFooterComponent,
-    TreatmentsTabComponent,
     MatTabsModule,
     DataLayersComponent,
     DataLayersRailComponent,
@@ -73,13 +67,24 @@ enum ScenarioTabs {
     ScenarioResultsComponent,
     BaseLayersComponent,
     MatTooltipModule,
-    NgClass,
   ],
   selector: 'app-view-scenario',
   templateUrl: './view-scenario.component.html',
   styleUrl: './view-scenario.component.scss',
 })
 export class ViewScenarioComponent {
+  private route = inject(ActivatedRoute);
+  private planState = inject(PlanState);
+  private scenarioState = inject(ScenarioState);
+  private scenarioService = inject(ScenarioService);
+  private router = inject(Router);
+  private dataLayersStateService = inject(DataLayersStateService);
+  private breadcrumbService = inject(BreadcrumbService);
+  private dialog = inject(MatDialog);
+  private mapModuleService = inject(MapModuleService);
+  private featureService = inject(FeatureService);
+  private webSocketService = inject(WebSocketService);
+
   planId = this.route.snapshot.parent?.data['planId'];
   scenarioId = this.route.snapshot.data['scenarioId'];
 
@@ -113,19 +118,7 @@ export class ViewScenarioComponent {
 
   @ViewChild('tabGroup') tabGroup!: MatTabGroup;
 
-  constructor(
-    private route: ActivatedRoute,
-    private planState: PlanState,
-    private scenarioState: ScenarioState,
-    private scenarioService: ScenarioService,
-    private router: Router,
-    private dataLayersStateService: DataLayersStateService,
-    private breadcrumbService: BreadcrumbService,
-    private dialog: MatDialog,
-    private mapModuleService: MapModuleService,
-    private featureService: FeatureService,
-    private webSocketService: WebSocketService
-  ) {
+  constructor() {
     const dataOrganizationEnabled =
       this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
     // Narrowed to the planning area under DATA_ORGANIZATION. Otherwise reload

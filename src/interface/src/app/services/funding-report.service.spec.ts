@@ -1,11 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 
 import { FundingReportService } from './funding-report.service';
 import { FundingReport, FundingReportAETSummary } from '@types';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FundingReportService', () => {
   let service: FundingReportService;
@@ -13,7 +17,11 @@ describe('FundingReportService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(FundingReportService);
     httpMock = TestBed.inject(HttpTestingController);

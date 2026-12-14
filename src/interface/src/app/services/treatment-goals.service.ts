@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ScenarioGoal } from '@types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
@@ -7,7 +7,7 @@ import { environment } from '@env/environment';
   providedIn: 'root',
 })
 export class TreatmentGoalsService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getTreatmentGoals(planning_area?: number) {
     return this.http.get<ScenarioGoal[]>(

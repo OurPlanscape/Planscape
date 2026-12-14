@@ -55,7 +55,6 @@ class TestStepContentComponent
       <sg-step><app-test-step-content></app-test-step-content></sg-step>
     </sg-steps>
   `,
-  standalone: true,
   imports: [StepsComponent, StepComponent, TestStepContentComponent],
 })
 class StepContentHostComponent {
@@ -71,7 +70,6 @@ class StepContentHostComponent {
       <cdk-step>Step 3</cdk-step>
     </sg-steps>
   `,
-  standalone: true,
   imports: [StepsComponent, CdkStepperModule, ReactiveFormsModule],
 })
 class TestHostComponent {
@@ -92,6 +90,7 @@ describe('StepsComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     tick();
     host = fixture.componentInstance;
@@ -99,6 +98,7 @@ describe('StepsComponent', () => {
 
   function setStep(index: number) {
     host.stepsComponent.selectedIndex = index;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     tick();
   }
@@ -123,6 +123,7 @@ describe('StepsComponent', () => {
     const saveSpy = jasmine.createSpy().and.returnValue(of(true));
     host.saveFn = saveSpy;
     host.form.get('name')?.setValue('saved');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     setStep(1);
     host.stepsComponent.goNext();
@@ -136,6 +137,7 @@ describe('StepsComponent', () => {
     const error = new Error('fail');
     host.saveFn = jasmine.createSpy().and.returnValue(throwError(() => error));
     host.form.get('name')?.setValue('try');
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     setStep(1);
     host.stepsComponent.goNext();
@@ -188,6 +190,7 @@ describe('StepsComponent', () => {
       TestStepContentComponent.built = 0;
       TestStepContentComponent.destroyed = 0;
       stepsFixture = TestBed.createComponent(StepContentHostComponent);
+      stepsFixture.changeDetectorRef.markForCheck();
       stepsFixture.detectChanges();
       tick();
     }));
@@ -196,9 +199,11 @@ describe('StepsComponent', () => {
       expect(TestStepContentComponent.built).toBe(2);
 
       stepsFixture.componentInstance.stepsComponent.selectedIndex = 1;
+      stepsFixture.changeDetectorRef.markForCheck();
       stepsFixture.detectChanges();
       tick();
       stepsFixture.componentInstance.stepsComponent.goBack();
+      stepsFixture.changeDetectorRef.markForCheck();
       stepsFixture.detectChanges();
       tick();
 

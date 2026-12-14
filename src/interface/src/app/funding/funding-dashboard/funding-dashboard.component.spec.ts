@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
@@ -29,6 +29,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { FundingReportService } from '@app/services/funding-report.service';
 import { WebSocketService } from '@services';
 import { FEATURES_JSON } from '@app/features/features-config';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('FundingDashboardComponent', () => {
   let component: FundingDashboardComponent;
@@ -99,11 +103,7 @@ describe('FundingDashboardComponent', () => {
     } as unknown as ActivatedRoute;
 
     await TestBed.configureTestingModule({
-      imports: [
-        FundingDashboardComponent,
-        NoopAnimationsModule,
-        HttpClientTestingModule,
-      ],
+      imports: [FundingDashboardComponent, NoopAnimationsModule],
       providers: [
         MockProvider(BreadcrumbService),
         { provide: Router, useValue: mockRouter },
@@ -121,6 +121,8 @@ describe('FundingDashboardComponent', () => {
         MockProvider(ProductAnalyticsService),
         MockProvider(WebSocketService, { scenarioUpdates$ }),
         { provide: FEATURES_JSON, useValue: {} },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

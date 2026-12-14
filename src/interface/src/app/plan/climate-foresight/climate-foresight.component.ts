@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,11 +17,7 @@ import { interval, Subject } from 'rxjs';
 import { ClimateForesightService } from '@services/climate-foresight.service';
 import { DeleteRunModalComponent } from '@plan/climate-foresight/delete-run-modal/delete-run-modal.component';
 import { MapComponent } from '@maplibre/ngx-maplibre-gl';
-import {
-  ButtonComponent,
-  SectionComponent,
-  ToolInfoCardComponent,
-} from '@styleguide';
+import { ButtonComponent, ToolInfoCardComponent } from '@styleguide';
 import { PlanningAreaLayerComponent } from '@maplibre-map/planning-area-layer/planning-area-layer.component';
 import {
   Map as MapLibreMap,
@@ -51,7 +47,6 @@ const POLLING_INTERVAL = 5000; // 5 seconds
 @UntilDestroy()
 @Component({
   selector: 'app-climate-foresight',
-  standalone: true,
   imports: [
     CommonModule,
     MatButtonModule,
@@ -66,7 +61,6 @@ const POLLING_INTERVAL = 5000; // 5 seconds
     MapComponent,
     PlanningAreaLayerComponent,
     ClimateForesightRunCardComponent,
-    SectionComponent,
     DecimalPipe,
     ToolInfoCardComponent,
     NavBarComponent,
@@ -75,6 +69,16 @@ const POLLING_INTERVAL = 5000; // 5 seconds
   styleUrls: ['./climate-foresight.component.scss'],
 })
 export class ClimateForesightComponent implements OnInit, OnDestroy {
+  private breadcrumbService = inject(BreadcrumbService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private planState = inject(PlanState);
+  private authService = inject(AuthService);
+  private mapConfigState = inject(MapConfigState);
+  private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
+  private climateForesightService = inject(ClimateForesightService);
+
   hasRuns = false;
   currentPlan: Plan | null = null;
   mapLibreMap?: MapLibreMap;
@@ -100,18 +104,6 @@ export class ClimateForesightComponent implements OnInit, OnDestroy {
       return null;
     })
   );
-
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private planState: PlanState,
-    private authService: AuthService,
-    private mapConfigState: MapConfigState,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private climateForesightService: ClimateForesightService
-  ) {}
 
   ngOnInit(): void {
     this.planState.currentPlan$.pipe(take(1)).subscribe((plan) => {

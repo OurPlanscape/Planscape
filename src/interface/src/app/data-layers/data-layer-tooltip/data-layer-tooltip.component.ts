@@ -4,12 +4,12 @@ import {
   HostListener,
   Input,
   Output,
+  inject,
 } from '@angular/core';
 import {
   AsyncPipe,
   DatePipe,
   DecimalPipe,
-  NgIf,
   NgTemplateOutlet,
 } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -50,7 +50,6 @@ const loadingState: DownloadState = {
 
 @Component({
   selector: 'app-data-layer-tooltip',
-  standalone: true,
   imports: [
     AsyncPipe,
     ButtonComponent,
@@ -59,7 +58,6 @@ const loadingState: DownloadState = {
     HighlighterDirective,
     MatButtonModule,
     MatIconModule,
-    NgIf,
     NgTemplateOutlet,
     AccountRoutingModule,
     DatePipe,
@@ -68,6 +66,8 @@ const loadingState: DownloadState = {
   styleUrl: './data-layer-tooltip.component.scss',
 })
 export class DataLayerTooltipComponent {
+  private dataLayersService = inject(DataLayersService);
+
   private readonly layerSubject = new ReplaySubject<DataLayer | BaseLayer>(1);
 
   private _layer!: DataLayer | BaseLayer;
@@ -129,8 +129,6 @@ export class DataLayerTooltipComponent {
       );
     })
   );
-
-  constructor(private dataLayersService: DataLayersService) {}
 
   get datasetName(): string {
     return this.layer.dataset?.name ?? '';

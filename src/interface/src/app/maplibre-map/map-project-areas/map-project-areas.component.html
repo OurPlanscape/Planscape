@@ -1,8 +1,7 @@
-<ng-container *ngIf="vectorLayerUrl$ | async as vectorLayerUrl">
+@if (vectorLayerUrl$ | async; as vectorLayerUrl) {
   <mgl-vector-source
     id="scenarioProjectAreas"
     [tiles]="[vectorLayerUrl]"></mgl-vector-source>
-
   <mgl-layer
     [id]="layers.projectAreasFill.name"
     type="fill"
@@ -13,7 +12,6 @@
     (layerMouseLeave)="resetCursorAndTooltip()"
     [sourceLayer]="layers.projectAreasFill.sourceLayer"
     [paint]="paint"></mgl-layer>
-
   <mgl-layer
     [id]="layers.projectAreasOutline.name"
     type="line"
@@ -23,21 +21,24 @@
       'line-color': visible ? layers.projectAreasOutline.color : 'transparent',
       'line-width': 4,
     }"></mgl-layer>
-
-  <mgl-layer
-    *ngIf="showHoveredProjectAreas"
-    [id]="layers.projectAreasHighlight.name"
-    type="line"
-    source="scenarioProjectAreas"
-    [sourceLayer]="layers.projectAreasHighlight.sourceLayer"
-    [filter]="['==', ['get', 'id'], ['literal', hoveredProjectAreaId$ | async]]"
-    [paint]="{
-      'line-color': visible
-        ? layers.projectAreasHighlight.color
-        : 'transparent',
-      'line-width': 4,
-    }"></mgl-layer>
-
+  @if (showHoveredProjectAreas) {
+    <mgl-layer
+      [id]="layers.projectAreasHighlight.name"
+      type="line"
+      source="scenarioProjectAreas"
+      [sourceLayer]="layers.projectAreasHighlight.sourceLayer"
+      [filter]="[
+        '==',
+        ['get', 'id'],
+        ['literal', hoveredProjectAreaId$ | async],
+      ]"
+      [paint]="{
+        'line-color': visible
+          ? layers.projectAreasHighlight.color
+          : 'transparent',
+        'line-width': 4,
+      }"></mgl-layer>
+  }
   <mgl-layer
     [id]="layers.projectAreaLabels.name"
     type="symbol"
@@ -51,4 +52,4 @@
       'text-justify': 'center',
     }"
     [paint]="layers.projectAreaLabels.paint"></mgl-layer>
-</ng-container>
+}

@@ -4,7 +4,6 @@ import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-geopackage-failure-modal',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './geopackage-failure-modal.component.html',
   styleUrl: './geopackage-failure-modal.component.scss',

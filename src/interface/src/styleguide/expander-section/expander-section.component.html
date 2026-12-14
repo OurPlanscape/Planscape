@@ -1,6 +1,8 @@
 <div class="title" [ngClass]="{ open: isOpen }" (click)="isOpen = !isOpen">
   {{ title }}
 </div>
-<div class="base-options" *ngIf="isOpen">
-  <ng-content></ng-content>
-</div>
+@if (isOpen) {
+  <div class="base-options">
+    <ng-content></ng-content>
+  </div>
+}

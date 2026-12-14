@@ -1,4 +1,4 @@
-import { Directive, OnDestroy } from '@angular/core';
+import { Directive, OnDestroy, inject } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { SingleOpenMenuService } from './single-open-menu.service';
@@ -8,12 +8,12 @@ import { SingleOpenMenuService } from './single-open-menu.service';
   standalone: true,
 })
 export class SingleOpenMenuDirective implements OnDestroy {
+  private trigger = inject(MatMenuTrigger);
+  private singleOpenMenu = inject(SingleOpenMenuService);
+
   private subscriptions = new Subscription();
 
-  constructor(
-    private trigger: MatMenuTrigger,
-    private singleOpenMenu: SingleOpenMenuService
-  ) {
+  constructor() {
     this.subscriptions.add(
       this.trigger.menuOpened.subscribe(() =>
         this.singleOpenMenu.opened(this.trigger)

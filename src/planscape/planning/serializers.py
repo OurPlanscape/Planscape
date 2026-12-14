@@ -3,7 +3,6 @@ import re
 from typing import List, Optional  # noqa
 
 import markdown
-from core.flags import feature_enabled
 from datasets.models import (
     DataLayer,
     DataLayerStatus,
@@ -171,14 +170,10 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
     )
     workspace = serializers.PrimaryKeyRelatedField(
         queryset=Workspace.objects.all(),
-        required=False,
-        allow_null=True,
-        help_text="Optional Workspace to create the Planning Area in.",
+        help_text="Workspace to create the Planning Area in.",
     )
 
     def validate_workspace(self, workspace):
-        if workspace is None:
-            return workspace
         user = self.context["request"].user
         if not WorkspacePermission.can_add(user, workspace):
             raise serializers.ValidationError(
@@ -187,14 +182,10 @@ class CreatePlanningAreaSerializer(serializers.ModelSerializer):
         return workspace
 
     def validate(self, attrs):
-        workspace = attrs.get("workspace")
-        if (
-            workspace is not None
-            and PlanningArea.objects.filter(
-                workspace=workspace,
-                name=attrs["name"],
-            ).exists()
-        ):
+        if PlanningArea.objects.filter(
+            workspace=attrs["workspace"],
+            name=attrs["name"],
+        ).exists():
             raise serializers.ValidationError(
                 {"name": "A planning area with this name already exists."}
             )
@@ -247,8 +238,7 @@ class UpdatePlanningAreaSerializer(serializers.ModelSerializer):
             )
         instance = self.instance
         if (
-            instance.workspace_id is not None
-            and PlanningArea.objects.filter(
+            PlanningArea.objects.filter(
                 workspace_id=instance.workspace_id,
                 name=attrs["name"],
             )
@@ -916,17 +906,12 @@ class TreatmentGoalUsageListSerializer(serializers.ListSerializer):
     def to_representation(self, data):
         if isinstance(data, models.manager.BaseManager):
             data = data.all()
-        improved = feature_enabled("IMPROVED_TREATMENT_GOAL")
         if isinstance(data, models.QuerySet) and data._result_cache is None:
-            if improved:
-                data = data.select_related(
-                    "datalayer", "datalayer__category", "datalayer__dataset"
-                ).prefetch_related("datalayer__styles")
-            else:
-                data = data.select_related("datalayer")
+            data = data.select_related(
+                "datalayer", "datalayer__category", "datalayer__dataset"
+            ).prefetch_related("datalayer__styles")
         usages = list(data)
-        if improved:
-            hydrate_category_ancestors(usage.datalayer.category for usage in usages)
+        hydrate_category_ancestors(usage.datalayer.category for usage in usages)
         return super().to_representation(usages)
 
 
@@ -944,9 +929,7 @@ class TreatmentGoalUsageSerializer(serializers.ModelSerializer):
         return parse_threshold_expression(instance.threshold)
 
     def get_datalayer(self, instance):
-        if feature_enabled("IMPROVED_TREATMENT_GOAL"):
-            return DataLayerEmbedSerializer(instance.datalayer, context=self.context).data
-        return instance.datalayer.name
+        return DataLayerEmbedSerializer(instance.datalayer, context=self.context).data
 
     class Meta:
         model = TreatmentGoalUsesDataLayer
@@ -1205,24 +1188,34 @@ class ScenarioV3Serializer(ListScenarioSerializer, serializers.ModelSerializer):
             ids = [*priority_ids, *cobenefit_ids]
             if not ids:
                 return []
-            names = dict(DataLayer.objects.filter(pk__in=ids).values_list("id", "name"))
+            datalayers = (
+                DataLayer.objects.filter(pk__in=ids)
+                .select_related("dataset", "category")
+                .prefetch_related("styles")
+                .in_bulk()
+            )
+            hydrate_category_ancestors(dl.category for dl in datalayers.values())
+
+            def embed(datalayer: DataLayer) -> dict:
+                return DataLayerEmbedSerializer(datalayer, context=self.context).data
+
             return [
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.PRIORITY,
-                        "datalayer": names[pid],
+                        "datalayer": embed(datalayers[pid]),
                         "weight": weight,
                     }
                     for pid, weight in priority_entries
-                    if names.get(pid)
+                    if pid in datalayers
                 ),
                 *(
                     {
                         "usage_type": TreatmentGoalUsageType.SECONDARY_METRIC,
-                        "datalayer": name,
+                        "datalayer": embed(datalayers[cid]),
                     }
-                    for name in (names.get(i) for i in cobenefit_ids)
-                    if name
+                    for cid in cobenefit_ids
+                    if cid in datalayers
                 ),
             ]
         if scenario.treatment_goal:

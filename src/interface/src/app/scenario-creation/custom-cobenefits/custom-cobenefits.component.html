@@ -30,11 +30,14 @@
         Select <b>up to {{ maxLayers }} Co-Benefits</b> to track the broader
         outcomes of your scenario.
       </div>
-      <mat-spinner class="loader" diameter="20" *ngIf="uiLoading"></mat-spinner>
-      <sg-chip-selector
-        *ngIf="!uiLoading"
-        [items]="(selectedItems$ | async) ?? []"
-        (removeItem)="handleRemoveItem($event)"></sg-chip-selector>
+      @if (uiLoading) {
+        <mat-spinner class="loader" diameter="20"></mat-spinner>
+      }
+      @if (!uiLoading) {
+        <sg-chip-selector
+          [items]="(selectedItems$ | async) ?? []"
+          (removeItem)="handleRemoveItem($event)"></sg-chip-selector>
+      }
     </div>
     <section>
       <app-data-layers-rail

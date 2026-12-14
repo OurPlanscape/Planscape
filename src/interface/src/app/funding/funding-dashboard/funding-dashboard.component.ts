@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
@@ -40,7 +40,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
 @UntilDestroy()
 @Component({
   selector: 'app-funding-dashboard',
-  standalone: true,
   imports: [
     CommonModule,
     DashboardLayoutComponent,
@@ -64,18 +63,16 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
   styleUrl: './funding-dashboard.component.scss',
 })
 export class FundingDashboardComponent implements OnInit {
-  constructor(
-    private breadcrumbService: BreadcrumbService,
-    private scenarioState: ScenarioState,
-    private planState: PlanState,
-    private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private fundingReportService: FundingReportService,
-    private snackbar: MatSnackBar,
-    private productAnalyticsService: ProductAnalyticsService,
-    private webSocketService: WebSocketService
-  ) {}
+  private breadcrumbService = inject(BreadcrumbService);
+  private scenarioState = inject(ScenarioState);
+  private planState = inject(PlanState);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private fundingReportService = inject(FundingReportService);
+  private snackbar = inject(MatSnackBar);
+  private productAnalyticsService = inject(ProductAnalyticsService);
+  private webSocketService = inject(WebSocketService);
 
   protected readonly SUPPORT_URL = SUPPORT_URL;
 

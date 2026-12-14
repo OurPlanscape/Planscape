@@ -1,6 +1,8 @@
-<sg-overlay-loader *ngIf="(loadingPlan$ | async) === true"></sg-overlay-loader>
+@if ((loadingPlan$ | async) === true) {
+  <sg-overlay-loader></sg-overlay-loader>
+}
 <!-- Two columns layout START -->
-<ng-container *ngIf="currentPlan$ | async as plan">
+@if (currentPlan$ | async; as plan) {
   <sg-dashboard-layout
     layoutVariant="disable-right-scroll"
     class="scenario-dashboard-layout">
@@ -18,21 +20,22 @@
         [loading]="(loadingScenario$ | async) === true"
         [planning_area_name]="plan?.name || ''"></sg-details-card>
       <!-- Dashboard tools: We display the tools just if our status didn't fail -->
-      <ng-container *ngIf="currentScenario$ | async as scenario">
-        <app-scenario-tools
-          *ngIf="!scenarioHasFailed(scenario)"
-          cardTitle="Project Area Tools"
-          subtitle="Refine your project planning further by using our specialized
+      @if (currentScenario$ | async; as scenario) {
+        @if (!scenarioHasFailed(scenario)) {
+          <app-scenario-tools
+            cardTitle="Project Area Tools"
+            subtitle="Refine your project planning further by using our specialized
             project area tools."
-          (toolClicked)="onToolClick($event)"></app-scenario-tools>
-      </ng-container>
+            (toolClicked)="onToolClick($event)"></app-scenario-tools>
+        }
+      }
     </div>
     <div right-column class="right-column-card">
       <div class="right-column-content">
-        <ng-container *ngIf="currentScenario$ | async as scenario">
+        @if (currentScenario$ | async; as scenario) {
           <p class="results-header">Scenario Results</p>
           <!-- We should display map and table just if the scenario hasn't failed-->
-          <ng-container *ngIf="!scenarioHasFailed(scenario); else error">
+          @if (!scenarioHasFailed(scenario)) {
             <div class="map-container">
               <app-scenario-minimal-map></app-scenario-minimal-map>
             </div>
@@ -41,32 +44,32 @@
               [isCollapsible]="true"
               [defaultExpanded]="true"
               class="project-areas">
-              <app-project-areas
-                *ngIf="projectAreas$ | async as projectAreas"
-                [areas]="projectAreas"
-                [showRxLeverage]="
-                  isPlanningApproachSubUnits(scenario)
-                "></app-project-areas>
+              @if (projectAreas$ | async; as projectAreas) {
+                <app-project-areas
+                  [areas]="projectAreas"
+                  [showRxLeverage]="
+                    isPlanningApproachSubUnits(scenario)
+                  "></app-project-areas>
+              }
             </sg-section>
-          </ng-container>
-          <!-- If the scenario has failed we display the error -->
-          <ng-template #error>
+          } @else {
             <app-scenario-failure
               class="error"
               [scenarioName]="scenario.name"
               [scenarioId]="scenario.id"
               [scenarioResultStatus]="scenarioStatus(scenario)"
               variant="dashboard"></app-scenario-failure>
-          </ng-template>
-        </ng-container>
+          }
+          <!-- If the scenario has failed we display the error -->
+        }
       </div>
-
-      <app-scenario-dashboard-footer
-        *ngIf="currentScenario$ | async as scenario"
-        [scenario]="scenario"
-        (copyScenario)="
-          handleTryAgain(scenario)
-        "></app-scenario-dashboard-footer>
+      @if (currentScenario$ | async; as scenario) {
+        <app-scenario-dashboard-footer
+          [scenario]="scenario"
+          (copyScenario)="
+            handleTryAgain(scenario)
+          "></app-scenario-dashboard-footer>
+      }
     </div>
   </sg-dashboard-layout>
-</ng-container>
+}

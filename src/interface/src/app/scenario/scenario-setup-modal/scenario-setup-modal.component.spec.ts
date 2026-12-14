@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import {
   MatDialog,
@@ -9,6 +9,10 @@ import {
 import { ScenarioSetupModalComponent } from './scenario-setup-modal.component';
 import { FeatureService } from '@features/feature.service';
 import { MockProvider } from 'ng-mocks';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('ScenarioSetupModalComponent', () => {
   let component: ScenarioSetupModalComponent;
@@ -29,11 +33,7 @@ describe('ScenarioSetupModalComponent', () => {
   );
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        ScenarioSetupModalComponent,
-        MatSnackBarModule,
-      ],
+      imports: [ScenarioSetupModalComponent, MatSnackBarModule],
       providers: [
         {
           provide: MatDialogRef<ScenarioSetupModalComponent>,
@@ -48,6 +48,8 @@ describe('ScenarioSetupModalComponent', () => {
           useValue: fakeDialog,
         },
         MockProvider(FeatureService),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

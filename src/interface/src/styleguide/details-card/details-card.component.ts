@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, NgForOf, NgIf } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -12,11 +12,8 @@ export interface CardDetails {
 
 @Component({
   selector: 'sg-details-card',
-  standalone: true,
   imports: [
     MatIconModule,
-    NgForOf,
-    NgIf,
     DatePipe,
     DecimalPipe,
     MatProgressSpinnerModule,

@@ -19,10 +19,10 @@
   (closed)="close()">
   <section shareDialogHelp class="help">
     <div class="help-content">
-      <ng-container *ngFor="let entry of target.help">
+      @for (entry of target.help; track entry.question) {
         <h4>{{ entry.question }}</h4>
         <p>{{ entry.answer }}</p>
-      </ng-container>
+      }
     </div>
   </section>
 </sg-share-dialog>

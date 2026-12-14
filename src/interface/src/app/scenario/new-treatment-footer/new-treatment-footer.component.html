@@ -1,4 +1,6 @@
-<mat-spinner diameter="24" *ngIf="creatingTreatment"></mat-spinner>
+@if (creatingTreatment) {
+  <mat-spinner diameter="24"></mat-spinner>
+}
 <button
   sg-button
   variant="primary"

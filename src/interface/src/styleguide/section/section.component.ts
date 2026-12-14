@@ -5,7 +5,7 @@ import {
   Output,
   TemplateRef,
 } from '@angular/core';
-import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { PopoverComponent } from '@styleguide/popover/popover.component';
@@ -18,9 +18,7 @@ import { ButtonComponent } from '@styleguide/button/button.component';
  */
 @Component({
   selector: 'sg-section',
-  standalone: true,
   imports: [
-    NgIf,
     NgTemplateOutlet,
     MatButtonModule,
     MatExpansionModule,

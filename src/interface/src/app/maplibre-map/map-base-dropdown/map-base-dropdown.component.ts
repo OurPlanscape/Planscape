@@ -1,9 +1,8 @@
-import { AsyncPipe, NgFor, NgIf } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '@styleguide';
-import { ClickOutsideDirective } from '@standalone/click-outside-directive/click-outside.directive';
 import { baseMapStyles } from '../map-base-layers';
 import { MapConfigState } from '../map-config.state';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -12,15 +11,11 @@ import { MatMenuModule, MenuPositionX } from '@angular/material/menu';
 
 @Component({
   selector: 'app-map-base-dropdown',
-  standalone: true,
   imports: [
-    NgFor,
-    NgIf,
     MatCardModule,
     AsyncPipe,
     MatIconModule,
     ButtonComponent,
-    ClickOutsideDirective,
     MatTooltipModule,
     MatMenuModule,
   ],
@@ -28,12 +23,12 @@ import { MatMenuModule, MenuPositionX } from '@angular/material/menu';
   styleUrl: './map-base-dropdown.component.scss',
 })
 export class MapBaseDropdownComponent {
+  private mapConfigState = inject(MapConfigState);
+
   @Input() position: MenuPositionX = 'after';
   displayed = false;
   selectedBaseMap$ = this.mapConfigState.baseMap$;
   baseMaps = Object.keys(baseMapStyles) as BaseMapType[];
-
-  constructor(private mapConfigState: MapConfigState) {}
 
   updateBaseMap(baseLayer: BaseMapType) {
     this.mapConfigState.updateBaseMap(baseLayer);

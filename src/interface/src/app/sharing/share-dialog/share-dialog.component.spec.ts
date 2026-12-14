@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -70,7 +70,7 @@ describe('ShareDialogComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ShareDialogComponent,
-        LegacyMaterialModule,
+        MatDialogModule,
         MatSnackBarModule,
         NoopAnimationsModule,
         FormsModule,

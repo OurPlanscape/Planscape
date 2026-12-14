@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '@env/environment';
 import { HttpClient } from '@angular/common/http';
 import {
@@ -17,7 +17,7 @@ import { Geometry } from 'geojson';
   providedIn: 'root',
 })
 export class DataLayersService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   listDataSets(limit: number, offset?: number) {
     return this.http.get<Pagination<DataSet>>(

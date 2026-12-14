@@ -9,7 +9,8 @@ import { SignupComponent } from './signup.component';
 
 import { MockComponent } from 'ng-mocks';
 import { InfoCardComponent } from '@standalone/info-card/info-card.component';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 describe('SignupComponent', () => {
   let component: SignupComponent;
@@ -26,11 +27,13 @@ describe('SignupComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        LegacyMaterialModule,
+        MatFormFieldModule,
+        MatInputModule,
         NoopAnimationsModule,
         ReactiveFormsModule,
+        SignupComponent,
+        MockComponent(InfoCardComponent),
       ],
-      declarations: [SignupComponent, MockComponent(InfoCardComponent)],
       providers: [
         { provide: Router, useFactory: routerStub },
         { provide: AuthService, useValue: fakeAuthService },

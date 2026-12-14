@@ -8,7 +8,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { ButtonComponent } from '@styleguide/button/button.component';
 import { InputFieldComponent } from '@styleguide/input/input-field.component';
 import { MatIconModule } from '@angular/material/icon';
@@ -30,9 +30,7 @@ import { InputDirective } from '@styleguide/input/input.directive';
 @UntilDestroy()
 @Component({
   selector: 'sg-search-bar',
-  standalone: true,
   imports: [
-    NgIf,
     ButtonComponent,
     MatIconModule,
     MatMenuModule,

@@ -1,4 +1,4 @@
-import { Injectable, NgModule } from '@angular/core';
+import { Injectable, NgModule, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import {
   RouterModule,
@@ -19,6 +19,7 @@ import {
   planLoaderResolver,
   planResetResolver,
 } from '@resolvers/plan-loader.resolver';
+import { canDeactivateGuard } from '@services/can-deactivate.guard';
 import { scenarioLoaderResolver } from '@resolvers/scenario-loader.resolver';
 import { numberResolver } from './resolvers/number.resolver';
 import { legacyPlanRoutes } from '@plan/legacy-routes/legacy-plan.routes';
@@ -171,6 +172,7 @@ const routes: Routes = [
         path: 'workspace/:workspaceId/datalayers/:dataLayerId',
         title: 'Edit Data Layer',
         canActivate: [AuthGuard],
+        canDeactivate: [canDeactivateGuard],
         resolve: {
           workspaceId: workspaceLoaderResolver,
         },
@@ -268,9 +270,7 @@ const routes: Routes = [
 
 @Injectable({ providedIn: 'root' })
 export class PlanscapeTitleStrategy extends TitleStrategy {
-  constructor(private readonly title: Title) {
-    super();
-  }
+  private readonly title = inject(Title);
 
   override updateTitle(routerState: RouterStateSnapshot) {
     const title = this.buildTitle(routerState);

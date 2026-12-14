@@ -7,6 +7,7 @@ import {
   Input,
   Output,
   QueryList,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -39,7 +40,6 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
  */
 @Component({
   selector: 'sg-steps',
-  standalone: true,
   imports: [CommonModule, ButtonComponent, CdkStepperModule, ScrollingModule],
   providers: [{ provide: CdkStepper, useExisting: StepsComponent }],
   templateUrl: './steps.component.html',
@@ -69,7 +69,11 @@ export class StepsComponent<T> extends CdkStepper {
 
   @ContentChildren(StepComponent) stepsComponents!: QueryList<StepComponent<T>>;
 
-  constructor(dir: Directionality, cdr: ChangeDetectorRef, el: ElementRef) {
+  constructor() {
+    const dir = inject(Directionality);
+    const cdr = inject(ChangeDetectorRef);
+    const el = inject(ElementRef);
+
     super(dir, cdr, el);
   }
 

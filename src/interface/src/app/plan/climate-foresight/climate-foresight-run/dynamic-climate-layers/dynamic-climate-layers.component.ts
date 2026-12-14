@@ -10,15 +10,14 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { NgIf } from '@angular/common';
+
 import { DataLayersRegistryService } from '@app/explore/data-layers-registry';
 import { ClimateLayersComponent } from '../climate-layers/climate-layers.component';
 import { ResultsLayer } from '../analysis/analysis.component';
 
 @Component({
   selector: 'app-dynamic-climate-layers',
-  standalone: true,
-  imports: [NgIf],
+  imports: [],
   template: ` <ng-template #outlet></ng-template>`,
 })
 export class DynamicClimateLayersComponent implements OnInit, OnDestroy {

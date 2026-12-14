@@ -1,13 +1,14 @@
 <!-- Selected base map icon -->
-<img
-  matTooltip="Base Map"
-  matTooltipPosition="below"
-  (click)="openOverlay($event)"
-  class="base-map-icon"
-  draggable="false"
-  *ngIf="selectedBaseMap$ | async as selectedBaseMap"
-  [src]="'assets/png/baseMaps/' + selectedBaseMap + '.png'"
-  [matMenuTriggerFor]="roleMenu" />
+@if (selectedBaseMap$ | async; as selectedBaseMap) {
+  <img
+    matTooltip="Base Map"
+    matTooltipPosition="below"
+    (click)="openOverlay($event)"
+    class="base-map-icon"
+    draggable="false"
+    [src]="'assets/png/baseMaps/' + selectedBaseMap + '.png'"
+    [matMenuTriggerFor]="roleMenu" />
+}
 
 <!-- Base Map Overlay -->
 <mat-menu
@@ -26,20 +27,22 @@
     </button>
   </header>
   <section>
-    <p
-      *ngFor="let baseMap of baseMaps"
-      class="base-map-option"
-      (click)="updateBaseMap(baseMap)"
-      [class.selected]="(selectedBaseMap$ | async) === baseMap">
-      <img
+    @for (baseMap of baseMaps; track baseMap) {
+      <p
+        class="base-map-option"
         (click)="updateBaseMap(baseMap)"
-        class="base-map-icon"
-        draggable="false"
-        *ngIf="selectedBaseMap$ | async as selectedLayer"
-        [src]="'assets/png/baseMaps/' + baseMap + '.png'" />
-      <span class="base-map-label">
-        {{ baseMap }}
-      </span>
-    </p>
+        [class.selected]="(selectedBaseMap$ | async) === baseMap">
+        @if (selectedBaseMap$ | async; as selectedLayer) {
+          <img
+            (click)="updateBaseMap(baseMap)"
+            class="base-map-icon"
+            draggable="false"
+            [src]="'assets/png/baseMaps/' + baseMap + '.png'" />
+        }
+        <span class="base-map-label">
+          {{ baseMap }}
+        </span>
+      </p>
+    }
   </section>
 </mat-menu>

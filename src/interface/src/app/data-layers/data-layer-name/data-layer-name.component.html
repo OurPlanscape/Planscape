@@ -1,13 +1,11 @@
-<button
-  class="data-layer-name"
-  (click)="goToViewedLayer(viewedDataLayer)"
-  *ngIf="viewedDataLayer$ | async as viewedDataLayer">
-  <mat-icon class="icon-back">arrow_back</mat-icon>
-  {{ viewedDataLayer.name }}
-  <mat-icon
-    *ngIf="clearable"
-    class="close-btn"
-    (click)="clearViewedDataLayer($event)"
-    >close</mat-icon
-  >
-</button>
+@if (viewedDataLayer$ | async; as viewedDataLayer) {
+  <button class="data-layer-name" (click)="goToViewedLayer(viewedDataLayer)">
+    <mat-icon class="icon-back">arrow_back</mat-icon>
+    {{ viewedDataLayer.name }}
+    @if (clearable) {
+      <mat-icon class="close-btn" (click)="clearViewedDataLayer($event)"
+        >close</mat-icon
+      >
+    }
+  </button>
+}

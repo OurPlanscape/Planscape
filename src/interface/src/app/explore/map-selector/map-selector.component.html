@@ -1,22 +1,25 @@
-<ng-container *ngIf="layoutMode$ | async as layoutMode">
+@if (layoutMode$ | async; as layoutMode) {
   <div class="map-container">
-    <div class="map-selector" *ngIf="layoutMode > 1">
-      <button
-        sg-button
-        *ngFor="let mapId of mapsArray$ | async"
-        [variant]="(selectedMapId$ | async) === mapId ? 'primary' : 'link'"
-        (click)="setSelectedMap(mapId)"
-        class="map-btn">
-        Map {{ mapId }}
-      </button>
-    </div>
+    @if (layoutMode > 1) {
+      <div class="map-selector">
+        @for (mapId of mapsArray$ | async; track mapId) {
+          <button
+            sg-button
+            [variant]="(selectedMapId$ | async) === mapId ? 'primary' : 'link'"
+            (click)="setSelectedMap(mapId)"
+            class="map-btn">
+            Map {{ mapId }}
+          </button>
+        }
+      </div>
+    }
     <!-- We have a datalayers selector for each mapId and we display it or not based on the selectedMapId -->
     <div class="data-layers-wrapper">
-      <ng-container *ngFor="let mapId of mapsArray$ | async">
-        <app-dynamic-data-layers
-          [mapId]="mapId"
-          *ngIf="(selectedMapId$ | async) === mapId"></app-dynamic-data-layers>
-      </ng-container>
+      @for (mapId of mapsArray$ | async; track mapId) {
+        @if ((selectedMapId$ | async) === mapId) {
+          <app-dynamic-data-layers [mapId]="mapId"></app-dynamic-data-layers>
+        }
+      }
     </div>
   </div>
-</ng-container>
+}

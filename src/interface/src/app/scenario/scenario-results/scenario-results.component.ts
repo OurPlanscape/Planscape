@@ -4,8 +4,9 @@ import {
   OnChanges,
   OnInit,
   SimpleChanges,
+  inject,
 } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { PLANNING_APPROACH, ScenarioResult, UsageType } from '@types';
 import { FileSaverService, ScenarioService } from '@services';
 import { getSafeFileName } from '@shared/files';
@@ -27,9 +28,7 @@ import {
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 
 @Component({
-  standalone: true,
   imports: [
-    NgIf,
     SectionComponent,
     TreatmentOpportunityChartComponent,
     ProjectAreasComponent,
@@ -42,6 +41,11 @@ import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
   styleUrls: ['./scenario-results.component.scss'],
 })
 export class ScenarioResultsComponent implements OnChanges, OnInit {
+  private scenarioService = inject(ScenarioService);
+  private fileSaverService = inject(FileSaverService);
+  private chartService = inject(ScenarioResultsChartsService);
+  private baseLayersStateService = inject(BaseLayersStateService);
+
   @Input() scenarioId!: number;
   @Input() scenarioVersion!: string;
   @Input() scenarioParent: number | null = null;
@@ -52,12 +56,7 @@ export class ScenarioResultsComponent implements OnChanges, OnInit {
 
   areas: ProjectAreaReport[] = [];
 
-  constructor(
-    private scenarioService: ScenarioService,
-    private fileSaverService: FileSaverService,
-    private chartService: ScenarioResultsChartsService,
-    private baseLayersStateService: BaseLayersStateService
-  ) {
+  constructor() {
     this.chartService.resetColors();
   }
 

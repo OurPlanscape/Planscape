@@ -33,12 +33,14 @@ describe('MapSelectorComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [MapSelectorComponent],
+      imports: [
+        MapSelectorComponent,
+        MockDeclaration(DynamicDataLayersComponent),
+      ],
       providers: [
         { provide: MultiMapConfigState, useValue: multiMapConfigStateMock },
         { provide: DataLayersRegistryService, useValue: { size$: sizeMock$ } },
       ],
-      declarations: [MockDeclaration(DynamicDataLayersComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MapSelectorComponent);

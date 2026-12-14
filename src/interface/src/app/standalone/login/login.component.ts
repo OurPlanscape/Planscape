@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -16,8 +16,11 @@ import {
   SNACK_NOTICE_CONFIG,
 } from '@shared';
 import { MatCardModule } from '@angular/material/card';
-import { CommonModule } from '@angular/common';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { AboutComponent } from '@standalone/about/about.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BannerComponent } from '@styleguide';
@@ -26,12 +29,13 @@ import { BannerComponent } from '@styleguide';
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  standalone: true,
   imports: [
     AboutComponent,
-    CommonModule,
     MatCardModule,
-    LegacyMaterialModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSnackBarModule,
     ReactiveFormsModule,
     RouterModule,
     SharedModule,
@@ -39,6 +43,11 @@ import { BannerComponent } from '@styleguide';
   ],
 })
 export class LoginComponent {
+  private authService = inject(AuthService);
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private snackbar = inject(MatSnackBar);
+
   protected offerReverify: boolean = false;
   protected loginError = '';
   protected passwordError: string = '';
@@ -46,12 +55,7 @@ export class LoginComponent {
   form: FormGroup;
   FormMessageType = FormMessageType;
 
-  constructor(
-    private authService: AuthService,
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private snackbar: MatSnackBar
-  ) {
+  constructor() {
     this.form = this.formBuilder.group({
       email: this.formBuilder.control('', [
         Validators.required,

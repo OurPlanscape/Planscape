@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import JSZip from 'jszip';
 import { Chart } from 'chart.js';
 import { firstValueFrom } from 'rxjs';
@@ -15,10 +15,8 @@ import {
  */
 @Injectable()
 export class FundingReportToZipService {
-  constructor(
-    private fundingMapConfigState: FundingMapConfigState,
-    private capture: FundingReportCaptureService
-  ) {}
+  private fundingMapConfigState = inject(FundingMapConfigState);
+  private capture = inject(FundingReportCaptureService);
 
   async exportZip(
     element: HTMLElement,

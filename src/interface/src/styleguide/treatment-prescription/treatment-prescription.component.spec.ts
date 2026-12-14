@@ -22,25 +22,25 @@ describe('TreatmentPrescriptionComponent', () => {
   });
 
   it('uses explicit title when provided', () => {
-    component.title = 'Custom Title';
-    component.treatmentType = 'SINGLE';
-    component.action = 'RX_FIRE';
+    fixture.componentRef.setInput('title', 'Custom Title');
+    fixture.componentRef.setInput('treatmentType', 'SINGLE');
+    fixture.componentRef.setInput('action', 'RX_FIRE');
 
     expect(component.singleRxTitleText()).toBe('Custom Title');
   });
 
   it('derives title for single prescriptions', () => {
-    component.title = null;
-    component.treatmentType = 'SINGLE';
-    component.action = 'RX_FIRE';
+    fixture.componentRef.setInput('title', null);
+    fixture.componentRef.setInput('treatmentType', 'SINGLE');
+    fixture.componentRef.setInput('action', 'RX_FIRE');
 
     expect(component.singleRxTitleText()).toBe(PRESCRIPTIONS.SINGLE.RX_FIRE);
   });
 
   it('derives title for sequence prescriptions', () => {
-    component.title = null;
-    component.treatmentType = 'SEQUENCE';
-    component.action = 'HEAVY_THINNING_BURN_PLUS_RX_FIRE';
+    fixture.componentRef.setInput('title', null);
+    fixture.componentRef.setInput('treatmentType', 'SEQUENCE');
+    fixture.componentRef.setInput('action', 'HEAVY_THINNING_BURN_PLUS_RX_FIRE');
 
     const expected =
       PRESCRIPTIONS.SEQUENCE.HEAVY_THINNING_BURN_PLUS_RX_FIRE.map(
@@ -51,7 +51,7 @@ describe('TreatmentPrescriptionComponent', () => {
   });
 
   it('returns sequence titles for sequence actions', () => {
-    component.action = 'HEAVY_THINNING_BURN_PLUS_RX_FIRE';
+    fixture.componentRef.setInput('action', 'HEAVY_THINNING_BURN_PLUS_RX_FIRE');
 
     const titles = component.sequenceTitles();
 
@@ -60,16 +60,16 @@ describe('TreatmentPrescriptionComponent', () => {
   });
 
   it('returns the icon action when available', () => {
-    component.action = 'RX_FIRE';
+    fixture.componentRef.setInput('action', 'RX_FIRE');
 
     expect(component.treatmentIconType()).toBe('RX_FIRE');
   });
 
   it('renders percentage when area is provided', () => {
-    component.treatmentType = 'SINGLE';
-    component.action = 'RX_FIRE';
-    component.areaAcres = 25;
-    component.projectAreaTotalAcres = 100;
+    fixture.componentRef.setInput('treatmentType', 'SINGLE');
+    fixture.componentRef.setInput('action', 'RX_FIRE');
+    fixture.componentRef.setInput('areaAcres', 25);
+    fixture.componentRef.setInput('projectAreaTotalAcres', 100);
     fixture.detectChanges();
 
     const percentEl = fixture.nativeElement.querySelector('.percent');

@@ -101,19 +101,20 @@ describe('DataLayerUploadsTrayComponent', () => {
     ]);
 
     expect(el().querySelector('.failed-icon')).not.toBeNull();
-    expect(el().querySelector('.done-icon')).toBeNull();
     expect(el().textContent).toContain('not a readable GeoTIFF');
   });
 
-  it('shows a finished upload with no actions', () => {
-    show([upload({ state: 'done' })]);
+  it('shows a processing upload with no actions', () => {
+    show([upload({ state: 'processing', progress: 1 })]);
 
-    expect(el().querySelector('.done-icon')).not.toBeNull();
+    expect(el().textContent).toContain('Processing 1 layer');
+    expect(el().querySelector('.status')!.textContent).toContain('Processing');
+    expect(el().querySelector('[role="progressbar"]')).toBeNull();
     expect(el().querySelector('.item .action')).toBeNull();
   });
 
   it('collapses to the header', () => {
-    show([upload({ state: 'done' })]);
+    show([upload({ state: 'failed' })]);
     expect(el().textContent).toContain('Uploads finished');
 
     el().querySelector<HTMLButtonElement>('.toggle')!.click();

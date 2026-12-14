@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, inject } from '@angular/core';
 import { DataLayersService } from '@services/data-layers.service';
 import {
   BehaviorSubject,
@@ -77,6 +77,18 @@ export interface unselectableLayer {
 
 @Injectable()
 export class DataLayersStateService implements OnDestroy {
+  private service = inject(DataLayersService);
+  private mapModuleService = inject(MapModuleService);
+  private maxSelectedDatalayers = inject(MAX_SELECTED_DATALAYERS);
+  private readonly sendGeometry = inject(USE_GEOMETRY);
+  private planState = inject(PlanState);
+  private matSnackBar = inject(MatSnackBar);
+  private featureService = inject(FeatureService);
+  private workspacesService = inject(WorkspacesService);
+  private workspaceState = inject(WorkspaceState);
+  private webSocketService = inject(WebSocketService);
+  private productAnalytics = inject(ProductAnalyticsService);
+
   readonly limit = 20;
 
   private moduleNameOverride$ = new BehaviorSubject<string | null>(null);
@@ -582,21 +594,7 @@ export class DataLayersStateService implements OnDestroy {
   private _isBrowsing$ = new BehaviorSubject(true);
   isBrowsing$ = this._isBrowsing$.asObservable();
 
-  constructor(
-    private service: DataLayersService,
-    private mapModuleService: MapModuleService,
-    @Inject(MAX_SELECTED_DATALAYERS)
-    private maxSelectedDatalayers: number,
-    @Inject(USE_GEOMETRY)
-    private readonly sendGeometry: boolean,
-    private planState: PlanState,
-    private matSnackBar: MatSnackBar,
-    private featureService: FeatureService,
-    private workspacesService: WorkspacesService,
-    private workspaceState: WorkspaceState,
-    private webSocketService: WebSocketService,
-    private productAnalytics: ProductAnalyticsService
-  ) {
+  constructor() {
     this.subscriptions.add(this.followFavoriteEvents());
   }
 

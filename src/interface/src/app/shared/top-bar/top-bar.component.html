@@ -9,7 +9,7 @@
 
   <!-- Show this section once we know if the user is logged in or not to avoid -->
   <!-- flashing guest / default icon and content shifting -->
-  <ng-container *ngIf="(displayName$ | async) !== undefined">
+  @if ((displayName$ | async) !== undefined) {
     <a
       class="navbar-item"
       target="_blank"
@@ -18,7 +18,6 @@
       data-id="help">
       Knowledge Base
     </a>
-
     <a
       [href]="SUPPORT_URL"
       class="navbar-item"
@@ -27,7 +26,6 @@
       rel="noopener noreferrer">
       Support
     </a>
-
     <!-- User with menu if logged in is true -->
     <button
       sg-button
@@ -38,16 +36,14 @@
       data-id="menu-trigger">
       {{ displayName$ | async }}
     </button>
-
     <mat-menu #dotMenu="matMenu" class="dropdown-menu">
       <!-- logged out-->
-      <ng-container *ngIf="(loggedIn$ | async) === false">
+      @if ((loggedIn$ | async) === false) {
         <a mat-menu-item routerLink="/login"> Log In </a>
         <a mat-menu-item routerLink="/signup"> Create Account</a>
-      </ng-container>
-
+      }
       <!--  Logged in-->
-      <ng-container *ngIf="loggedIn$ | async">
+      @if (loggedIn$ | async) {
         <button
           mat-menu-item
           routerLink="/account/information"
@@ -57,25 +53,29 @@
         <button mat-menu-item (click)="logout()" data-id="logout">
           Sign Out
         </button>
-      </ng-container>
+      }
     </mat-menu>
-  </ng-container>
+  }
 
   <!--  Mobile menu-->
   <button class="mat-icon-button mobile-menu" (click)="toggleSidePanel()">
-    <mat-icon *ngIf="!sidebarOpen">menu</mat-icon>
-    <mat-icon *ngIf="sidebarOpen">close</mat-icon>
+    @if (!sidebarOpen) {
+      <mat-icon>menu</mat-icon>
+    }
+    @if (sidebarOpen) {
+      <mat-icon>close</mat-icon>
+    }
   </button>
   <!--  Mobile side panel-->
   <div class="side-panel" [ngClass]="{ open: sidebarOpen }">
-    <ng-container *ngIf="(loggedIn$ | async) === false">
+    @if ((loggedIn$ | async) === false) {
       <a routerLink="/login">Log In </a>
       <a routerLink="/signup">Create Account</a>
-    </ng-container>
+    }
 
-    <ng-container *ngIf="loggedIn$ | async">
+    @if (loggedIn$ | async) {
       <a routerLink="/account/information">Account</a>
-    </ng-container>
+    }
 
     <a
       target="_blank"
@@ -94,8 +94,8 @@
       Support
     </a>
 
-    <ng-container *ngIf="loggedIn$ | async">
+    @if (loggedIn$ | async) {
       <a (click)="logout()">Sign Out</a>
-    </ng-container>
+    }
   </div>
 </mat-toolbar>

@@ -99,14 +99,14 @@ describe('SyncedMapComponent', () => {
   });
 
   it('should have isSelected$ as TRUE if map is selected', async () => {
-    component.mapNumber = 3;
+    fixture.componentRef.setInput('mapNumber', 3);
     fixture.detectChanges();
     const isSelected = await firstValueFrom(component.isSelected$);
     expect(isSelected).toBeTrue();
   });
 
   it('should have isSelected$ as FALSE if map is NOT selected', async () => {
-    component.mapNumber = 1;
+    fixture.componentRef.setInput('mapNumber', 1);
     fixture.detectChanges();
     const isSelected = await firstValueFrom(component.isSelected$);
     expect(isSelected).toBeFalse();

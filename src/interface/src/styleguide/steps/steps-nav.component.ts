@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 
 export interface StepConfig {
@@ -40,8 +40,7 @@ export interface StepConfig {
  */
 @Component({
   selector: 'sg-steps-nav',
-  standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [MatIconModule],
   templateUrl: './steps-nav.component.html',
   styleUrls: ['./steps-nav.component.scss'],
 })

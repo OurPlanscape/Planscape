@@ -3,47 +3,50 @@
   [activeId]="activePanel"
   (itemSelected)="selectItem($event)"></app-sidebar-icon-rail>
 
-<div
-  class="panel"
-  *ngIf="activePanel === 'data-layers' || activePanel === 'uploaded'">
-  <div class="panel-header">
-    <ng-container *ngIf="selection$ | async as selection; else title">
-      <button
-        sg-button
-        variant="icon-only"
-        icon="arrow_back"
-        class="back-button"
-        aria-label="Back"
-        (click)="goBack()"></button>
-      <h4 class="selection-title">{{ selection.name }}</h4>
-    </ng-container>
-    <ng-template #title>
-      <h4>
-        {{
-          activePanel === 'uploaded' ? 'Uploaded Data Layers' : 'Data Layers'
-        }}
-      </h4>
-    </ng-template>
+@if (activePanel === 'data-layers' || activePanel === 'uploaded') {
+  <div class="panel">
+    <div class="panel-header">
+      @if (selection$ | async; as selection) {
+        <button
+          sg-button
+          variant="icon-only"
+          icon="arrow_back"
+          class="back-button"
+          aria-label="Back"
+          (click)="goBack()"></button>
+        <h4 class="selection-title">{{ selection.name }}</h4>
+      } @else {
+        <h4>
+          {{
+            activePanel === 'uploaded' ? 'Uploaded Data Layers' : 'Data Layers'
+          }}
+        </h4>
+      }
+    </div>
+    <app-data-layers
+      [searchTab]="activePanel === 'uploaded' ? 'uploaded' : 'general'"
+      [displayAddButton]="displayAddButton"
+      [useClearFooter]="useClearFooter"
+      [showSelectionHeader]="false"
+      [class.sticky-search]="stickySearch"></app-data-layers>
   </div>
-  <app-data-layers
-    [searchTab]="activePanel === 'uploaded' ? 'uploaded' : 'general'"
-    [displayAddButton]="displayAddButton"
-    [useClearFooter]="useClearFooter"
-    [showSelectionHeader]="false"
-    [class.sticky-search]="stickySearch"></app-data-layers>
-</div>
+}
 
-<div class="panel" *ngIf="activePanel === 'favorites'">
-  <div class="panel-header">
-    <h4>Favorite Data Layers</h4>
+@if (activePanel === 'favorites') {
+  <div class="panel">
+    <div class="panel-header">
+      <h4>Favorite Data Layers</h4>
+    </div>
+    <app-favorite-data-layers
+      [displayAddButton]="displayAddButton"></app-favorite-data-layers>
   </div>
-  <app-favorite-data-layers
-    [displayAddButton]="displayAddButton"></app-favorite-data-layers>
-</div>
+}
 
-<div class="panel" *ngIf="activePanel === 'base-layers'">
-  <div class="panel-header">
-    <h4>Base Layers</h4>
+@if (activePanel === 'base-layers') {
+  <div class="panel">
+    <div class="panel-header">
+      <h4>Base Layers</h4>
+    </div>
+    <app-base-layers></app-base-layers>
   </div>
-  <app-base-layers></app-base-layers>
-</div>
+}

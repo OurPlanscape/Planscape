@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 
 import { DataLayersService } from './data-layers.service';
 import {
-  HttpClientTestingModule,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { environment } from '@env/environment';
 import { DataLayer } from '@types';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('DatalayersService', () => {
   let service: DataLayersService;
@@ -16,7 +20,11 @@ describe('DatalayersService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
+      providers: [
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(DataLayersService);
     httpMock = TestBed.inject(HttpTestingController);

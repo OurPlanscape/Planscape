@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavBarComponent } from './nav-bar.component';
 import { AuthService, WINDOW } from '@services';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { LegacyMaterialModule } from '@material/legacy-material.module';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -17,12 +16,7 @@ describe('NavBarComponent', () => {
 
   async function setUpComponent(features: FeaturesConfig = {}) {
     await TestBed.configureTestingModule({
-      imports: [
-        NavBarComponent,
-        LegacyMaterialModule,
-        RouterTestingModule,
-        ButtonComponent,
-      ],
+      imports: [NavBarComponent, RouterTestingModule, ButtonComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         {
@@ -52,7 +46,7 @@ describe('NavBarComponent', () => {
 
     component = fixture.componentInstance;
 
-    component.area = 'SCENARIOS';
+    fixture.componentRef.setInput('area', 'SCENARIOS');
     fixture.detectChanges();
   }
 

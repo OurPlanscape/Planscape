@@ -1,5 +1,5 @@
-import { Component, HostListener, Inject, OnDestroy } from '@angular/core';
-import { NgClass, NgIf } from '@angular/common';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import {
   Cleanup,
@@ -15,12 +15,15 @@ import { DrawService } from '../draw.service';
 @UntilDestroy()
 @Component({
   selector: 'app-synced-maps',
-  standalone: true,
-  imports: [SyncedMapComponent, NgIf, NgClass],
+  imports: [SyncedMapComponent, NgClass],
   templateUrl: './synced-maps.component.html',
   styleUrl: './synced-maps.component.scss',
 })
 export class SyncedMapsComponent implements OnDestroy {
+  private multiMapConfigState = inject(MultiMapConfigState);
+  private readonly multiDataLayerView = inject(MULTIMAP_STORAGE);
+  private drawService = inject(DrawService);
+
   private maps = new Map<number, MapLibreMap>();
 
   layoutMode = 1;
@@ -31,12 +34,7 @@ export class SyncedMapsComponent implements OnDestroy {
     this.saveState();
   }
 
-  constructor(
-    private multiMapConfigState: MultiMapConfigState,
-    @Inject(MULTIMAP_STORAGE)
-    private readonly multiDataLayerView: boolean,
-    private drawService: DrawService
-  ) {
+  constructor() {
     // This logic only applies when multiDataLayerView is enabled
     if (this.multiDataLayerView) {
       this.multiMapConfigState.loadStateFromLocalStorage();

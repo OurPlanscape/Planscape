@@ -1,5 +1,5 @@
 import { Component, HostBinding, Input } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -18,8 +18,7 @@ export type ModalAlertVariant =
  */
 @Component({
   selector: 'sg-modal-info',
-  standalone: true,
-  imports: [NgIf, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatIconModule, MatProgressSpinnerModule],
   templateUrl: './modal-info.component.html',
   styleUrl: './modal-info.component.scss',
 })

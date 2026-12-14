@@ -5,8 +5,9 @@ import {
   EventEmitter,
   OnChanges,
   SimpleChanges,
+  inject,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,7 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration } from 'chart.js';
-import { ButtonComponent, PanelComponent, SectionComponent } from '@styleguide';
+import { SectionComponent } from '@styleguide';
 import { Plan, ClimateForesightRun, DataLayer } from '@types';
 import { ClimateForesightService } from '@services';
 import { StepDirective } from '@styleguide/steps/step.component';
@@ -34,11 +35,7 @@ const SLOPE_MAX = 1.0; // High
 @UntilDestroy()
 @Component({
   selector: 'app-assign-favorability',
-  standalone: true,
   imports: [
-    CommonModule,
-    ButtonComponent,
-    PanelComponent,
     MatRadioModule,
     MatIconModule,
     MatButtonModule,
@@ -56,6 +53,8 @@ export class AssignFavorabilityComponent
   extends StepDirective<any>
   implements OnChanges
 {
+  private climateForesightService = inject(ClimateForesightService);
+
   @Input() plan: Plan | null = null;
   @Input() run: ClimateForesightRun | null = null;
   // eslint-disable-next-line @angular-eslint/no-output-native
@@ -384,10 +383,6 @@ export class AssignFavorabilityComponent
     }
 
     return unitsString;
-  }
-
-  constructor(private climateForesightService: ClimateForesightService) {
-    super();
   }
 
   ngOnChanges(changes: SimpleChanges): void {

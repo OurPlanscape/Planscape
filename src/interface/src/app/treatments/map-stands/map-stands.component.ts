@@ -8,6 +8,7 @@ import {
   Output,
   SimpleChange,
   SimpleChanges,
+  inject,
 } from '@angular/core';
 import {
   ImageComponent,
@@ -21,7 +22,7 @@ import {
   Point,
 } from 'maplibre-gl';
 
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { SelectedStandsState } from '@treatments/treatment-map/selected-stands.state';
 import { getBoundingBox } from '@maplibre-map/maplibre.helper';
 import { TreatmentsState } from '../treatments.state';
@@ -49,18 +50,15 @@ type MapLayerData = {
 @UntilDestroy()
 @Component({
   selector: 'app-map-stands',
-  standalone: true,
-  imports: [
-    LayerComponent,
-    VectorSourceComponent,
-    AsyncPipe,
-    ImageComponent,
-    NgForOf,
-    NgIf,
-  ],
+  imports: [LayerComponent, VectorSourceComponent, AsyncPipe, ImageComponent],
   templateUrl: './map-stands.component.html',
 })
 export class MapStandsComponent implements OnChanges, OnInit, OnDestroy {
+  private selectedStandsState = inject(SelectedStandsState);
+  private treatmentsState = inject(TreatmentsState);
+  private treatedStandsState = inject(TreatedStandsState);
+  private mapConfigState = inject(MapConfigState);
+
   /**
    * The instance of mapLibreMap used with this component.
    * Must be provided while using this component.
@@ -179,12 +177,7 @@ export class MapStandsComponent implements OnChanges, OnInit, OnDestroy {
     })
   );
 
-  constructor(
-    private selectedStandsState: SelectedStandsState,
-    private treatmentsState: TreatmentsState,
-    private treatedStandsState: TreatedStandsState,
-    private mapConfigState: MapConfigState
-  ) {
+  constructor() {
     combineLatest([
       this.treatedStands$.pipe(distinctUntilChanged()),
       this.opacity$,

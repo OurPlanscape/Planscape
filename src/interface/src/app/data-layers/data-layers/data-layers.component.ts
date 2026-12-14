@@ -1,14 +1,13 @@
+import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import {
-  AsyncPipe,
-  NgClass,
-  NgForOf,
-  NgIf,
-  NgTemplateOutlet,
-} from '@angular/common';
-import { Component, HostBinding, Input, TemplateRef } from '@angular/core';
+  Component,
+  HostBinding,
+  Input,
+  TemplateRef,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCommonModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
@@ -25,7 +24,6 @@ import { UntilDestroy } from '@ngneat/until-destroy';
 import {
   ButtonComponent,
   EmptyStateComponent,
-  ExpanderSectionComponent,
   NoResultsComponent,
   PaginatorComponent,
   SearchBarComponent,
@@ -49,17 +47,11 @@ import { groupSearchResults, Results } from './search';
 @UntilDestroy()
 @Component({
   selector: 'app-data-layers',
-  standalone: true,
   imports: [
-    NgForOf,
     AsyncPipe,
     MatTreeModule,
     MatIconModule,
-    MatCommonModule,
     MatButtonModule,
-    NgIf,
-    ExpanderSectionComponent,
-    NgClass,
     MatProgressSpinnerModule,
     ButtonComponent,
     EmptyStateComponent,
@@ -80,6 +72,9 @@ import { groupSearchResults, Results } from './search';
   styleUrls: ['./data-layers.component.scss'],
 })
 export class DataLayersComponent {
+  private dataLayersStateService = inject(DataLayersStateService);
+  private featureService = inject(FeatureService);
+
   @Input() displayAddButton = false;
   @Input() useClearFooter = true;
   // Off when the host renders the back navigation itself (map viewer panel header).
@@ -93,11 +88,6 @@ export class DataLayersComponent {
     this.searchPlaceholder = this.placeholderFor(tab);
     this.isUploadedTab = tab === 'uploaded';
   }
-
-  constructor(
-    private dataLayersStateService: DataLayersStateService,
-    private featureService: FeatureService
-  ) {}
 
   // With DATA_ORGANIZATION the clear button lives on the map's layer name instead.
   showClearButton = !this.featureService.isFeatureEnabled('DATA_ORGANIZATION');

@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, DatePipe, NgIf } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import {
   FormControl,
   FormGroup,
@@ -7,10 +7,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import {
   ControlComponent,
   LayerComponent,
@@ -21,7 +24,15 @@ import {
   Map as MapLibreMap,
   RequestTransformFunction,
 } from 'maplibre-gl';
-import { BehaviorSubject, debounceTime, filter } from 'rxjs';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import {
+  BehaviorSubject,
+  debounceTime,
+  filter,
+  map,
+  Observable,
+  take,
+} from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import {
   ButtonComponent,
@@ -32,6 +43,8 @@ import {
   OverlayLoaderComponent,
 } from '@styleguide';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
+import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
+import { CanComponentDeactivate } from '@services/can-deactivate.guard';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, DataLayersService } from '@services';
@@ -44,8 +57,9 @@ import { MapDataLayerComponent } from '@maplibre-map/map-data-layer/map-data-lay
 import { MapLayerColorLegendComponent } from '@maplibre-map/map-layer-color-legend/map-layer-color-legend.component';
 import { addRequestHeaders } from '@maplibre-map/maplibre.helper';
 import { FrontendConstants } from '@map/map.constants';
-import { SNACK_NOTICE_CONFIG } from '@shared';
+import { SNACK_NOTICE_CONFIG, STAND_METRIC_HELP_URL } from '@shared';
 import {
+  StandMetricColumn,
   Workspace,
   WorkspaceDataLayerDetail,
   WorkspaceDataLayerMetadata,
@@ -57,7 +71,8 @@ import {
   createStyleForm,
   draftStyle,
   fillStyleForm,
-  setCustomStyle,
+  matchesStyle,
+  resetStyleForm,
   stylePayload,
 } from './upload-style-editor/upload-style-form';
 import { canManageDataLayers } from '../data-layer-access';
@@ -73,17 +88,30 @@ const EDITABLE_FIELDS: EditableField[] = [
   'source_url',
 ];
 
+const EXIT_MODAL_DATA = {
+  title: 'Discard unsaved changes?',
+  body: "Are you sure you want to exit? Any changes you haven't saved will be lost.",
+  primaryCta: 'Stay',
+  secondaryCta: 'Discard Changes',
+};
+
+const METRIC_COLUMNS: { value: StandMetricColumn; label: string }[] = [
+  { value: 'avg', label: 'Average' },
+  { value: 'majority', label: 'Majority' },
+  { value: 'sum', label: 'Sum' },
+];
+
 @UntilDestroy()
 @Component({
   selector: 'app-workspace-data-layer-edit',
-  standalone: true,
   imports: [
     AsyncPipe,
     DatePipe,
-    NgIf,
     ReactiveFormsModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
+    MatDialogModule,
     MapComponent,
     LayerComponent,
     ControlComponent,
@@ -98,15 +126,19 @@ const EDITABLE_FIELDS: EditableField[] = [
     MapDataLayerComponent,
     MapLayerColorLegendComponent,
     MatTabsModule,
+    MatFormFieldModule,
+    MatSelectModule,
     UploadStyleEditorComponent,
   ],
   providers: [DataLayersStateService, MapConfigState, MapConfigService],
   templateUrl: './workspace-data-layer-edit.component.html',
   styleUrl: './workspace-data-layer-edit.component.scss',
 })
-export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
+export class WorkspaceDataLayerEditComponent
+  implements OnInit, OnDestroy, CanComponentDeactivate
+{
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
   private breadcrumbService = inject(BreadcrumbService);
@@ -150,7 +182,13 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       nonNullable: true,
       validators: [Validators.pattern(/^\s*(https?:\/\/\S+)?\s*$/i)],
     }),
+    metric_column: new FormControl<StandMetricColumn>('avg', {
+      nonNullable: true,
+    }),
   });
+
+  readonly metricColumns = METRIC_COLUMNS;
+  readonly standMetricHelpUrl = STAND_METRIC_HELP_URL;
 
   styleForm = createStyleForm();
   // the raster's value range, for even breaks
@@ -160,9 +198,6 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   constructor() {
     inject(MapConfigService).initialize();
-    this.styleForm.controls.custom.valueChanges
-      .pipe(untilDestroyed(this))
-      .subscribe((custom) => setCustomStyle(this.styleForm, custom));
     // a reset (load/save) isn't an edit: the saved style replaces the draft
     // once the refreshed layer is drawn
     this.styleForm.valueChanges
@@ -174,13 +209,9 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       .subscribe(() => this.previewDraft());
   }
 
-  get canSave() {
-    return (
-      (this.form.dirty || this.styleForm.dirty) &&
-      this.form.valid &&
-      this.styleForm.valid &&
-      !this.saving
-    );
+  get isDefaultStyle() {
+    const detail = this.detail$.value;
+    return !detail || matchesStyle(this.styleForm, detail.default_style);
   }
 
   selectTab(tab: string) {
@@ -189,7 +220,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.breadcrumbService.updateBreadCrumb({
-      label: 'Data Layers',
+      label: 'Manage Data Layers',
       backUrl: `/workspace/${this.workspaceId}/datalayers`,
     });
     this.load();
@@ -197,6 +228,20 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.dataLayersState.previewStyle(null);
+  }
+
+  canDeactivate(): Observable<boolean> | boolean {
+    if (Object.keys(this.changedFields()).length === 0) {
+      return true;
+    }
+    return this.dialog
+      .open(ConfirmationDialogComponent, { data: EXIT_MODAL_DATA })
+      .afterClosed()
+      .pipe(
+        take(1),
+        // the primary button is "Stay"
+        map((stay) => !stay)
+      );
   }
 
   canManage(workspace: Workspace) {
@@ -229,11 +274,6 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
     if (!detail || this.form.invalid || this.styleForm.invalid || this.saving) {
       return;
     }
-    if (Object.keys(changes).length === 0) {
-      this.form.markAsPristine();
-      this.styleForm.markAsPristine();
-      return;
-    }
     this.saving = true;
     this.error = null;
     this.workspaceDataLayersService
@@ -253,8 +293,11 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
       });
   }
 
-  cancel() {
-    this.router.navigate(['/workspace', this.workspaceId, 'datalayers']);
+  resetStyle() {
+    const detail = this.detail$.value;
+    if (detail) {
+      resetStyleForm(this.styleForm, detail.default_style);
+    }
   }
 
   mapLoaded(map: MapLibreMap) {
@@ -267,7 +310,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   private show(detail: WorkspaceDataLayerDetail) {
     this.detail$.next(detail);
     this.form.reset(pickEditable(detail));
-    fillStyleForm(this.styleForm, detail.style, detail.custom_style);
+    fillStyleForm(this.styleForm, detail.style);
   }
 
   private changedFields(): WorkspaceDataLayerUpdate {
@@ -280,8 +323,11 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
         changes[field] = value;
       }
     }
+    if (detail && values.metric_column !== detail.metric_column) {
+      changes.metric_column = values.metric_column;
+    }
     if (detail && this.styleForm.dirty) {
-      if (this.styleForm.controls.custom.value) {
+      if (!this.isDefaultStyle) {
         changes.style = stylePayload(this.styleForm);
       } else if (detail.custom_style) {
         changes.style = null;
@@ -296,7 +342,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
     if (!detail) {
       return;
     }
-    if (!this.styleForm.controls.custom.value) {
+    if (this.isDefaultStyle) {
       this.dataLayersState.previewStyle(
         detail.custom_style ? detail.default_style : null
       );
@@ -326,9 +372,7 @@ export class WorkspaceDataLayerEditComponent implements OnInit, OnDestroy {
   }
 }
 
-function pickEditable(
-  detail: WorkspaceDataLayerDetail
-): Record<EditableField, string> {
+function pickEditable(detail: WorkspaceDataLayerDetail) {
   const metadata: WorkspaceDataLayerMetadata = {
     description: detail.description,
     units: detail.units,
@@ -336,7 +380,11 @@ function pickEditable(
     geographic_coverage: detail.geographic_coverage,
     source_url: detail.source_url,
   };
-  return { name: detail.name, ...metadata };
+  return {
+    name: detail.name,
+    ...metadata,
+    metric_column: detail.metric_column,
+  };
 }
 
 function errorMessage(error: HttpErrorResponse) {

@@ -8,10 +8,16 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TreatmentsService } from '@services/treatments.service';
 import { SharedModule } from '@shared';
 import { TreatmentNavbarMenuComponent } from '@treatments/treatment-navbar-menu/treatment-navbar-menu.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import { of } from 'rxjs';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 describe('TreatmentLayoutComponent', () => {
   let component: TreatmentConfigComponent;
@@ -20,24 +26,25 @@ describe('TreatmentLayoutComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         BrowserAnimationsModule,
         TreatmentConfigComponent,
         RouterTestingModule,
         SharedModule,
+        MatDialogModule,
+        MatSnackBarModule,
+        MockDeclarations(
+          TreatmentMapComponent,
+          NavBarComponent,
+          TreatmentNavbarMenuComponent
+        ),
       ],
       providers: [
         MockProviders(TreatmentsState, TreatmentsService),
         MockProvider(DirectImpactsStateService, {
           selectedProjectArea$: of('All' as any),
         }),
-      ],
-      declarations: [
-        MockDeclarations(
-          TreatmentMapComponent,
-          NavBarComponent,
-          TreatmentNavbarMenuComponent
-        ),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 

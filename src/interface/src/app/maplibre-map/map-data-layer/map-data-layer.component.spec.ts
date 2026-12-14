@@ -1,4 +1,5 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MapDataLayerComponent } from './map-data-layer.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -25,7 +26,7 @@ describe('MapDataLayerComponent', () => {
 
   beforeEach(() =>
     MockBuilder(MapDataLayerComponent)
-      .keep(HttpClientTestingModule)
+      .provide([provideHttpClient(), provideHttpClientTesting()])
       .keep(MatSnackBarModule)
       .keep(NoopAnimationsModule)
       .mock(DataLayersStateService, {

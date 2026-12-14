@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-sentry-error-test',
-  standalone: true,
   imports: [],
   templateUrl: './sentry-error-test.component.html',
   styleUrl: './sentry-error-test.component.scss',

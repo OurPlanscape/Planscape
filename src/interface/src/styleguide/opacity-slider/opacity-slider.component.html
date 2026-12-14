@@ -1,5 +1,7 @@
 <mat-card class="slider-card">
-  <div class="slider-label" *ngIf="title">{{ title }}</div>
+  @if (title) {
+    <div class="slider-label">{{ title }}</div>
+  }
   <mat-slider
     [matTooltip]="tooltip"
     matTooltipPosition="below"

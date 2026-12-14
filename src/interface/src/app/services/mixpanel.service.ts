@@ -1,4 +1,4 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, NgZone, inject } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
 
 import { environment } from '@env/environment';
@@ -9,12 +9,10 @@ import { AuthService } from '@services/auth.service';
   providedIn: 'root',
 })
 export class MixpanelService {
-  private enabled = false;
+  private authService = inject(AuthService);
+  private zone = inject(NgZone);
 
-  constructor(
-    private authService: AuthService,
-    private zone: NgZone
-  ) {}
+  private enabled = false;
 
   /**
    * Initializes Mixpanel and keeps the profile in sync with the logged in user.

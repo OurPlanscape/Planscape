@@ -3,7 +3,6 @@ import { PrescriptionSequenceAction } from '@treatments/prescriptions';
 
 @Component({
   selector: 'sg-sequence-icon',
-  standalone: true,
   imports: [],
   templateUrl: './sequence-icon.component.html',
   styleUrl: './sequence-icon.component.scss',

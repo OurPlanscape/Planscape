@@ -1,16 +1,35 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 
 import { AuthService } from '@services';
 import { KNOWLEDGE_BASE_URL, SUPPORT_URL } from '@app/shared';
+import { MatToolbar } from '@angular/material/toolbar';
+import { ButtonComponent } from '@styleguide';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatIcon } from '@angular/material/icon';
+import { NgClass, AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-top-bar',
   templateUrl: './top-bar.component.html',
   styleUrls: ['./top-bar.component.scss'],
+  imports: [
+    MatToolbar,
+    RouterLink,
+    ButtonComponent,
+    MatMenuTrigger,
+    MatMenu,
+    MatMenuItem,
+    MatIcon,
+    NgClass,
+    AsyncPipe,
+  ],
 })
 export class TopBarComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   @Output()
   toggleEvent = new EventEmitter<Event>();
 
@@ -34,11 +53,6 @@ export class TopBarComponent implements OnInit {
       }
     })
   );
-
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     this.router.events.subscribe((event) => {

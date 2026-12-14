@@ -19,7 +19,6 @@ import {
 
 @Component({
   selector: 'sg-treatment-card',
-  standalone: true,
   imports: [
     StatusChipComponent,
     MatMenuModule,
