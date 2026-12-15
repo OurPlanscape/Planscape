@@ -129,7 +129,7 @@ class ForiskMillsTest(SimpleTestCase):
             },
         )
 
-    @patch("datasets.tasks.datalayer_uploaded")
+    @patch("datasets.tasks.start_datalayer_processing")
     @patch("datasets.forisk_mills.upload_geojson_to_storage")
     @patch("datasets.forisk_mills.geometry_from_info")
     @patch("datasets.forisk_mills.get_storage_url_and_path")
@@ -150,7 +150,7 @@ class ForiskMillsTest(SimpleTestCase):
         get_storage_url_and_path_mock,
         geometry_from_info_mock,
         upload_geojson_mock,
-        datalayer_uploaded_mock,
+        start_processing_mock,
     ):
         dataset = Mock(workspace=Mock())
         organization = Mock(pk=1)
@@ -215,10 +215,10 @@ class ForiskMillsTest(SimpleTestCase):
             },
         )
         datalayer_has_style_mock.objects.bulk_create.assert_called_once_with([])
-        datalayer_uploaded_mock.delay.assert_called_once_with(123, status="READY")
+        start_processing_mock.assert_called_once_with(123, status="READY")
         self.assertEqual(result, created_datalayer)
 
-    @patch("datasets.tasks.datalayer_uploaded")
+    @patch("datasets.tasks.start_datalayer_processing")
     @patch("datasets.forisk_mills.upload_geojson_to_storage")
     @patch("datasets.forisk_mills.geometry_from_info")
     @patch("datasets.forisk_mills.get_storage_url_and_path")
@@ -239,7 +239,7 @@ class ForiskMillsTest(SimpleTestCase):
         get_storage_url_and_path_mock,
         geometry_from_info_mock,
         upload_geojson_mock,
-        datalayer_uploaded_mock,
+        start_processing_mock,
     ):
         dataset = Mock(workspace=Mock())
         organization = Mock(pk=1)

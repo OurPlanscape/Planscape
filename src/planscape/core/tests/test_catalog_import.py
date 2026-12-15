@@ -369,7 +369,7 @@ class CatalogImportTests(TestCase):
             ), mock.patch(
                 "core.management.commands.load_backup_data.post_to_mattermost"
             ), mock.patch(
-                "core.management.commands.load_backup_data.datalayer_uploaded.delay"
+                "datasets.tasks.datalayer_uploaded.delay"
             ) as delay:
                 with self.captureOnCommitCallbacks(execute=True):
                     call_command("load_backup_data", force=True)
@@ -378,7 +378,7 @@ class CatalogImportTests(TestCase):
                     dataset=self.dataset, name=self.layer.name, type="VECTOR"
                 )
                 self.assertNotEqual(imported.pk, self.row("datasets.datalayer")["pk"])
-                delay.assert_called_once_with(imported.pk)
+                delay.assert_called_once_with(imported.pk, status="READY")
                 self.assertTrue(DataLayer.objects.filter(pk=local.pk).exists())
                 self.assertEqual(
                     RestoreBackTrack.objects.get().status,

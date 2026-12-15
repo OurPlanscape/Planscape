@@ -166,6 +166,8 @@
         "storybook": {
           "builder": "@storybook/angular:start-storybook",
           "options": {
+            "browserTarget": "interface:test",
+            "experimentalZoneless": false,
             "assets": ["src/favicon.ico", "src/assets"],
             "configDir": ".storybook",
             "compodoc": true,
@@ -184,6 +186,8 @@
         "build-storybook": {
           "builder": "@storybook/angular:build-storybook",
           "options": {
+            "browserTarget": "interface:test",
+            "experimentalZoneless": false,
             "configDir": ".storybook",
             "compodoc": true,
             "compodocArgs": ["-e", "json", "-d", "./src/styleguide/generated/"],
