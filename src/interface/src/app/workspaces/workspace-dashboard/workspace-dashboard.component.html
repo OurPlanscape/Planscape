@@ -11,7 +11,8 @@
 @if (currentWorkspace$ | async; as workspace) {
   <sg-dashboard-layout
     class="workspace-dashboard-layout"
-    layoutVariant="disable-right-scroll">
+    layoutVariant="disable-right-scroll"
+    leftColumnPadding="even">
     <div header class="workspace-overview-column">
       <app-nav-bar area="SCENARIO"></app-nav-bar>
     </div>
