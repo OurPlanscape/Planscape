@@ -3,12 +3,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
-import { CardLinkComponent, OverlayLoaderComponent } from '@styleguide';
+import {
+  ButtonComponent,
+  CardLinkComponent,
+  OverlayLoaderComponent,
+} from '@styleguide';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
-import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
 import { WorkspaceState } from '../workspace.state';
 import { WorkspaceActionsService } from '../workspace-actions.service';
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { PlanningAreaListComponent } from '../planning-area-list/planning-area-list.component';
 import { Workspace } from '@types';
@@ -21,7 +25,9 @@ import { MapViewerLinkCardComponent } from '../map-viewer-link-card/map-viewer-l
   imports: [
     DashboardLayoutComponent,
     NavBarComponent,
-    DetailsCardComponent,
+    ButtonComponent,
+    DatePipe,
+    MatIconModule,
     CardLinkComponent,
     AsyncPipe,
     OverlayLoaderComponent,
