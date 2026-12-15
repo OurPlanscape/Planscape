@@ -24,7 +24,6 @@ dependencies = [
     "pytz~=2024.1",
     "sentry-sdk>=2.57.0,<3",
     "django-password-policies-validator>=1.0.2",
-    "black==23.7.0",
     "humanize==4.8.0",
     "shapely==2.0.2",
     "fiona==1.10.0",
@@ -73,15 +72,9 @@ dependencies = [
     "uvicorn-worker>=0.4,<1",
 ]
 
-[tool.isort]
-profile = "black"
-py_version = 312
-color_output = false
-
 [dependency-groups]
 dev = [
     "colorama>=0.4.6,<0.5",
-    "flake8-pyproject>=1.2.3,<2",
     "pytest==7.1.2",
     "pytest-cov>=3.0.0,<4",
     "pytest-django>=4.5.2,<5",
@@ -90,13 +83,10 @@ dev = [
     "jwcrypto>=1.3.1,<2",
     "responses>=0.21.0,<0.22",
     "moto>=4.0.0,<5",
-    "black==23.7.0",
-    "isort>=5.12.0,<6",
     "memory-profiler>=0.61.0,<0.62",
     "django-extensions==3.2.3",
     "pytest-watch>=4.2.0,<5",
     "pre-commit>=2.20.0,<3",
-    "flake8>=6.0.0,<7",
     "coverage>=6.4.4,<7",
     "freezegun>=1.2.2,<2",
     "requests-mock>=1.9.3,<2",
@@ -111,9 +101,6 @@ dev = [
     "ruff>=0.14.10",
 ]
 
-[tool.flake8]
-max-line-length = 88
-
 [tool.uv]
 required-version = ">=0.9.17"
 # Supply-chain cooldown: ignore releases newer than 7 days when resolving.
@@ -123,11 +110,6 @@ package = false
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.black]
-line-length = 88
-target-version = ['py310']
-exclude = 'migrations'
 
 [tool.ruff]
 line-length = 88
@@ -151,16 +133,9 @@ reportIncompatibleVariableOverride = "none"
 python_version = "3.12"
 warn_return_any = true
 exclude = [
-    'base',
-    'conditions',
-    'config',
-    'existing_projects',
-    'goals',
     'impacts',
-    'metrics',
     'organizations',
     'planning',
-    'projects',
     'restrictions',
     'stands',
     'testing',

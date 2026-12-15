@@ -80,7 +80,7 @@ e2e-test:
 	cd src/interface && npx playwright test
 
 mypy:
-	mypy . --strict --ignore-missing-imports | grep src/ | wc -l
+	uv run mypy --strict --ignore-missing-imports src/planscape
 
 migrate:
 	uv run --directory=src/planscape manage.py migrate --no-input
