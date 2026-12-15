@@ -418,7 +418,7 @@ def replace_twig_treatment_datalayer(
     name: str,
     input_file: str,
 ) -> DataLayer:
-    from datasets.tasks import datalayer_uploaded
+    from datasets.tasks import start_datalayer_processing
 
     user_model = get_user_model()
     created_by = user_model.objects.get(email=settings.DEFAULT_ADMIN_EMAIL)
@@ -519,7 +519,8 @@ def replace_twig_treatment_datalayer(
     )
 
     logger.info("Importing TWIG datalayer %s synchronously", datalayer.pk)
-    datalayer_uploaded(datalayer.pk, status=DataLayerStatus.READY)
+    # waits for processing: planning areas are prepared from READY layers
+    start_datalayer_processing(datalayer.pk, status=DataLayerStatus.READY, wait=True)
     datalayer.refresh_from_db()
 
     if datalayer.status != DataLayerStatus.READY:

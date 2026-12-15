@@ -193,7 +193,7 @@ def replace_forisk_mill_datalayer(
     name: str,
     feature_collection: dict[str, Any],
 ) -> DataLayer:
-    from datasets.tasks import datalayer_uploaded
+    from datasets.tasks import start_datalayer_processing
 
     user_model = get_user_model()
     created_by = user_model.objects.get(email=settings.DEFAULT_ADMIN_EMAIL)
@@ -260,7 +260,7 @@ def replace_forisk_mill_datalayer(
         ]
     )
 
-    datalayer_uploaded.delay(datalayer.pk, status=DataLayerStatus.READY)
+    start_datalayer_processing(datalayer.pk, status=DataLayerStatus.READY)
     return datalayer
 
 

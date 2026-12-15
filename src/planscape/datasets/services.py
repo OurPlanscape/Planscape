@@ -51,7 +51,7 @@ from datasets.search import (
     dataset_to_search_result,
     simple_category_to_search_result,
 )
-from datasets.tasks import datalayer_uploaded
+from datasets.tasks import start_datalayer_processing
 from datasets.upload_metadata import write_upload_metadata
 from datasets.styles import DEFAULT_NO_DATA, get_upload_style
 from django.conf import settings
@@ -368,7 +368,7 @@ def change_datalayer_status(
     if target_status == DataLayerStatus.READY:
         # the status will be changed to READY after
         # datalayer uploaded is done
-        datalayer_uploaded.delay(datalayer.pk, status=target_status)
+        start_datalayer_processing(datalayer.pk, status=target_status)
     else:
         datalayer.status = target_status
         datalayer.save()

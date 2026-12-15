@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -30,6 +31,7 @@ const MAP_TYPES: { value: RasterColorType; name: string; detail: string }[] = [
   imports: [
     DecimalPipe,
     ReactiveFormsModule,
+    MatCheckboxModule,
     MatIconModule,
     MatSelectModule,
     MatTooltipModule,
@@ -46,6 +48,8 @@ export class UploadStyleEditorComponent {
   readonly mapTypes = MAP_TYPES;
   readonly palettes = STYLE_PALETTES;
   readonly maxEntries = MAX_STYLE_ENTRIES;
+
+  inverted = false;
 
   get mapType() {
     const type = this.form.controls.map_type.value;
@@ -74,7 +78,7 @@ export class UploadStyleEditorComponent {
   }
 
   paletteGradient(palette: StylePalette) {
-    return `linear-gradient(to right, ${palette.colors.join(', ')})`;
+    return `linear-gradient(to right, ${this.orient(palette.colors).join(', ')})`;
   }
 
   /** Whether the breaks are colored exactly as `palette` would color them. */
@@ -82,13 +86,23 @@ export class UploadStyleEditorComponent {
     const colors = this.entries.controls.map((entry) =>
       entry.controls.color.value.toLowerCase()
     );
-    return paletteColors(palette, colors.length).every(
+    return this.paletteColorsFor(palette, colors.length).every(
       (color, i) => color.toLowerCase() === colors[i]
     );
   }
 
   applyPalette(palette: StylePalette) {
-    const colors = paletteColors(palette, this.entries.length);
+    const colors = this.paletteColorsFor(palette, this.entries.length);
+    this.entries.controls.forEach((entry, i) =>
+      entry.controls.color.setValue(colors[i])
+    );
+    this.entries.markAsDirty();
+  }
+
+  toggleInverted() {
+    this.inverted = !this.inverted;
+    const colors = this.entries.controls.map((e) => e.controls.color.value);
+    colors.reverse();
     this.entries.controls.forEach((entry, i) =>
       entry.controls.color.setValue(colors[i])
     );
@@ -131,5 +145,13 @@ export class UploadStyleEditorComponent {
     }
     this.entries.removeAt(index);
     this.entries.markAsDirty();
+  }
+
+  private orient(colors: string[]) {
+    return this.inverted ? [...colors].reverse() : colors;
+  }
+
+  private paletteColorsFor(palette: StylePalette, count: number) {
+    return this.orient(paletteColors(palette, count));
   }
 }
