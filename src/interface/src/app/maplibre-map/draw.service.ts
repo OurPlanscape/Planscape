@@ -380,15 +380,13 @@ export class DrawService {
    * instead of being dropped.
    */
   private renderUploadedShape() {
-    if (!this._mapRef || !this._uploadedShape) {
-      return;
-    }
-    if (!this._mapRef.isSourceLoaded('uploaded-shape')) {
+    if (!this._mapRef || !this._uploadedShape) return;
+
+    let source = this._mapRef.getSource('uploaded-shape') as maplibregl.GeoJSONSource | undefined;
+    if (!source) {
       this.initializeUploadedShapeLayer();
+      source = this._mapRef.getSource('uploaded-shape') as maplibregl.GeoJSONSource;
     }
-    const source = this._mapRef.getSource(
-      'uploaded-shape'
-    ) as maplibregl.GeoJSONSource;
     source.setData(this._uploadedShape);
   }
 

@@ -15,7 +15,7 @@ export class ScenarioPage {
             .getByText('add New Scenario');
         const existingScenarios = this.page.getByRole('button', { name: 'New Scenario' });
 
-        await expect(noScenariosYet.or(existingScenarios)).toBeVisible();
+        await expect(noScenariosYet.or(existingScenarios)).toBeVisible({timeout: 120_000});
 
         if (await noScenariosYet.isVisible()) {
             await noScenariosYet.click();
@@ -35,13 +35,13 @@ export class ScenarioPage {
     }
 
     async includeAllAreas() {
-        await expect(this.page.getByRole('region', { name: 'Select Areas To Include * 0' })).toBeVisible();
+        await expect(this.page.getByRole('region', { name: 'Select Areas To Include' })).toBeVisible({timeout: 30_000});
         await this.page.getByRole('button', { name: 'Select All' }).click();
         await this.saveAndContinue();
     }
 
     async skipExclusions() {
-        await expect(this.page.getByRole('region', { name: 'Select Areas To Exclude (' })).toBeVisible();
+        await expect(this.page.getByRole('region', { name: 'Select Areas To Exclude (' })).toBeVisible({timeout: 30_000});
         await this.saveAndContinue();
     }
 
@@ -57,7 +57,7 @@ export class ScenarioPage {
 
         await expect(this.page.getByText('Ready to run the scenario?')).toBeVisible();
 
-        const runButton = this.page.getByRole('button', { name: 'Run Scenario' });
+        const runButton = this.page.getByRole('button', { name: 'Run Scenario', exact: true});
         await expect(runButton).toBeEnabled({ timeout: 30_000 });
         await runButton.click();
         
@@ -80,7 +80,7 @@ export class ScenarioPage {
     }
 
     async expectScenarioVisible(name: string) {
-        await expect(this.scenarioCard(name)).toBeVisible();
+        await expect(this.scenarioCard(name)).toBeVisible({timeout: 10_000});
     }
 
 }

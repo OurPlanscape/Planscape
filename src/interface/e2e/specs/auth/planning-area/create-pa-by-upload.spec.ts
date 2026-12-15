@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
 import path from 'path';
+import fs from 'fs';
+import { expect, test } from '@playwright/test';
 import { createWorkspace, deleteWorkspace } from '../../../helpers/api-client';
 import { waitForMapIdle } from '../../../helpers/map';
 
@@ -7,6 +8,14 @@ const SHAPEFILE_ZIP = path.resolve(
   __dirname,
   '../../../assets/simple_polygon_4326.zip'
 );
+
+
+test.beforeAll(() => { // confirm file exists in path
+  const stat = fs.statSync(SHAPEFILE_ZIP); 
+  expect(stat.size).toBeGreaterThan(0);
+  const magic = fs.readFileSync(SHAPEFILE_ZIP).subarray(0, 2).toString();
+  expect(magic).toBe('PK'); // zip signature
+});
 
 test('user can create planning area by uploading area', async ({
   page,

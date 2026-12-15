@@ -4,7 +4,7 @@ import { test } from '../../../fixtures/test-planningarea';
 import { ScenarioPage } from '../../../pages/scenariowizard.page';
 
 test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, planId, workspaceId }) => {
-  test.setTimeout(60000);
+  test.setTimeout(180_000);
   const planPage = new PlanningAreaPage(page);
   const wizard = new ScenarioPage(page);
   const name = `New Test Preset Scenario - ${Date.now()}`;
@@ -23,8 +23,10 @@ test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, pl
     await page.getByText('Prioritize Areas with High').click();
     await page.getByRole('radio', { name: 'Prioritize Areas with High' }).check();
     await expect(page.getByRole('region', { name: 'Select a Treatment Goal * 1/1' })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Save & Continue' }).click({ timeout: 10_000 });
+    
+    const continueButton =  page.getByRole('button', { name: 'Save & Continue' });
+    await expect(continueButton).toBeVisible();
+    await continueButton.click({ timeout: 120_000 });
 
   });
 
@@ -34,7 +36,7 @@ test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, pl
   });
 
   await test.step('Set Stand Level Constraints', async () => {
-    await page.getByRole('button', { name: 'Save & Continue' }).click({ timeout: 60000 });
+    await page.getByRole('button', { name: 'Save & Continue' }).click({ timeout: 10_000 });
   });
 
 

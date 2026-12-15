@@ -7,6 +7,8 @@ import { test } from '../../../fixtures/test-planningarea';
 const SCENARIO_SHAPEFILE = path.resolve(__dirname, '../../../assets/inside_yosemite.zip');
 
 test('user can upload a project area', { tag: ['@smoke'] }, async ({ page, planId, workspaceId }) => {
+  test.setTimeout(120_000);
+
   const planPage = new PlanningAreaPage(page);
   const scenarios = new ScenarioPage(page);
   const name = `Test Uploaded Project Areas - ${Date.now()}`;

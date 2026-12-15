@@ -9,7 +9,9 @@ setup('create workspace and planning area', async ({ page, request }) => {
   // Ensure the setup step itself allows enough time (e.g., 2 minutes)
   setup.setTimeout(120_000);
 
-  const workspace = await createWorkspace(request, `E2E Explore ${Date.now()}`);
+  const newWorkspaceName = `E2E Explore ${Date.now()}`;
+
+  const workspace = await createWorkspace(request, newWorkspaceName);
 
   const response = await createPlanningArea(
     request,
@@ -21,7 +23,7 @@ setup('create workspace and planning area', async ({ page, request }) => {
 
   await page.goto(`/workspaces/${workspace.id}/plans/${plan.id}`);
 
-  await page.getByRole('link', { name: 'E2E Explore' }).click();
+  await page.getByRole('link', { name: newWorkspaceName }).click();
 
   // Wait for the planning area to exist
   await expect(page.getByRole('link', { name: 'Test Plan from API -' })).toBeVisible({

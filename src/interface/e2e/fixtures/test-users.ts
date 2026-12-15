@@ -10,7 +10,7 @@ function generatePassword(): string {
 }
 
 function generateEmail(): string {
-  return `e2e-test-${randomBytes(6).toString('hex')}@myapp.local`;
+  return `e2e-test-${randomBytes(6).toString('hex')}@planscape.local`;
 }
 
 /**

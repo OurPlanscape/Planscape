@@ -46,7 +46,7 @@ test('user can create planning area by drawing on the map', async ({
   const planNameInput = page.getByRole('textbox', { name: 'Plan Name' });
   await planNameInput.fill(planningAreaName);
   await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('button', { name: 'Create' }).click({timeout: 10_000});
 
   await expect(page).toHaveURL(/\/plan\/\d+$/);
   // scoped to the card: the creation success modal also mentions the overview
@@ -56,5 +56,5 @@ test('user can create planning area by drawing on the map', async ({
   await expect(page.getByText(planningAreaName, { exact: true })).toBeVisible();
 
   // Clean up: the workspace takes the planning area with it
-  await deleteWorkspace(request, workspace.id);
+  // await deleteWorkspace(request, workspace.id);
 });

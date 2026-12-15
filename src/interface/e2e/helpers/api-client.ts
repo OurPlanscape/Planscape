@@ -1,5 +1,6 @@
 import { APIRequestContext } from '@playwright/test';
 import { Geometry } from 'geojson';
+import { customScenarioFactory, treatmentGoalScenarioFactory } from '../fixtures/test-scenarios';
 
 interface TestUser {
   email: string;
@@ -110,6 +111,35 @@ export async function deleteScenario(api: APIRequestContext, scenarioId: number)
   });
   if (!res.ok()) {
     throw new Error(`Scenario deletion failed: ${res.status()} ${await res.text()}`);
+  }
+  return res;
+}
+
+
+export async function createTreatmentGoalScenario(api: APIRequestContext, planId: number, scenarioTestName: string) {
+  
+  const newTxGoalScenario = treatmentGoalScenarioFactory(planId, scenarioTestName);
+
+  const res = await api.post(SCENARIO_URL, {
+    data: newTxGoalScenario
+  });
+  if (!res.ok()) {
+    throw new Error(`Scenario creation failed: ${res.status()} ${await res.text()}`);
+  }
+  return res;
+}
+
+
+
+export async function createCustomScenario(api: APIRequestContext, planId: number, scenarioTestName: string) {
+  
+  const newTxGoalScenario = customScenarioFactory(planId, scenarioTestName);
+
+  const res = await api.post(SCENARIO_URL, {
+    data: newTxGoalScenario
+  });
+  if (!res.ok()) {
+    throw new Error(`Scenario creation failed: ${res.status()} ${await res.text()}`);
   }
   return res;
 }

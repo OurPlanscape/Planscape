@@ -37,8 +37,7 @@ test('basemap switcher changes the rendered map', async ({ page }) => {
   await page.goto(`/map-viewer/workspace/${workspaceId}`);
 
   const canvas = page.locator('.maplibregl-canvas');
-  await expect(canvas).toBeVisible();
-  await page.waitForTimeout(1000);
+  await expect(canvas).toBeVisible({timeout: 30_000});
 
   const screenshotBefore = await canvas.screenshot();
 
