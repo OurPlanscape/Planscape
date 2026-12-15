@@ -37,6 +37,7 @@ const forsysData: ForsysData = {
     slope: { id: 1 },
     distance_from_roads: { id: 2 },
   },
+  oversize_planning_area_acres: 13_000_000,
 };
 
 function makeConstraint(
