@@ -40,7 +40,6 @@ export class ScenarioMetricsLegendComponent implements OnInit {
   priorities: string[] = [];
   cobenefits: string[] = [];
   priorityWeights: { [name: string]: number } = {};
-  metricColumns: { [name: string]: string } = {};
 
   ngOnInit() {
     this.assignedColors = this.chartService.getAssignedColors();
@@ -68,13 +67,6 @@ export class ScenarioMetricsLegendComponent implements OnInit {
     this.priorities = [];
     this.cobenefits = [];
     this.priorityWeights = {};
-    this.metricColumns = {};
-    this.usageTypes?.forEach((ut) => {
-      const column = ut.datalayer?.metadata?.modules?.forsys?.metric_column;
-      if (column) {
-        this.metricColumns[usageTypeLayerName(ut)] = column;
-      }
-    });
     const priorityLayers = new Set<string>();
     this.usageTypes
       ?.filter((ut) => ut.usage_type === 'PRIORITY')

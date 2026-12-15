@@ -10,7 +10,7 @@ from datasets.models import (
     GeometryType,
     hydrate_category_ancestors,
 )
-from datasets.serializers import DataLayerEmbedSerializer
+from datasets.serializers import METRIC_COLUMN_CHOICES, DataLayerEmbedSerializer
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.db import models
@@ -1266,12 +1266,20 @@ class StandSizeDetailsSerializer(ChoiceDetailsSerializer):
     acres = serializers.IntegerField(help_text="Approximate stand area, in acres.")
 
 
-class WeightedDataLayerSerializer(IdNameSerializer):
+class MetricDataLayerSerializer(IdNameSerializer):
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES,
+        allow_null=True,
+        help_text="Stand metric set on the datalayer, `null` when it uses the default.",
+    )
+
+
+class WeightedDataLayerSerializer(MetricDataLayerSerializer):
     weight = serializers.IntegerField(allow_null=True)
 
 
 class ConstraintDetailsSerializer(serializers.Serializer):
-    datalayer = IdNameSerializer()
+    datalayer = MetricDataLayerSerializer()
     operator = serializers.ChoiceField(choices=CONSTRAINT_OPERATORS)
     value = serializers.CharField(
         help_text=(
@@ -1308,7 +1316,7 @@ class ScenarioConfigurationDetailsSerializer(serializers.Serializer):
     sub_units_layer = IdNameSerializer(allow_null=True)
     treatment_goal = IdNameSerializer(allow_null=True)
     priority_objectives = WeightedDataLayerSerializer(many=True)
-    cobenefits = IdNameSerializer(many=True)
+    cobenefits = MetricDataLayerSerializer(many=True)
     treatment_goal_constraints = TreatmentGoalConstraintDetailsSerializer(many=True)
     included_areas = IdNameSerializer(many=True)
     excluded_areas = IdNameSerializer(

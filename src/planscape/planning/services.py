@@ -61,7 +61,11 @@ from stands.models import (
     StandSizeChoices,
     area_from_size,
 )
-from stands.services import get_datalayer_metric, get_stand_grid_key_search_precision
+from stands.services import (
+    MODEL_AGGREGATION_MAP,
+    get_datalayer_metric,
+    get_stand_grid_key_search_precision,
+)
 from utils.geometry import to_multi
 from workspaces.models import Workspace
 
@@ -2908,11 +2912,21 @@ def _named(instance: Any) -> dict[str, Any]:
     return {"id": instance.pk, "name": instance.name}
 
 
+def _named_metric(datalayer: DataLayer) -> dict[str, Any]:
+    """`metric_column` is only set when the datalayer overrides the default."""
+    modules = (datalayer.metadata or {}).get("modules") or {}
+    metric = (modules.get("forsys") or {}).get("metric_column")
+    return {
+        **_named(datalayer),
+        "metric_column": metric if metric in MODEL_AGGREGATION_MAP else None,
+    }
+
+
 def _resolve_datalayers(
-    ids: list[Any], datalayers: dict[int, DataLayer]
+    ids: list[Any], datalayers: dict[int, DataLayer], named=_named
 ) -> list[dict[str, Any]]:
     resolved = [datalayers.get(_to_datalayer_id(pk)) for pk in ids]
-    return [_named(datalayer) for datalayer in resolved if datalayer]
+    return [named(datalayer) for datalayer in resolved if datalayer]
 
 
 def _resolve_legacy_areas(
@@ -2969,10 +2983,10 @@ def _get_treatment_goal_usages_details(
         match usage.usage_type:
             case TreatmentGoalUsageType.PRIORITY:
                 details["priority_objectives"].append(
-                    {**_named(usage.datalayer), "weight": usage.weight}
+                    {**_named_metric(usage.datalayer), "weight": usage.weight}
                 )
             case TreatmentGoalUsageType.SECONDARY_METRIC:
-                details["cobenefits"].append(_named(usage.datalayer))
+                details["cobenefits"].append(_named_metric(usage.datalayer))
             case TreatmentGoalUsageType.THRESHOLD:
                 details["treatment_goal_constraints"].append(
                     {"datalayer": _named(usage.datalayer), "threshold": usage.threshold}
@@ -3018,14 +3032,16 @@ def _get_v3_configuration_details(
         goal_details = {
             "priority_objectives": [
                 {
-                    **_named(datalayers[datalayer_id]),
+                    **_named_metric(datalayers[datalayer_id]),
                     "weight": priority.get("weight", 1),
                 }
                 for priority in priorities
                 if (datalayer_id := _to_datalayer_id(priority.get("datalayer")))
                 in datalayers
             ],
-            "cobenefits": _resolve_datalayers(cobenefit_ids, datalayers),
+            "cobenefits": _resolve_datalayers(
+                cobenefit_ids, datalayers, named=_named_metric
+            ),
             "treatment_goal_constraints": [],
         }
     else:
@@ -3038,7 +3054,7 @@ def _get_v3_configuration_details(
         if not datalayer:
             continue
         item = {
-            "datalayer": _named(datalayer),
+            "datalayer": _named_metric(datalayer),
             "operator": constraint.get("operator"),
             "value": constraint.get("value"),
         }
@@ -3090,7 +3106,11 @@ def _get_legacy_configuration_details(
         if not datalayer:
             continue
         stand_level_constraints.append(
-            {"datalayer": _named(datalayer), "operator": "lte", "value": str(value)}
+            {
+                "datalayer": _named_metric(datalayer),
+                "operator": "lte",
+                "value": str(value),
+            }
         )
 
     return {

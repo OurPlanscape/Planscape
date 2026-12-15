@@ -11,9 +11,6 @@
       <div class="legend-line">
         <div class="legend-name">
           {{ metric }}
-          @if (metricColumns[metric]; as column) {
-            <span class="metric-column">({{ column }})</span>
-          }
           @if (priorities.length > 1) {
             <span class="priority-weight">
               ({{ priorityWeights[metric] }}x)
@@ -38,12 +35,7 @@
       class="chart-legend-selection"
       (change)="handleCheckboxChange($event)">
       <div class="legend-line">
-        <div class="legend-name">
-          {{ metric }}
-          @if (metricColumns[metric]; as column) {
-            <span class="metric-column">({{ column }})</span>
-          }
-        </div>
+        <div class="legend-name">{{ metric }}</div>
         <div
           class="legend-color"
           [style.backgroundColor]="assignedColors[metric]"></div>
