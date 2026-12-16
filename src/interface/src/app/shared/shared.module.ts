@@ -16,7 +16,7 @@ import { CreditsBlurbComponent } from '@shared/credits-blurb/credits-blurb.compo
 import { FormMessageBoxComponent } from '@shared/form-message-box/form-message-box.component';
 import { SectionLoaderComponent } from '@shared/section-loader/section-loader.component';
 import { TopBarComponent } from '@shared/top-bar/top-bar.component';
-import { ButtonComponent } from '@styleguide';
+import { ButtonComponent } from '@styleguide/button/button.component';
 import { PopoverComponent } from '@styleguide/popover/popover.component';
 
 @NgModule({

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 
 import { MatDialogModule } from '@angular/material/dialog';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ModalComponent } from '@styleguide';
+import { ModalComponent } from '@styleguide/modal/modal.component';
 
 @Component({
   selector: 'app-delete-dialog',

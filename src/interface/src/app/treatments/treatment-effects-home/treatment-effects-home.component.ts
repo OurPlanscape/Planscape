@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ToolInfoCardComponent } from '@styleguide';
+import { ToolInfoCardComponent } from '@styleguide/tool-info-card/tool-info-card.component';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { TreatmentPlansListComponent } from '../treatment-plans-list/treatment-plans-list.component';
 import { AsyncPipe } from '@angular/common';

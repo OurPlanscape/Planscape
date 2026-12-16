@@ -5,7 +5,7 @@ import { map, switchMap } from 'rxjs';
 import { AuthService } from '@services';
 import { KNOWLEDGE_BASE_URL, SUPPORT_URL } from '@app/shared';
 import { MatToolbar } from '@angular/material/toolbar';
-import { ButtonComponent } from '@styleguide';
+import { ButtonComponent } from '@styleguide/button/button.component';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { NgClass, AsyncPipe } from '@angular/common';

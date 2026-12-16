@@ -7,7 +7,8 @@ import {
   TreatmentPlan,
   TreatmentStatus,
 } from '@app/types';
-import { ButtonComponent, TreatmentPlanCardComponent } from '@styleguide';
+import { ButtonComponent } from '@styleguide/button/button.component';
+import { TreatmentPlanCardComponent } from '@styleguide/treatment-plan-card/treatment-plan-card.component';
 import { AsyncPipe } from '@angular/common';
 import { TreatmentsService } from '@app/services/treatments.service';
 import {

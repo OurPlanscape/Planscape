@@ -18,7 +18,8 @@ import {
 } from 'ngx-google-analytics';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { ButtonComponent, OverlayLoaderComponent } from '@styleguide';
+import { ButtonComponent } from '@styleguide/button/button.component';
+import { OverlayLoaderComponent } from '@styleguide/overlay-loader/overlay-loader.component';
 import { ChipInputComponent } from '@styleguide/chip-input/chip-input.component';
 
 import { FeaturesModule } from '@features/features.module';
