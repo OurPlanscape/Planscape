@@ -1,5 +1,5 @@
 <div class="container">
-  <div class="col left-panel" *appFeatureFlag="'DATA_ORGANIZATION'">
+  <div class="col left-panel">
     <sg-section
       headline="Select Data Layers"
       [required]="true"
@@ -31,12 +31,6 @@
         [stickySearch]="true"></app-data-layers-rail>
     </sg-section>
   </div>
-
-  <app-legacy-data-layer-selection
-    *appFeatureFlag="
-      'DATA_ORGANIZATION';
-      hide: true
-    "></app-legacy-data-layer-selection>
 
   <div class="col dataLayers-map">
     <app-climate-foresight-map></app-climate-foresight-map>

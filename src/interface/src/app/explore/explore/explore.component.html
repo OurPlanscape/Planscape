@@ -1,23 +1,13 @@
 <app-nav-bar area="EXPLORE"></app-nav-bar>
 <section>
   <div
-    class="main"
-    [ngClass]="{
-      'with-icon-rail': dataOrganizationEnabled,
-      'panel-expanded': panelExpanded,
-    }">
+    class="main with-icon-rail"
+    [ngClass]="{ 'panel-expanded': panelExpanded }">
     <app-explore-sidebar
-      *appFeatureFlag="'DATA_ORGANIZATION'"
       [expanded]="panelExpanded"
       [selectedTab]="tabIndex"
       (expandedChange)="setPanelExpanded($event)"
       (selectedTabChange)="onTabIndexChange($event)"></app-explore-sidebar>
-    <app-legacy-sidebar
-      *appFeatureFlag="'DATA_ORGANIZATION'; hide: true"
-      [expanded]="panelExpanded"
-      [selectedTab]="tabIndex"
-      (expandedChange)="setPanelExpanded($event)"
-      (selectedTabChange)="onTabIndexChange($event)"></app-legacy-sidebar>
     <app-map-nav-bar>
       <app-multi-map-control></app-multi-map-control>
       <sg-opacity-slider
