@@ -3258,6 +3258,52 @@ class GetScenarioConfigurationTest(APITestCase):
     def _named(self, instance):
         return {"id": instance.pk, "name": instance.name}
 
+    def _layer(self, instance, metric_column=None):
+        return {**self._named(instance), "metric_column": metric_column}
+
+    def test_metric_column_of_datalayers(self):
+        priority = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "majority"}}}
+        )
+        cobenefit = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "sum"}}}
+        )
+        constraint = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "max"}}}
+        )
+        unknown = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "mean"}}}
+        )
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "targets": {"max_area": 100, "max_project_count": 2},
+                "priorities": [{"datalayer": priority.pk, "weight": 1}],
+                "cobenefits": [cobenefit.pk, unknown.pk],
+                "constraints": [
+                    {"datalayer": constraint.pk, "operator": "gt", "value": "0"}
+                ],
+            },
+        )
+
+        data = self._get(scenario).json()
+
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(priority, "majority"), "weight": 1}],
+        )
+        self.assertEqual(
+            data["cobenefits"],
+            [self._layer(cobenefit, "sum"), self._layer(unknown)],
+        )
+        self.assertEqual(
+            data["advanced_stand_level_constraints"][0]["datalayer"],
+            self._layer(constraint, "max"),
+        )
+
     def test_v3_preset_scenario(self):
         goal = TreatmentGoalFactory(name="Reduce wildfire risk")
         threshold_layer = DataLayerFactory(name="Threshold")
@@ -3329,8 +3375,8 @@ class GetScenarioConfigurationTest(APITestCase):
                 },
                 "sub_units_layer": None,
                 "treatment_goal": {"id": goal.pk, "name": "Reduce wildfire risk"},
-                "priority_objectives": [{**self._named(self.priority), "weight": 2}],
-                "cobenefits": [self._named(self.cobenefit)],
+                "priority_objectives": [{**self._layer(self.priority), "weight": 2}],
+                "cobenefits": [self._layer(self.cobenefit)],
                 "treatment_goal_constraints": [
                     {
                         "datalayer": self._named(threshold_layer),
@@ -3341,19 +3387,19 @@ class GetScenarioConfigurationTest(APITestCase):
                 "excluded_areas": [self._named(self.excluded_area)],
                 "stand_level_constraints": [
                     {
-                        "datalayer": self._named(self.slope),
+                        "datalayer": self._layer(self.slope),
                         "operator": "lte",
                         "value": "40",
                     },
                     {
-                        "datalayer": self._named(self.roads),
+                        "datalayer": self._layer(self.roads),
                         "operator": "lte",
                         "value": "100",
                     },
                 ],
                 "advanced_stand_level_constraints": [
                     {
-                        "datalayer": self._named(self.whp),
+                        "datalayer": self._layer(self.whp),
                         "operator": "gt",
                         "value": "0",
                     }
@@ -3398,11 +3444,11 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(
             data["priority_objectives"],
             [
-                {**self._named(self.priority), "weight": 2},
-                {**self._named(self.other_priority), "weight": 1},
+                {**self._layer(self.priority), "weight": 2},
+                {**self._layer(self.other_priority), "weight": 1},
             ],
         )
-        self.assertEqual(data["cobenefits"], [self._named(self.cobenefit)])
+        self.assertEqual(data["cobenefits"], [self._layer(self.cobenefit)])
         self.assertEqual(data["treatment_goal_constraints"], [])
         self.assertEqual(data["included_areas"], [])
         self.assertEqual(data["excluded_areas"], [])
@@ -3427,7 +3473,7 @@ class GetScenarioConfigurationTest(APITestCase):
         data = response.json()
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
         self.assertIsNone(data["stand_size"])
 
@@ -3450,7 +3496,7 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertIsNone(data["treatment_goal"])
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
         self.assertEqual(data["cobenefits"], [])
         self.assertEqual(data["treatment_goal_constraints"], [])
@@ -3546,7 +3592,7 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(data["treatment_goal"], self._named(goal))
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
         self.assertEqual(data["excluded_areas"], [self._named(self.excluded_area)])
         self.assertEqual(data["included_areas"], [])
@@ -3554,12 +3600,12 @@ class GetScenarioConfigurationTest(APITestCase):
             data["stand_level_constraints"],
             [
                 {
-                    "datalayer": self._named(self.slope),
+                    "datalayer": self._layer(self.slope),
                     "operator": "lte",
                     "value": "30",
                 },
                 {
-                    "datalayer": self._named(self.roads),
+                    "datalayer": self._layer(self.roads),
                     "operator": "lte",
                     "value": "200",
                 },
@@ -3610,7 +3656,7 @@ class GetScenarioConfigurationTest(APITestCase):
             data["stand_level_constraints"],
             [
                 {
-                    "datalayer": self._named(self.slope),
+                    "datalayer": self._layer(self.slope),
                     "operator": "lte",
                     "value": "25",
                 }

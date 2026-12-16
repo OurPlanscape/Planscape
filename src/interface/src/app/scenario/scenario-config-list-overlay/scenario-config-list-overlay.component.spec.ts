@@ -245,6 +245,38 @@ describe('ScenarioConfigListOverlayComponent', () => {
     });
   });
 
+  describe('metric column', () => {
+    it('shows the metric column of priorities, co-benefits and advanced constraints when set', () => {
+      emitConfig(
+        makeConfig({
+          priority_objectives: [
+            { id: 1, name: 'A', weight: 1, metric_column: 'sum' },
+            { id: 2, name: 'B', weight: 3, metric_column: null },
+          ],
+          cobenefits: [
+            { id: 12, name: 'Cobenefit 1', metric_column: 'majority' },
+            { id: 13, name: 'Cobenefit 2', metric_column: null },
+          ],
+          advanced_stand_level_constraints: [
+            {
+              datalayer: { id: 2827, name: 'Adv', metric_column: 'max' },
+              operator: 'gt',
+              value: '5',
+            },
+          ],
+        })
+      );
+      expect(items('Priority Objectives')).toEqual(['A (sum) (1x)', 'B (3x)']);
+      expect(items('Co-Benefits')).toEqual([
+        'Cobenefit 1 (majority)',
+        'Cobenefit 2',
+      ]);
+      expect(items('Advanced Stand-Level Constraints')).toEqual([
+        'Adv: > 5 (max)',
+      ]);
+    });
+  });
+
   describe('stand-level constraints', () => {
     beforeEach(() => emitConfig());
 
