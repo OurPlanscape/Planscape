@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   width: 100%;
@@ -11,8 +11,8 @@
   gap: 8px;
 
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background: colors.$color-white;
 
   /* shadow-md */
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
@@ -23,7 +23,7 @@
   display: inline-block;
   width: 24px;
   height: 24px;
-  background-color: $color-standard-blue;
+  background-color: colors.$color-standard-blue;
   mask-size: contain;
   mask-repeat: no-repeat;
   mask-position: center;
@@ -49,16 +49,16 @@
 }
 
 .icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
   min-width: 24px;
 }
 
 .title {
-  @include small-input-label();
+  @include mixins.small-input-label();
   margin: 0;
 }
 
 .description {
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
 }

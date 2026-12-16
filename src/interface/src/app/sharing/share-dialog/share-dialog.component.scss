@@ -1,11 +1,11 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .help {
-  color: $color-black;
+  color: colors.$color-black;
 
   h4 {
-    @include small-input-label();
+    @include mixins.small-input-label();
     font-weight: 600;
     margin: 24px 0 0;
   }

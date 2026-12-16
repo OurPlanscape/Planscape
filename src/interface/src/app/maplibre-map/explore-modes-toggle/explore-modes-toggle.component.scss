@@ -1,4 +1,5 @@
-@import 'colors';
+@use 'sass:color';
+@use 'colors';
 
 :host {
   box-sizing: border-box;
@@ -10,7 +11,7 @@
 
 :host ::ng-deep {
   .selection-button.ghost-button {
-    border: 1px solid $color-text-gray;
+    border: 1px solid colors.$color-text-gray;
   }
 }
 
@@ -18,34 +19,34 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: $color-white;
+  background: colors.$color-white;
   border-radius: 4px;
   padding: 3px;
   height: 40px;
   width: 56px;
   cursor: pointer;
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 
   &.no-border {
     border: none;
   }
 
   &:hover {
-    background: $color-soft-gray;
+    background: colors.$color-soft-gray;
   }
 
   &.active {
-    background-color: $color-standard-blue;
-    color: $color-white;
+    background-color: colors.$color-standard-blue;
+    color: colors.$color-white;
   }
 
   &.active:hover {
-    color: $color-white;
-    background: darken($color-standard-blue, 10);
+    color: colors.$color-white;
+    background: color.adjust(colors.$color-standard-blue, $lightness: -10%);
   }
 
   &:disabled {
-    background-color: $color-white;
+    background-color: colors.$color-white;
     opacity: 0.3;
     pointer-events: none;
   }
@@ -64,7 +65,7 @@
   }
 
   .check-button {
-    color: $color-brand-teal;
+    color: colors.$color-brand-teal;
   }
 }
 
@@ -76,7 +77,7 @@
 .new-planning-down {
   height: 38px;
   line-height: 40px;
-  border-left: 1px solid $color-soft-gray;
+  border-left: 1px solid colors.$color-soft-gray;
   padding: 0 8px;
   margin-left: 6px;
   margin-right: -12px;
@@ -105,14 +106,14 @@
 }
 
 .line {
-  border-left: 1px solid $color-white;
+  border-left: 1px solid colors.$color-white;
   height: 100%;
 }
 
 .cancel-button {
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .check-button {
-  color: $color-brand-teal;
+  color: colors.$color-brand-teal;
 }

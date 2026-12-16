@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 // The panel and the slide-over are laid out by the parent's flex container
 :host {
@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   width: 360px;
   box-shadow: 6px 0 8px 0 rgba(0, 0, 0, 0.12);
   z-index: 30;
@@ -20,7 +20,7 @@
 .col.left-panel .section-container {
   flex: 1 1 auto;
   padding: 16px;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   overflow-y: auto;
 }
 
@@ -30,8 +30,8 @@
 
   .description {
     margin-bottom: 24px;
-    @include small-paragraph();
-    color: $color-dark-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-dark-gray;
   }
 
   .bold-paragraph {
@@ -50,7 +50,7 @@
   .count {
     font-size: 14px;
     font-weight: 500;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
   }
 }
 
@@ -84,21 +84,24 @@
   height: 100%;
 
   p {
-    @include h5();
+    @include mixins.h5();
   }
 }
 
 .browser-panel {
   position: fixed;
   width: 400px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   transition: transform 0.3s ease-in-out;
   z-index: 25;
   display: flex;
   flex-direction: column;
   height: calc(
     100% -
-      ($climate-steps-bar + $navbar-height + $toolbar-height + $stepper-bar)
+      (
+        variables.$climate-steps-bar + variables.$navbar-height +
+          variables.$toolbar-height + variables.$stepper-bar
+      )
   );
   transform: translateX(-400px);
 
@@ -113,19 +116,19 @@
     align-items: center;
     padding: 16px;
 
-    border-bottom: 1px solid $color-soft-gray;
-    background: $color-white;
+    border-bottom: 1px solid colors.$color-soft-gray;
+    background: colors.$color-white;
     flex: 0 0 auto;
 
     h5 {
-      @include h5();
+      @include mixins.h5();
       margin: 0;
     }
   }
 }
 
 .white-background {
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 .datalayer-container {

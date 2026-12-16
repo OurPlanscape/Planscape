@@ -1,13 +1,13 @@
-@import 'variables';
-@import 'colors';
+@use 'variables';
+@use 'colors';
 
 :host {
   display: block;
   position: absolute;
   z-index: 5;
-  width: $map-sidebar-panel-width;
-  height: $map-nav-bar-height;
-  background-color: $color-white;
+  width: variables.$map-sidebar-panel-width;
+  height: variables.$map-nav-bar-height;
+  background-color: colors.$color-white;
 }
 
 :host(.expanded) {
@@ -23,7 +23,7 @@
 }
 
 :host ::ng-deep .mat-mdc-tab-header {
-  --mat-tab-container-height: calc(#{$map-nav-bar-height} - 2px);
+  --mat-tab-container-height: calc(#{variables.$map-nav-bar-height} - 2px);
   --mat-tab-label-text-size: 18px;
   --mat-tab-label-text-weight: 600;
 }

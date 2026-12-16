@@ -1,12 +1,12 @@
-@import "colors";
-@import "mixins";
-
+@use 'colors';
+@use 'mixins';
 
 sg-treatment-card {
   margin: 10px 16px 0;
 }
 
-.loader, .empty-state {
+.loader,
+.empty-state {
   text-align: center;
   height: 100%;
   width: 100%;
@@ -21,10 +21,10 @@ sg-treatment-card {
 }
 
 .empty-state {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 
   mat-icon {
-    color: $color-text-gray;
+    color: colors.$color-text-gray;
     width: 48px;
     height: 48px;
     font-size: 48px;
@@ -32,10 +32,8 @@ sg-treatment-card {
   }
 
   .empty-state__title {
-    @include standard-input-label();
-    color: $color-black;
+    @include mixins.standard-input-label();
+    color: colors.$color-black;
     margin-bottom: 4px;
   }
 }
-
-

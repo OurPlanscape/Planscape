@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: block;
@@ -16,15 +16,15 @@
       height: 100%;
 
       .maplibregl-ctrl {
-        max-height: calc(100% - ($map-bottom-name-height));
+        max-height: calc(100% - (variables.$map-bottom-name-height));
         margin: 10px;
-        height: calc(100% - ($map-bottom-name-height));
+        height: calc(100% - (variables.$map-bottom-name-height));
         pointer-events: none;
       }
     }
 
     .maplibregl-ctrl-top-right {
-      margin-top: $map-nav-bar-height;
+      margin-top: variables.$map-nav-bar-height;
       z-index: 0;
     }
   }
@@ -32,21 +32,25 @@
   // Map 1 and map 2 - Maps with the map navbar on top
   .padded-map ::ng-deep {
     .maplibregl-ctrl-top-left {
-      top: $map-nav-bar-height;
+      top: variables.$map-nav-bar-height;
       z-index: 0;
       height: 100%;
 
       .maplibregl-ctrl {
         max-height: calc(
-          100% - ($map-nav-bar-height + $map-bottom-name-height)
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
         );
         margin: 10px;
-        height: calc(100% - ($map-nav-bar-height + $map-bottom-name-height));
+        height: calc(
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
+        );
       }
     }
 
     .maplibregl-ctrl-top-right {
-      margin-top: $map-nav-bar-height;
+      margin-top: variables.$map-nav-bar-height;
       z-index: 0;
     }
   }
@@ -63,12 +67,12 @@ mgl-map {
 }
 
 .label {
-  @include xs-label();
-  @include public-sans();
-  color: $color-dark-gray;
+  @include mixins.xs-label();
+  @include mixins.public-sans();
+  color: colors.$color-dark-gray;
   padding: 10px 14px;
   border-radius: 0 8px 0 0;
-  background: $color-white;
+  background: colors.$color-white;
   box-shadow: 2px 2px 4px 0 rgba(0, 0, 0, 0.15);
 
   // Text ellipsis if there is no space
@@ -82,7 +86,7 @@ mgl-map {
   box-sizing: border-box;
 
   ::ng-deep canvas {
-    outline: 6px solid $color-active-blue;
+    outline: 6px solid colors.$color-active-blue;
     outline-offset: -5px;
   }
 }
@@ -99,12 +103,12 @@ mgl-map {
 }
 
 .selected-map {
-  background-color: $color-active-blue;
-  color: $color-white;
+  background-color: colors.$color-active-blue;
+  color: colors.$color-white;
 
   .label-button,
   .label-button.clear-layer {
-    color: $color-white;
+    color: colors.$color-white;
   }
 }
 
@@ -116,7 +120,7 @@ mgl-map {
     padding: 0;
     border: none;
     background: none;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
     font: inherit;
     line-height: inherit;
     vertical-align: top;

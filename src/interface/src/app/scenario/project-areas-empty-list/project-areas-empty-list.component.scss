@@ -1,6 +1,6 @@
-@import 'mixins';
-@import 'colors';
-@import 'media';
+@use 'mixins';
+@use 'colors';
+@use 'media';
 
 :host {
   display: flex;
@@ -11,7 +11,7 @@
   padding: 24px 16px;
   width: 100%;
 
-  @include on-small() {
+  @include media.on-small() {
     min-height: 800px;
   }
 }
@@ -30,7 +30,7 @@
 }
 
 h4 {
-  @include h4();
+  @include mixins.h4();
 }
 
 h5 {
@@ -38,8 +38,8 @@ h5 {
 }
 
 .subtitle {
-  @include regular-paragraph();
-  color: $color-dark-gray;
+  @include mixins.regular-paragraph();
+  color: colors.$color-dark-gray;
 }
 
 .awaiting-block {
@@ -56,14 +56,14 @@ h5 {
   height: 36px;
   width: 36px;
   font-size: 36px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
 }
 
 .awaiting-blurb {
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
 }

@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   display: flex;
@@ -16,15 +16,15 @@
 }
 
 .field-label {
-  @include standard-input-label();
-  color: $color-black;
+  @include mixins.standard-input-label();
+  color: colors.$color-black;
   font-weight: 500;
   line-height: 22px;
   text-align: left;
 }
 
 .required-label {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .input-container {
@@ -32,26 +32,26 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   height: 40px;
   padding: 8px 8px 8px 14px;
   border-radius: 4px;
-  border: 1px $color-soft-gray solid;
+  border: 1px colors.$color-soft-gray solid;
 
   &:hover:not(:host.running .input-container, :host.disabled .input-container) {
-    background-color: $color-soft-gray;
+    background-color: colors.$color-soft-gray;
   }
 }
 :host.running .input-container {
-  color: $color-main-blue;
+  color: colors.$color-main-blue;
 }
 
 :host.success .input-container {
-  border-color: $color-brand-teal;
+  border-color: colors.$color-brand-teal;
 }
 
 :host.failed .input-container {
-  border-color: $color-error;
+  border-color: colors.$color-error;
 }
 
 .input-box {
@@ -59,23 +59,23 @@
 }
 
 .placeholder-label {
-  @include small-input-label();
-  color: $color-md-gray;
+  @include mixins.small-input-label();
+  color: colors.$color-md-gray;
   line-height: 22px;
   font-size: 16px;
   text-align: left;
 }
 
 .filename-label {
-  @include standard-input-label();
-  color: $color-black;
+  @include mixins.standard-input-label();
+  color: colors.$color-black;
   line-height: 22px;
   text-align: left;
 }
 
 .field-subscript {
-  @include italic-sm();
-  color: $color-dark-gray;
+  @include mixins.italic-sm();
+  color: colors.$color-dark-gray;
 }
 
 .icon-button-box {
@@ -106,18 +106,18 @@
 }
 
 .status-icon {
-  color: $color-black;
+  color: colors.$color-black;
   line-height: 0;
 }
 
 :host.running .status-icon {
-  color: $color-main-blue;
+  color: colors.$color-main-blue;
 }
 
 :host.success .status-icon {
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 :host.failed .status-icon {
-  color: $color-error;
+  color: colors.$color-error;
 }

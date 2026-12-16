@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 ::ng-deep {
   .map-tooltip {
@@ -7,11 +7,11 @@
     box-shadow: 0px 6px 10px 0px rgba(0, 0, 0, 0.2);
 
     .maplibregl-popup-content {
-      @include small-input-label();
+      @include mixins.small-input-label();
       font-weight: 600;
-      color: $color-white;
+      color: colors.$color-white;
       padding: 8px;
-      background-color: $color-dark-gray;
+      background-color: colors.$color-dark-gray;
       border-radius: 8px;
     }
 

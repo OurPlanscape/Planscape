@@ -1,6 +1,6 @@
-@import 'mixins';
-@import 'colors';
-@import 'media';
+@use 'mixins';
+@use 'colors';
+@use 'media';
 
 :host {
   display: flex;
@@ -15,7 +15,7 @@
 
   ::ng-deep .mat-mdc-text-field-wrapper {
     height: 40px;
-    border-color: $color-soft-gray;
+    border-color: colors.$color-soft-gray;
   }
 
   ::ng-deep
@@ -27,17 +27,17 @@
   }
 
   ::ng-deep .mat-mdc-select-value-text {
-    @include small-input-label();
+    @include mixins.small-input-label();
     line-height: 40px;
   }
 }
 
 .page-button {
-  @include xs-label();
+  @include mixins.xs-label();
   font-family: 'Public Sans';
-  color: $color-black;
-  background-color: $color-white;
-  border: 1px solid $color-soft-gray;
+  color: colors.$color-black;
+  background-color: colors.$color-white;
+  border: 1px solid colors.$color-soft-gray;
   padding: 8px;
   height: 38px;
   width: 42px;
@@ -49,29 +49,29 @@
 .page-button:focus:not(.selected-button),
 .page-button:hover:not(.selected-button),
 .page-button:active:not(.selected-button) {
-  background-color: $color-light-gray;
-  color: $color-black;
+  background-color: colors.$color-light-gray;
+  color: colors.$color-black;
 }
 
 .page-button:disabled:not(.selected-button) {
-  background-color: $color-soft-gray;
-  color: $color-text-gray;
+  background-color: colors.$color-soft-gray;
+  color: colors.$color-text-gray;
 }
 
 .selected-button {
-  background-color: $color-standard-blue;
+  background-color: colors.$color-standard-blue;
   color: white;
   cursor: default;
 }
 
 .spacer {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   background-color: white;
   border: none;
   height: 38px;
   width: 38px;
   font-size: 14px;
-  border-left: 1px solid $color-soft-gray;
+  border-left: 1px solid colors.$color-soft-gray;
   display: flex;
   padding: 0px;
   flex-direction: row;
@@ -109,7 +109,7 @@
 .last-page-button {
   border-top-right-radius: 10%;
   border-bottom-right-radius: 10%;
-  border-right: 1px solid $color-soft-gray;
+  border-right: 1px solid colors.$color-soft-gray;
 
   .mat-icon {
     font-size: 14px;
@@ -145,11 +145,11 @@
 }
 
 .nav-label {
-  @include small-input-label();
+  @include mixins.small-input-label();
   margin: 0px;
   width: 180px;
   text-align: right;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .per-page-picker {
@@ -163,20 +163,20 @@
 }
 
 .picker-label {
-  @include small-input-label();
+  @include mixins.small-input-label();
   margin: 0px;
   width: 180px;
   text-align: right;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .picker-field {
   width: 100px;
   padding-top: 0px;
-  border: $color-black;
+  border: colors.$color-black;
   --mat-select-trigger-text-font: 'Public Sans';
   --mat-form-field-outlined-outline-color: $color-soft-gray;
-  background-color: $color-white;
+  background-color: colors.$color-white;
 
   &.disabled {
     opacity: 0.6;
@@ -210,14 +210,14 @@
 ::ng-deep .picker-field .mdc-notched-outline .mdc-notched-outline__trailing,
 ::ng-deep .picker-field .mdc-notched-outline .mdc-notched-outline__leading {
   --mat-form-field-outlined-focus-outline-width: 1px;
-  color: $color-soft-gray;
+  color: colors.$color-soft-gray;
 }
 
 .numeric-button {
   display: block;
 }
 
-@include on-small() {
+@include media.on-small() {
   :host {
     justify-content: space-evenly;
   }

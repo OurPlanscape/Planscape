@@ -1,17 +1,17 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 a {
-  @include standard-link();
-  color: $color-standard-blue;
+  @include mixins.standard-link();
+  color: colors.$color-standard-blue;
   text-decoration: none;
 
   &:visited {
-    color: $color-purple;
+    color: colors.$color-purple;
   }
 
   &:disabled {
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 
   &:active,

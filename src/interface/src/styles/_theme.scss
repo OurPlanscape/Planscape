@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
-@import 'colors';
+@use 'colors';
 
 $styleguide: (
   'header-1': mat.m2-define-typography-level(30px, 32px, 700),
@@ -55,7 +55,7 @@ $planscape-typography: mat.m2-define-typography-config(
 $custom-primary-palette: map.merge(
   mat.$m2-indigo-palette,
   (
-    500: $color-standard-blue,
+    500: colors.$color-standard-blue,
   )
 );
 // Define the palettes for your theme using the Material Design palettes available in palette.scss
@@ -66,7 +66,7 @@ $planscape-frontend-primary: mat.m2-define-palette($custom-primary-palette);
 $planscape-error-palette: map.merge(
   mat.$m2-red-palette,
   (
-    500: $color-error,
+    500: colors.$color-error,
   )
 );
 

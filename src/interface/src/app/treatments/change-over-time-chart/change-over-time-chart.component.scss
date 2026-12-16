@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   display: flex;
@@ -11,7 +11,7 @@
   margin: 0 auto;
   position: relative;
 
-  @include on-small() {
+  @include media.on-small() {
     padding: 0;
   }
 }
@@ -28,7 +28,7 @@ canvas {
 
 .title {
   padding: 0 24px;
-  color: $color-text-gray;
+  color: colors.$color-text-gray;
   font-weight: 600;
 }
 
@@ -51,14 +51,14 @@ canvas {
 }
 
 .empty-data-heading {
-  @include h5();
+  @include mixins.h5();
   color: black;
   opacity: unset;
 }
 
 .empty-data-detail {
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
   opacity: unset;
   padding: 10px;
   text-align: center;
@@ -70,5 +70,4 @@ canvas {
   height: 100%;
   position: absolute;
   z-index: 100;
-
 }

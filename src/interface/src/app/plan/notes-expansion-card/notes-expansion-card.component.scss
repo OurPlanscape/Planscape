@@ -1,10 +1,10 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .notes {
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background-color: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
   padding: 16px;
   display: flex;
   flex-direction: row;
@@ -17,8 +17,8 @@
 }
 
 .section-title {
-  @include h4();
-  color: $color-text-dark;
+  @include mixins.h4();
+  color: colors.$color-text-dark;
   line-height: 42px;
   letter-spacing: normal;
   margin: 0;

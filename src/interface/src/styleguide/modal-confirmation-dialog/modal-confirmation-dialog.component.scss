@@ -1,8 +1,8 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
-  @include xs-label();
+  @include mixins.xs-label();
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -14,27 +14,27 @@
   text-align: center;
   // need to push the modal footer 8px up
   margin-bottom: -8px;
-  color: $color-dark-yellow;
+  color: colors.$color-dark-yellow;
 
   &.error {
-    color: $color-error;
+    color: colors.$color-error;
     justify-content: center;
     text-align: center;
   }
 
   &.success {
-    color: $color-brand-teal;
+    color: colors.$color-brand-teal;
   }
 
   .headline {
-    @include h4();
-    color: $color-black;
+    @include mixins.h4();
+    color: colors.$color-black;
     width: 100%;
   }
 
   .message {
-    @include small-paragraph();
-    color: $color-dark-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-dark-gray;
     font-weight: 400;
     line-height: 22px;
     text-align: center;
@@ -46,7 +46,6 @@
     font-size: 36px;
   }
 }
-
 
 .icon-row {
   padding-bottom: 8px;

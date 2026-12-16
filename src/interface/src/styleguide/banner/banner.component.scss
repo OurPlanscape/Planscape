@@ -1,5 +1,5 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -9,37 +9,34 @@
   align-items: center;
   box-sizing: border-box;
 
-
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
   line-height: 22px;
 
-
   &.info {
-    background-color: $color-soft-light-blue;
-    color: $color-main-blue;
+    background-color: colors.$color-soft-light-blue;
+    color: colors.$color-main-blue;
   }
 
   &.warning {
-    background-color: $color-brand-soft-yellow;
-    color: $color-dark-yellow;
+    background-color: colors.$color-brand-soft-yellow;
+    color: colors.$color-dark-yellow;
   }
 
   &.error {
-    background-color: $color-light-red;
-    color: $color-dark-red;
+    background-color: colors.$color-light-red;
+    color: colors.$color-dark-red;
   }
 
   &.success {
-    background-color: $color-brand-soft-green;
-    color: $color-brand-green;
+    background-color: colors.$color-brand-soft-green;
+    color: colors.$color-brand-green;
   }
 
   &.top {
     align-items: flex-start;
   }
-
 }
 
 .icon {
@@ -51,8 +48,6 @@
   border: none;
   padding: 0;
   margin: 0 0 0 auto;
-  color: $color-black;
+  color: colors.$color-black;
   cursor: pointer;
 }
-
-

@@ -1,4 +1,4 @@
-@import "colors";
+@use 'colors';
 
 $circle-size: 40px;
 $line-width: 2px;
@@ -8,17 +8,15 @@ $arrow-icon-width: 9px;
 $arrow-icon-height: 16px;
 $icon-white-padding: 20px;
 
-
 @mixin arrowIcon() {
   position: absolute;
-  content: "";
+  content: '';
   width: $arrow-icon-width;
   height: $arrow-icon-height;
   background-size: 100%;
   background-repeat: no-repeat;
   background-image: url($arrow-icon);
 }
-
 
 :host {
   display: flex;
@@ -51,12 +49,12 @@ $icon-white-padding: 20px;
   // this is the border that wraps the whole list
   &::before {
     position: absolute;
-    outline: 2px solid #B6C9CC; // instead of border
+    outline: 2px solid #b6c9cc; // instead of border
     // subtract half the circle size and half the line width so it looks centered relative
     // to the circle.
     width: calc(100% - #{($circle-size + $line-width) * 0.5});
     height: calc(100% - $line-top-offset);
-    content: "";
+    content: '';
     border-radius: 14px;
     top: $line-top-offset;
   }
@@ -66,7 +64,6 @@ $icon-white-padding: 20px;
   display: flex;
   justify-content: flex-end;
 }
-
 
 .step-info {
   display: flex;
@@ -78,9 +75,8 @@ $icon-white-padding: 20px;
   min-height: 70px;
 }
 
-
 .name {
-  color: $color-black;
+  color: colors.$color-black;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
@@ -92,7 +88,7 @@ $icon-white-padding: 20px;
   position: relative;
 
   &.first {
-    background-color: $color-white;
+    background-color: colors.$color-white;
   }
 
   // add the arrowhead next to the first item name
@@ -104,7 +100,7 @@ $icon-white-padding: 20px;
 }
 
 .description {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   text-align: right;
   font-size: 14px;
   font-style: normal;
@@ -120,14 +116,14 @@ $icon-white-padding: 20px;
     @include arrowIcon();
     transform: rotate(90deg);
     left: ($circle-size - $arrow-icon-width) * 0.5;
-    top: - $icon-white-padding;
+    top: -$icon-white-padding;
   }
 }
 
 .icon-wrapper::before {
-  content: "";
+  content: '';
   position: absolute;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   width: #{$circle-size + $icon-white-padding};
   height: #{$circle-size + $icon-white-padding};
   border-radius: 100%;
@@ -135,17 +131,13 @@ $icon-white-padding: 20px;
   left: -$icon-white-padding * 0.5; // half
 }
 
-
 .icon {
   width: $circle-size;
   height: $circle-size;
   border-radius: 100%;
-  background-color: #356A72; //teal
+  background-color: #356a72; //teal
   position: relative;
   background-size: $circle-size $circle-size;
   background-repeat: no-repeat;
   background-position: center;
 }
-
-
-

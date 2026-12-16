@@ -1,5 +1,5 @@
-@import "mixins";
-@import "colors";
+@use 'mixins';
+@use 'colors';
 
 :host {
   height: 100%;
