@@ -1,5 +1,5 @@
 import { STAND_SIZE } from '@plan/plan-helpers';
-import { EmbeddedDataLayer } from './data-sets';
+import { EmbeddedDataLayer, StandMetricColumn } from './data-sets';
 import { Geometry } from 'geojson';
 
 export type SCENARIO_STATUS = 'ACTIVE' | 'ARCHIVED';
@@ -319,7 +319,7 @@ interface Targets {
 }
 
 export interface StandLevelConstraint {
-  datalayer: LayerInfo;
+  datalayer: MetricLayerInfo;
   operator: CONSTRAINT_OPERATOR;
   value: string; // BE sends numbers as strings, e.g. "1000"
 }
@@ -334,6 +334,11 @@ interface LayerInfo {
   name: string;
 }
 
+// metric_column is null when the layer uses the default stand metric
+interface MetricLayerInfo extends LayerInfo {
+  metric_column?: StandMetricColumn | null;
+}
+
 interface PlanningApproach {
   key: PLANNING_APPROACH;
   label: string;
@@ -345,7 +350,7 @@ interface StandSize {
   acres: number;
 }
 
-interface PriorityObjective extends LayerInfo {
+interface PriorityObjective extends MetricLayerInfo {
   weight: number;
 }
 
@@ -361,7 +366,7 @@ export interface ScenarioConfigurationDetails {
   sub_units_layer: LayerInfo | null;
   treatment_goal: LayerInfo;
   priority_objectives: PriorityObjective[];
-  cobenefits: LayerInfo[];
+  cobenefits: MetricLayerInfo[];
   treatment_goal_constraints: TreatmentGoalConstraint[];
   included_areas: LayerInfo[];
   excluded_areas: LayerInfo[];
