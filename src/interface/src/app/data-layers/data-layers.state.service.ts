@@ -49,7 +49,6 @@ import {
   UnselectableType,
 } from '@app/shared';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { FeatureService } from '@features/feature.service';
 import { WorkspacesService } from '@services/workspaces.service';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { WebSocketService } from '@services/websocket.service';
@@ -83,7 +82,6 @@ export class DataLayersStateService implements OnDestroy {
   private readonly sendGeometry = inject(USE_GEOMETRY);
   private planState = inject(PlanState);
   private matSnackBar = inject(MatSnackBar);
-  private featureService = inject(FeatureService);
   private workspacesService = inject(WorkspacesService);
   private workspaceState = inject(WorkspaceState);
   private webSocketService = inject(WebSocketService);
@@ -139,7 +137,7 @@ export class DataLayersStateService implements OnDestroy {
       tap(() => queueMicrotask(() => this.loadingSubject.next(true))),
       switchMap((plan) =>
         this.service.browseUploads(
-          this.requestWorkspaceId(plan, 'uploaded'),
+          this.requestWorkspaceId(plan),
           module,
           this.planGeometry(plan)
         )
@@ -176,10 +174,7 @@ export class DataLayersStateService implements OnDestroy {
 
   /** Whether layers are browsed through simple categories instead of datasets. */
   browseByCategory(): boolean {
-    return (
-      this.featureService.isFeatureEnabled('DATA_ORGANIZATION') &&
-      this._searchTab$.value !== 'uploaded'
-    );
+    return this._searchTab$.value !== 'uploaded';
   }
 
   private _selectedDataSet$ = new BehaviorSubject<BaseDataSet | null>(null);
@@ -255,7 +250,7 @@ export class DataLayersStateService implements OnDestroy {
       const geometry = this.planGeometry(plan);
       // categories list their layers flat; datasets nest them by path
       const isCategory = selection.type === 'category';
-      const workspaceId = this.requestWorkspaceId(plan, searchTab);
+      const workspaceId = this.requestWorkspaceId(plan);
       const layers$ = isCategory
         ? this.service.listCategoryDataLayers(
             selection.id,
@@ -347,7 +342,7 @@ export class DataLayersStateService implements OnDestroy {
           offset,
           module,
           geometry: this.planGeometry(plan),
-          workspaceId: this.requestWorkspaceId(plan, searchTab),
+          workspaceId: this.requestWorkspaceId(plan),
           ...(searchTab === 'uploaded'
             ? { searchTab, groupBy: 'dataset' as const }
             : {}),
@@ -412,26 +407,15 @@ export class DataLayersStateService implements OnDestroy {
 
   favoritesEnabled$: Observable<boolean> =
     this.workspaceState.currentWorkspaceId$.pipe(
-      map(
-        (workspaceId) =>
-          workspaceId !== null &&
-          this.featureService.isFeatureEnabled('DATA_ORGANIZATION')
-      ),
+      map((workspaceId) => workspaceId !== null),
       distinctUntilChanged(),
       shareReplay(1)
     );
 
-  get viewColumnLabel(): string {
-    return this.featureService.isFeatureEnabled('DATA_ORGANIZATION')
-      ? 'View'
-      : 'View Layer';
-  }
+  readonly viewColumnLabel = 'View';
 
   favoritesEnabled(): boolean {
-    return (
-      this.featureService.isFeatureEnabled('DATA_ORGANIZATION') &&
-      this.workspaceState.currentWorkspaceIdValue !== null
-    );
+    return this.workspaceState.currentWorkspaceIdValue !== null;
   }
 
   toggleFavorite(layer: DataLayer) {
@@ -571,16 +555,7 @@ export class DataLayersStateService implements OnDestroy {
 
   // Off the workspace route (a plan's map viewer) we still send the plan's
   // workspace, but favorites stay gated on favoritesEnabled().
-  private requestWorkspaceId(
-    plan: Plan | null,
-    searchTab: SearchTab = 'general'
-  ): number | null {
-    if (
-      searchTab !== 'uploaded' &&
-      !this.featureService.isFeatureEnabled('DATA_ORGANIZATION')
-    ) {
-      return null;
-    }
+  private requestWorkspaceId(plan: Plan | null): number | null {
     return (
       this.workspaceState.currentWorkspaceIdValue ?? plan?.workspace ?? null
     );
@@ -693,20 +668,18 @@ export class DataLayersStateService implements OnDestroy {
 
   /**
    * Views a layer saved in local storage and browses to it. Copies saved
-   * before simple categories existed are refreshed first, so DATA_ORGANIZATION
-   * opens the layer's category instead of its dataset tree.
+   * before simple categories existed are refreshed first, so the layer's
+   * category opens instead of its dataset tree.
    */
   restoreDataLayer(stored: DataLayer) {
-    const layer$ =
-      this.featureService.isFeatureEnabled('DATA_ORGANIZATION') &&
-      !stored.simple_categories?.length
-        ? this.service
-            .listDataLayers(stored.dataset.id, this.mapModuleService.moduleName)
-            .pipe(
-              map((layers) => layers.find((l) => l.id === stored.id) ?? stored),
-              catchError(() => of(stored))
-            )
-        : of(stored);
+    const layer$ = !stored.simple_categories?.length
+      ? this.service
+          .listDataLayers(stored.dataset.id, this.mapModuleService.moduleName)
+          .pipe(
+            map((layers) => layers.find((l) => l.id === stored.id) ?? stored),
+            catchError(() => of(stored))
+          )
+      : of(stored);
     layer$.subscribe((layer) => {
       this.selectDataLayer(layer);
       this.goToSelectedLayer(layer);

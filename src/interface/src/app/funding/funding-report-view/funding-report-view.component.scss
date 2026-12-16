@@ -135,36 +135,6 @@
   height: 100%;
 }
 
-// Make the tab group fill the sidebar height so the tab content (and its
-// own internal scroll container) is properly constrained. Otherwise the
-// tab body wrapper grows to fit its content and the inner scrollbar gutter
-// is painted with nothing to scroll, adding phantom spacing.
-.map-layers-tabs {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-
-  ::ng-deep .mat-mdc-tab-body-wrapper {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-.map-layers-tabs::ng-deep
-  .mat-mdc-tab-header
-  .mat-mdc-tab-label-container
-  .mat-mdc-tab {
-  flex-grow: 1;
-}
-
-.map-layers-tabs::ng-deep .mat-mdc-tab-header {
-  position: sticky;
-  text-align: 0;
-  top: 0;
-  z-index: 100;
-  background-color: white;
-}
-
 .no-wrap-link {
   white-space: nowrap;
 }
