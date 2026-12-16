@@ -1,0 +1,7 @@
+<button type="button" class="tool-link" (click)="navigate.emit()">
+  <div class="icon-block" [style.background-color]="imageBackground">
+    <img [src]="image" alt="" />
+  </div>
+  <div class="label">{{ label }}</div>
+  <i class="material-symbols-outlined chevron">chevron_right</i>
+</button>

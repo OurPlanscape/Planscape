@@ -6,18 +6,29 @@
         {{ subtitle }}
       </p>
       <!--Tools-->
-      <div class="tools">
-        @for (tool of dashboardTools; track tool.id) {
-          <sg-tile-button
-            [backgroundImage]="tool.backgroundImage"
-            [backgroundColor]="tool.backgroundColor ?? ''"
-            [title]="tool.title"
-            size="lg"
-            [disabled]="!tool.enabled"
-            (tileClick)="onToolClick(tool.id)">
-          </sg-tile-button>
-        }
-      </div>
+      @if (dataUploadEnabled) {
+        <div class="tool-links">
+          @for (tool of dashboardTools; track tool.id) {
+            <app-tool-link
+              [label]="tool.title"
+              [image]="tool.backgroundImage"
+              (navigate)="onToolClick(tool.id)"></app-tool-link>
+          }
+        </div>
+      } @else {
+        <div class="tools">
+          @for (tool of dashboardTools; track tool.id) {
+            <sg-tile-button
+              [backgroundImage]="tool.backgroundImage"
+              [backgroundColor]="tool.backgroundColor ?? ''"
+              [title]="tool.title"
+              size="lg"
+              [disabled]="!tool.enabled"
+              (tileClick)="onToolClick(tool.id)">
+            </sg-tile-button>
+          }
+        </div>
+      }
     </sg-details-card>
   }
 }

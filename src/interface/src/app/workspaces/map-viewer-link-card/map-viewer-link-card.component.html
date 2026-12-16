@@ -1,6 +1,8 @@
 <button type="button" class="map-viewer-link" (click)="navigate.emit()">
   <div class="icon-block">
-    <i class="material-symbols-outlined">map</i>
+    <ng-content select="[thumbnail]">
+      <i class="material-symbols-outlined">map</i>
+    </ng-content>
   </div>
   <div class="label-section">
     <div class="label">Map Viewer</div>
