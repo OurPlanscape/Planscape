@@ -76,8 +76,9 @@ deploy-frontend: install-dependencies-frontend compile-angular handle-sentry-upl
 deploy-storybook: install-dependencies-frontend build-storybook
 	cp -r ./src/interface/storybook-static/** ${STORYBOOK_WWW_DIR}
 
+# Short tests
 e2e-test:
-	cd src/interface && npx playwright test
+	cd src/interface && npx playwright test --project=public --project=authenticated
 
 e2e-full-test:
 	./src/planscape/bin/run_full_e2e.sh
