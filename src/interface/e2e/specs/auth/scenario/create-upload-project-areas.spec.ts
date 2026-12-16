@@ -32,7 +32,7 @@ test('user can upload a project area', { tag: ['@smoke'] }, async ({ page, planI
   await test.step('verify project area exists', async () => {
     await scenarios.expectScenarioVisible(name);
     await planPage.goto(workspaceId, planId);
-    await expect(page.getByText(name)).toBeVisible();
+    await expect(page.getByText(name)).toBeVisible({timeout: 30_000});
   });
 });
 

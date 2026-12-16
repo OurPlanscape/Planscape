@@ -4,8 +4,8 @@ import { createWorkspace, deleteWorkspace } from '../../../helpers/api-client';
 // The map viewer belongs to a workspace, so every test needs one.
 let workspaceId: number;
 
-test.beforeEach(async ({ request }) => {
-  const workspace = await createWorkspace(request, `E2E Explore ${Date.now()}`);
+test.beforeAll(async ({ request }) => {
+  const workspace = await createWorkspace(request, `E2E Basemap Explore ${Date.now()}`);
   workspaceId = workspace.id;
 });
 

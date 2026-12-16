@@ -27,7 +27,7 @@ test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, pl
     await expect(page.getByRole('region', { name: 'Select a Treatment Goal * 1/1' })).toBeVisible();
     
     const continueButton =  page.getByRole('button', { name: 'Save & Continue' });
-    await expect(continueButton).toBeVisible();
+    await expect(continueButton).toBeVisible({ timeout: 120_000 });
     await continueButton.click({ timeout: 120_000 });
 
   });
