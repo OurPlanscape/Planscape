@@ -33,6 +33,9 @@ import { PlanningAnalyticsToolsComponent } from './analytics-tools/planning-anal
 import { NotesExpansionCardComponent } from './notes-expansion-card/notes-expansion-card.component';
 import { ScenariosListComponent } from './plan-summary/scenarios-list/scenarios-list.component';
 import { AsyncPipe } from '@angular/common';
+import { FeatureService } from '@app/features/feature.service';
+import { PlanMapViewerLinkCardComponent } from './plan-map-viewer-link-card/plan-map-viewer-link-card.component';
+import { AnalyticsToolsListComponent } from './analytics-tools-list/analytics-tools-list.component';
 
 @UntilDestroy()
 @Component({
@@ -48,6 +51,8 @@ import { AsyncPipe } from '@angular/common';
     DetailsCardComponent,
     MapViewerCardComponent,
     PlanningAnalyticsToolsComponent,
+    PlanMapViewerLinkCardComponent,
+    AnalyticsToolsListComponent,
     NotesExpansionCardComponent,
     ScenariosListComponent,
     AsyncPipe,
@@ -62,12 +67,14 @@ export class PlanComponent implements OnInit {
   private breadcrumbService = inject(BreadcrumbService);
   private planState = inject(PlanState);
   private scenarioState = inject(ScenarioState);
+  private featureService = inject(FeatureService);
 
   planId = this.route.snapshot.paramMap.get('planId');
   planNotFound: boolean = !this.planId;
   panelNotes: Note[] = [];
   notesPanelState: NotesPanelState = 'READY';
   currentPlan$ = this.planState.currentPlan$;
+  dataUploadEnabled = this.featureService.isFeatureEnabled('DATA_UPLOAD');
 
   loadingPlan = false;
 

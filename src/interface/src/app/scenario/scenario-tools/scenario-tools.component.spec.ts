@@ -4,19 +4,26 @@ import { BehaviorSubject } from 'rxjs';
 import { ScenarioToolsComponent } from './scenario-tools.component';
 import { ScenarioState } from '../scenario.state';
 import { Capabilities } from '@types';
+import { FeatureService } from '@app/features/feature.service';
 
 describe('ScenarioToolsComponent', () => {
   let component: ScenarioToolsComponent;
   let fixture: ComponentFixture<ScenarioToolsComponent>;
   let scenarioCapabilities$: BehaviorSubject<Capabilities[]>;
+  let dataUploadEnabled: boolean;
 
   beforeEach(async () => {
     scenarioCapabilities$ = new BehaviorSubject<Capabilities[]>([]);
+    dataUploadEnabled = false;
 
     await TestBed.configureTestingModule({
       imports: [ScenarioToolsComponent],
       providers: [
         { provide: ScenarioState, useValue: { scenarioCapabilities$ } },
+        {
+          provide: FeatureService,
+          useValue: { isFeatureEnabled: () => dataUploadEnabled },
+        },
       ],
     }).compileComponents();
   });
@@ -92,5 +99,25 @@ describe('ScenarioToolsComponent', () => {
     component.onToolClick('funding-opportunity-report');
 
     expect(emitted).toEqual(['../funding']);
+  });
+
+  describe('with DATA_UPLOAD enabled', () => {
+    beforeEach(() => (dataUploadEnabled = true));
+
+    it('renders tool links instead of tiles', () => {
+      setup(['FUNDING_REPORT']);
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('app-tool-link')?.textContent).toContain(
+        'Funding Opportunity Report'
+      );
+      expect(el.querySelector('sg-tile-button')).toBeNull();
+    });
+
+    it('emits the funding route when the link is clicked', () => {
+      setup(['FUNDING_REPORT']);
+      const spy = spyOn(component.toolClicked, 'emit');
+      fixture.nativeElement.querySelector('app-tool-link button').click();
+      expect(spy).toHaveBeenCalledWith('../funding');
+    });
   });
 });

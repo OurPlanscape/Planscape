@@ -19,6 +19,13 @@
   flex-wrap: wrap;
 }
 
+.tool-links {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
 .description {
   @include small-paragraph();
   color: $color-dark-gray;
