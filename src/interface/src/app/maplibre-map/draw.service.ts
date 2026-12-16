@@ -382,10 +382,14 @@ export class DrawService {
   private renderUploadedShape() {
     if (!this._mapRef || !this._uploadedShape) return;
 
-    let source = this._mapRef.getSource('uploaded-shape') as maplibregl.GeoJSONSource | undefined;
+    let source = this._mapRef.getSource('uploaded-shape') as
+      | maplibregl.GeoJSONSource
+      | undefined;
     if (!source) {
       this.initializeUploadedShapeLayer();
-      source = this._mapRef.getSource('uploaded-shape') as maplibregl.GeoJSONSource;
+      source = this._mapRef.getSource(
+        'uploaded-shape'
+      ) as maplibregl.GeoJSONSource;
     }
     source.setData(this._uploadedShape);
   }

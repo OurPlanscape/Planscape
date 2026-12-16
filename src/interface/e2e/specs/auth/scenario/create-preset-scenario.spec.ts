@@ -4,7 +4,7 @@ import { test } from '../../../fixtures/test-planningarea';
 import { ScenarioPage } from '../../../pages/scenariowizard.page';
 
 test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, planId, workspaceId }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(60_000);
   const planPage = new PlanningAreaPage(page);
   const wizard = new ScenarioPage(page);
   const name = `New Test Preset Scenario - ${Date.now()}`;
@@ -17,11 +17,13 @@ test('user can create a Preset Scenario', { tag: ['@smoke'] }, async ({ page, pl
 
 
   await test.step('select treatment goal', async () => {
-
-    await page.getByText('Forest Health').click();
+    // Click the first goal available
+    await page.locator('.goal-categories sg-expander-section').first().locator('.title').click();
     await expect(page.getByRole('radio', { name: 'Prioritize Areas with High' })).toBeVisible();
-    await page.getByText('Prioritize Areas with High').click();
-    await page.getByRole('radio', { name: 'Prioritize Areas with High' }).check();
+    
+    // click the first radio button after expansion
+    const section = page.locator('.goal-categories sg-expander-section').first();
+    await section.locator('.base-options input[type="radio"]').first().check();
     await expect(page.getByRole('region', { name: 'Select a Treatment Goal * 1/1' })).toBeVisible();
     
     const continueButton =  page.getByRole('button', { name: 'Save & Continue' });
