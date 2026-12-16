@@ -4,7 +4,7 @@ import { ScenarioPage } from '../../../pages/scenariowizard.page';
 import { test } from '../../../fixtures/test-planningarea';
 
 test('user can create a Custom Scenario', { tag: ['@smoke'] }, async ({ page, workspaceId, planId }) => {
-  test.setTimeout(120_000); // whole flow, not a single step
+  test.setTimeout(120_000);
 
   const planPage = new PlanningAreaPage(page);
   const wizard = new ScenarioPage(page);

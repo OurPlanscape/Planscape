@@ -5,7 +5,7 @@ import { createTreatmentGoalScenario } from '../../../helpers/api-client';
 
 test('user can clone a failed scenario', { tag: ['@smoke'] }, async ({ request, page, workspaceId, planId }) => {
 
-    test.setTimeout(20_000); // whole flow, not a single step
+    test.setTimeout(20_000);
 
     const planPage = new PlanningAreaPage(page);
     const origScenarioName = `Test Failing Scenario - ${Date.now()}`;

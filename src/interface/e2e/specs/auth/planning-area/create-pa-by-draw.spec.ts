@@ -56,5 +56,5 @@ test('user can create planning area by drawing on the map', async ({
   await expect(page.getByText(planningAreaName, { exact: true })).toBeVisible();
 
   // Clean up: the workspace takes the planning area with it
-  // await deleteWorkspace(request, workspace.id);
+  await deleteWorkspace(request, workspace.id);
 });

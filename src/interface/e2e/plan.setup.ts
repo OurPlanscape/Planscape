@@ -6,7 +6,7 @@ import { geomYosemite } from './fixtures/test-geometries';
 import { PLAN_FILE, STATE_DIR } from './helpers/paths'
 
 setup('create workspace and planning area', async ({ page, request }) => {
-  // Ensure the setup step itself allows enough time (e.g., 2 minutes)
+
   setup.setTimeout(120_000);
 
   const newWorkspaceName = `E2E Explore ${Date.now()}`;

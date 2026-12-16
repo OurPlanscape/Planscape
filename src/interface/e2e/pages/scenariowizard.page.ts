@@ -1,4 +1,3 @@
-// pages/scenario-wizard.page.ts
 import { expect, Page } from '@playwright/test';
 
 export class ScenarioPage {

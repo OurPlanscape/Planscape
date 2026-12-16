@@ -12,16 +12,7 @@ const authState = { storageState: 'e2e/.auth/user.json' };
  *  This config defines a few collections of tests:
  *  "public" -- quick tests that don't require any authentication
  *  "authenticated" -- tests that require authentication
- *  "long-tests" -- tests that require a planning area
-
-
-  Syntax reminder: to review which tests fit in what project, you can use the following
-  npx playwright test --list # list everything
-  npx playwright test --list --project=authenticated --project=public
-  npx playwright test --list --project=scenarios
-  
-  # filtered by tag
-  E2E_SUITE=quick npx playwright test --list --project=authenticated --project=public 
+ *  "scenarios" -- tests that require a planning area
 
 */
 
