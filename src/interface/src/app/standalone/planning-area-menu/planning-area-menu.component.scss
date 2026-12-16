@@ -1,13 +1,12 @@
-@import "colors";
+@use 'colors';
 
 .delete {
   mat-icon {
     color: currentColor;
   }
 
-  color: $color-error;
+  color: colors.$color-error;
 }
-
 
 ::ng-deep .planning-area-menu {
   min-width: 200px;

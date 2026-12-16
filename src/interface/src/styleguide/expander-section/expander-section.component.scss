@@ -1,24 +1,24 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: block;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 4px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   overflow: hidden;
 }
 
 .title {
-  @include xs-label();
+  @include mixins.xs-label();
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
   height: 50px;
   padding: 14px;
-  background-color: $color-white;
-  color: $color-black;
+  background-color: colors.$color-white;
+  color: colors.$color-black;
   cursor: pointer;
   user-select: none;
 
@@ -34,12 +34,12 @@
   }
 
   &:hover {
-    background-color: $color-soft-white;
+    background-color: colors.$color-soft-white;
   }
 
   &.open {
-    background-color: $color-soft-white;
-    border-bottom: 1px solid $color-soft-gray;
+    background-color: colors.$color-soft-white;
+    border-bottom: 1px solid colors.$color-soft-gray;
 
     &::before {
       transform: rotate(90deg);

@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .editor {
   display: flex;
@@ -30,13 +30,13 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 22px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .hint {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   margin: 0;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .map-type {
@@ -45,22 +45,22 @@
   padding: 0 12px 0 14px;
   display: flex;
   align-items: center;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 4px;
-  background: $color-white;
+  background: colors.$color-white;
   font-size: 16px;
 
   &:hover {
-    background: $color-light-gray;
+    background: colors.$color-light-gray;
   }
 
   &.mat-focused {
-    border-color: $color-standard-blue;
+    border-color: colors.$color-standard-blue;
   }
 }
 
 .type-detail {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .palettes {
@@ -72,19 +72,19 @@
 
 .palette {
   padding: 2px;
-  background: $color-white;
-  border: 1px solid $color-soft-gray;
+  background: colors.$color-white;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 4px;
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    border-color: $color-standard-blue;
+    border-color: colors.$color-standard-blue;
   }
 
   &.active {
-    border-color: $color-standard-blue;
-    box-shadow: 0 0 0 1px $color-standard-blue;
+    border-color: colors.$color-standard-blue;
+    box-shadow: 0 0 0 1px colors.$color-standard-blue;
   }
 }
 
@@ -113,14 +113,14 @@
     min-width: 0;
     height: 40px;
     padding: 0 14px;
-    border: 1px solid $color-soft-gray;
+    border: 1px solid colors.$color-soft-gray;
     border-radius: 4px;
     font: inherit;
     font-size: 16px;
-    color: $color-black;
+    color: colors.$color-black;
 
     &.invalid {
-      border-color: $color-error;
+      border-color: colors.$color-error;
     }
 
     &[type='number'] {
@@ -136,13 +136,13 @@
 
     &:focus {
       outline: none;
-      border-color: $color-standard-blue;
+      border-color: colors.$color-standard-blue;
     }
   }
 
   .color-input {
     padding: 3px;
-    background: $color-white;
+    background: colors.$color-white;
     cursor: pointer;
 
     &::-webkit-color-swatch-wrapper {
@@ -167,8 +167,8 @@
 }
 
 .error {
-  @include small-paragraph();
-  color: $color-error;
+  @include mixins.small-paragraph();
+  color: colors.$color-error;
 }
 
 .add-entry {

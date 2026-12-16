@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   display: block;
@@ -47,7 +47,7 @@
       --mat-chip-container-height: 30px;
       --mat-chip-elevated-container-color: $color-white;
       --mat-chip-label-text-weight: 500;
-      border: 1px solid $color-dark-gray;
+      border: 1px solid colors.$color-dark-gray;
 
       .mat-chip-remove {
         opacity: 0.9;

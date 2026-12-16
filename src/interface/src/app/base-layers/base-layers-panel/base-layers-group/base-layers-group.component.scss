@@ -1,11 +1,11 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 $side-padding: 16px;
 
 :host {
   display: block;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
 }
 
 .group-header {
@@ -19,15 +19,15 @@ $side-padding: 16px;
   cursor: pointer;
 
   &:not(.expanded):hover {
-    background-color: $color-lighter-gray;
+    background-color: colors.$color-lighter-gray;
   }
 
   &.expanded {
-    background-color: $color-soft-purple;
+    background-color: colors.$color-soft-purple;
   }
 
   &:focus-visible {
-    outline: 2px solid $color-standard-blue;
+    outline: 2px solid colors.$color-standard-blue;
     outline-offset: -2px;
   }
 }
@@ -40,8 +40,8 @@ $side-padding: 16px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background-color: $color-dark-gray;
-  color: $color-white;
+  background-color: colors.$color-dark-gray;
+  color: colors.$color-white;
 
   i {
     font-size: 16px;
@@ -50,14 +50,14 @@ $side-padding: 16px;
 
 .group-name {
   flex: 1;
-  color: $color-text-dark;
+  color: colors.$color-text-dark;
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
 }
 
 .chevron {
-  color: $color-text-dark;
+  color: colors.$color-text-dark;
 }
 
 .group-content {
@@ -65,7 +65,7 @@ $side-padding: 16px;
   flex-direction: column;
   // mat checkbox already pads their control by ~9px
   padding: 8px 4px;
-  background-color: $color-soft-purple-light;
+  background-color: colors.$color-soft-purple-light;
 }
 
 .layer-name.selected {
@@ -117,7 +117,7 @@ $side-padding: 16px;
 
 .no-data {
   padding: 8px 0 8px 9px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .side-spinner {
@@ -125,7 +125,7 @@ $side-padding: 16px;
 }
 
 .info-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .info-icon-placeholder {

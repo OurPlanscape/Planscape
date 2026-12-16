@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'variables';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: flex;
@@ -22,11 +22,11 @@ app-sidebar-icon-rail {
   flex: none;
   align-items: center;
   box-sizing: border-box;
-  height: $map-sidebar-panel-header-height;
+  height: variables.$map-sidebar-panel-header-height;
   padding: 0 16px;
 
   h4 {
-    @include standard-label();
+    @include mixins.standard-label();
     margin: 0;
   }
 

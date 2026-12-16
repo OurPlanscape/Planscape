@@ -1,16 +1,16 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   .chip-row {
-    @include xs-label();
+    @include mixins.xs-label();
     --mat-chip-container-height: 14px;
     --mat-chip-elevated-container-color: $color-white;
     --mat-chip-label-text-weight: 600;
-    --mat-chip-label-text-color: #{$color-brand-green};
+    --mat-chip-label-text-color: #{colors.$color-brand-green};
     --mat-chip-container-shape-radius: 4px;
-    --mat-chip-focus-state-layer-color: #{$color-brand-green};
-    background-color: $color-brand-soft-green;
+    --mat-chip-focus-state-layer-color: #{colors.$color-brand-green};
+    background-color: colors.$color-brand-soft-green;
     font-weight: 600;
     display: flex;
     justify-content: center;
@@ -57,25 +57,25 @@
       cursor: pointer;
 
       &:hover {
-        background-color: $color-brand-teal;
-        --mat-chip-label-text-color: #{$color-white};
+        background-color: colors.$color-brand-teal;
+        --mat-chip-label-text-color: #{colors.$color-white};
         --mat-chip-with-icon-icon-color: #fff;
 
         ::ng-deep {
           .mat-mdc-chip-remove {
-            color: $color-white;
+            color: colors.$color-white;
           }
         }
       }
     }
 
     &.selected-chip {
-      background-color: $color-brand-teal;
-      --mat-chip-label-text-color: #{$color-white};
-      --mat-chip-with-icon-icon-color: #{$color-white};
+      background-color: colors.$color-brand-teal;
+      --mat-chip-label-text-color: #{colors.$color-white};
+      --mat-chip-with-icon-icon-color: #{colors.$color-white};
       ::ng-deep {
         .mat-mdc-chip-remove {
-          color: $color-white;
+          color: colors.$color-white;
         }
       }
     }
@@ -102,7 +102,7 @@
       position: relative;
 
       &::before {
-        background-color: $color-brand-soft-green;
+        background-color: colors.$color-brand-soft-green;
         border-radius: 16px;
         opacity: 0;
         display: block;
@@ -119,7 +119,7 @@
 
       &:hover mat-icon,
       &:active mat-icon {
-        color: $color-dark-gray;
+        color: colors.$color-dark-gray;
         position: relative;
       }
 
@@ -136,6 +136,6 @@
 }
 
 .expand-link {
-  @include standard-link();
+  @include mixins.standard-link();
   line-height: 24px;
 }

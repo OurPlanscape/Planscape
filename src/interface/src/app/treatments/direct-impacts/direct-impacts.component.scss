@@ -1,6 +1,6 @@
-@import 'media';
-@import 'colors';
-@import 'mixins';
+@use 'media';
+@use 'colors';
+@use 'mixins';
 
 $panel-height: 600px;
 
@@ -16,15 +16,15 @@ $panel-height: 600px;
   padding: 16px 0 0 0;
 
   .item {
-    @include xs-label();
+    @include mixins.xs-label();
     display: flex;
     gap: 8px;
     align-items: center;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     font-weight: 500;
 
     .material-symbols-outlined {
-      color: $color-standard-blue;
+      color: colors.$color-standard-blue;
     }
 
     &-label {
@@ -32,7 +32,7 @@ $panel-height: 600px;
     }
   }
 
-  @include on-medium() {
+  @include media.on-medium() {
     display: block;
     .item {
       width: 50%;
@@ -40,7 +40,7 @@ $panel-height: 600px;
     }
   }
 
-  @include on-extra-large() {
+  @include media.on-extra-large() {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -52,7 +52,7 @@ $panel-height: 600px;
 }
 
 .direct-impacts {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -86,7 +86,7 @@ $panel-height: 600px;
   height: 38px;
 
   .title-label {
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 }
 
@@ -96,7 +96,7 @@ $panel-height: 600px;
 }
 
 .expansion-icon {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .title-row {
@@ -105,14 +105,14 @@ $panel-height: 600px;
   align-items: center;
   padding: 0;
 
-  @include on-small() {
+  @include media.on-small() {
     flex-direction: column;
     align-items: flex-start;
   }
 }
 
 .title {
-  @include h5();
+  @include mixins.h5();
   font-size: 18px;
   margin: 0 auto 0 0;
 }
@@ -129,7 +129,7 @@ $panel-height: 600px;
   gap: 16px;
   width: calc(100% - 16px);
 
-  @include on-small() {
+  @include media.on-small() {
     grid-template-columns: 100%;
     grid-template-rows: $panel-height $panel-height;
     width: 100%;
@@ -141,8 +141,8 @@ $panel-height: 600px;
 }
 
 .empty-state {
-  @include regular-paragraph();
-  color: $color-md-gray;
+  @include mixins.regular-paragraph();
+  color: colors.$color-md-gray;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -164,8 +164,8 @@ $panel-height: 600px;
 }
 
 .stand-forested-type {
-  @include h5();
-  color: $color-md-gray;
+  @include mixins.h5();
+  color: colors.$color-md-gray;
 }
 
 .map-title {
@@ -187,7 +187,7 @@ $panel-height: 600px;
 .filter-label {
   font-size: 14px;
   font-weight: 600;
-  color: $color-black;
+  color: colors.$color-black;
 
   &-treatment {
     padding-left: 20px;
@@ -197,7 +197,7 @@ $panel-height: 600px;
 .filter-value {
   font-size: 14px;
   font-weight: 500;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .chart-2 ::ng-deep .content {
@@ -209,14 +209,14 @@ $panel-height: 600px;
   min-height: 38px;
 
   ::ng-deep .mat-mdc-select-trigger {
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 14px;
     font-weight: 400;
   }
 }
 
 .treatment-dropdown ::ng-deep .dropdown-button {
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
 }
 
 app-change-over-time-chart {

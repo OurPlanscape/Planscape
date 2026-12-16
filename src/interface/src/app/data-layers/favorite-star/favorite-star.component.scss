@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host-context(.sg-toggle--top) {
   margin-top: 1px;
@@ -21,7 +21,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 
   mat-icon {
     width: 20px;
@@ -31,7 +31,7 @@
   }
 
   &.favorited {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 
   &:disabled {

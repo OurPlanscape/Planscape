@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: flex;
@@ -10,12 +10,12 @@
 
 .treatment {
   display: flex;
-  height: calc(100% - $toolbar-height);
+  height: calc(100% - variables.$toolbar-height);
   overflow-y: hidden;
 }
 
 .left-side {
-  border-right: 1px solid $color-soft-gray;
+  border-right: 1px solid colors.$color-soft-gray;
   width: 400px;
   flex-shrink: 0;
   height: 100%;
@@ -30,7 +30,7 @@
 }
 
 .right-side-footer {
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   display: flex;
   align-items: center;
   padding: 16px;
@@ -46,8 +46,8 @@
 }
 
 .export-pdf-option {
-  color: $color-standard-blue;
-  @include xs-label;
+  color: colors.$color-standard-blue;
+  @include mixins.xs-label;
 }
 
 .export-icon {
@@ -57,7 +57,7 @@
 }
 
 .bottom-toggle {
-  @include top-level-label();
+  @include mixins.top-level-label();
   line-height: 22px;
 }
 
@@ -73,4 +73,3 @@ app-apply-treatment {
 .back-btn {
   margin-left: auto;
 }
-

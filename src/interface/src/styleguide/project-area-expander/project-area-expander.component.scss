@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   --mat-expansion-header-hover-state-layer-color: $color-white;
@@ -9,18 +9,18 @@
   ::ng-deep {
     .mat-expansion-panel {
       box-shadow: none;
-      border-bottom: 1px $color-soft-gray solid;
+      border-bottom: 1px colors.$color-soft-gray solid;
       border-radius: 0;
       padding-right: 8px;
     }
 
     .mat-expansion-panel.selected {
-      background-color: $color-soft-purple;
+      background-color: colors.$color-soft-purple;
       --mat-expansion-header-hover-state-layer-color: $color-soft-purple;
     }
 
     .mat-expansion-panel:active {
-      background-color: $color-soft-purple;
+      background-color: colors.$color-soft-purple;
       --mat-expansion-header-hover-state-layer-color: $color-soft-purple;
     }
 
@@ -29,7 +29,7 @@
     }
 
     .mat-expansion-panel:hover:not([class*='selected']) {
-      background-color: $color-light-gray;
+      background-color: colors.$color-light-gray;
 
       .mat-expansion-panel {
         background-color: unset;
@@ -47,7 +47,7 @@
     }
 
     .mat-expansion-indicator:hover {
-      background-color: $color-soft-gray;
+      background-color: colors.$color-soft-gray;
       border-radius: 20px;
     }
   }
@@ -82,7 +82,7 @@
     }
 
     .mat-expansion-panel-header .mat-expansion-indicator::after {
-      color: $color-black;
+      color: colors.$color-black;
     }
 
     .mat-expansion-panel-body {
@@ -106,7 +106,7 @@
 }
 
 .left-content {
-  @include xs-label();
+  @include mixins.xs-label();
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -116,8 +116,8 @@
 }
 
 .right-content {
-  @include xs-label();
-  color: $color-md-gray;
+  @include mixins.xs-label();
+  color: colors.$color-md-gray;
   width: 100px;
   display: flex;
   align-items: center;
@@ -128,7 +128,7 @@
 
 .stand-count,
 .treatment-hexagon {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .empty-treatments {
@@ -137,7 +137,7 @@
 }
 
 .rx-details {
-  @include xs-label();
+  @include mixins.xs-label();
   height: 40px;
   display: flex;
   align-items: center;
@@ -149,7 +149,7 @@
 }
 
 .rx-sequence-detail {
-  @include xs-label();
+  @include mixins.xs-label();
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -162,13 +162,13 @@
 }
 
 .rx-detail-name {
-  @include xs-label();
+  @include mixins.xs-label();
   line-height: 20px;
 }
 
 .rx-detail-value {
-  @include small-paragraph();
-  color: $color-black;
+  @include mixins.small-paragraph();
+  color: colors.$color-black;
 }
 
 .rx-section {
@@ -239,21 +239,21 @@
 }
 
 .sequence-treatment-line {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   padding-left: 24px;
   display: flex;
   flex-direction: row;
-  color: $color-black;
+  color: colors.$color-black;
   gap: 4px;
   line-height: 30px;
   height: 30px;
 }
 .rx-detail-year {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   white-space: nowrap;
 }
 .sequence-icon {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   width: 20px;
   font-size: 20px;
   line-height: 30px;

@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   font-family: inherit;
@@ -20,46 +20,46 @@
   white-space: nowrap;
 
   &.primary-button {
-    color: $color-white;
-    background-color: $color-standard-blue;
-    border-color: $color-standard-blue;
+    color: colors.$color-white;
+    background-color: colors.$color-standard-blue;
+    border-color: colors.$color-standard-blue;
 
     &:active,
     &:hover {
-      background-color: $color-main-blue;
-      border-color: $color-main-blue;
+      background-color: colors.$color-main-blue;
+      border-color: colors.$color-main-blue;
     }
 
     &:disabled {
-      color: $color-text-gray;
-      border-color: $color-soft-gray;
-      background-color: $color-soft-gray;
+      color: colors.$color-text-gray;
+      border-color: colors.$color-soft-gray;
+      background-color: colors.$color-soft-gray;
     }
   }
 
   &.ghost-button {
-    color: $color-standard-blue;
-    border-color: $color-standard-blue;
-    background-color: $color-white;
+    color: colors.$color-standard-blue;
+    border-color: colors.$color-standard-blue;
+    background-color: colors.$color-white;
 
     &:active,
     &:hover {
-      color: $color-white;
-      background-color: $color-main-blue;
-      border-color: $color-main-blue;
+      color: colors.$color-white;
+      background-color: colors.$color-main-blue;
+      border-color: colors.$color-main-blue;
     }
 
     &:disabled {
-      color: $color-text-gray;
-      border-color: $color-soft-gray;
-      background-color: $color-soft-gray;
+      color: colors.$color-text-gray;
+      border-color: colors.$color-soft-gray;
+      background-color: colors.$color-soft-gray;
     }
   }
 
   &.negative-button {
-    border-color: $color-error;
-    background-color: $color-error;
-    color: $color-white;
+    border-color: colors.$color-error;
+    background-color: colors.$color-error;
+    color: colors.$color-white;
 
     &:active,
     &:hover {
@@ -67,41 +67,41 @@
     }
 
     &:disabled {
-      color: $color-text-gray;
-      background-color: $color-soft-gray;
-      border-color: $color-soft-gray;
+      color: colors.$color-text-gray;
+      background-color: colors.$color-soft-gray;
+      border-color: colors.$color-soft-gray;
     }
   }
 
   &.text-button {
     background-color: transparent;
     border: none;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
 
     &:active,
     &:hover {
-      background-color: $color-soft-gray;
+      background-color: colors.$color-soft-gray;
     }
 
     &:disabled {
-      color: $color-text-gray;
+      color: colors.$color-text-gray;
     }
   }
 
   &.positive-button {
-    border-color: $color-brand-teal;
-    background-color: $color-brand-teal;
-    color: $color-white;
+    border-color: colors.$color-brand-teal;
+    background-color: colors.$color-brand-teal;
+    color: colors.$color-white;
 
     &:active,
     &:hover {
-      background: $color-brand-green;
+      background: colors.$color-brand-green;
     }
 
     &:disabled {
-      color: $color-text-gray;
-      background-color: $color-soft-gray;
-      border-color: $color-soft-gray;
+      color: colors.$color-text-gray;
+      background-color: colors.$color-soft-gray;
+      border-color: colors.$color-soft-gray;
     }
   }
 
@@ -120,11 +120,11 @@
     }
 
     &:hover {
-      background-color: $color-soft-gray;
+      background-color: colors.$color-soft-gray;
     }
 
     &:disabled {
-      color: $color-text-gray;
+      color: colors.$color-text-gray;
       background-color: transparent;
     }
   }
@@ -135,9 +135,9 @@
     padding: 0;
     justify-content: center;
     border-radius: 4px;
-    background-color: $color-white;
-    border: 1px solid $color-text-gray;
-    color: $color-standard-blue;
+    background-color: colors.$color-white;
+    border: 1px solid colors.$color-text-gray;
+    color: colors.$color-standard-blue;
 
     .mat-icon {
       width: 24px;
@@ -146,24 +146,24 @@
     }
 
     &:hover:not(:disabled) {
-      background-color: $color-lighter-gray;
+      background-color: colors.$color-lighter-gray;
     }
 
     &:active:not(:disabled) {
-      background-color: $color-lighter-gray;
+      background-color: colors.$color-lighter-gray;
     }
 
     &:disabled {
-      background-color: $color-lighter-gray; // f6
-      border-color: $color-soft-gray; //e1
-      color: $color-text-gray; //89
+      background-color: colors.$color-lighter-gray; // f6
+      border-color: colors.$color-soft-gray; //e1
+      color: colors.$color-text-gray; //89
       cursor: default;
     }
   }
 
   &.link-button {
     background-color: transparent;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
 
     .mat-icon {
       width: 20px;
@@ -175,14 +175,14 @@
     }
 
     &:disabled {
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
     }
   }
 
   &.has-error:not(:disabled) {
     background-color: white;
-    color: $color-error;
-    border-color: $color-error;
+    color: colors.$color-error;
+    border-color: colors.$color-error;
   }
 
   .mat-icon {
@@ -191,7 +191,8 @@
     font-size: 20px;
   }
 
-  &a:hover, &a:active {
+  &a:hover,
+  &a:active {
     text-decoration: none;
   }
 }

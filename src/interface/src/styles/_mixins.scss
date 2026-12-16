@@ -4,7 +4,8 @@ Declare mixins based on styleguide and apply to classes
 */
 
 @use 'sass:map';
-@import 'theme';
+@use 'theme';
+@use 'colors';
 
 // helper mixin to parse and use `mat.define-typography-level` results
 @mixin defToStyles($definition) {
@@ -28,31 +29,31 @@ Declare mixins based on styleguide and apply to classes
 }
 
 @mixin important-paragraph {
-  @include defToStyles(map.get($styleguide, 'important-paragraph'));
+  @include defToStyles(map.get(theme.$styleguide, 'important-paragraph'));
 }
 
 @mixin regular-paragraph {
-  @include defToStyles(map.get($styleguide, 'regular-paragraph'));
+  @include defToStyles(map.get(theme.$styleguide, 'regular-paragraph'));
 }
 
 @mixin small-paragraph {
-  @include defToStyles(map.get($styleguide, 'small-paragraph'));
+  @include defToStyles(map.get(theme.$styleguide, 'small-paragraph'));
 }
 
 @mixin small-input-label {
-  @include defToStyles(map.get($styleguide, 'standard-label-sm'));
+  @include defToStyles(map.get(theme.$styleguide, 'standard-label-sm'));
 }
 
 @mixin xs-label {
-  @include defToStyles(map.get($styleguide, 'xs-label'));
+  @include defToStyles(map.get(theme.$styleguide, 'xs-label'));
 }
 
 @mixin standard-input-label {
-  @include defToStyles(map.get($styleguide, 'standard-input-label'));
+  @include defToStyles(map.get(theme.$styleguide, 'standard-input-label'));
 }
 
 @mixin standard-label {
-  @include defToStyles(map.get($styleguide, 'standard-label'));
+  @include defToStyles(map.get(theme.$styleguide, 'standard-label'));
 }
 
 @mixin standard-label-bold {
@@ -68,23 +69,23 @@ Declare mixins based on styleguide and apply to classes
 }
 
 @mixin h1 {
-  @include defToStyles(map.get($styleguide, 'header-1'));
+  @include defToStyles(map.get(theme.$styleguide, 'header-1'));
 }
 
 @mixin h2 {
-  @include defToStyles(map.get($styleguide, 'header-2'));
+  @include defToStyles(map.get(theme.$styleguide, 'header-2'));
 }
 
 @mixin h3 {
-  @include defToStyles(map.get($styleguide, 'header-3'));
+  @include defToStyles(map.get(theme.$styleguide, 'header-3'));
 }
 
 @mixin h4 {
-  @include defToStyles(map.get($styleguide, 'header-4'));
+  @include defToStyles(map.get(theme.$styleguide, 'header-4'));
 }
 
 @mixin h5 {
-  @include defToStyles(map.get($styleguide, 'header-5'));
+  @include defToStyles(map.get(theme.$styleguide, 'header-5'));
 }
 
 @mixin top-level-label {
@@ -101,9 +102,9 @@ Declare mixins based on styleguide and apply to classes
 }
 
 @mixin button-disabled {
-  background-color: $color-light-gray;
-  color: $color-text-gray;
-  border: 1px $color-text-gray solid;
+  background-color: colors.$color-light-gray;
+  color: colors.$color-text-gray;
+  border: 1px colors.$color-text-gray solid;
 }
 
 // mixin to back fill some differences between material dialog styles.

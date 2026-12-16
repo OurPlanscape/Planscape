@@ -1,5 +1,5 @@
-@import 'colors';
-@import "variables";
+@use 'colors';
+@use 'variables';
 
 :host {
   width: 100%;
@@ -8,20 +8,26 @@
 
   ::ng-deep {
     .maplibregl-ctrl-top-left {
-      top: $map-nav-bar-height;
+      top: variables.$map-nav-bar-height;
       z-index: 0;
       height: 100%;
 
       .maplibregl-ctrl {
-        max-height: calc(100% - ($map-nav-bar-height + $map-bottom-name-height));
+        max-height: calc(
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
+        );
         margin: 10px;
-        height: calc(100% - ($map-nav-bar-height + $map-bottom-name-height));
+        height: calc(
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
+        );
         pointer-events: none;
       }
     }
 
     .maplibregl-ctrl-top-right {
-      margin-top: $map-nav-bar-height;
+      margin-top: variables.$map-nav-bar-height;
       z-index: 0;
     }
   }
@@ -33,21 +39,19 @@ mgl-map {
 }
 
 .controls {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 10px 14px;
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
-  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25),
-  0 2px 2px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid colors.$color-soft-gray;
+  box-shadow:
+    0 4px 4px 0 rgba(0, 0, 0, 0.25),
+    0 2px 2px 0 rgba(0, 0, 0, 0.1);
   font-family: 'Public Sans';
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
   line-height: 22px;
 }
-
-
-

@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 $search-container-height: 79px;
 
@@ -42,7 +42,7 @@ sg-no-results {
 }
 
 .info-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .button-column,
@@ -56,7 +56,7 @@ sg-no-results {
   justify-content: flex-start;
   align-items: center;
   gap: 16px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   padding: 8px 16px;
   flex-shrink: 0;
 }
@@ -72,8 +72,8 @@ sg-no-results {
   justify-content: center;
   height: $search-container-height;
   padding: 4px 16px;
-  border-bottom: 1px $color-soft-gray solid;
-  background: $color-white;
+  border-bottom: 1px colors.$color-soft-gray solid;
+  background: colors.$color-white;
   box-sizing: border-box;
 }
 
@@ -84,12 +84,12 @@ sg-no-results {
 :host {
   ::ng-deep .search-bar .input-wrapper {
     width: 100%;
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
     height: 50px;
   }
 
   ::ng-deep .search-bar input {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 400;
     font-family: 'Public Sans';
     width: 100%;

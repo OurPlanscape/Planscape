@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 ::ng-deep .include-areas .mat-expansion-panel-body {
   display: flex;
@@ -13,19 +13,19 @@
 }
 
 .tooltip-title {
-  @include small-paragraph();
-  color: $color-black;
+  @include mixins.small-paragraph();
+  color: colors.$color-black;
   font-weight: 600;
 }
 
 .tooltip-paragraph {
-  @include small-paragraph();
-  color: $color-dark-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
 }
 
 .error-message {
-  @include small-input-label();
-  color: $color-error;
+  @include mixins.small-input-label();
+  color: colors.$color-error;
   display: flex;
   align-items: center;
   gap: 8px;
