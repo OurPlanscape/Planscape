@@ -6,12 +6,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import {
-  AsyncPipe,
-  DatePipe,
-  DecimalPipe,
-  NgTemplateOutlet,
-} from '@angular/common';
+import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { BaseLayer, DataLayer } from '@types';
@@ -29,7 +24,6 @@ import {
 } from 'rxjs';
 import { ButtonComponent, HighlighterDirective } from '@styleguide';
 import { AccountRoutingModule } from '@account/account-routing.module';
-import { FeaturesModule } from '@features/features.module';
 
 type DownloadState =
   | { status: 'loading'; link: null; filename: null }
@@ -53,8 +47,6 @@ const loadingState: DownloadState = {
   imports: [
     AsyncPipe,
     ButtonComponent,
-    DecimalPipe,
-    FeaturesModule,
     HighlighterDirective,
     MatButtonModule,
     MatIconModule,
@@ -169,20 +161,15 @@ export class DataLayerTooltipComponent {
     });
   }
 
-  hasMinMax(): boolean {
+  private hasMinMax(): boolean {
     return (
       this.layer.info?.stats?.[0]?.min != undefined &&
       this.layer.info?.stats?.[0]?.max != undefined
     );
   }
 
-  // html `source` field: takes precedence over download
-  getRichSource() {
-    return this.layer.metadata?.['metadata']?.['distribution']?.['source'];
-  }
-
   // download link (no rich text, just shows button)
-  getSourceDownload() {
+  private getSourceDownload() {
     return this.layer.metadata?.['metadata']?.['distribution']?.['download'];
   }
 

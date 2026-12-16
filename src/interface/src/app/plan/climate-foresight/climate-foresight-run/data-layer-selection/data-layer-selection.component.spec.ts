@@ -7,13 +7,10 @@ import { BehaviorSubject, map, of } from 'rxjs';
 
 import { SectionComponent } from '@styleguide';
 import { ChipSelectorComponent } from '@styleguide/chip-selector/chip-selector.component';
-import { overrideFeatureFlags } from '@features/testing';
-import { FeaturesModule } from '@features/features.module';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { ClimateForesightService } from '@services';
 import { ClimateForesightMapComponent } from '@plan/climate-foresight/climate-foresight-run/climate-foresight-map/climate-foresight-map.component';
-import { LegacyDataLayerSelectionComponent } from '@plan/climate-foresight/climate-foresight-run/legacy-data-layer-selection/legacy-data-layer-selection.component';
 import { MAX_CLIMATE_DATALAYERS } from '@shared';
 import { DataLayer } from '@types';
 import { DataLayerSelectionComponent } from './data-layer-selection.component';
@@ -26,7 +23,7 @@ describe('DataLayerSelectionComponent', () => {
   let fixture: ComponentFixture<DataLayerSelectionComponent>;
   let selected$: BehaviorSubject<DataLayer[]>;
 
-  function setup(dataOrganization = true) {
+  function setup() {
     selected$ = new BehaviorSubject<DataLayer[]>([]);
 
     TestBed.configureTestingModule({
@@ -47,20 +44,12 @@ describe('DataLayerSelectionComponent', () => {
         imports: [
           AsyncPipe,
           ChipSelectorComponent,
-          FeaturesModule,
           SectionComponent,
           MockComponent(DataLayersRailComponent),
-          MockComponent(LegacyDataLayerSelectionComponent),
           MockComponent(ClimateForesightMapComponent),
         ],
       },
     });
-
-    if (dataOrganization) {
-      overrideFeatureFlags('DATA_ORGANIZATION');
-    } else {
-      overrideFeatureFlags();
-    }
 
     fixture = TestBed.createComponent(DataLayerSelectionComponent);
     fixture.detectChanges();
@@ -70,26 +59,12 @@ describe('DataLayerSelectionComponent', () => {
     return selected$.value.map((l) => l.id);
   }
 
-  it('browses layers through the rail when DATA_ORGANIZATION is on', () => {
-    setup(true);
+  it('browses layers through the rail', () => {
+    setup();
 
     expect(
       fixture.debugElement.query(By.css('app-data-layers-rail'))
     ).toBeTruthy();
-    expect(
-      fixture.debugElement.query(By.css('app-legacy-data-layer-selection'))
-    ).toBeNull();
-  });
-
-  it('keeps the slide-over browser when DATA_ORGANIZATION is off', () => {
-    setup(false);
-
-    expect(
-      fixture.debugElement.query(By.css('app-legacy-data-layer-selection'))
-    ).toBeTruthy();
-    expect(
-      fixture.debugElement.query(By.css('app-data-layers-rail'))
-    ).toBeNull();
   });
 
   it('counts the selection against the maximum', () => {

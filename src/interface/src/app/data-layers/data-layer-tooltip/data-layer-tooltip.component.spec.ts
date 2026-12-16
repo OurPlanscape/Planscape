@@ -6,7 +6,6 @@ import { DataLayersService } from '@services/data-layers.service';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DataLayer } from '@types';
-import { overrideFeatureFlags } from '@features/testing';
 
 describe('DataLayerTooltipComponent', () => {
   let component: DataLayerTooltipComponent;
@@ -67,43 +66,22 @@ describe('DataLayerTooltipComponent', () => {
   });
 
   it('should create', () => {
-    overrideFeatureFlags();
     create({ name: 'Testing Name' });
 
     expect(component).toBeTruthy();
   });
 
-  [
-    { name: 'off', flags: [] as string[] },
-    { name: 'on', flags: ['DATA_ORGANIZATION'] },
-  ].forEach(({ name, flags }) => {
-    it(`asks to be closed from the header, with DATA_ORGANIZATION ${name}`, () => {
-      overrideFeatureFlags(...flags);
-      const el = create();
-      const closed = jasmine.createSpy('closed');
-      component.closed.subscribe(closed);
+  it('asks to be closed from the header', () => {
+    const el = create();
+    const closed = jasmine.createSpy('closed');
+    component.closed.subscribe(closed);
 
-      (el.querySelector('.close-button') as HTMLButtonElement).click();
+    (el.querySelector('.close-button') as HTMLButtonElement).click();
 
-      expect(closed).toHaveBeenCalledTimes(1);
-    });
+    expect(closed).toHaveBeenCalledTimes(1);
   });
 
-  describe('with DATA_ORGANIZATION off', () => {
-    beforeEach(() => overrideFeatureFlags());
-
-    it('keeps the previous card', () => {
-      const el = create();
-
-      expect(el.textContent).toContain('Source');
-      expect(el.textContent).not.toContain('Dataset Name');
-      expect(el.textContent).not.toContain('Learn More');
-    });
-  });
-
-  describe('with DATA_ORGANIZATION on', () => {
-    beforeEach(() => overrideFeatureFlags('DATA_ORGANIZATION'));
-
+  describe('the metadata card', () => {
     it('shows the metadata fields', () => {
       const el = create();
       const text = el.textContent ?? '';
