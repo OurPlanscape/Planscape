@@ -157,6 +157,6 @@ export const FUNDING_REPORT_INFO_URL =
   'https://support.planscape.org/support/solutions/folders/32000037369';
 export const FEEDBACK_URL = 'https://www.planscape.org/contact-us/';
 export const STAND_METRIC_HELP_URL =
-  'https://support.planscape.org/a/solutions/articles/32000037108?portalId=32000010735';
+  'https://support.planscape.org/support/solutions/articles/32000037169-stand-metric-calculation';
 export const ASLC_INFO_URL =
   'https://support.planscape.org/support/solutions/articles/32000037100-stand-level-constraints';
