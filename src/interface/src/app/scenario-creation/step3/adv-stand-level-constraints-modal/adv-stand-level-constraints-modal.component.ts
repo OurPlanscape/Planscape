@@ -105,7 +105,11 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   editMode = false;
   dataLayerName = this.data?.dataLayerName;
   minValue = this.data?.dataLayer?.info?.stats[0]?.min;
-  maxValue = this.data?.dataLayer?.info?.stats[0]?.max;
+  maxValue = this.layerUsesSum ? null : this.data?.dataLayer?.info?.stats[0]?.max;
+
+  get layerUsesSum(): boolean {
+    return this.data.dataLayer.metadata?.modules?.forsys?.metric_column.toLowerCase() === 'sum'
+  }
 
   minMaxSplitValidator: ValidatorFn = (
     control: AbstractControl
@@ -164,7 +168,7 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   }
 
   get hasRange(): boolean {
-    return this.minValue != null && this.maxValue != null;
+    return !this.layerUsesSum && this.minValue != null && this.maxValue != null;
   }
 
   get valueOneLabel() {
