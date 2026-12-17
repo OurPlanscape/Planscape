@@ -105,13 +105,12 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   editMode = false;
   dataLayerName = this.data?.dataLayerName;
   minValue = this.data?.dataLayer?.info?.stats[0]?.min;
-  maxValue = this.layerUsesSum
-    ? null
-    : this.data?.dataLayer?.info?.stats[0]?.max;
+  maxValue = this.data?.dataLayer?.info?.stats[0]?.max;
+  metricColumn = this.data.dataLayer.metadata?.modules?.forsys?.metric_column ?? '';
 
   get layerUsesSum(): boolean {
     return (
-      this.data.dataLayer.metadata?.modules?.forsys?.metric_column.toLowerCase() ===
+      this.metricColumn.toLowerCase() ===
       'sum'
     );
   }
@@ -125,7 +124,7 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
       return null;
     }
     // check for whether we have bounds at all
-    if (this.minValue === null || this.maxValue === null) {
+    if (!this.hasRange) {
       return null;
     }
     const outOfRange = String(raw)
