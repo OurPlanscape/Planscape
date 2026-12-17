@@ -18,19 +18,18 @@
       message="Advanced constraints will be applied to results but are not shown on the map.">
     </sg-modal-info>
     @if (dataLayerName) {
-      
       @if (layerUsesSum) {
-      <div class="form-heading-row">
-        Only treat stands where the sum of 
-        <span class="datalayer-name">{{ dataLayerName }}</span> within the stand is:
-      </div>
+        <div class="form-heading-row">
+          Only treat stands where the sum of
+          <span class="datalayer-name">{{ dataLayerName }}</span> within the
+          stand is:
+        </div>
+      } @else {
+        <div class="form-heading-row">
+          Only treat stands where
+          <span class="datalayer-name">{{ dataLayerName }}</span> is:
+        </div>
       }
-      @else {
-      <div class="form-heading-row">
-        Only treat stands where
-        <span class="datalayer-name">{{ dataLayerName }}</span> is:
-      </div>
-    }
     }
     <form [formGroup]="form" class="constraints-form">
       <div class="inputs-grid">
