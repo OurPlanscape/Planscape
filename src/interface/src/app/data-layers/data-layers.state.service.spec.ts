@@ -580,6 +580,53 @@ describe('DataLayersStateService', () => {
     });
   });
 
+  describe('goToSelectedLayer', () => {
+    let selection: BrowseSelectionLike | null;
+    type BrowseSelectionLike = { type: string; id: number };
+
+    beforeEach(() => {
+      createService('DATA_ORGANIZATION');
+      service.selection$.subscribe((s) => (selection = s));
+    });
+
+    it("browses an upload's dataset in the uploaded tab", () => {
+      service.setSearchTab('uploaded');
+      service.selectDataLayer(layer);
+      service.setSearchTab('general');
+
+      service.goToSelectedLayer(layer);
+
+      expect(service.viewedLayerTab).toBe('uploaded');
+      expect(selection).toEqual(
+        jasmine.objectContaining({ type: 'dataset', id: 10 })
+      );
+      expect(dataLayersService.listDataLayers.calls.mostRecent().args[4]).toBe(
+        'uploaded'
+      );
+    });
+
+    it('keeps the category when the panel switches back to its tab', () => {
+      service.selectDataLayer(layer);
+      service.setSearchTab('uploaded');
+
+      service.goToSelectedLayer(layer);
+      // the data layers panel is rebuilt and sets its tab
+      service.setSearchTab('general');
+
+      expect(selection).toEqual(
+        jasmine.objectContaining({ type: 'category', id: 20 })
+      );
+    });
+
+    it('takes layers viewed from favorites as catalog layers', () => {
+      service.setSearchTab('uploaded');
+      service.setSearchTab('favorites');
+      service.selectDataLayer(layer);
+
+      expect(service.viewedLayerTab).toBe('general');
+    });
+  });
+
   describe('favorites', () => {
     const favorited = { ...layer, id: 2, is_favorite: true } as DataLayer;
     const notFavorited = { ...layer, id: 3, is_favorite: false } as DataLayer;

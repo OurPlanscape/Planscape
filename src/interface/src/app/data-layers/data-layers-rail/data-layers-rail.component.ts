@@ -75,16 +75,21 @@ export class DataLayersRailComponent {
         this.buildRailItems();
       });
 
-    // the map's layer name legend browses to its layer, so bring the data layers
-    // back, unless it is browsing the uploads already
+    // the map's layer name legend browses to its layer, so show the panel
+    // that lists it
     this.dataLayersStateService.paths$
       .pipe(
         untilDestroyed(this),
         skip(1),
-        filter((path) => path.length > 0),
-        filter(() => this.activePanel !== 'uploaded')
+        filter((path) => path.length > 0)
       )
-      .subscribe(() => (this.activePanel = 'data-layers'));
+      .subscribe(
+        () =>
+          (this.activePanel =
+            this.dataLayersStateService.viewedLayerTab === 'uploaded'
+              ? 'uploaded'
+              : 'data-layers')
+      );
   }
 
   private buildRailItems() {

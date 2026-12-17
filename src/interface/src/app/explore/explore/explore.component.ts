@@ -33,6 +33,7 @@ import { ExploreModesToggleComponent } from '@maplibre-map/explore-modes-toggle/
 import { ExploreSidebarComponent } from '@explore/explore-sidebar/explore-sidebar.component';
 import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.component';
 import { SidebarTabs } from '@explore/sidebar-tabs';
+import { DataLayersRegistryService } from '@explore/data-layers-registry';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { DrawService } from '@maplibre-map/draw.service';
 import { MapConfigService } from '@maplibre-map/map-config.service';
@@ -99,6 +100,7 @@ export class ExploreComponent implements OnDestroy, OnInit {
   private mapModuleService = inject(MapModuleService);
   private workspaceState = inject(WorkspaceState);
   private router = inject(Router);
+  private dataLayersRegistry = inject(DataLayersRegistryService);
 
   dataLayerOpacity$ = this.multiMapConfigState.dataLayersOpacity$;
   defaultDataLayerOpacity = FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_OPACITY;
@@ -131,8 +133,11 @@ export class ExploreComponent implements OnDestroy, OnInit {
     // Clicking a map layer name opens it in the Data Layers panel
     this.multiMapConfigState.layerNameClicked$
       .pipe(untilDestroyed(this))
-      .subscribe(() => {
-        this.tabIndex = SidebarTabs.DATA_LAYERS;
+      .subscribe((mapId) => {
+        this.tabIndex =
+          this.dataLayersRegistry.get(mapId)?.viewedLayerTab === 'uploaded'
+            ? SidebarTabs.UPLOADED
+            : SidebarTabs.DATA_LAYERS;
       });
 
     this.planState.currentPlanWorkspaceId$
