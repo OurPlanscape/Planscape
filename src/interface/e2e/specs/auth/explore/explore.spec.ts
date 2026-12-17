@@ -9,7 +9,7 @@ test.beforeAll(async ({ request }) => {
   workspaceId = workspace.id;
 });
 
-test.afterEach(async ({ request }) => {
+test.afterAll(async ({ request }) => {
   await deleteWorkspace(request, workspaceId);
 });
 
