@@ -10,17 +10,14 @@ import {
   Observable,
   of,
   skip,
-  startWith,
   switchMap,
   take,
-  withLatestFrom,
 } from 'rxjs';
 import { ScenarioState } from '../scenario.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { Scenario, SCENARIO_DETAIL_EVENTS } from '@types';
-import { filter } from 'rxjs/operators';
+import { Scenario } from '@types';
 import { AsyncPipe } from '@angular/common';
 import { ScenarioDownloadFooterComponent } from '@scenario/scenario-download-footer/scenario-download-footer.component';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
@@ -43,7 +40,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MapModuleService } from '@services/map-module.service';
 import { FeatureService } from '@features/feature.service';
-import { ScenarioService, WebSocketService } from '@services';
+import { ScenarioService } from '@services';
 
 enum ScenarioTabs {
   RESULTS,
@@ -83,7 +80,6 @@ export class ViewScenarioComponent {
   private dialog = inject(MatDialog);
   private mapModuleService = inject(MapModuleService);
   private featureService = inject(FeatureService);
-  private webSocketService = inject(WebSocketService);
 
   planId = this.route.snapshot.parent?.data['planId'];
   scenarioId = this.route.snapshot.data['scenarioId'];
@@ -161,19 +157,6 @@ export class ViewScenarioComponent {
         blackText: true,
       });
     });
-
-    this.listenForChanges();
-  }
-
-  private listenForChanges() {
-    this.webSocketService
-      .scenarioUpdates$(Number(this.scenarioId), SCENARIO_DETAIL_EVENTS)
-      .pipe(
-        withLatestFrom(this.scenario$.pipe(startWith(null))),
-        filter(([, scenario]) => !scenario || this.shouldWatch(scenario)),
-        untilDestroyed(this)
-      )
-      .subscribe(() => this.scenarioState.reloadScenario());
   }
 
   handleTryAgain(scenario: Scenario) {
@@ -209,21 +192,6 @@ export class ViewScenarioComponent {
 
   goToPlan() {
     this.router.navigate([getPlanPath(this.planId, this.route.snapshot)]);
-  }
-
-  private shouldWatch(scenario: Scenario) {
-    return (
-      this.scenarioIsPending(scenario) || this.shouldWatchGeoPackage(scenario)
-    );
-  }
-
-  private shouldWatchGeoPackage(scenario: Scenario) {
-    const geoPackageStatus = scenario.geopackage_status;
-
-    if (!geoPackageStatus) {
-      return false; // if this is null, we can assume there will be no geopackage, ever
-    }
-    return geoPackageStatus === 'PENDING' || geoPackageStatus === 'PROCESSING';
   }
 
   scenarioIsPending(scenario: Scenario) {

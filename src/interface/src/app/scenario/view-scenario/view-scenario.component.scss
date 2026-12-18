@@ -6,11 +6,9 @@
   flex-direction: column;
 }
 
-
 .results-container {
   padding: 0 20px 10px;
 }
-
 
 .white-background {
   background-color: $color-white;
@@ -26,13 +24,11 @@
   overflow: hidden;
   background-color: $color-soft-purple;
   padding: 16px;
-
 }
 
 .scenario-tabs {
   flex: 1;
   overflow: hidden;
-
 
   ::ng-deep {
     .mat-mdc-tab-body-wrapper {
@@ -61,5 +57,4 @@
   pointer-events: auto;
   cursor: not-allowed;
   user-select: none;
-
 }

@@ -16,13 +16,7 @@ import { MOCK_PLAN, MOCK_SCENARIO } from '@services/mocks';
 import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { BehaviorSubject, of, ReplaySubject, Subject } from 'rxjs';
-import {
-  Plan,
-  Scenario,
-  SCENARIO_DETAIL_EVENTS,
-  ScenarioResult,
-  WorkspaceEvent,
-} from '@types';
+import { Plan, Scenario, ScenarioResult, WorkspaceEvent } from '@types';
 import { ScenarioResultsComponent } from '@scenario/scenario-results/scenario-results.component';
 import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
 import { PlanState } from '@plan/plan.state';
@@ -39,7 +33,7 @@ describe('ViewScenarioComponent', () => {
   let scenario$!: ReplaySubject<Scenario>;
   let updates$!: Subject<WorkspaceEvent | null>;
   let scenarioUpdates$!: jasmine.Spy;
-  let scenarioStateSpy!: { reloadScenario: jasmine.Spy; currentScenario$: any };
+  let scenarioStateSpy!: { currentScenario$: any };
   let currentPlanOrNull$!: BehaviorSubject<Plan | null>;
   let loadMapModule!: jasmine.Spy;
 
@@ -65,11 +59,6 @@ describe('ViewScenarioComponent', () => {
     return { ...baseScenario, scenario_result: { status } as ScenarioResult };
   }
 
-  /** One event on the channel of this scenario. */
-  function somethingChanged() {
-    updates$.next({ type: 'planning.scenario.status_changed' });
-  }
-
   beforeEach(async () => {
     scenario$ = new ReplaySubject<Scenario>(1);
     updates$ = new Subject<WorkspaceEvent | null>();
@@ -77,7 +66,6 @@ describe('ViewScenarioComponent', () => {
       .createSpy('scenarioUpdates$')
       .and.returnValue(updates$);
     scenarioStateSpy = {
-      reloadScenario: jasmine.createSpy('reloadScenario'),
       currentScenario$: scenario$.asObservable(),
     };
     currentPlanOrNull$ = new BehaviorSubject<Plan | null>(MOCK_PLAN);
@@ -163,94 +151,5 @@ describe('ViewScenarioComponent', () => {
       currentPlanOrNull$.next({ ...MOCK_PLAN });
       expect(loadMapModule).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('reads the scenario back when an event beats the first read', () => {
-    createComponent();
-
-    somethingChanged();
-
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(1);
-  });
-
-  it('reads the scenario back when the run reports a change', () => {
-    scenario$.next(makeScenario('PENDING'));
-    createComponent();
-
-    expect(scenarioStateSpy.reloadScenario).not.toHaveBeenCalled();
-
-    somethingChanged();
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(1);
-
-    somethingChanged();
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(2);
-  });
-
-  it('listens on the channel of this scenario, for what changes its page', () => {
-    scenario$.next(makeScenario('PENDING'));
-    createComponent();
-
-    expect(scenarioUpdates$).toHaveBeenCalledWith(
-      SCENARIO_ID,
-      SCENARIO_DETAIL_EVENTS
-    );
-  });
-
-  it('stops reading it back once the run is done', () => {
-    scenario$.next(makeScenario('PENDING'));
-    createComponent();
-    somethingChanged();
-
-    scenario$.next(makeScenario('SUCCESS'));
-    somethingChanged();
-
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not read it back for a run that was already done', () => {
-    scenario$.next(makeScenario('SUCCESS'));
-    createComponent();
-
-    somethingChanged();
-
-    expect(scenarioStateSpy.reloadScenario).not.toHaveBeenCalled();
-  });
-
-  it('follows the geopackage while it is being built', () => {
-    scenario$.next(makeScenario('SUCCESS'));
-    createComponent();
-
-    scenario$.next({
-      ...makeScenario('SUCCESS'),
-      geopackage_status: 'PENDING',
-    } as Scenario);
-    somethingChanged();
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(1);
-
-    scenario$.next({
-      ...makeScenario('SUCCESS'),
-      geopackage_status: 'PROCESSING',
-    } as Scenario);
-    somethingChanged();
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(2);
-
-    // any value other than PENDING/PROCESSING means there is nothing to wait for
-    scenario$.next({
-      ...makeScenario('SUCCESS'),
-      geopackage_status: 'SUCCEEDED',
-    } as Scenario);
-    somethingChanged();
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(2);
-  });
-
-  it('stops listening once it goes away', () => {
-    scenario$.next(makeScenario('PENDING'));
-    createComponent();
-    somethingChanged();
-
-    fixture.destroy();
-    somethingChanged();
-
-    expect(scenarioStateSpy.reloadScenario).toHaveBeenCalledTimes(1);
   });
 });

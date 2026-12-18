@@ -1,12 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { ScenarioState } from './scenario.state';
-import { ScenarioService } from '@services';
-import { Scenario } from '@types';
-import { of, throwError } from 'rxjs';
+import { ScenarioService, WebSocketService } from '@services';
+import {
+  Resource,
+  Scenario,
+  SCENARIO_DETAIL_EVENTS,
+  SCENARIO_STATUS_EVENT,
+  SCENARIO_UPDATED_EVENT,
+  WorkspaceEvent,
+} from '@types';
+import { of, Subject, throwError } from 'rxjs';
+import { MockProvider } from 'ng-mocks';
 
 describe('ScenarioState', () => {
   let scenarioState: ScenarioState;
   let scenarioServiceSpy: jasmine.SpyObj<ScenarioService>;
+  let updates$: Subject<WorkspaceEvent | null>;
+  let roleChanges$: Subject<WorkspaceEvent<any>>;
+  let scenarioUpdates: jasmine.Spy;
 
   const mockScenario: Scenario = {
     id: 1,
@@ -46,9 +57,21 @@ describe('ScenarioState', () => {
 
   beforeEach(() => {
     const spy = jasmine.createSpyObj('ScenarioService', ['getScenario']);
+    updates$ = new Subject();
+    roleChanges$ = new Subject();
+    scenarioUpdates = jasmine
+      .createSpy('scenarioUpdates$')
+      .and.returnValue(updates$);
 
     TestBed.configureTestingModule({
-      providers: [ScenarioState, { provide: ScenarioService, useValue: spy }],
+      providers: [
+        ScenarioState,
+        { provide: ScenarioService, useValue: spy },
+        MockProvider(WebSocketService, {
+          scenarioUpdates$: scenarioUpdates,
+          ownRoleChanged$: () => roleChanges$,
+        }),
+      ],
     });
 
     scenarioServiceSpy = TestBed.inject(
@@ -176,6 +199,124 @@ describe('ScenarioState', () => {
 
     expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
     sub.unsubscribe();
+  });
+
+  it('shows the scenario it had while fetching it again', () => {
+    scenarioServiceSpy.getScenario.and.returnValue(of(mockScenario));
+    const emissions: Resource<Scenario>[] = [];
+    const sub = scenarioState.currentScenarioResource$.subscribe((r) =>
+      emissions.push(r)
+    );
+
+    scenarioState.setScenarioId(1);
+    scenarioState.resetScenarioId();
+    const refetch$ = new Subject<Scenario>();
+    scenarioServiceSpy.getScenario.and.returnValue(refetch$);
+    scenarioState.setScenarioId(1);
+
+    expect(emissions.map((r) => r.isLoading)).toEqual([true, false, false]);
+    expect(emissions[2].data).toEqual(mockScenario);
+    sub.unsubscribe();
+  });
+
+  it('does not go back to loading when reloaded', () => {
+    scenarioServiceSpy.getScenario.and.returnValue(of(mockScenario));
+    const loading: boolean[] = [];
+    const sub = scenarioState.isScenarioLoading$.subscribe((l) =>
+      loading.push(l)
+    );
+
+    scenarioState.setScenarioId(1);
+    scenarioState.reloadScenario();
+
+    expect(loading).toEqual([true, false]);
+    expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+    sub.unsubscribe();
+  });
+
+  describe('following the scenario', () => {
+    const pending: Scenario = {
+      ...mockScenario,
+      scenario_result: { status: 'PENDING' } as any,
+    };
+    let latest: Scenario | undefined;
+    let sub: { unsubscribe(): void };
+
+    function load(scenario: Scenario) {
+      scenarioServiceSpy.getScenario.and.returnValue(of(scenario));
+      sub = scenarioState.currentScenario$.subscribe((s) => (latest = s));
+      scenarioState.setScenarioId(1);
+    }
+
+    afterEach(() => sub.unsubscribe());
+
+    it('listens to the events of this scenario', () => {
+      load(mockScenario);
+      expect(scenarioUpdates).toHaveBeenCalledWith(1, SCENARIO_DETAIL_EVENTS);
+    });
+
+    it('applies what an event carries without fetching', () => {
+      load(mockScenario);
+
+      updates$.next({
+        type: SCENARIO_UPDATED_EVENT,
+        data: {
+          name: 'Renamed',
+          scenario_result: { status: 'SUCCESS', result: null },
+        },
+      });
+
+      expect(latest?.name).toBe('Renamed');
+      // events leave out the project area GeoJSON
+      expect(latest?.scenario_result?.result).toEqual(
+        mockScenario.scenario_result!.result
+      );
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(1);
+    });
+
+    it('fetches when the result status changes, to get the result', () => {
+      load(pending);
+      scenarioServiceSpy.getScenario.and.returnValue(of(mockScenario));
+
+      updates$.next({
+        type: SCENARIO_STATUS_EVENT,
+        data: { scenario_result: { status: 'SUCCESS', result: null } },
+      });
+
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+      expect(latest).toEqual(mockScenario);
+    });
+
+    it('fetches on an event without data, like a reconnect', () => {
+      load(mockScenario);
+      updates$.next({ type: 'realtime.connected' });
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+    });
+
+    it('fetches when our role changes', () => {
+      load(mockScenario);
+      roleChanges$.next({ type: 'workspace.member.role_changed' });
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+    });
+
+    it('polls without a connection only while the run is going', () => {
+      load(pending);
+      updates$.next(null);
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+
+      scenarioServiceSpy.getScenario.and.returnValue(of(mockScenario));
+      updates$.next(null);
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(3);
+
+      updates$.next(null);
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(3);
+    });
+
+    it('polls without a connection while the geopackage is built', () => {
+      load({ ...mockScenario, geopackage_status: 'PROCESSING' });
+      updates$.next(null);
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('refetches when a different scenario id is selected', () => {

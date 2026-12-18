@@ -1,27 +1,32 @@
 import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ScenarioService } from '@services';
+import { ScenarioService, WebSocketService } from '@services';
 import {
-  AvailableStands,
   Capabilities,
   LoadedResult,
   Resource,
   Scenario,
+  SCENARIO_DETAIL_EVENTS,
   ScenarioV3Config,
+  WorkspaceEvent,
 } from '@types';
 import {
   BehaviorSubject,
   catchError,
   combineLatest,
-  concat,
+  defer,
   distinctUntilChanged,
+  EMPTY,
   filter,
+  finalize,
   map,
+  merge,
   Observable,
   of,
   shareReplay,
-  Subject,
+  startWith,
   switchMap,
+  tap,
 } from 'rxjs';
 
 @Injectable({
@@ -29,6 +34,10 @@ import {
 })
 export class ScenarioState {
   private scenarioService: ScenarioService = inject(ScenarioService);
+  private webSocketService = inject(WebSocketService);
+
+  // The last scenario we loaded, shown right away when we come back to it
+  private lastScenario: Scenario | null = null;
 
   // The ID of the current scenario
   private _currentScenarioId$ = new BehaviorSubject<number | null>(null);
@@ -36,11 +45,6 @@ export class ScenarioState {
 
   // BehaviorSubject that we are going to use to manually reload the scenario
   private _reloadScenario$ = new BehaviorSubject<void>(undefined);
-
-  private _excludedStands$ = new Subject<AvailableStands>();
-  public excludedStands$ = this._excludedStands$
-    .asObservable()
-    .pipe(shareReplay(1));
 
   // Listen to ID changes and trigger network calls, returning typed results.
   currentScenarioResource$: Observable<Resource<Scenario>> = combineLatest([
@@ -53,18 +57,7 @@ export class ScenarioState {
     ),
     this._reloadScenario$,
   ]).pipe(
-    switchMap(([id]) =>
-      concat(
-        // when loading emit object with loading
-        of({ isLoading: true }),
-        this.scenarioService.getScenario(id).pipe(
-          // when done, emit object with loading false and data
-          map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
-          // when we have errors, emit object with loading false and error
-          catchError((error) => of({ isLoading: false, error }))
-        )
-      )
-    ),
+    switchMap(([id]) => this.loadScenario$(id)),
     // ensure each new subscriber gets the cached result immediately without re-fetching
     shareReplay(1)
   );
@@ -108,7 +101,8 @@ export class ScenarioState {
    * Observable that maps only to loading status.
    */
   public isScenarioLoading$ = this.currentScenarioResource$.pipe(
-    map((d) => d.isLoading)
+    map((d) => d.isLoading),
+    distinctUntilChanged()
   );
 
   public isScenarioSuccessful$ = this.currentScenarioId$.pipe(
@@ -152,5 +146,98 @@ export class ScenarioState {
 
   setDisplayOverlay(display: boolean) {
     this._displayConfigOverlay$.next(display);
+  }
+
+  /**
+   * Fetches the scenario and follows it from there. One we already have is
+   * shown while it is fetched again, so it doesn't go back to loading.
+   */
+  private loadScenario$(id: number): Observable<Resource<Scenario>> {
+    const cached = this.lastScenario?.id === id ? this.lastScenario : null;
+    return this.scenarioService.getScenario(id).pipe(
+      switchMap((scenario) => this.followScenario$(scenario)),
+      map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
+      catchError((error) => of({ isLoading: false, error })),
+      startWith(
+        cached
+          ? ({ data: cached, isLoading: false } as LoadedResult<Scenario>)
+          : { isLoading: true }
+      ),
+      tap((resource) => {
+        if (resource.data) {
+          this.lastScenario = resource.data;
+        }
+      })
+    );
+  }
+
+  /** The scenario as it is now, and every change to it from there on. */
+  private followScenario$(initial: Scenario): Observable<Scenario> {
+    let scenario = initial;
+    let fetching = false;
+
+    const fetchScenario$ = defer(() => {
+      fetching = true;
+      return this.scenarioService.getScenario(initial.id);
+    }).pipe(
+      // the scenario we have is still better than none
+      catchError(() => EMPTY),
+      finalize(() => (fetching = false))
+    );
+
+    const changes$ = merge(
+      this.webSocketService.scenarioUpdates$(
+        initial.id,
+        SCENARIO_DETAIL_EVENTS
+      ),
+      this.webSocketService.ownRoleChanged$()
+    ).pipe(
+      // null is the fallback poll, only worth it while something is running
+      filter(
+        (update) => !!update || (!fetching && this.isProcessing(scenario))
+      ),
+      switchMap((update) => {
+        const patched = this.patch(scenario, update);
+        return patched ? of(patched) : fetchScenario$;
+      })
+    );
+
+    return merge(of(initial), changes$).pipe(tap((next) => (scenario = next)));
+  }
+
+  /**
+   * Applies the scenario an event carries. Events leave out the project area
+   * GeoJSON, so a new result status needs a fetch to get it.
+   */
+  private patch(
+    scenario: Scenario,
+    update: WorkspaceEvent<unknown> | null
+  ): Scenario | null {
+    if (!update?.data || !SCENARIO_DETAIL_EVENTS.includes(update.type)) {
+      return null;
+    }
+    const data = update.data as Partial<Scenario>;
+    if (data.scenario_result?.status !== scenario.scenario_result?.status) {
+      return null;
+    }
+    return {
+      ...scenario,
+      ...data,
+      scenario_result: scenario.scenario_result && {
+        ...data.scenario_result!,
+        result: scenario.scenario_result.result,
+      },
+    } as Scenario;
+  }
+
+  private isProcessing(scenario: Scenario): boolean {
+    const status = scenario.scenario_result?.status;
+    const geoPackageStatus = scenario.geopackage_status;
+    return (
+      status === 'PENDING' ||
+      status === 'RUNNING' ||
+      geoPackageStatus === 'PENDING' ||
+      geoPackageStatus === 'PROCESSING'
+    );
   }
 }
