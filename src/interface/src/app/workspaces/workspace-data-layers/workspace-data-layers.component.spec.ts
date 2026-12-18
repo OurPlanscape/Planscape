@@ -324,24 +324,40 @@ describe('WorkspaceDataLayersComponent', () => {
   });
 
   describe('delete', () => {
-    const deleteButtons = () =>
-      fixture.nativeElement.querySelectorAll('td.actions button');
+    it('offers delete from the menu of ready layers', () => {
+      fixture.nativeElement
+        .querySelector('td.actions button[aria-label^="More actions"]')
+        .click();
+      fixture.detectChanges();
 
-    it('only offers delete on failed layers', () => {
+      const item = Array.from(
+        document.querySelectorAll('.mat-mdc-menu-panel button')
+      ).find((el) => el.textContent?.includes('Delete')) as HTMLElement;
+      item.click();
+
+      expect(dialog.open).toHaveBeenCalled();
+      const data = (dialog.open.calls.mostRecent().args[1] as any).data;
+      expect(data.title).toBe('Delete "Layer 1"?');
+    });
+
+    it('offers a direct delete on failed layers and nothing while processing', () => {
       service.listDataLayers.and.returnValue(
         of(
           page([
-            layer(1),
-            layer(2, { status: 'PROCESSING' }),
-            layer(3, { status: 'FAILED' }),
+            layer(1, { status: 'PROCESSING' }),
+            layer(2, { status: 'FAILED' }),
           ])
         )
       );
       updates$.next(null);
       fixture.detectChanges();
 
-      expect(deleteButtons().length).toBe(1);
-      expect(rows()[2].querySelector('td.actions button')).toBeTruthy();
+      expect(rows()[0].querySelector('td.actions button')).toBeNull();
+      expect(
+        rows()[1].querySelector(
+          'td.actions button[aria-label="Delete Layer 2"]'
+        )
+      ).toBeTruthy();
     });
 
     it('deletes after confirmation and reloads', () => {
@@ -351,6 +367,38 @@ describe('WorkspaceDataLayersComponent', () => {
 
       expect(service.deleteDataLayer).toHaveBeenCalledWith(7, 1);
       expect(service.listDataLayers).toHaveBeenCalled();
+    });
+
+    it('covers the table with a loader until the list reloads', () => {
+      const delete$ = new Subject<void>();
+      const reload$ = new Subject<Pagination<WorkspaceDataLayer>>();
+      service.deleteDataLayer.and.returnValue(delete$);
+      service.listDataLayers.and.returnValue(reload$);
+      const loader = () => fixture.nativeElement.querySelector('.table-loader');
+
+      component.delete(layer(1));
+      dialogResult$.next(true);
+      fixture.detectChanges();
+      expect(loader()).toBeTruthy();
+
+      delete$.next();
+      fixture.detectChanges();
+      expect(loader()).toBeTruthy();
+
+      reload$.next(page([layer(2)]));
+      fixture.detectChanges();
+      expect(loader()).toBeNull();
+    });
+
+    it('lifts the loader when the delete fails', () => {
+      spyOn(fixture.debugElement.injector.get(MatSnackBar), 'open');
+      service.deleteDataLayer.and.returnValue(throwError(() => new Error()));
+
+      component.delete(layer(1));
+      dialogResult$.next(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.table-loader')).toBeNull();
     });
 
     it('does nothing when cancelled', () => {

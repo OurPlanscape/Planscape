@@ -103,20 +103,32 @@
                       </td>
                       <td class="actions">
                         @if (layer.status === 'READY') {
-                          <a
+                          <button
                             sg-button
                             variant="icon-only"
-                            icon="edit"
-                            matTooltip="Edit"
-                            [attr.aria-label]="'Edit ' + layer.name"
-                            [routerLink]="[
-                              '/workspace',
-                              workspaceId,
-                              'datalayers',
-                              layer.id,
-                            ]"></a>
+                            icon="more_vert"
+                            matTooltip="More actions"
+                            [attr.aria-label]="'More actions for ' + layer.name"
+                            [matMenuTriggerFor]="layerMenu"></button>
+                          <mat-menu #layerMenu="matMenu" xPosition="before">
+                            <a
+                              mat-menu-item
+                              [routerLink]="[
+                                '/workspace',
+                                workspaceId,
+                                'datalayers',
+                                layer.id,
+                              ]">
+                              <mat-icon>edit</mat-icon>
+                              <span>Edit</span>
+                            </a>
+                            <button mat-menu-item (click)="delete(layer)">
+                              <mat-icon>delete_outline</mat-icon>
+                              <span>Delete</span>
+                            </button>
+                          </mat-menu>
                         }
-                        @if (canDelete(layer)) {
+                        @if (canDiscard(layer)) {
                           <button
                             sg-button
                             variant="icon-only"
