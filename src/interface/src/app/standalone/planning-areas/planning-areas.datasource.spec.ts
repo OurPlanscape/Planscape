@@ -3,11 +3,13 @@ import { PlanService } from '@services';
 import { QueryParamsService } from './query-params.service';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { Sort } from '@angular/material/sort';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 describe('PlanningAreasDataSource', () => {
   let dataSource: PlanningAreasDataSource;
   let planServiceSpy: jasmine.SpyObj<PlanService>;
   let queryParamsServiceSpy: jasmine.SpyObj<QueryParamsService>;
+  let storeSpy: jasmine.SpyObj<WorkspaceStore>;
 
   const defaultSort: Sort = { active: 'name', direction: 'asc' };
   const workspaceId = 7;
@@ -17,11 +19,18 @@ describe('PlanningAreasDataSource', () => {
     dataSource = new PlanningAreasDataSource(
       planServiceSpy,
       queryParamsServiceSpy,
-      workspaceId
+      workspaceId,
+      storeSpy
     );
   };
 
   beforeEach(() => {
+    storeSpy = jasmine.createSpyObj<WorkspaceStore>('WorkspaceStore', [
+      'planningAreaPage',
+      'setPlanningAreaPage',
+      'forgetPlanningAreaPages',
+    ]);
+    storeSpy.planningAreaPage.and.returnValue(null);
     planServiceSpy = jasmine.createSpyObj<PlanService>('PlanService', [
       'getPlanPreviews',
       'getCreators',
@@ -122,6 +131,66 @@ describe('PlanningAreasDataSource', () => {
     firstResponse$.next({ count: 1, results: [{ id: 1 }] });
 
     expect(dataStates[dataStates.length - 1]).toEqual([{ id: 2 }]);
+  });
+
+  describe('cached pages', () => {
+    const query = {
+      limit: 10,
+      offset: 0,
+      ordering: 'name',
+      workspace: workspaceId,
+    };
+
+    it('shows a page it has without loading, then fetches it again', () => {
+      storeSpy.planningAreaPage.and.returnValue({
+        count: 1,
+        results: [{ id: 1 } as any],
+      });
+      const fetched$ = new Subject<any>();
+      planServiceSpy.getPlanPreviews.and.returnValue(fetched$);
+      const loadingStates: boolean[] = [];
+      const dataStates: unknown[] = [];
+      dataSource.loading$.subscribe((value) => loadingStates.push(value));
+      dataSource.connect().subscribe((value) => dataStates.push(value));
+
+      dataSource.loadData();
+
+      expect(storeSpy.planningAreaPage).toHaveBeenCalledWith(query);
+      expect(loadingStates).toEqual([false]);
+      expect(dataStates[dataStates.length - 1]).toEqual([{ id: 1 }]);
+
+      fetched$.next({ count: 1, results: [{ id: 2 }] });
+      expect(dataStates[dataStates.length - 1]).toEqual([{ id: 2 }]);
+    });
+
+    it('keeps the pages it fetches', () => {
+      const page = { count: 1, results: [{ id: 1 } as any] };
+      planServiceSpy.getPlanPreviews.and.returnValue(of(page));
+
+      dataSource.loadData();
+
+      expect(storeSpy.setPlanningAreaPage).toHaveBeenCalledWith(query, page);
+    });
+
+    it('does not keep a page whose fetch was cancelled', () => {
+      const first$ = new Subject<any>();
+      planServiceSpy.getPlanPreviews.and.returnValue(first$);
+      dataSource.loadData();
+      planServiceSpy.getPlanPreviews.and.returnValue(new Subject<any>());
+      dataSource.loadData();
+
+      first$.next({ count: 1, results: [] });
+
+      expect(storeSpy.setPlanningAreaPage).not.toHaveBeenCalled();
+    });
+
+    it('forgets the pages after deleting a plan', () => {
+      planServiceSpy.deletePlan.and.returnValue(of(void 0));
+
+      dataSource.deletePlan(5).subscribe();
+
+      expect(storeSpy.forgetPlanningAreaPages).toHaveBeenCalled();
+    });
   });
 
   describe('refresh', () => {

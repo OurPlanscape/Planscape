@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AuthService, PlanService, WebSocketService } from '@app/services';
 import { PlanningAreasDataSource } from '@app/standalone/planning-areas/planning-areas.datasource';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 import {
   DEFAULT_SORT_OPTIONS,
   QueryParamsService,
@@ -60,16 +61,18 @@ import { WorkspaceState } from '../workspace.state';
       useFactory: (
         planService: PlanService,
         queryParamsService: QueryParamsService,
-        route: ActivatedRoute
+        route: ActivatedRoute,
+        workspaceStore: WorkspaceStore
       ) => {
         const workspaceId = route.snapshot.data['workspaceId'];
         return new PlanningAreasDataSource(
           planService,
           queryParamsService,
-          workspaceId
+          workspaceId,
+          workspaceStore
         );
       },
-      deps: [PlanService, QueryParamsService, ActivatedRoute],
+      deps: [PlanService, QueryParamsService, ActivatedRoute, WorkspaceStore],
     },
   ],
   templateUrl: './planning-area-list.component.html',

@@ -28,7 +28,10 @@ import { TreatmentsService } from '@services/treatments.service';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ScenarioSetupModalComponent } from '@scenario/scenario-setup-modal/scenario-setup-modal.component';
 import { PlanState } from '@plan/plan.state';
-import { WorkspaceStore } from '@app/workspaces/workspace.store';
+import {
+  ScenarioListOf,
+  WorkspaceStore,
+} from '@app/workspaces/workspace.store';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BannerComponent, ButtonComponent } from '@styleguide';
 import { MatMenuModule } from '@angular/material/menu';
@@ -113,18 +116,21 @@ export class ScenariosListComponent implements OnInit {
 
   // what we had for this list, shown while we fetch it again
   private showCachedScenarios() {
-    const cached =
-      this.mode === 'plan'
-        ? this.workspaceStore.scenarioList(
-            Number(this.planId),
-            this.sortSelection
-          )
-        : null;
+    const cached = this.workspaceStore.scenarioList(
+      this.listOf(),
+      this.sortSelection
+    );
     if (cached) {
       this.activeScenarios = cached;
       this.totalScenarios = cached.length;
       this.loading = false;
     }
+  }
+
+  private listOf(): ScenarioListOf {
+    return this.mode === 'project-area'
+      ? { parent: this.projectAreaId! }
+      : { plan: Number(this.planId) };
   }
 
   private listenForChanges() {
@@ -162,6 +168,7 @@ export class ScenariosListComponent implements OnInit {
 
   private fetchScenarios$() {
     const sort = this.sortSelection;
+    const listOf = this.listOf();
     const request$ =
       this.mode === 'project-area'
         ? this.scenarioService.getProjectAreaChildScenarios(
@@ -178,13 +185,7 @@ export class ScenariosListComponent implements OnInit {
           this.activeScenarios = scenarios;
         }
         this.loading = false;
-        if (this.mode === 'plan') {
-          this.workspaceStore.setScenarioList(
-            Number(this.planId),
-            sort,
-            scenarios
-          );
-        }
+        this.workspaceStore.setScenarioList(listOf, sort, scenarios);
       }),
 
       // keep listening on errors

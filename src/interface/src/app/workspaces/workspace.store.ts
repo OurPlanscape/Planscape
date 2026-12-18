@@ -4,7 +4,9 @@ import { WebSocketService } from '@services';
 import {
   isPlanningAreaDataEvent,
   isScenarioDataEvent,
+  Pagination,
   Plan,
+  PLANNING_AREA_CREATED_EVENT,
   PLANNING_AREA_DELETED_EVENT,
   PlanningAreaEventData,
   REALTIME_CONNECTED_EVENT,
@@ -13,6 +15,7 @@ import {
   SCENARIO_DELETED_EVENT,
   ScenarioEventData,
   ScenarioEventResult,
+  PreviewPlan,
   ScenarioResult,
   WorkspaceEvent,
 } from '@types';
@@ -44,6 +47,13 @@ function mergeResult(
   return { ...next, result: current.result };
 }
 
+// The scenarios of a plan, or the children of a project areas scenario
+export type ScenarioListOf = { plan: number } | { parent: number };
+
+function listKey(of: ScenarioListOf): string {
+  return 'plan' in of ? `plan:${of.plan}` : `parent:${of.parent}`;
+}
+
 /**
  * What we loaded in the workspace we are connected to, kept current by its
  * socket, so pages we come back to have something to show at once. Pages
@@ -61,8 +71,10 @@ export class WorkspaceStore {
 
   private plans = new Map<number, Plan>();
   private scenarios = new Map<number, Scenario>();
-  // by plan, then by sort
-  private scenarioLists = new Map<number, Map<string, Scenario[]>>();
+  // by whose list it is, then by sort
+  private scenarioLists = new Map<string, Map<string, Scenario[]>>();
+  // by the query of the page: filters, sort and page
+  private planningAreaPages = new Map<string, Pagination<PreviewPlan>>();
 
   constructor() {
     merge(
@@ -96,21 +108,50 @@ export class WorkspaceStore {
     }
   }
 
-  scenarioList(planId: number, sort: string): Scenario[] | null {
-    return this.scenarioLists.get(planId)?.get(sort) ?? null;
+  scenarioList(of: ScenarioListOf, sort: string): Scenario[] | null {
+    return this.scenarioLists.get(listKey(of))?.get(sort) ?? null;
   }
 
-  setScenarioList(planId: number, sort: string, scenarios: Scenario[]) {
+  setScenarioList(of: ScenarioListOf, sort: string, scenarios: Scenario[]) {
     if (!this.isSynced()) {
       return;
     }
-    if (!this.scenarioLists.has(planId)) {
-      this.scenarioLists.set(planId, new Map());
+    const key = listKey(of);
+    if (!this.scenarioLists.has(key)) {
+      this.scenarioLists.set(key, new Map());
     }
-    this.scenarioLists.get(planId)!.set(sort, scenarios);
+    this.scenarioLists.get(key)!.set(sort, scenarios);
+  }
+
+  /** The row of a scenario in a list we have: fewer fields than the scenario. */
+  listedScenario(id: number): Scenario | null {
+    for (const lists of this.scenarioLists.values()) {
+      for (const rows of lists.values()) {
+        const row = rows.find((r) => r.id === id);
+        if (row) {
+          return row;
+        }
+      }
+    }
+    return null;
+  }
+
+  planningAreaPage(query: object): Pagination<PreviewPlan> | null {
+    return this.planningAreaPages.get(JSON.stringify(query)) ?? null;
+  }
+
+  setPlanningAreaPage(query: object, page: Pagination<PreviewPlan>) {
+    if (this.isSynced()) {
+      this.planningAreaPages.set(JSON.stringify(query), page);
+    }
+  }
+
+  forgetPlanningAreaPages() {
+    this.planningAreaPages.clear();
   }
 
   clear() {
+    this.planningAreaPages.clear();
     this.plans.clear();
     this.scenarios.clear();
     this.scenarioLists.clear();
@@ -137,15 +178,34 @@ export class WorkspaceStore {
   }
 
   private applyToPlan(event: WorkspaceEvent, id: number) {
-    if (event.type === PLANNING_AREA_DELETED_EVENT) {
-      this.plans.delete(id);
-      this.scenarioLists.delete(id);
+    // rows move across pages
+    if (event.type === PLANNING_AREA_CREATED_EVENT) {
+      this.planningAreaPages.clear();
       return;
     }
-    const plan = this.plans.get(id);
-    if (plan && isPlanningAreaDataEvent(event)) {
-      this.plans.set(id, mergePlanData(plan, event.data));
+    if (event.type === PLANNING_AREA_DELETED_EVENT) {
+      this.planningAreaPages.clear();
+      this.plans.delete(id);
+      this.scenarioLists.delete(listKey({ plan: id }));
+      return;
     }
+    if (!isPlanningAreaDataEvent(event)) {
+      return;
+    }
+    const data = event.data;
+    const plan = this.plans.get(id);
+    if (plan) {
+      this.plans.set(id, mergePlanData(plan, data));
+    }
+    // a change can also move the row, which the next fetch of the page fixes
+    this.planningAreaPages.forEach((page, query, pages) =>
+      pages.set(query, {
+        ...page,
+        results: page.results.map((row) =>
+          row.id === id ? { ...row, ...pick(data, row) } : row
+        ),
+      })
+    );
   }
 
   private applyToScenario(event: WorkspaceEvent, id: number, planId: number) {
@@ -155,7 +215,19 @@ export class WorkspaceStore {
       event.type === SCENARIO_DELETED_EVENT
     ) {
       this.scenarios.delete(id);
-      this.scenarioLists.delete(planId);
+      this.scenarioLists.delete(listKey({ plan: planId }));
+      const parent = (event.data as Partial<Scenario> | undefined)?.parent;
+      if (parent) {
+        this.scenarioLists.delete(listKey({ parent }));
+      }
+      // a deleted scenario carries no data to say whose child it was
+      this.scenarioLists.forEach((lists, key) => {
+        lists.forEach((rows) => {
+          if (rows.some((row) => row.id === id)) {
+            this.scenarioLists.delete(key);
+          }
+        });
+      });
       return;
     }
     if (!isScenarioDataEvent(event)) {
@@ -173,11 +245,13 @@ export class WorkspaceStore {
       }
     }
 
-    this.scenarioLists.get(planId)?.forEach((rows, sort, lists) =>
-      lists.set(
-        sort,
-        rows.map((row) =>
-          row.id === id ? mergeScenarioData(row, pick(data, row)) : row
+    this.scenarioLists.forEach((lists) =>
+      lists.forEach((rows, sort) =>
+        lists.set(
+          sort,
+          rows.map((row) =>
+            row.id === id ? mergeScenarioData(row, pick(data, row)) : row
+          )
         )
       )
     );

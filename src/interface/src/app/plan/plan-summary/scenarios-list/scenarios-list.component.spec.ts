@@ -136,7 +136,10 @@ describe('ScenariosListComponent (live updates)', () => {
 
     fixture.detectChanges();
 
-    expect(store.scenarioList).toHaveBeenCalledWith(24, '-created_at');
+    expect(store.scenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at'
+    );
     expect(component.activeScenarios).toEqual(cached);
     expect(component.loading).toBeFalse();
   });
@@ -147,9 +150,11 @@ describe('ScenariosListComponent (live updates)', () => {
 
     fixture.detectChanges();
 
-    expect(store.setScenarioList).toHaveBeenCalledWith(24, '-created_at', [
-      makeScenario(1),
-    ]);
+    expect(store.setScenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at',
+      [makeScenario(1)]
+    );
   });
 
   it('manual fetch triggers a request and populates lists', () => {
@@ -359,6 +364,38 @@ describe('ScenariosListComponent should support various modes', () => {
       fixture.componentRef.setInput('projectAreaId', undefined);
       expect(() => fixture.detectChanges()).toThrowError(
         'ScenariosListComponent: projectAreaId is required when mode is "project-area"'
+      );
+    });
+
+    it('shows the children the workspace store has while fetching them', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      const cached = [makeScenario(7)];
+      spyOn(store, 'scenarioList').and.returnValue(cached);
+      spyOn(store, 'setScenarioList');
+      scenarioSvcSpy.getProjectAreaChildScenarios.and.returnValue(
+        new Subject<any>()
+      );
+
+      fixture.detectChanges();
+
+      expect(store.scenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at'
+      );
+      expect(component.activeScenarios).toEqual(cached);
+      expect(component.loading).toBeFalse();
+    });
+
+    it('gives the workspace store the children it fetched', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      spyOn(store, 'setScenarioList');
+
+      fixture.detectChanges();
+
+      expect(store.setScenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at',
+        [makeScenario(1)]
       );
     });
 

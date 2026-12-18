@@ -1,9 +1,19 @@
-@if (currentScenario$ | async; as scenario) {
-  @if (scenario.type === 'PROJECT_AREAS') {
+@switch (dashboard$ | async) {
+  @case ('loading') {
+    <div class="spinner-row">
+      <mat-spinner diameter="24"></mat-spinner>
+    </div>
+  }
+  @case ('error') {
+    <app-resource-unavailable resource="scenario"></app-resource-unavailable>
+  }
+  @case ('PROJECT_AREAS') {
     <app-project-area-dashboard>
       [shouldShowInProgressModal]="showInProgressModal">
     </app-project-area-dashboard>
-  } @else {
+  }
+  @case (null) {}
+  @default {
     <app-scenario-dashboard></app-scenario-dashboard>
   }
 }

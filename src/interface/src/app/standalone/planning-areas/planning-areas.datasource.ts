@@ -9,7 +9,8 @@ import {
   takeUntil,
   tap,
 } from 'rxjs';
-import { PreviewPlan } from '@types';
+import { Pagination, PreviewPlan } from '@types';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 import { PlanService } from '@services';
 import { DataSource } from '@angular/cdk/collections';
 import { Sort } from '@angular/material/sort';
@@ -81,7 +82,8 @@ export class PlanningAreasDataSource extends DataSource<PreviewPlan> {
   constructor(
     private planService: PlanService,
     private queryParamsService: QueryParamsService,
-    private workspaceId: number
+    private workspaceId: number,
+    private workspaceStore: WorkspaceStore
   ) {
     super();
   }
@@ -115,14 +117,31 @@ export class PlanningAreasDataSource extends DataSource<PreviewPlan> {
       !!this.searchTerm || this.selectedCreatorsIds.value.length > 0
     );
 
-    this._loading.next(true);
     this._cancelFetch$.next();
-    this.fetchData().subscribe((data) => {
-      this.setPages(data.count);
-      this.setData(data.results);
-      this._loading.next(false);
-      this._initialLoad$.next(false);
+    const query = this.query();
+    // a page we already have is shown while it is fetched again
+    const cached = this.workspaceStore.planningAreaPage(query);
+    if (cached) {
+      this.show(cached);
+    } else {
+      this._loading.next(true);
+    }
+    this.fetchData(query).subscribe((data) => {
+      if (!cached || this.listsDiffer(this._dataStream.value, data.results)) {
+        this.show(data);
+      } else {
+        this.setPages(data.count);
+      }
     });
+  }
+
+  private show(data: Pagination<PreviewPlan>) {
+    this.setPages(data.count);
+    this.setData(data.results);
+    if (this._loading.value) {
+      this._loading.next(false);
+    }
+    this._initialLoad$.next(false);
   }
 
   /**
@@ -131,7 +150,7 @@ export class PlanningAreasDataSource extends DataSource<PreviewPlan> {
    * on every poll.
    */
   refresh() {
-    return this.fetchData().pipe(
+    return this.fetchData(this.query()).pipe(
       tap((data) => {
         this.setPages(data.count);
         if (this.listsDiffer(this._dataStream.value, data.results)) {
@@ -145,17 +164,21 @@ export class PlanningAreasDataSource extends DataSource<PreviewPlan> {
     return JSON.stringify(listA) !== JSON.stringify(listB);
   }
 
-  private fetchData() {
-    const params = {
+  private query() {
+    return {
       ...this.getPageOptions(),
       ...this.getSortOptions(),
       ...this.searchOptions(),
       ...this.getCreatorFilters(),
       ...this.getWorkspaceFilter(),
     };
-    return this.planService
-      .getPlanPreviews(params)
-      .pipe(takeUntil(this._cancelFetch$));
+  }
+
+  private fetchData(query: ReturnType<typeof this.query>) {
+    return this.planService.getPlanPreviews(query).pipe(
+      takeUntil(this._cancelFetch$),
+      tap((data) => this.workspaceStore.setPlanningAreaPage(query, data))
+    );
   }
 
   private getWorkspaceFilter() {
@@ -200,6 +223,8 @@ export class PlanningAreasDataSource extends DataSource<PreviewPlan> {
   deletePlan(planId: number) {
     return this.planService.deletePlan(planId).pipe(
       tap(() => {
+        // the pages we have still list it
+        this.workspaceStore.forgetPlanningAreaPages();
         // reload data after removing plan
         this.loadData();
       })
