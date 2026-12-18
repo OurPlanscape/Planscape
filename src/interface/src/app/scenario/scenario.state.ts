@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ScenarioService, WebSocketService } from '@services';
 import {
   Capabilities,
+  isScenarioDataEvent,
   LoadedResult,
   Resource,
   Scenario,
@@ -239,14 +240,15 @@ export class ScenarioState {
     scenario: Scenario,
     update: WorkspaceEvent<unknown> | null
   ): Scenario | null {
-    if (!update?.data || !SCENARIO_DETAIL_EVENTS.includes(update.type)) {
+    if (!isScenarioDataEvent(update)) {
       return null;
     }
-    const data = update.data as Partial<Scenario>;
-    if (data.scenario_result?.status !== scenario.scenario_result?.status) {
+    if (
+      update.data.scenario_result?.status !== scenario.scenario_result?.status
+    ) {
       return null;
     }
-    return mergeScenarioData(scenario, data);
+    return mergeScenarioData(scenario, update.data);
   }
 
   private isProcessing(scenario: Scenario): boolean {

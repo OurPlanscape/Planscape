@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {
+  isPlanningAreaDataEvent,
   LoadedResult,
   Plan,
   PLANNING_AREA_DATA_EVENTS,
@@ -26,7 +27,7 @@ import {
   tap,
 } from 'rxjs';
 import { PlanService, WebSocketService } from '@services';
-import { WorkspaceStore } from '@app/workspaces/workspace.store';
+import { mergePlanData, WorkspaceStore } from '@app/workspaces/workspace.store';
 
 // Events are best effort, so a plan that is still processing checks on itself
 export const PROCESSING_CHECK_INTERVAL = 60000;
@@ -168,8 +169,8 @@ export class PlanState {
       // must not cancel a fetch that is on its way
       filter((update) => !!update || (!fetching && this.isProcessing(plan))),
       switchMap((update) =>
-        update?.data && PLANNING_AREA_DATA_EVENTS.includes(update.type)
-          ? of({ ...plan, ...update.data } as Plan)
+        isPlanningAreaDataEvent(update)
+          ? of(mergePlanData(plan, update.data))
           : fetchPlan$
       )
     );

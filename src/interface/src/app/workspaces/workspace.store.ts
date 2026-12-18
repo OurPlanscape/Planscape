@@ -2,35 +2,46 @@ import { inject, Injectable } from '@angular/core';
 import { filter, merge } from 'rxjs';
 import { WebSocketService } from '@services';
 import {
+  isPlanningAreaDataEvent,
+  isScenarioDataEvent,
   Plan,
-  PLANNING_AREA_DATA_EVENTS,
   PLANNING_AREA_DELETED_EVENT,
+  PlanningAreaEventData,
   REALTIME_CONNECTED_EVENT,
   Scenario,
   SCENARIO_CREATED_EVENT,
   SCENARIO_DELETED_EVENT,
-  SCENARIO_DETAIL_EVENTS,
+  ScenarioEventData,
+  ScenarioEventResult,
+  ScenarioResult,
   WorkspaceEvent,
 } from '@types';
 
-/**
- * Applies the scenario an event carries. Events leave out the project area
- * GeoJSON, so we keep the one we have.
- */
+export function mergePlanData(plan: Plan, data: PlanningAreaEventData): Plan {
+  return { ...plan, ...data };
+}
+
 export function mergeScenarioData(
   scenario: Scenario,
-  data: Partial<Scenario>
+  data: Partial<ScenarioEventData>
 ): Scenario {
+  const { scenario_result, ...rest } = data;
   return {
     ...scenario,
-    ...data,
-    scenario_result: data.scenario_result
-      ? {
-          ...data.scenario_result,
-          result: scenario.scenario_result?.result,
-        }
-      : scenario.scenario_result,
-  } as Scenario;
+    ...rest,
+    scenario_result: mergeResult(scenario.scenario_result, scenario_result),
+  };
+}
+
+// Keeps the project area GeoJSON we have, which events leave out
+function mergeResult(
+  current: ScenarioResult | undefined,
+  next: ScenarioEventResult | null | undefined
+): ScenarioResult | undefined {
+  if (!current || !next) {
+    return current;
+  }
+  return { ...next, result: current.result };
 }
 
 /**
@@ -132,8 +143,8 @@ export class WorkspaceStore {
       return;
     }
     const plan = this.plans.get(id);
-    if (plan && event.data && PLANNING_AREA_DATA_EVENTS.includes(event.type)) {
-      this.plans.set(id, { ...plan, ...event.data } as Plan);
+    if (plan && isPlanningAreaDataEvent(event)) {
+      this.plans.set(id, mergePlanData(plan, event.data));
     }
   }
 
@@ -147,10 +158,10 @@ export class WorkspaceStore {
       this.scenarioLists.delete(planId);
       return;
     }
-    if (!event.data || !SCENARIO_DETAIL_EVENTS.includes(event.type)) {
+    if (!isScenarioDataEvent(event)) {
       return;
     }
-    const data = event.data as Partial<Scenario>;
+    const data = event.data;
 
     const scenario = this.scenarios.get(id);
     if (scenario) {
@@ -173,9 +184,9 @@ export class WorkspaceStore {
   }
 }
 
-// Only the fields the row has, so rows keep the shape the list gave them
-function pick(data: Partial<Scenario>, row: Scenario): Partial<Scenario> {
+// Only the fields the row has: list rows carry fewer than the scenario
+function pick<T extends object>(data: T, row: object): Partial<T> {
   return Object.fromEntries(
     Object.entries(data).filter(([key]) => key in row)
-  ) as Partial<Scenario>;
+  ) as Partial<T>;
 }
