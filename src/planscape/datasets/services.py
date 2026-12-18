@@ -53,7 +53,11 @@ from datasets.search import (
 )
 from datasets.tasks import start_datalayer_processing
 from datasets.upload_metadata import write_upload_metadata
-from datasets.styles import DEFAULT_NO_DATA, get_upload_style
+from datasets.styles import (
+    DEFAULT_NO_DATA,
+    get_categorical_style,
+    get_upload_style,
+)
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.gis.geos import GEOSGeometry, Polygon
@@ -62,6 +66,7 @@ from django.db.models import BooleanField, QuerySet
 from django.utils import timezone
 from django.db.models.expressions import RawSQL
 from gis.geometry import geodjango_to_multi, to_geodjango_geometry
+from gis.info import CATEGORICAL
 from gis.rasters import get_estimated_mask as get_estimated_mask_raster
 from modules.base import filter_datalayers
 from organizations.models import Organization
@@ -1099,6 +1104,35 @@ def set_upload_style(
     style.save(update_fields=["data", "data_hash", "updated_at"])
     invalidate_model(Style)
     return style
+
+
+@transaction.atomic
+def suggest_upload_symbology(
+    datalayer: DataLayer, classification: Dict[str, Any]
+) -> None:
+    """
+    Draws a categorical upload one color per class and has stands take its
+    majority class. Leaves a style or metric column the uploader already
+    chose alone. `classification` is what `classify_raster` returned.
+    """
+    if classification.get("kind") != CATEGORICAL:
+        return
+    # the uploader may have edited the layer while it was processing
+    locked = DataLayer.objects.select_for_update().get(pk=datalayer.pk)
+    forsys = ((locked.metadata or {}).get("modules") or {}).get("forsys") or {}
+    if "metric_column" not in forsys:
+        locked.metadata = with_metric_column(locked.metadata, "majority")
+        locked.save(update_fields=["metadata", "updated_at"])
+        invalidate_model(DataLayer)
+    datalayer.metadata = locked.metadata
+    if get_upload_style(locked) is None:
+        set_upload_style(
+            locked,
+            locked.created_by,
+            get_categorical_style(
+                classification["values"], classification.get("colormap")
+            ),
+        )
 
 
 @transaction.atomic()

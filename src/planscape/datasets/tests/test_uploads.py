@@ -37,9 +37,16 @@ from datasets.services import (
     create_workspace_upload,
     expire_stale_uploads,
     get_or_create_workspace_upload_dataset,
+    set_upload_style,
     upload_dataset_name,
+    with_metric_column,
 )
-from datasets.tasks import PROCESSING_FAILED, process_uploaded_datalayer
+from datasets.styles import get_upload_style
+from datasets.tasks import (
+    PROCESSING_FAILED,
+    UPLOAD_CATEGORICAL_DETECTION,
+    process_uploaded_datalayer,
+)
 from gis.rasters import get_estimated_mask
 from datasets.upload_metadata import read_upload_metadata, write_upload_metadata
 from datasets.tests.factories import DataLayerFactory
@@ -47,7 +54,10 @@ from modules.base import MODULE_HANDLERS, filter_datalayers, get_module
 from planning.models import TreatmentGoalUsageType
 from planscape.exceptions import CloudRunJobException
 from planscape.tests.factories import UserFactory
+import numpy as np
+import rasterio
 from rasterio.errors import RasterioIOError
+from rasterio.transform import from_origin
 from stands.services import get_datalayer_metric
 
 ASSETS = Path(__file__).parent / "assets"
@@ -567,6 +577,124 @@ class ProcessUploadedDataLayerTest(TestCase):
         self.assertEqual(uploaders, {self.datalayer.created_by_id})
 
 
+def write_download(output_file, data, colormap=None):
+    with rasterio.open(
+        output_file,
+        "w",
+        driver="GTiff",
+        height=data.shape[0],
+        width=data.shape[1],
+        count=1,
+        dtype=data.dtype,
+        crs="EPSG:3857",
+        transform=from_origin(-13358338, 4579425, 30, 30),
+        nodata=0,
+    ) as dst:
+        dst.write(data, 1)
+        if colormap:
+            dst.write_colormap(1, colormap)
+
+
+def fake_categorical_download(gs_url, output_file):
+    data = np.tile(np.array([1, 4, 9], dtype=np.uint8), (30, 10))
+    write_download(output_file, data, colormap={1: (255, 0, 0, 255)})
+
+
+def fake_continuous_download(gs_url, output_file):
+    data = np.linspace(0, 1, 900, dtype=np.float32).reshape(30, 30)
+    write_download(output_file, data)
+
+
+@override_settings(
+    GCS_BUCKET=BUCKET, PROVIDER="gcp", FEATURE_FLAGS=[UPLOAD_CATEGORICAL_DETECTION]
+)
+@mock.patch("datasets.tasks.datalayer_file_post_process.delay")
+@mock.patch("datasets.services.get_estimated_mask_raster", side_effect=local_mask)
+@mock.patch("datasets.tasks.get_gcs_hash", return_value="crc")
+@mock.patch("datasets.tasks.upload_file_via_cli")
+@mock.patch("datasets.tasks.download_file", side_effect=fake_categorical_download)
+@mock.patch("datasets.tasks.get_file_size", return_value=1024)
+class SuggestUploadSymbologyTest(APITestCase):
+    def setUp(self):
+        self.workspace = PlanningWorkspaceFactory.create()
+        self.datalayer = make_upload(self.workspace)
+
+    def process(self):
+        process_uploaded_datalayer(self.datalayer.pk)
+        self.datalayer.refresh_from_db()
+
+    def test_categorical_upload_gets_values_style_and_majority(self, *mocks):
+        self.process()
+
+        self.assertEqual(self.datalayer.status, DataLayerStatus.READY)
+        self.assertEqual(self.datalayer.info["classification"], {"kind": "categorical"})
+        self.assertEqual(get_datalayer_metric(self.datalayer), "majority")
+        style = get_upload_style(self.datalayer)
+        self.assertEqual(style.data["map_type"], "VALUES")
+        self.assertEqual(
+            [(e["value"], e["label"]) for e in style.data["entries"]],
+            [(1, "1"), (4, "4"), (9, "9")],
+        )
+        # the file's palette color wins; classes it has no color for get one
+        self.assertEqual(
+            [e["color"] for e in style.data["entries"]],
+            ["#ff0000", "#4e79a7", "#f28e2b"],
+        )
+
+    def test_detail_reports_the_data_kind(self, *mocks):
+        self.process()
+        self.client.force_authenticate(self.workspace.created_by)
+        url = reverse(
+            "api:datasets:workspace-datalayers-detail",
+            kwargs={"workspace_pk": self.workspace.pk, "pk": self.datalayer.pk},
+        )
+        body = self.client.get(url).json()
+        self.assertEqual(body["data_kind"], "categorical")
+        self.assertEqual(body["metric_column"], "majority")
+        self.assertTrue(body["custom_style"])
+
+    def test_keeps_the_metric_column_the_uploader_chose(self, *mocks):
+        self.datalayer.metadata = with_metric_column(self.datalayer.metadata, "max")
+        self.datalayer.save()
+        self.process()
+        self.assertEqual(get_datalayer_metric(self.datalayer), "max")
+        self.assertIsNotNone(get_upload_style(self.datalayer))
+
+    def test_keeps_the_style_the_uploader_chose(self, *mocks):
+        style = {
+            "map_type": "RAMP",
+            "entries": [
+                {"value": 0, "color": "#000000"},
+                {"value": 10, "color": "#ffffff"},
+            ],
+        }
+        set_upload_style(self.datalayer, self.workspace.created_by, style)
+        self.process()
+        self.assertEqual(get_upload_style(self.datalayer).data["map_type"], "RAMP")
+        self.assertEqual(get_datalayer_metric(self.datalayer), "majority")
+
+    def test_continuous_upload_is_left_alone(self, size, download, *mocks):
+        download.side_effect = fake_continuous_download
+        self.process()
+        self.assertEqual(self.datalayer.info["classification"], {"kind": "continuous"})
+        self.assertEqual(get_datalayer_metric(self.datalayer), "avg")
+        self.assertIsNone(get_upload_style(self.datalayer))
+
+    def test_classification_failure_does_not_fail_the_upload(self, *mocks):
+        with mock.patch("datasets.tasks.classify_raster", side_effect=RuntimeError):
+            self.process()
+        self.assertEqual(self.datalayer.status, DataLayerStatus.READY)
+        self.assertNotIn("classification", self.datalayer.info)
+        self.assertIsNone(get_upload_style(self.datalayer))
+
+    @override_settings(FEATURE_FLAGS=[])
+    def test_does_nothing_without_the_flag(self, *mocks):
+        self.process()
+        self.assertNotIn("classification", self.datalayer.info)
+        self.assertEqual(get_datalayer_metric(self.datalayer), "avg")
+        self.assertIsNone(get_upload_style(self.datalayer))
+
+
 class ReadPathsTest(APITestCase):
     def setUp(self):
         self.owner = UserFactory.create()
@@ -1015,7 +1143,7 @@ class UploadStyleTest(APITestCase):
         invalid = [
             {**STYLE, "map_type": "CATEGORIES"},
             {**STYLE, "entries": STYLE["entries"][:1]},
-            {**STYLE, "entries": [{"value": i, "color": "#000000"} for i in range(21)]},
+            {**STYLE, "entries": [{"value": i, "color": "#000000"} for i in range(101)]},
             {
                 **STYLE,
                 "entries": [{**STYLE["entries"][0], "color": "red"}]
