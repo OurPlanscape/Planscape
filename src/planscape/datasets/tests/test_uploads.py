@@ -236,8 +236,7 @@ class CreateWorkspaceDataLayerTest(APITestCase):
     def test_name_is_free_again_after_delete(self, upload_url):
         self.client.force_authenticate(self.owner)
         created = self.client.post(self.url, self.payload, format="json").json()
-        with mock.patch("datasets.services.delete_gcs_file"):
-            self.client.delete(f"{self.url}{created['datalayer']['id']}/")
+        self.client.delete(f"{self.url}{created['datalayer']['id']}/")
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, 201, response.content)
 
@@ -287,8 +286,8 @@ class ListAndDeleteWorkspaceDataLayersTest(APITestCase):
         self.assertEqual(self.client.get(self.url).status_code, 403)
 
     @mock.patch("datasets.services.delete_gcs_file")
-    def test_delete_soft_deletes_and_removes_unfinished_file(self, delete_file):
-        datalayer = make_upload(self.workspace)
+    def test_delete_soft_deletes_and_removes_failed_file(self, delete_file):
+        datalayer = make_upload(self.workspace, status=DataLayerStatus.FAILED)
         self.client.force_authenticate(self.owner)
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.delete(f"{self.url}{datalayer.pk}/")
@@ -298,11 +297,23 @@ class ListAndDeleteWorkspaceDataLayersTest(APITestCase):
         delete_file.assert_called_once_with(datalayer.url)
 
     @mock.patch("datasets.services.delete_gcs_file")
-    def test_delete_keeps_the_file_of_a_ready_layer(self, delete_file):
-        datalayer = make_upload(self.workspace, status=DataLayerStatus.READY)
-        self.client.force_authenticate(self.owner)
-        with self.captureOnCommitCallbacks(execute=True):
-            self.client.delete(f"{self.url}{datalayer.pk}/")
+    def test_delete_keeps_the_file_unless_failed(self, delete_file):
+        for status in (
+            DataLayerStatus.PENDING,
+            DataLayerStatus.PROCESSING,
+            DataLayerStatus.READY,
+        ):
+            with self.subTest(status=status):
+                datalayer = make_upload(self.workspace, status=status)
+                self.client.force_authenticate(self.owner)
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.client.delete(f"{self.url}{datalayer.pk}/")
+                self.assertEqual(response.status_code, 204)
+                self.assertTrue(
+                    DataLayer.dead_or_alive.filter(
+                        pk=datalayer.pk, deleted_at__isnull=False
+                    ).exists()
+                )
         delete_file.assert_not_called()
 
     def test_cannot_delete_layer_from_another_workspace(self):
