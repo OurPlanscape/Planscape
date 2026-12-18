@@ -106,6 +106,12 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   dataLayerName = this.data?.dataLayerName;
   minValue = this.data?.dataLayer?.info?.stats[0]?.min;
   maxValue = this.data?.dataLayer?.info?.stats[0]?.max;
+  metricColumn =
+    this.data.dataLayer.metadata?.modules?.forsys?.metric_column ?? '';
+
+  get layerUsesSum(): boolean {
+    return this.metricColumn.toLowerCase() === 'sum';
+  }
 
   minMaxSplitValidator: ValidatorFn = (
     control: AbstractControl
@@ -116,7 +122,7 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
       return null;
     }
     // check for whether we have bounds at all
-    if (this.minValue === null || this.maxValue === null) {
+    if (!this.hasRange) {
       return null;
     }
     const outOfRange = String(raw)
@@ -164,7 +170,7 @@ export class AdvStandLevelConstraintsModalComponent implements OnInit {
   }
 
   get hasRange(): boolean {
-    return this.minValue != null && this.maxValue != null;
+    return !this.layerUsesSum && this.minValue != null && this.maxValue != null;
   }
 
   get valueOneLabel() {
