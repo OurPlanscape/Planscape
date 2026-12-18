@@ -169,9 +169,10 @@ def update_report_components(
         )
         if active_burn_only and report.burn_simulation_status not in active:
             return False
-        if active_calculation_only and report.calculation_status not in active:
+        if active_calculation_only and report.status not in active:
             return False
         previous_status = report.status
+        previous_burn_status = report.burn_simulation_status
         current_results = report.results or {}
         for field, value in changes.items():
             setattr(report, field, value)
@@ -187,31 +188,27 @@ def update_report_components(
         fields = list(changes)
         if merge_results is not None and "results" not in fields:
             fields.append("results")
-        # Legacy calculation-only callers explicitly supply their overall status.
-        if "status" not in changes:
-            report.status = report.get_overall_status()
-        report.save(
-            update_fields=[*fields, "status", "updated_at"]
-            if "status" not in changes
-            else [*fields, "updated_at"]
-        )
-        status, calculation_status, burn_status = (
-            report.status,
-            report.calculation_status,
-            report.burn_simulation_status,
-        )
+        report.save(update_fields=[*fields, "updated_at"])
+        status, burn_status = report.status, report.burn_simulation_status
         transaction.on_commit(
-            lambda: publish_report_status_by_id(
-                report_id, status, calculation_status, burn_status
-            )
+            lambda: publish_report_status_by_id(report_id, status, burn_status)
         )
-        if (
+        calculation_finished = (
             previous_status != status
             and status == FundingOpportunityReportStatus.SUCCESS
-        ):
+        )
+        # The geopackage includes the burn simulation raster, so it is
+        # regenerated when the burn finishes after the calculations.
+        burn_finished_after_calculation = (
+            previous_burn_status != burn_status
+            and burn_status == FundingOpportunityReportStatus.SUCCESS
+            and status == FundingOpportunityReportStatus.SUCCESS
+        )
+        if calculation_finished or burn_finished_after_calculation:
             transaction.on_commit(
                 lambda: async_generate_funding_report_geopackage.delay(report_id)
             )
+        if calculation_finished:
             transaction.on_commit(
                 lambda: async_send_email_funding_report_finished.delay(report_id)
             )
@@ -231,7 +228,7 @@ def dispatch_report_work(
         update_report_components(
             report_id,
             run_started_at=run_started_at,
-            active_calculation_only=component == "calculation_status",
+            active_calculation_only=component == "status",
             active_burn_only=component == "burn_simulation_status",
             **{component: FundingOpportunityReportStatus.FAILED},
         )
@@ -241,7 +238,6 @@ def dispatch_report_work(
 def async_set_status(
     funding_opportunity_report_id: int,
     status: str | None = None,
-    calculation_status: str | None = None,
     burn_simulation_status: str | None = None,
     run_started_at: str | None = None,
 ) -> None:
@@ -249,7 +245,6 @@ def async_set_status(
         key: value
         for key, value in {
             "status": status,
-            "calculation_status": calculation_status,
             "burn_simulation_status": burn_simulation_status,
         }.items()
         if value is not None
@@ -257,7 +252,7 @@ def async_set_status(
     update_report_components(
         funding_opportunity_report_id,
         run_started_at=run_started_at,
-        active_calculation_only=calculation_status is not None,
+        active_calculation_only=status is not None,
         active_burn_only=burn_simulation_status is not None,
         **changes,
     )
@@ -567,15 +562,13 @@ def async_finalize_funding_report_results(
 
     update_fields: dict = {
         "results": results,
-        "calculation_status": final_status,
+        "status": final_status,
     }
     if treatment_datalayer_id is not None:
         update_fields["treatment_datalayer_id"] = treatment_datalayer_id
     if aet_datalayer_id is not None:
         update_fields["aet_datalayer_id"] = aet_datalayer_id
 
-    if run_started_at is None:
-        update_fields["status"] = final_status
     update_report_components(
         funding_opportunity_report_id,
         run_started_at=run_started_at,
@@ -605,11 +598,11 @@ def async_funding_report_calculation(
         if run_started_at is not None and (
             report.burn_simulation_started_at is None
             or report.burn_simulation_started_at.isoformat() != run_started_at
-            or report.calculation_status != FundingOpportunityReportStatus.PENDING
+            or report.status != FundingOpportunityReportStatus.PENDING
         ):
             return
         if (
-            report.calculation_status == FundingOpportunityReportStatus.RUNNING
+            report.status == FundingOpportunityReportStatus.RUNNING
             and timezone.now() - report.updated_at < STALE_RUNNING_TIMEOUT
         ):
             log.warning(
@@ -621,7 +614,7 @@ def async_funding_report_calculation(
         update_report_components(
             funding_opportunity_report_id,
             run_started_at=run_started_at,
-            calculation_status=FundingOpportunityReportStatus.RUNNING,
+            status=FundingOpportunityReportStatus.RUNNING,
         )
         project_area_ids = list(
             report.scenario.project_areas.values_list("id", flat=True)
@@ -634,7 +627,7 @@ def async_funding_report_calculation(
                 update_report_components(
                     funding_opportunity_report_id,
                     run_started_at=run_started_at,
-                    calculation_status=FundingOpportunityReportStatus.EMPTY,
+                    status=FundingOpportunityReportStatus.EMPTY,
                     burn_simulation_status=FundingOpportunityReportStatus.EMPTY,
                 )
                 return
@@ -705,7 +698,7 @@ def async_funding_report_calculation(
             ).on_error(
                 async_set_status.si(
                     funding_opportunity_report_id=funding_opportunity_report_id,
-                    calculation_status=FundingOpportunityReportStatus.FAILED,
+                    status=FundingOpportunityReportStatus.FAILED,
                     run_started_at=run_started_at,
                 )
             )
@@ -714,14 +707,14 @@ def async_funding_report_calculation(
                     lambda: chord(tasks)(callback),
                     funding_opportunity_report_id,
                     run_started_at,
-                    "calculation_status",
+                    "status",
                 )
             )
         except Exception:
             update_report_components(
                 funding_opportunity_report_id,
                 run_started_at=run_started_at,
-                calculation_status=FundingOpportunityReportStatus.FAILED,
+                status=FundingOpportunityReportStatus.FAILED,
             )
             log.exception(
                 "Failed to dispatch funding report calculations %s",
@@ -986,8 +979,7 @@ def run_funding_opportunity_report(funding_opportunity_report_id: int) -> None:
             )
             return
         report.status = FundingOpportunityReportStatus.RUNNING
-        report.calculation_status = FundingOpportunityReportStatus.RUNNING
-        report.save(update_fields=["status", "calculation_status", "updated_at"])
+        report.save(update_fields=["status", "updated_at"])
         publish_report_event(STATUS_CHANGED_EVENT, report)
         project_area_ids = list(
             report.scenario.project_areas.values_list("id", flat=True)
@@ -1093,17 +1085,16 @@ def run_funding_opportunity_report_with_burn_emmulator(
         if report is None:
             return
         if report.burn_simulation_started_at is not None and (
-            report.calculation_status == FundingOpportunityReportStatus.RUNNING
+            report.status == FundingOpportunityReportStatus.RUNNING
             or report.burn_simulation_status == FundingOpportunityReportStatus.RUNNING
-            or report.calculation_status == FundingOpportunityReportStatus.PENDING
+            or report.status == FundingOpportunityReportStatus.PENDING
         ):
             return
         started_at = timezone.now()
         run_started_at = started_at.isoformat()
         update_report_components(
             report.pk,
-            status=FundingOpportunityReportStatus.RUNNING,
-            calculation_status=FundingOpportunityReportStatus.PENDING,
+            status=FundingOpportunityReportStatus.PENDING,
             burn_simulation_status=FundingOpportunityReportStatus.RUNNING,
             burn_simulation_started_at=started_at,
             burn_simulation_job_id=None,
@@ -1117,7 +1108,7 @@ def run_funding_opportunity_report_with_burn_emmulator(
         except Exception:
             update_report_components(
                 report.pk,
-                calculation_status=FundingOpportunityReportStatus.FAILED,
+                status=FundingOpportunityReportStatus.FAILED,
                 burn_simulation_status=FundingOpportunityReportStatus.FAILED,
             )
             log.exception("Funding report preflight failed for %s", report.pk)
@@ -1125,7 +1116,7 @@ def run_funding_opportunity_report_with_burn_emmulator(
         if empty:
             update_report_components(
                 report.pk,
-                calculation_status=FundingOpportunityReportStatus.EMPTY,
+                status=FundingOpportunityReportStatus.EMPTY,
                 burn_simulation_status=FundingOpportunityReportStatus.EMPTY,
             )
             return
@@ -1136,7 +1127,7 @@ def run_funding_opportunity_report_with_burn_emmulator(
                 ),
                 report.pk,
                 run_started_at,
-                "calculation_status",
+                "status",
             )
         )
         transaction.on_commit(
