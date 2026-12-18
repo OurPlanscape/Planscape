@@ -246,24 +246,24 @@
         </div>
       </div>
 
-      @if (burnSimulationPending) {
-        <div class="top-section-divider">
-          <div class="burn-results-pending">
-            <div class="burn-results-pending-header">
-              <mat-icon>access_time</mat-icon>
-              <h4>Analysis Still Running!</h4>
-            </div>
-            <div class="">
-              We're still running the avoided catastrophic wildfire analysis for
-              your planning area. The rest of your report is ready to view.
-              Results will appear here once the analysis is done.
+      <ng-container *appFeatureFlag="'CATASTROPHIC_REDUCTION'">
+        @let status = burnSimulationStatus$ | async;
+
+        @if (status === 'PENDING' || status === 'RUNNING') {
+          <div class="top-section-divider">
+            <div class="burn-results-pending">
+              <div class="burn-results-pending-header">
+                <mat-icon>access_time</mat-icon>
+                <h4>Analysis Still Running!</h4>
+              </div>
+              <div>
+                We're still running the avoided catastrophic wildfire analysis
+                for your planning area. The rest of your report is ready to
+                view. Results will appear here once the analysis is done.
+              </div>
             </div>
           </div>
-        </div>
-      }
-
-      <ng-container *appFeatureFlag="'CATASTROPHIC_REDUCTION'">
-        @if (hasBurnSimulationResults) {
+        } @else if (status === 'SUCCESS' || status === 'FAILED') {
           <div>
             <h5>
               Catastrophic Wildfire Reduction
@@ -275,7 +275,8 @@
                   tooltipName = 'Catastrophic Fire Reduction Info'
                 "></sg-popover>
             </h5>
-            @if (this.report.burn_simulation_status === 'SUCCESS') {
+
+            @if (status === 'SUCCESS') {
               <div class="catastrophic-reduction">
                 <div class="biomass-intro">
                   This data will not change with your project area selection.
@@ -296,20 +297,24 @@
                 }
                 <div class="stat-cards-wrapper">
                   <div class="stat-cards">
-                    <div class="stat-card">
-                      <div class="stat-value">
-                        {{ catastrophicFire.acresReduced | number: '1.0-0'
-                        }}<span class="stat-unit">acres</span>
+                    @let acres = catastrophicFire.acresReduced;
+                    @if (acres !== null) {
+                      <div class="stat-card">
+                        <div class="stat-value">
+                          {{ acres | number: '1.0-0'
+                          }}<span class="stat-unit">acres</span>
+                        </div>
+                        <div class="stat-label">
+                          where Catastrophic Wildfire was avoided
+                        </div>
                       </div>
-                      <div class="stat-label">
-                        where Catastrophic Wildfire was avoided
-                      </div>
-                    </div>
+                    } @else {
+                      <mat-spinner diameter="24"></mat-spinner>
+                    }
                   </div>
                 </div>
               </div>
-            }
-            @if (this.report.burn_simulation_status === 'FAILED') {
+            } @else {
               <sg-message-card
                 cardType="warning"
                 cardTitle="Data Unavailable"
