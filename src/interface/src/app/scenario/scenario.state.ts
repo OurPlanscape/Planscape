@@ -33,6 +33,9 @@ import {
   WorkspaceStore,
 } from '@app/workspaces/workspace.store';
 
+// Carries no data, so it is fetched
+const MISSED_UPDATES: WorkspaceEvent = { type: 'missed_updates' };
+
 @Injectable({
   providedIn: 'root',
 })
@@ -162,8 +165,18 @@ export class ScenarioState {
     const cached =
       this.workspaceStore.scenario(id) ??
       (this.lastScenario?.id === id ? this.lastScenario : null);
-    return this.scenarioService.getScenario(id).pipe(
-      switchMap((scenario) => this.followScenario$(scenario)),
+    return defer(() => {
+      // a change made while we fetch may or may not be in what we get back
+      let missed = false;
+      const early = this.updates$(id)
+        .pipe(filter((update) => !!update))
+        .subscribe(() => (missed = true));
+      return this.scenarioService.getScenario(id).pipe(
+        tap(() => early.unsubscribe()),
+        switchMap((scenario) => this.followScenario$(scenario, missed)),
+        finalize(() => early.unsubscribe())
+      );
+    }).pipe(
       map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
       catchError((error) => of({ isLoading: false, error })),
       startWith(
@@ -181,7 +194,10 @@ export class ScenarioState {
   }
 
   /** The scenario as it is now, and every change to it from there on. */
-  private followScenario$(initial: Scenario): Observable<Scenario> {
+  private followScenario$(
+    initial: Scenario,
+    missed: boolean
+  ): Observable<Scenario> {
     let scenario = initial;
     let fetching = false;
 
@@ -195,11 +211,8 @@ export class ScenarioState {
     );
 
     const changes$ = merge(
-      this.webSocketService.scenarioUpdates$(
-        initial.id,
-        SCENARIO_DETAIL_EVENTS
-      ),
-      this.webSocketService.ownRoleChanged$()
+      missed ? of(MISSED_UPDATES) : EMPTY,
+      this.updates$(initial.id)
     ).pipe(
       // null is the fallback poll, only worth it while something is running
       filter(
@@ -212,6 +225,13 @@ export class ScenarioState {
     );
 
     return merge(of(initial), changes$).pipe(tap((next) => (scenario = next)));
+  }
+
+  private updates$(id: number) {
+    return merge(
+      this.webSocketService.scenarioUpdates$(id, SCENARIO_DETAIL_EVENTS),
+      this.webSocketService.ownRoleChanged$()
+    );
   }
 
   /** A new result status needs a fetch, for the result the event leaves out. */

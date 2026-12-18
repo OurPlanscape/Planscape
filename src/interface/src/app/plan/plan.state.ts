@@ -4,6 +4,7 @@ import {
   Plan,
   PLANNING_AREA_DATA_EVENTS,
   Resource,
+  WorkspaceEvent,
 } from '@types';
 import { Geometry } from 'geojson';
 import {
@@ -32,6 +33,9 @@ export const PROCESSING_CHECK_INTERVAL = 60000;
 
 const PROCESSING_MAP_STATUSES = ['PENDING', 'IN_PROGRESS', 'STANDS_DONE'];
 
+// Carries no data, so it is fetched
+const MISSED_UPDATES: WorkspaceEvent = { type: 'missed_updates' };
+
 @Injectable({
   providedIn: 'root',
 })
@@ -56,8 +60,18 @@ export class PlanState {
 
         // one we already have is shown while it is fetched again
         const cached = this.workspaceStore.plan(id);
-        return this.planService.getPlan(id.toString()).pipe(
-          switchMap((plan) => this.followPlan$(plan)),
+        return defer(() => {
+          // a change made while we fetch may or may not be in what we get back
+          let missed = false;
+          const early = this.updates$(id)
+            .pipe(filter((update) => !!update))
+            .subscribe(() => (missed = true));
+          return this.planService.getPlan(id.toString()).pipe(
+            tap(() => early.unsubscribe()),
+            switchMap((plan) => this.followPlan$(plan, missed)),
+            finalize(() => early.unsubscribe())
+          );
+        }).pipe(
           tap((plan) => this.workspaceStore.setPlan(plan)),
           map((data) => ({ data, isLoading: false }) as LoadedResult<Plan>),
           // when we have errors, emit object with loading false and error
@@ -132,7 +146,7 @@ export class PlanState {
   }
 
   /** The plan as it is now, and every change to it from there on. */
-  private followPlan$(initial: Plan): Observable<Plan> {
+  private followPlan$(initial: Plan, missed: boolean): Observable<Plan> {
     let plan = initial;
     let fetching = false;
 
@@ -146,8 +160,8 @@ export class PlanState {
     );
 
     const changes$ = merge(
-      this.webSocketService.planUpdates$(initial.id, PLANNING_AREA_DATA_EVENTS),
-      this.webSocketService.ownRoleChanged$(),
+      missed ? of(MISSED_UPDATES) : EMPTY,
+      this.updates$(initial.id),
       interval(PROCESSING_CHECK_INTERVAL).pipe(map(() => null))
     ).pipe(
       // null is a timer, which only matters for what events would report, and
@@ -161,6 +175,13 @@ export class PlanState {
     );
 
     return merge(of(initial), changes$).pipe(tap((next) => (plan = next)));
+  }
+
+  private updates$(id: number) {
+    return merge(
+      this.webSocketService.planUpdates$(id, PLANNING_AREA_DATA_EVENTS),
+      this.webSocketService.ownRoleChanged$()
+    );
   }
 
   private isProcessing(plan: Plan): boolean {

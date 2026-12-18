@@ -168,7 +168,8 @@ describe('ScenarioState', () => {
     scenarioState.currentScenarioResource$.subscribe((value) => {
       if (!value.isLoading && value.data) {
         callCount++;
-        if (callCount === 2) {
+        // the one we had, then the one fetched again
+        if (callCount === 3) {
           expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
           done();
         }
@@ -269,6 +270,35 @@ describe('ScenarioState', () => {
     }
 
     afterEach(() => sub.unsubscribe());
+
+    it('fetches again when it changed while we fetched it', () => {
+      const first$ = new Subject<Scenario>();
+      const fresh = { ...mockScenario, name: 'Fresh' };
+      scenarioServiceSpy.getScenario.and.returnValues(first$, of(fresh));
+      sub = scenarioState.currentScenario$.subscribe((s) => (latest = s));
+      scenarioState.setScenarioId(1);
+
+      updates$.next({
+        type: SCENARIO_UPDATED_EVENT,
+        data: { name: 'Fresh' },
+      });
+      first$.next({ ...mockScenario, name: 'Stale' });
+
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
+      expect(latest).toEqual(fresh);
+    });
+
+    it('does not fetch again for a poll while we fetched it', () => {
+      const first$ = new Subject<Scenario>();
+      scenarioServiceSpy.getScenario.and.returnValue(first$);
+      sub = scenarioState.currentScenario$.subscribe();
+      scenarioState.setScenarioId(1);
+
+      updates$.next(null);
+      first$.next(mockScenario);
+
+      expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(1);
+    });
 
     it('listens to the events of this scenario', () => {
       load(mockScenario);

@@ -234,6 +234,38 @@ describe('PlanState', () => {
   });
 
   describe('keeping the plan current', () => {
+    it('fetches again when it changed while we fetched it', () => {
+      const first$ = new Subject<Plan>();
+      planService.getPlan.and.returnValues(
+        first$,
+        of({ id: 1, name: 'Fresh' } as Plan)
+      );
+      const plans: Plan[] = [];
+      planState.currentPlan$.subscribe((p) => plans.push(p));
+      planState.setPlanId(1);
+
+      updates$.next({
+        type: PLANNING_AREA_MAP_STATUS_EVENT,
+        data: { name: 'Fresh' },
+      });
+      first$.next({ id: 1, name: 'Stale' } as Plan);
+
+      expect(planService.getPlan).toHaveBeenCalledTimes(2);
+      expect(plans.at(-1)?.name).toBe('Fresh');
+    });
+
+    it('does not fetch again for a poll while we fetched it', () => {
+      const first$ = new Subject<Plan>();
+      planService.getPlan.and.returnValue(first$);
+      planState.currentPlan$.subscribe();
+      planState.setPlanId(1);
+
+      updates$.next(null);
+      first$.next({ id: 1 } as Plan);
+
+      expect(planService.getPlan).toHaveBeenCalledTimes(1);
+    });
+
     const geometry = { type: 'Polygon', coordinates: [] } as Geometry;
     const plan = {
       id: 1,
