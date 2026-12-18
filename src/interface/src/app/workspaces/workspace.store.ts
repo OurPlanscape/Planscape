@@ -2,6 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { filter, merge } from 'rxjs';
 import { WebSocketService } from '@services';
 import {
+  DATALAYER_CREATED_EVENT,
+  DATALAYER_DELETED_EVENT,
+  DATALAYER_STATUS_EVENT,
+  DATALAYER_UPDATED_EVENT,
   isPlanningAreaDataEvent,
   isScenarioDataEvent,
   Pagination,
@@ -17,6 +21,7 @@ import {
   ScenarioEventResult,
   PreviewPlan,
   ScenarioResult,
+  WorkspaceDataLayer,
   WorkspaceEvent,
 } from '@types';
 
@@ -75,6 +80,8 @@ export class WorkspaceStore {
   private scenarioLists = new Map<string, Map<string, Scenario[]>>();
   // by the query of the page: filters, sort and page
   private planningAreaPages = new Map<string, Pagination<PreviewPlan>>();
+  // the workspace's uploads, by workspace and page
+  private dataLayerPages = new Map<string, Pagination<WorkspaceDataLayer>>();
 
   constructor() {
     merge(
@@ -150,7 +157,25 @@ export class WorkspaceStore {
     this.planningAreaPages.clear();
   }
 
+  dataLayerPage(
+    workspaceId: number,
+    page: number
+  ): Pagination<WorkspaceDataLayer> | null {
+    return this.dataLayerPages.get(`${workspaceId}:${page}`) ?? null;
+  }
+
+  setDataLayerPage(
+    workspaceId: number,
+    page: number,
+    layers: Pagination<WorkspaceDataLayer>
+  ) {
+    if (this.isSynced()) {
+      this.dataLayerPages.set(`${workspaceId}:${page}`, layers);
+    }
+  }
+
   clear() {
+    this.dataLayerPages.clear();
     this.planningAreaPages.clear();
     this.plans.clear();
     this.scenarios.clear();
@@ -168,6 +193,8 @@ export class WorkspaceStore {
     }
     if (object.kind === 'planning_area') {
       this.applyToPlan(event, object.id);
+    } else if (object.kind === 'datalayer') {
+      this.applyToDataLayer(event, object.id);
     } else if (object.kind === 'scenario') {
       this.applyToScenario(
         event,
@@ -200,6 +227,33 @@ export class WorkspaceStore {
     // a change can also move the row, which the next fetch of the page fixes
     this.planningAreaPages.forEach((page, query, pages) =>
       pages.set(query, {
+        ...page,
+        results: page.results.map((row) =>
+          row.id === id ? { ...row, ...pick(data, row) } : row
+        ),
+      })
+    );
+  }
+
+  private applyToDataLayer(event: WorkspaceEvent, id: number) {
+    // rows move across pages
+    if (
+      event.type === DATALAYER_CREATED_EVENT ||
+      event.type === DATALAYER_DELETED_EVENT
+    ) {
+      this.dataLayerPages.clear();
+      return;
+    }
+    if (
+      (event.type !== DATALAYER_STATUS_EVENT &&
+        event.type !== DATALAYER_UPDATED_EVENT) ||
+      !event.data
+    ) {
+      return;
+    }
+    const data = event.data as Partial<WorkspaceDataLayer>;
+    this.dataLayerPages.forEach((page, key, pages) =>
+      pages.set(key, {
         ...page,
         results: page.results.map((row) =>
           row.id === id ? { ...row, ...pick(data, row) } : row

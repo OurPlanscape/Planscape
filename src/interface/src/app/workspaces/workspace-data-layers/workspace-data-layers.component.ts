@@ -14,6 +14,7 @@ import {
   map,
   merge,
   of,
+  startWith,
   Subject,
   switchMap,
   tap,
@@ -47,6 +48,8 @@ import {
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
+
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 export const DATA_LAYERS_PAGE_SIZE = 20;
 
@@ -103,6 +106,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
   private authService = inject(AuthService);
   private activeUploads = inject(DataLayerUploadsService);
+  private workspaceStore = inject(WorkspaceStore);
   private host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly pageSize = DATA_LAYERS_PAGE_SIZE;
@@ -126,15 +130,21 @@ export class WorkspaceDataLayersComponent implements OnInit {
       this.webSocketService.workspaceUpdates$(DATALAYER_UPLOAD_EVENTS)
     ),
   ]).pipe(
-    switchMap(([page]) =>
-      this.workspaceDataLayersService
+    switchMap(([page]) => {
+      const cached = this.workspaceStore.dataLayerPage(this.workspaceId, page);
+      const fetched$ = this.workspaceDataLayersService
         .listDataLayers(
           this.workspaceId,
           this.pageSize,
           (page - 1) * this.pageSize
         )
         .pipe(
-          tap(() => {
+          tap((result) => {
+            this.workspaceStore.setDataLayerPage(
+              this.workspaceId,
+              page,
+              result
+            );
             this.loadFailed = false;
             this.pageLoading = false;
           }),
@@ -143,8 +153,9 @@ export class WorkspaceDataLayersComponent implements OnInit {
             this.pageLoading = false;
             return of(null);
           })
-        )
-    ),
+        );
+      return cached ? fetched$.pipe(startWith(cached)) : fetched$;
+    }),
     filter((result) => {
       // deleting the last row of a page leaves nothing to show on it
       const page = this.page$.value;
@@ -205,7 +216,10 @@ export class WorkspaceDataLayersComponent implements OnInit {
   }
 
   goToPage(page: number) {
-    this.pageLoading = true;
+    this.pageLoading = !this.workspaceStore.dataLayerPage(
+      this.workspaceId,
+      page
+    );
     this.host.querySelector('.scroll-area')?.scrollTo({ top: 0 });
     this.page$.next(page);
   }

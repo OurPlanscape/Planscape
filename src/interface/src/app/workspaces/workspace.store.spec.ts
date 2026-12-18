@@ -4,6 +4,11 @@ import { MockProvider } from 'ng-mocks';
 import { WebSocketService } from '@services';
 import { MOCK_PLAN, MOCK_SCENARIO } from '@services/mocks';
 import {
+  DATALAYER_CREATED_EVENT,
+  DATALAYER_DELETED_EVENT,
+  DATALAYER_FAVORITED_EVENT,
+  DATALAYER_STATUS_EVENT,
+  DATALAYER_UPDATED_EVENT,
   PLANNING_AREA_CREATED_EVENT,
   PLANNING_AREA_DELETED_EVENT,
   PLANNING_AREA_MAP_STATUS_EVENT,
@@ -177,6 +182,61 @@ describe('WorkspaceStore', () => {
     it('empties with the rest of the store', () => {
       status$.next('disconnected');
       expect(store.planningAreaPage(query)).toBeNull();
+    });
+  });
+
+  describe('data layer pages', () => {
+    const layers = {
+      count: 1,
+      results: [{ id: 3, name: 'Fuels', status: 'PROCESSING' } as any],
+    };
+
+    function dataLayerEvent(type: string, data?: Record<string, unknown>) {
+      messages$.next({ type, object: { kind: 'datalayer', id: 3 }, data });
+    }
+
+    beforeEach(() => store.setDataLayerPage(1, 1, layers));
+
+    it('keeps them by workspace and page', () => {
+      expect(store.dataLayerPage(1, 1)).toEqual(layers);
+      expect(store.dataLayerPage(1, 2)).toBeNull();
+      expect(store.dataLayerPage(2, 1)).toBeNull();
+    });
+
+    it('updates the row of a layer whose status changed, without adding fields', () => {
+      dataLayerEvent(DATALAYER_STATUS_EVENT, {
+        name: 'Fuels',
+        status: 'READY',
+        failure_reason: null,
+      });
+
+      const row = store.dataLayerPage(1, 1)!.results[0];
+      expect(row.status).toBe('READY');
+      expect('failure_reason' in row).toBeFalse();
+    });
+
+    it('updates the row of a renamed layer', () => {
+      dataLayerEvent(DATALAYER_UPDATED_EVENT, { name: 'Heavy fuels' });
+      expect(store.dataLayerPage(1, 1)!.results[0].name).toBe('Heavy fuels');
+    });
+
+    it('forgets them when a layer is created or deleted', () => {
+      dataLayerEvent(DATALAYER_CREATED_EVENT);
+      expect(store.dataLayerPage(1, 1)).toBeNull();
+
+      store.setDataLayerPage(1, 1, layers);
+      dataLayerEvent(DATALAYER_DELETED_EVENT);
+      expect(store.dataLayerPage(1, 1)).toBeNull();
+    });
+
+    it('ignores favorites', () => {
+      dataLayerEvent(DATALAYER_FAVORITED_EVENT, { name: 'Other' });
+      expect(store.dataLayerPage(1, 1)).toEqual(layers);
+    });
+
+    it('empties with the rest of the store', () => {
+      status$.next('disconnected');
+      expect(store.dataLayerPage(1, 1)).toBeNull();
     });
   });
 

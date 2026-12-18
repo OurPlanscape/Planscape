@@ -14,6 +14,7 @@ import { Pagination, WorkspaceDataLayer, WorkspaceEvent } from '@types';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
+import { WorkspaceStore } from '../workspace.store';
 import {
   DATA_LAYERS_PAGE_SIZE,
   formatFileSize,
@@ -62,9 +63,19 @@ describe('WorkspaceDataLayersComponent', () => {
   let updates$: Subject<WorkspaceEvent | null>;
   let workspace$: BehaviorSubject<any>;
   let uploadEnabled: boolean;
+  let cachedPages: Map<number, Pagination<WorkspaceDataLayer>>;
+  let store: jasmine.SpyObj<WorkspaceStore>;
 
   beforeEach(async () => {
     uploadEnabled = true;
+    cachedPages = new Map();
+    store = jasmine.createSpyObj('WorkspaceStore', [
+      'dataLayerPage',
+      'setDataLayerPage',
+    ]);
+    store.dataLayerPage.and.callFake(
+      (_: number, page: number) => cachedPages.get(page) ?? null
+    );
     service = jasmine.createSpyObj('WorkspaceDataLayersService', [
       'listDataLayers',
       'deleteDataLayer',
@@ -104,6 +115,7 @@ describe('WorkspaceDataLayersComponent', () => {
           useValue: { workspaceUpdates$: () => updates$, on: () => NEVER },
         },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }) } },
+        { provide: WorkspaceStore, useValue: store },
         {
           provide: FeatureService,
           useValue: { isFeatureEnabled: () => uploadEnabled },
@@ -289,6 +301,32 @@ describe('WorkspaceDataLayersComponent', () => {
     next$.next(page([layer(2)], DATA_LAYERS_PAGE_SIZE + 1));
     fixture.detectChanges();
     expect(loader()).toBeNull();
+  });
+
+  describe('pages we loaded before', () => {
+    it('keeps the pages it loads', () => {
+      expect(store.setDataLayerPage).toHaveBeenCalledWith(
+        7,
+        1,
+        page([layer(1)])
+      );
+    });
+
+    it('shows a page we have at once, without the loader, and refreshes it', () => {
+      cachedPages.set(2, page([layer(5)], DATA_LAYERS_PAGE_SIZE + 1));
+      const next$ = new Subject<Pagination<WorkspaceDataLayer>>();
+      service.listDataLayers.and.returnValue(next$);
+
+      component.goToPage(2);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.table-loader')).toBeNull();
+      expect(text()).toContain('Layer 5');
+
+      next$.next(page([layer(6)], DATA_LAYERS_PAGE_SIZE + 1));
+      fixture.detectChanges();
+      expect(text()).toContain('Layer 6');
+      expect(text()).not.toContain('Layer 5');
+    });
   });
 
   it('steps back a page when the current one empties', () => {
