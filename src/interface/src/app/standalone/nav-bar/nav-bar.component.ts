@@ -5,7 +5,7 @@ import { HomeParametersStorageService } from '@services/local-storage.service';
 import { MatDialogModule } from '@angular/material/dialog';
 import { PlanState } from '@plan/plan.state';
 import { BreadcrumbService } from '@services/breadcrumb.service';
-import { ButtonComponent } from '@styleguide';
+import { ButtonComponent } from '@styleguide/button/button.component';
 import { CommonModule } from '@angular/common';
 
 @Component({

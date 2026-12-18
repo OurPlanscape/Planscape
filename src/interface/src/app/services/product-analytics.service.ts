@@ -25,8 +25,8 @@ export class ProductAnalyticsService {
   private mixpanelService = inject(MixpanelService);
 
   /** Starts the SDK. Safe to call more than once. */
-  init(): void {
-    this.mixpanelService.init();
+  init(): Promise<void> {
+    return this.mixpanelService.init();
   }
 
   trackEvent(name: string, properties?: Record<string, unknown>): void {

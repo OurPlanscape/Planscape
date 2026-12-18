@@ -4,7 +4,7 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { ModalComponent } from '@styleguide';
+import { ModalComponent } from '@styleguide/modal/modal.component';
 
 export interface WorkspaceDeletedModalData {
   workspaceName: string;

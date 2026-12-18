@@ -1,6 +1,19 @@
 export * from '@styleguide/action-card/action-card.component';
 export * from '@styleguide/banner/banner.component';
 export * from '@styleguide/button/button.component';
+/**
+ * Exporting ChartComponent through this barrel can prevent effective tree-shaking
+ * due to potential side effects introduced by Chart.js.
+ *
+ * As a result, importing components from the @styleguide barrel may include
+ * unnecessary modules and dependencies in the final bundle.
+ *
+ * To avoid this, we recommend importing components directly from their
+ * respective paths.
+ *
+ * Example:
+ * import { ButtonComponent } from '@styleguide/button/button.component';
+ */
 export * from '@styleguide/chart/chart.component';
 export * from '@styleguide/chip-input/chip-input.component';
 export * from '@styleguide/debounce-input/debounce-input.component';

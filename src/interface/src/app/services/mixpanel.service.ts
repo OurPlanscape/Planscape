@@ -1,5 +1,4 @@
 import { Injectable, NgZone, inject } from '@angular/core';
-import mixpanel from 'mixpanel-browser';
 
 import { environment } from '@env/environment';
 import { User } from '@types';
@@ -13,12 +12,13 @@ export class MixpanelService {
   private zone = inject(NgZone);
 
   private enabled = false;
+  private mixpanel?: typeof import('mixpanel-browser').default;
 
   /**
    * Initializes Mixpanel and keeps the profile in sync with the logged in user.
    * Safe to call more than once - only the first call runs.
    */
-  init(): void {
+  async init(): Promise<void> {
     if (
       this.enabled ||
       !environment.mixpanel_enabled ||
@@ -26,6 +26,10 @@ export class MixpanelService {
     ) {
       return;
     }
+    this.enabled = true;
+
+    const mixpanel = (await import('mixpanel-browser')).default;
+    this.mixpanel = mixpanel;
 
     // Must run outside the zone: zone.js patches the listeners and
     // MutationObserver autocapture installs, so in-zone they'd fire change
@@ -46,7 +50,6 @@ export class MixpanelService {
         record_sessions_percent: 100,
       });
     });
-    this.enabled = true;
 
     this.authService.loggedInUser$.subscribe((user) => {
       // `undefined` means we haven't resolved the session yet, so we don't
@@ -68,7 +71,8 @@ export class MixpanelService {
    * tracked on both sides land on the same profile.
    */
   identify(user: User): void {
-    if (!this.enabled || !user.id) {
+    const mixpanel = this.mixpanel;
+    if (!mixpanel || !user.id) {
       return;
     }
     this.zone.runOutsideAngular(() => {
@@ -82,14 +86,16 @@ export class MixpanelService {
   }
 
   reset(): void {
-    if (!this.enabled) {
+    const mixpanel = this.mixpanel;
+    if (!mixpanel) {
       return;
     }
     this.zone.runOutsideAngular(() => mixpanel.reset());
   }
 
   track(name: string, properties?: Record<string, any>): void {
-    if (!this.enabled) {
+    const mixpanel = this.mixpanel;
+    if (!mixpanel) {
       return;
     }
     this.zone.runOutsideAngular(() => mixpanel.track(name, properties));
