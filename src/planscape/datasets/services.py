@@ -1187,8 +1187,8 @@ def delete_upload_file(datalayer: DataLayer) -> None:
 
 @transaction.atomic()
 def delete_workspace_datalayer(datalayer: DataLayer, user: User) -> None:
-    # READY layers keep their file like any soft-deleted datalayer
-    if datalayer.status != DataLayerStatus.READY:
+    # Only failed uploads lose their file; every other layer keeps it
+    if datalayer.status == DataLayerStatus.FAILED:
         transaction.on_commit(lambda: delete_upload_file(datalayer))
     datalayer.delete()
     action.send(user, verb="deleted", action_object=datalayer)

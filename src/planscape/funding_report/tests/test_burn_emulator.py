@@ -145,7 +145,6 @@ class BurnEmulatorTaskTest(TestCase):
         self.report = FundingOpportunityReport.objects.create(
             scenario=self.scenario,
             status=S.RUNNING,
-            calculation_status=S.RUNNING,
             burn_simulation_status=S.RUNNING,
             burn_simulation_started_at=timezone.now(),
         )
@@ -385,22 +384,58 @@ class BurnEmulatorTaskTest(TestCase):
         self.assertEqual(self.refresh().burn_simulation_status, S.FAILED)
         self.api.assert_not_called()
 
-    def test_calculations_then_burn_complete_once(self):
+    def test_calculations_complete_without_waiting_for_burn(self):
         self.set_job()
         with self.captureOnCommitCallbacks(execute=True):
             async_finalize_funding_report_results([], self.report.pk, self.run_id)
-        self.assertEqual(self.refresh().status, S.RUNNING)
-        self.email.assert_not_called()
+        self.assertEqual(self.refresh().status, S.SUCCESS)
+        self.assertEqual(self.report.burn_simulation_status, S.RUNNING)
+        self.email.assert_called_once_with(self.report.pk)
+        self.export.assert_called_once_with(self.report.pk)
+        self.events.assert_called_with(self.report.pk, S.SUCCESS, S.RUNNING)
+
+    def test_burn_after_calculations_regenerates_geopackage(self):
+        self.set_job()
+        with self.captureOnCommitCallbacks(execute=True):
+            async_finalize_funding_report_results([], self.report.pk, self.run_id)
         self.api.return_value = job("cached", output_path="gs://outputs/output.tif")
         with self.captureOnCommitCallbacks(execute=True):
             check_burn_emulator_status(self.report.pk)
             check_burn_emulator_status(self.report.pk)
         self.assertEqual(self.refresh().status, S.SUCCESS)
+        self.assertEqual(self.report.burn_simulation_status, S.SUCCESS)
         self.assertEqual(self.report.burn_simulation_datalayer, self.datalayer)
         self.generate.assert_called_once()
         self.email.assert_called_once_with(self.report.pk)
+        self.assertEqual(self.export.call_count, 2)
+        self.events.assert_called_with(self.report.pk, S.SUCCESS, S.SUCCESS)
+
+    def test_burn_failure_after_calculations_keeps_status(self):
+        self.set_job()
+        with self.captureOnCommitCallbacks(execute=True):
+            async_finalize_funding_report_results([], self.report.pk, self.run_id)
+        self.api.return_value = job("failed", error="runner failed")
+        with self.captureOnCommitCallbacks(execute=True):
+            check_burn_emulator_status(self.report.pk)
+        self.assertEqual(self.refresh().status, S.SUCCESS)
+        self.assertEqual(self.report.burn_simulation_status, S.FAILED)
+        self.email.assert_called_once_with(self.report.pk)
         self.export.assert_called_once_with(self.report.pk)
-        self.events.assert_called_with(self.report.pk, S.SUCCESS, S.SUCCESS, S.SUCCESS)
+
+    def test_burn_success_does_not_change_status(self):
+        self.set_job()
+        self.api.return_value = job("cached", output_path="gs://outputs/output.tif")
+        with self.captureOnCommitCallbacks(execute=True):
+            check_burn_emulator_status(self.report.pk)
+        self.assertEqual(self.refresh().status, S.RUNNING)
+        self.assertEqual(self.report.burn_simulation_status, S.SUCCESS)
+        self.email.assert_not_called()
+        self.export.assert_not_called()
+        with self.captureOnCommitCallbacks(execute=True):
+            async_finalize_funding_report_results([], self.report.pk, self.run_id)
+        self.assertEqual(self.refresh().status, S.SUCCESS)
+        self.email.assert_called_once_with(self.report.pk)
+        self.export.assert_called_once_with(self.report.pk)
 
     def test_burn_results_survive_later_calculation_results(self):
         self.set_job()
@@ -477,7 +512,7 @@ class BurnEmulatorTaskTest(TestCase):
         async_finalize_funding_report_results([], self.report.pk, self.run_id)
         self.assertEqual(self.refresh().burn_simulation_job_id, "new-job")
         self.assertEqual(self.report.burn_simulation_status, S.RUNNING)
-        self.assertEqual(self.report.calculation_status, S.RUNNING)
+        self.assertEqual(self.report.status, S.RUNNING)
         self.assertFalse(
             update_report_components(
                 self.report.pk, expected_job_id=JOB_ID, burn_simulation_status=S.FAILED
@@ -526,7 +561,6 @@ class BurnEmulatorTaskTest(TestCase):
     def test_rerun_resets_metadata_and_dispatches_once(self, valid, calculations, burn):
         self.project((-121, 38, -120, 39))
         self.report.status = S.SUCCESS
-        self.report.calculation_status = S.SUCCESS
         self.report.burn_simulation_status = S.SUCCESS
         self.report.burn_simulation_job_id = JOB_ID
         self.report.burn_simulation_response = job("cached")
@@ -534,7 +568,8 @@ class BurnEmulatorTaskTest(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             run_funding_opportunity_report_with_burn_emmulator(self.report.pk)
             run_funding_opportunity_report_with_burn_emmulator(self.report.pk)
-        self.assertEqual(self.refresh().status, S.RUNNING)
+        self.assertEqual(self.refresh().status, S.PENDING)
+        self.assertEqual(self.report.burn_simulation_status, S.RUNNING)
         self.assertIsNone(self.report.burn_simulation_job_id)
         self.assertIsNone(self.report.burn_simulation_response)
         self.assertNotEqual(
@@ -551,12 +586,11 @@ class BurnEmulatorTaskTest(TestCase):
                 run_funding_opportunity_report_with_burn_emmulator(self.report.pk)
             burn.assert_not_called()
         self.assertEqual(self.refresh().status, S.EMPTY)
-        self.assertEqual(self.report.calculation_status, S.EMPTY)
         self.assertEqual(self.report.burn_simulation_status, S.EMPTY)
 
     def test_stale_calculation_dispatch_ignored(self):
         async_funding_report_calculation(self.report.pk, "old-run")
-        self.assertEqual(self.refresh().calculation_status, S.RUNNING)
+        self.assertEqual(self.refresh().status, S.RUNNING)
 
     def test_poll_does_not_duplicate_inflight_submission(self):
         with mock.patch(
@@ -577,8 +611,8 @@ class BurnEmulatorTaskTest(TestCase):
         from funding_report.models import FUNDING_REPORT_YEARS, FundingReportMetric
 
         self.project((-121, 38, -120, 39))
-        self.report.calculation_status = S.PENDING
-        self.report.save(update_fields=["calculation_status"])
+        self.report.status = S.PENDING
+        self.report.save(update_fields=["status"])
         lookup.return_value = {
             (metric.value, year, baseline): mock.Mock(pk=1)
             for metric in FundingReportMetric
@@ -596,7 +630,7 @@ class BurnEmulatorTaskTest(TestCase):
                 "run_started_at": self.run_id,
             },
         )
-        self.assertEqual(self.refresh().calculation_status, S.RUNNING)
+        self.assertEqual(self.refresh().status, S.RUNNING)
         self.email.assert_not_called()
         # A duplicate delivery must not launch another calculation chord.
         async_funding_report_calculation(self.report.pk, self.run_id)
@@ -611,11 +645,10 @@ class BurnEmulatorTaskTest(TestCase):
     )
     def test_calculation_dispatch_validation_failure_is_committed(self, valid, lookup):
         self.project((-121, 38, -120, 39))
-        self.report.calculation_status = S.PENDING
-        self.report.save(update_fields=["calculation_status"])
+        self.report.status = S.PENDING
+        self.report.save(update_fields=["status"])
         async_funding_report_calculation(self.report.pk, self.run_id)
-        self.assertEqual(self.refresh().calculation_status, S.FAILED)
-        self.assertEqual(self.report.status, S.FAILED)
+        self.assertEqual(self.refresh().status, S.FAILED)
 
     @mock.patch("funding_report.tasks.async_call_burn_emulator.delay")
     @mock.patch(
@@ -631,8 +664,7 @@ class BurnEmulatorTaskTest(TestCase):
         self.report.save(update_fields=["burn_simulation_started_at"])
         with self.captureOnCommitCallbacks(execute=True):
             run_funding_opportunity_report_with_burn_emmulator(self.report.pk)
-        self.assertEqual(self.refresh().calculation_status, S.FAILED)
-        self.assertEqual(self.report.status, S.FAILED)
+        self.assertEqual(self.refresh().status, S.FAILED)
         burn.assert_called_once()
 
     @mock.patch(
