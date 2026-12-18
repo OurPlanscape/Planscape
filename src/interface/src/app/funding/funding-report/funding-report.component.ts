@@ -270,11 +270,11 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
       )
       .subscribe();
   }
-  
+
   isTerminalBurnStatus(s?: BurnSimulationStatus): boolean {
     return s === 'SUCCESS' || s === 'FAILED' || s === 'EMPTY';
   }
-  
+
   sections: ReportSection[] = [];
   /** Section ids in document order, handed to the scrollspy directive. */
   sectionIds: string[] = [];
@@ -616,8 +616,8 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     // delta can be null when an interval had no valid pixels; treat it as 0.
     const deltas = results
       ? aggregateFlameLengthSummary(results, interval, this.projectAreas).map(
-        (point) => point.delta ?? 0
-      )
+          (point) => point.delta ?? 0
+        )
       : [];
     this.flameLengthChart = {
       data: buildPercentageBarData(this.labels, deltas, 'orange'),
