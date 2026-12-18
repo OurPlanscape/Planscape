@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .tray {
   position: fixed;
@@ -8,9 +8,9 @@
   z-index: 1000;
   width: 360px;
   max-width: calc(100vw - 48px);
-  background: $color-white;
+  background: colors.$color-white;
   border-radius: 8px 8px 0 0;
-  box-shadow: 0 -2px 8px $color-drop-shadow;
+  box-shadow: 0 -2px 8px colors.$color-drop-shadow;
   overflow: hidden;
 }
 
@@ -20,17 +20,17 @@
   justify-content: space-between;
   min-height: 62px;
   padding: 0 12px 0 24px;
-  background: $color-dark-gray;
-  color: $color-white;
+  background: colors.$color-dark-gray;
+  color: colors.$color-white;
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
   font-weight: 500;
 }
 
 .toggle {
-  color: $color-white;
+  color: colors.$color-white;
 }
 
 .list {
@@ -48,7 +48,7 @@
   padding: 8px 16px 8px 24px;
 
   & + & {
-    border-top: 1px solid $color-soft-gray;
+    border-top: 1px solid colors.$color-soft-gray;
   }
 }
 
@@ -64,23 +64,23 @@
   font-size: 20px;
   height: 20px;
   width: 20px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .name {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   font-weight: 600;
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .status {
-  @include small-paragraph();
-  color: $color-dark-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
   display: flex;
 }
 
@@ -88,31 +88,31 @@
   font-size: 20px;
   height: 20px;
   width: 20px;
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .progress-track {
   height: 4px;
   margin: 0 8px 0 28px;
   border-radius: 2px;
-  background: $color-soft-gray;
+  background: colors.$color-soft-gray;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: $color-standard-blue;
+  background: colors.$color-standard-blue;
   transition: width 0.2s linear;
 }
 
 .note {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   margin: 0 0 0 28px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .failed .note {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .action {

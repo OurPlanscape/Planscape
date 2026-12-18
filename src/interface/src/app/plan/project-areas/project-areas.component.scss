@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 table {
   width: 100%;
@@ -16,11 +16,11 @@ th {
 }
 
 tr:nth-child(even):not(.total-row) {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .total-row {
-  border-top: 1px solid $color-black;
+  border-top: 1px solid colors.$color-black;
   font-weight: bold;
 }
 

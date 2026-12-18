@@ -1,7 +1,6 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
-
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 // Right column
 
@@ -36,7 +35,7 @@
 }
 
 .generating-text {
-  color: var(--Neutral-Dark-gray, #4A4A4A);
+  color: var(--Neutral-Dark-gray, #4a4a4a);
   text-align: center;
   font-size: 16px;
   font-style: normal;
@@ -71,12 +70,12 @@
 
   li {
     font-weight: 600;
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 
 .generating-error-footer {
-  border-top: 2px solid $color-soft-gray;
+  border-top: 2px solid colors.$color-soft-gray;
   padding: 16px;
   display: flex;
   flex: 0 0 auto;
@@ -84,7 +83,6 @@
   gap: 8px;
   margin-top: auto;
 }
-
 
 .no-access {
   text-align: center;
@@ -102,36 +100,33 @@
 }
 
 .no-access-icon {
-  fill: $color-md-gray;
+  fill: colors.$color-md-gray;
 }
 
 .no-access-title {
   margin-bottom: 4px;
-  color: $color-black;
+  color: colors.$color-black;
   font-size: 18px;
   font-weight: 600;
   line-height: 32px;
 }
 
 .no-access-text {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 14px;
   font-weight: 400;
   line-height: 22px;
 }
-
 
 app-funding-report {
   flex: 1;
   align-self: stretch;
 }
 
-
 sg-dashboard-layout {
-  background: $color-lighter-gray;
+  background: colors.$color-lighter-gray;
 }
 
 .spinner {
   margin: auto;
 }
-

@@ -1,12 +1,12 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 // Top-bar styling
 .mat-toolbar {
-  background-color: $color-dark-gray;
-  height: $toolbar-height;
+  background-color: colors.$color-dark-gray;
+  height: variables.$toolbar-height;
   padding: 0 24px 0 12px;
   position: relative;
 
@@ -15,12 +15,12 @@
   z-index: 500;
   gap: 16px;
 
-  @include on-small() {
+  @include media.on-small() {
     padding: 0 12px;
   }
 
   .site-link {
-    color: $color-white;
+    color: colors.$color-white;
     font-size: 19px;
     font-style: normal;
     font-weight: 400;
@@ -46,7 +46,7 @@
 
 .user-menu,
 .navbar-item {
-  @include on-small() {
+  @include media.on-small() {
     display: none;
   }
 }
@@ -54,14 +54,14 @@
 .mobile-menu {
   border: none;
   line-height: 0;
-  @include on-large() {
+  @include media.on-large() {
     display: none;
   }
 }
 
 .navbar-item {
-  @include important-paragraph();
-  color: $color-white;
+  @include mixins.important-paragraph();
+  color: colors.$color-white;
   text-decoration: none;
   background: none;
   border: none;
@@ -74,14 +74,14 @@ a.navbar-item {
 
   &:active,
   &:hover {
-    color: $color-light-blue;
+    color: colors.$color-light-blue;
     text-decoration: underline;
     text-underline-position: under;
   }
 }
 
 .navbar-item[aria-expanded='true'] {
-  color: $color-light-blue;
+  color: colors.$color-light-blue;
   text-decoration: underline;
   text-underline-position: under;
 }
@@ -91,10 +91,10 @@ a.navbar-item {
 }
 
 .side-panel {
-  background-color: $color-dark-gray;
+  background-color: colors.$color-dark-gray;
   position: fixed;
   inset: 0;
-  top: $toolbar-height;
+  top: variables.$toolbar-height;
   display: flex;
   gap: 16px;
   flex-direction: column;
@@ -107,13 +107,13 @@ a.navbar-item {
     transform: translateX(0);
   }
 
-  @include on-large() {
+  @include media.on-large() {
     display: none;
   }
 
   a {
-    @include important-paragraph();
-    color: $color-white;
+    @include mixins.important-paragraph();
+    color: colors.$color-white;
     text-decoration: none;
     background: none;
     border: none;
@@ -121,7 +121,7 @@ a.navbar-item {
 
     &:active,
     &:hover {
-      color: $color-light-blue;
+      color: colors.$color-light-blue;
       text-decoration: underline;
       text-underline-position: under;
     }
@@ -135,11 +135,11 @@ a.navbar-item {
     display: none;
   }
   .mat-toolbar {
-    background-color: $color-white;
+    background-color: colors.$color-white;
   }
 
   .mat-toolbar .site-link {
-    color: $color-black;
+    color: colors.$color-black;
   }
 
   .site-link img {
@@ -148,11 +148,11 @@ a.navbar-item {
 }
 
 button.user-menu.link-button {
-  color: $color-white;
+  color: colors.$color-white;
 
   &:active,
   &:hover {
-    color: $color-light-blue;
+    color: colors.$color-light-blue;
     text-decoration: underline;
     text-underline-position: under;
   }

@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   display: flex;
@@ -13,7 +13,7 @@
 }
 
 .footer {
-  border-top: 1px solid $color-fields-gray;
+  border-top: 1px solid colors.$color-fields-gray;
   padding: 16px;
   display: flex;
   align-items: center;

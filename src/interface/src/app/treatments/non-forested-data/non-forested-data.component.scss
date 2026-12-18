@@ -1,4 +1,4 @@
-@import "colors";
+@use 'colors';
 
 :host {
   box-sizing: border-box;
@@ -9,12 +9,12 @@
 
 table {
   width: 100%;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 4px;
   overflow: hidden;
 
   .mat-mdc-header-row {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   th {
@@ -32,6 +32,5 @@ table {
 
 .non-burnable {
   padding: 16px 0;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
-

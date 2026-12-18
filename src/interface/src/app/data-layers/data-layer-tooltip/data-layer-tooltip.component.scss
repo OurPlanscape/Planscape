@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   // Fills the menu panel so every click inside it reaches the host listener
@@ -7,20 +7,20 @@
   padding: 0;
 
   h3.header {
-    @include h4();
-    color: $color-black;
+    @include mixins.h4();
+    color: colors.$color-black;
     margin: 0;
     padding: 16px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    border-bottom: 1px solid $color-soft-gray;
+    border-bottom: 1px solid colors.$color-soft-gray;
   }
 
   .content {
     padding: 24px;
-    border-bottom: 1px solid $color-soft-gray;
+    border-bottom: 1px solid colors.$color-soft-gray;
 
     .layer-name-toggle {
       display: flex;
@@ -31,14 +31,14 @@
     }
 
     .layer-name {
-      @include small-input-label();
+      @include mixins.small-input-label();
       font-weight: 600;
-      color: $color-black;
+      color: colors.$color-black;
     }
 
     .description {
-      @include small-paragraph();
-      color: $color-dark-gray;
+      @include mixins.small-paragraph();
+      color: colors.$color-dark-gray;
       margin: 8px 0 0;
     }
 
@@ -52,23 +52,23 @@
       &.metadata {
         margin-top: 16px;
         padding-top: 16px;
-        border-top: 1px solid $color-soft-gray;
+        border-top: 1px solid colors.$color-soft-gray;
       }
     }
 
     dt,
     dd {
-      @include small-paragraph();
+      @include mixins.small-paragraph();
       margin: 0;
     }
 
     dt {
-      color: $color-dark-gray;
+      color: colors.$color-dark-gray;
     }
 
     dd {
       font-weight: 500;
-      color: $color-black;
+      color: colors.$color-black;
     }
   }
 
@@ -87,7 +87,7 @@
       align-items: center;
       text-decoration: none;
       padding: 13px;
-      color: $color-standard-blue;
+      color: colors.$color-standard-blue;
     }
 
     .download-link {
@@ -99,7 +99,7 @@
 
     .learn-more-link {
       padding: 10px 14px;
-      color: $color-white;
+      color: colors.$color-white;
       text-decoration: none;
     }
   }

@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .tools {
   display: flex;
@@ -27,7 +27,7 @@
 }
 
 .description {
-  @include small-paragraph();
-  color: $color-dark-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
   margin: 0;
 }

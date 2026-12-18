@@ -1,24 +1,24 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .list-header {
   padding: 16px;
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   cursor: pointer;
 
   .label {
-    @include standard-input-label();
+    @include mixins.standard-input-label();
   }
 }
 
 .list-header.expanded {
-  background: $color-soft-purple;
+  background: colors.$color-soft-purple;
 }
 
 .list-header:hover {
-  background: $color-lighter-gray;
+  background: colors.$color-lighter-gray;
 }
 
 .list-content {
@@ -28,7 +28,7 @@
   align-items: flex-start;
   gap: 7px;
   align-self: stretch;
-  background: $color-soft-purple-light;
+  background: colors.$color-soft-purple-light;
 }
 
 .checkbox-option {
@@ -79,10 +79,9 @@
   margin-left: 8px;
 }
 
-
 .no-data {
   margin-left: 8px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .side-spinner {
@@ -90,5 +89,5 @@
 }
 
 .info-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }

@@ -1,7 +1,7 @@
-@import "mixins";
+@use 'mixins';
 
 :host {
-  @include legacy-dialog-margin();
+  @include mixins.legacy-dialog-margin();
 }
 
 .delete-account-dialog {

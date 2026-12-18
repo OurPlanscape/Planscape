@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 $tooltip-background: rgba(0, 0, 0, 0.85);
 .black-tooltip {
@@ -8,7 +8,7 @@ $tooltip-background: rgba(0, 0, 0, 0.85);
     color: white;
     padding: 8px 12px;
     border-radius: 8px;
-    @include small-paragraph();
+    @include mixins.small-paragraph();
     font-size: 12px;
   }
 

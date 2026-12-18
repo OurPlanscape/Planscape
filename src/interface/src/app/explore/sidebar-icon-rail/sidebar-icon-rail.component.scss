@@ -1,17 +1,17 @@
-@import 'variables';
-@import 'colors';
+@use 'variables';
+@use 'colors';
 
 :host {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 0 $map-sidebar-rail-width;
-  width: $map-sidebar-rail-width;
+  flex: 0 0 variables.$map-sidebar-rail-width;
+  width: variables.$map-sidebar-rail-width;
   box-sizing: border-box;
   padding: 14px 0;
   gap: 16px;
-  background-color: $color-off-white;
-  border-right: 1px solid $color-soft-gray;
+  background-color: colors.$color-off-white;
+  border-right: 1px solid colors.$color-soft-gray;
 }
 
 .rail-button {
@@ -24,20 +24,20 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
   cursor: pointer;
 
   &:hover:not(.disabled):not(.active) {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   &.active {
-    background-color: $color-soft-light-blue;
-    color: $color-standard-blue;
+    background-color: colors.$color-soft-light-blue;
+    color: colors.$color-standard-blue;
   }
 
   &.disabled {
-    color: $color-disabled-gray;
+    color: colors.$color-disabled-gray;
     cursor: default;
   }
 

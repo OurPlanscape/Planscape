@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: block;
@@ -18,7 +18,7 @@
     align-items: flex-start;
     gap: 8px;
     height: auto;
-    max-height: calc(100% - #{$map-nav-bar-height});
+    max-height: calc(100% - #{variables.$map-nav-bar-height});
     text-overflow: ellipsis;
     overflow: hidden;
     transition:
@@ -64,10 +64,10 @@
   }
 
   .title {
-    @include standard-label();
+    @include mixins.standard-label();
     font-size: 14px;
     font-weight: 600;
-    color: $color-white;
+    color: colors.$color-white;
     text-overflow: ellipsis;
     overflow-x: hidden;
     white-space: nowrap;
@@ -75,9 +75,9 @@
   }
 
   .no-treatment-title {
-    @include standard-label();
+    @include mixins.standard-label();
     font-size: 14px;
-    color: $color-white;
+    color: colors.$color-white;
     text-overflow: ellipsis;
     overflow-x: hidden;
     white-space: nowrap;
@@ -88,7 +88,7 @@
 
   .close-button,
   .info-icon {
-    color: $color-white;
+    color: colors.$color-white;
   }
 
   .legend-line {
@@ -96,16 +96,16 @@
     align-items: flex-start;
     gap: 8px;
     width: 100%;
-    color: $color-white;
+    color: colors.$color-white;
   }
 
   .acres-line {
-    @include small-input-label();
+    @include mixins.small-input-label();
     display: flex;
     align-items: flex-start;
     gap: 8px;
     width: 100%;
-    color: $color-white;
+    color: colors.$color-white;
     padding: 0 20px;
 
     &.no-treatment-acres {
@@ -120,21 +120,21 @@
     border-radius: 4px;
 
     &.total-acres {
-      background-color: $color-standard-blue;
+      background-color: colors.$color-standard-blue;
       border: 1.5px solid #6b93d4;
     }
 
     &.selected-acres {
-      background-color: $color-brand-green;
+      background-color: colors.$color-brand-green;
       border: 1.5px solid #709482;
     }
   }
 
   .swatch-label {
-    @include small-input-label();
+    @include mixins.small-input-label();
     font-family: 'Public Sans';
     line-height: 14px;
-    color: $color-white;
+    color: colors.$color-white;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -175,8 +175,8 @@
       overflow: visible !important;
       background: white;
       border-radius: 8px;
-      background-color: $color-white;
-      border: 1px solid $color-light-purple;
+      background-color: colors.$color-white;
+      border: 1px solid colors.$color-light-purple;
       backdrop-filter: none !important;
       box-shadow: none !important;
       transition: none !important;
@@ -256,13 +256,13 @@
 }
 
 ::ng-deep .tx-legend-tooltip {
-  color: $color-white;
+  color: colors.$color-white;
   border-radius: 6px;
   position: relative;
   top: 20px;
 
   .mdc-tooltip__surface {
-    background-color: $color-black !important;
+    background-color: colors.$color-black !important;
   }
 
   &::after {
@@ -273,6 +273,6 @@
     transform: translateY(-50%);
     border-width: 6px;
     border-style: solid;
-    border-color: transparent transparent transparent $color-black;
+    border-color: transparent transparent transparent colors.$color-black;
   }
 }

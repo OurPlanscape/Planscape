@@ -1,6 +1,6 @@
-@import "colors";
-@import "mixins";
-@import "media";
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 .about-container {
   gap: 30px;
@@ -10,13 +10,13 @@
 }
 
 h3 {
-  color: $color-text-dark;
+  color: colors.$color-text-dark;
   text-align: center;
 }
 
 p.important {
-  @include important-paragraph();
-  color: $color-dark-gray;
+  @include mixins.important-paragraph();
+  color: colors.$color-dark-gray;
   margin: auto;
   text-align: left;
 }
@@ -28,8 +28,8 @@ p.important {
 }
 
 p.regular {
-  @include regular-paragraph();
-  color: $color-dark-gray;
+  @include mixins.regular-paragraph();
+  color: colors.$color-dark-gray;
   float: left;
   text-align: left;
 }
@@ -43,9 +43,8 @@ p.small {
   text-align: left;
 }
 
-@include on-small() {
+@include media.on-small() {
   :root {
     gap: 10%;
   }
-
 }

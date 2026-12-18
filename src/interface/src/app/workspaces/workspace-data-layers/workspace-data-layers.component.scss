@@ -1,13 +1,13 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'media';
+@use 'variables';
 
 :host {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 .scroll-area {
@@ -22,12 +22,12 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: $layout-max-width;
+  max-width: variables.$layout-max-width;
   margin: 0 auto;
   padding: 24px;
   box-sizing: border-box;
 
-  @include on-small() {
+  @include media.on-small() {
     padding: 16px;
   }
 }
@@ -45,16 +45,16 @@
 }
 
 .page-description {
-  @include regular-paragraph();
+  @include mixins.regular-paragraph();
   margin: 0;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .table-wrapper {
   position: relative;
   overflow-x: auto;
-  background: $color-white;
-  border: 1px solid $color-soft-gray;
+  background: colors.$color-white;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 8px;
 }
 
@@ -66,7 +66,7 @@
   align-items: flex-start;
   justify-content: center;
   padding-top: 120px;
-  background-color: rgba($color-white, 0.7);
+  background-color: rgba(colors.$color-white, 0.7);
 }
 
 table {
@@ -77,36 +77,36 @@ table {
 
 th,
 td {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   line-height: 18px;
   padding: 16px;
   vertical-align: middle;
-  color: $color-black;
+  color: colors.$color-black;
 
   & + & {
-    border-left: 1px solid $color-soft-gray;
+    border-left: 1px solid colors.$color-soft-gray;
   }
 }
 
 th {
   font-weight: 500;
-  background-color: $color-light-gray;
-  border-bottom: 1px solid $color-soft-gray;
+  background-color: colors.$color-light-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   white-space: nowrap;
 }
 
 tbody tr {
   & + tr td {
-    border-top: 1px solid $color-soft-gray;
+    border-top: 1px solid colors.$color-soft-gray;
   }
 
   &:hover td {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 }
 
 .layer-link {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
   text-decoration: none;
 
   &:hover,
@@ -117,13 +117,13 @@ tbody tr {
 
 .secondary {
   margin-top: 4px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .failure-reason {
   max-width: 280px;
   margin-top: 4px;
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .nowrap {
@@ -141,7 +141,7 @@ tbody tr {
   }
 
   a {
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 

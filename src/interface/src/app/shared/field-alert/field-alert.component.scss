@@ -1,5 +1,5 @@
-@import "mixins";
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .field-alert-box {
   position: absolute;
@@ -16,7 +16,7 @@
   align-items: flex-start;
   border-width: 1px;
   border-style: solid;
-  border-color: $color-error;
+  border-color: colors.$color-error;
   box-shadow: 3px 3px 10px 0px rgba(0, 0, 0, 0.5);
   /* CSS trick for pointer on top */
   &::before,
@@ -26,7 +26,7 @@
     bottom: 100%;
     left: 19px;
     border: 16px solid transparent;
-    border-bottom-color: $color-error;
+    border-bottom-color: colors.$color-error;
   }
 
   &::after {
@@ -50,11 +50,11 @@
 }
 
 .field-alert-box.success {
-  border-color: $color-brand-teal;
+  border-color: colors.$color-brand-teal;
 
   &::before,
   &::after {
-    border-bottom-color: $color-brand-teal;
+    border-bottom-color: colors.$color-brand-teal;
   }
 
   &::after {
@@ -69,12 +69,12 @@
 
 .field-alert-title {
   text-transform: uppercase;
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .field-alert-box.alert .title-text,
 .field-alert-box.success .title-text {
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .field-alert-icon {
@@ -83,7 +83,7 @@
 }
 
 .title-text {
-  @include top-level-label();
+  @include mixins.top-level-label();
   float: left;
 }
 

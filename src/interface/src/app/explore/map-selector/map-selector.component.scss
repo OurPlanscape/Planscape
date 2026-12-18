@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 .map-container {
   display: flex;
@@ -16,12 +16,12 @@
 }
 
 .map-btn {
-  background: $color-main-blue;
+  background: colors.$color-main-blue;
 }
 
 .link-button {
   background: transparent;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .data-layers-wrapper {

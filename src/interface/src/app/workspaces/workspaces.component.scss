@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'media';
-@import 'mixins';
+@use 'colors';
+@use 'media';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -9,7 +9,7 @@
   height: 100%;
   box-sizing: border-box;
   padding: 24px;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   overflow: hidden;
 }
 
@@ -21,7 +21,7 @@
   margin-bottom: 24px;
 
   h1 {
-    @include h3();
+    @include mixins.h3();
     margin: 0 auto 0 0;
     line-height: 32px;
   }
@@ -36,7 +36,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   border-radius: 8px;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
   overflow: hidden;
@@ -51,7 +51,7 @@
 
 sg-paginator {
   flex: 0 0 auto;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 16px;
 }
 
@@ -67,15 +67,15 @@ sg-no-results,
   grid-template-columns: 1fr;
   gap: 16px;
 
-  @include on-large() {
+  @include media.on-large() {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @include on-extra-large() {
+  @include media.on-extra-large() {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  @include on-extra-extra-large() {
+  @include media.on-extra-extra-large() {
     grid-template-columns: repeat(4, 1fr);
   }
 }

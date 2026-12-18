@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 .container {
   width: 100%;
@@ -13,9 +13,9 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   // Wide enough for the icon rail and the panel it opens
-  width: $map-sidebar-width;
+  width: variables.$map-sidebar-width;
   box-shadow: 6px 0 8px 0 rgba(0, 0, 0, 0.12);
   z-index: 30;
   overflow-y: auto;
@@ -23,7 +23,7 @@
 
 .col.dataLayers-map {
   flex: 1;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   border-radius: 4px;
 }
 
@@ -31,8 +31,8 @@
   padding-top: 16px;
 
   .description {
-    @include small-paragraph();
-    color: $color-dark-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-dark-gray;
     margin-bottom: 16px;
   }
 
@@ -79,5 +79,5 @@
 app-data-layers-rail {
   flex: 1 0 auto;
   margin: 0 -16px -16px;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }

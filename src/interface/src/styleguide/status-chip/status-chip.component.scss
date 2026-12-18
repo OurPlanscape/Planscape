@@ -1,8 +1,8 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
-  @include xs-label();
+  @include mixins.xs-label();
   display: inline-flex;
   padding: 4px 8px;
   align-items: center;
@@ -13,28 +13,28 @@
   max-width: 100%;
 
   &.in-progress {
-    color: $color-main-blue;
-    background-color: $color-soft-light-blue;
+    color: colors.$color-main-blue;
+    background-color: colors.$color-soft-light-blue;
   }
 
   &.success {
-    color: $color-brand-green;
-    background-color: $color-brand-soft-green;
+    color: colors.$color-brand-green;
+    background-color: colors.$color-brand-soft-green;
   }
 
   &.failed {
-    color: $color-dark-red;
-    background-color: $color-light-red;
+    color: colors.$color-dark-red;
+    background-color: colors.$color-light-red;
   }
 
   &.running {
-    color: $color-dark-yellow;
-    background-color: $color-brand-soft-yellow;
+    color: colors.$color-dark-yellow;
+    background-color: colors.$color-brand-soft-yellow;
   }
 
   &.draft {
-    color: $color-main-blue;
-    background-color: $color-soft-light-blue;
+    color: colors.$color-main-blue;
+    background-color: colors.$color-soft-light-blue;
   }
 
   mat-icon {

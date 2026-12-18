@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 .notice {
   display: grid;
@@ -7,7 +7,7 @@
   width: 400px;
   max-width: calc(100vw - 32px);
   padding: 20px 20px 16px;
-  color: $color-white;
+  color: colors.$color-white;
 }
 
 .status-icon {
@@ -30,7 +30,7 @@ button {
   padding: 0;
   border: 0;
   background: none;
-  color: $color-white;
+  color: colors.$color-white;
   cursor: pointer;
 }
 

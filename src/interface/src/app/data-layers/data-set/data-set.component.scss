@@ -1,16 +1,16 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   padding: 14px;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   display: block;
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
 
   &:hover {
-    background-color: $color-lighter-gray;
+    background-color: colors.$color-lighter-gray;
   }
 }
 
@@ -32,8 +32,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: $color-dark-gray;
-  color: $color-white;
+  background-color: colors.$color-dark-gray;
+  color: colors.$color-white;
 
   mat-icon {
     width: 20px;
@@ -43,7 +43,7 @@
 }
 
 .data-set-name {
-  color: $color-black;
+  color: colors.$color-black;
   margin-bottom: 4px;
   margin-top: 4px;
   margin-right: auto;
@@ -52,7 +52,7 @@
 }
 
 .data-set-org {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .data-layer-paths,
@@ -69,7 +69,7 @@
     width: 20px;
     height: 20px;
     font-size: 20px;
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 }
 
@@ -82,7 +82,7 @@
   flex: 1;
   padding: 8px;
   cursor: pointer;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .data-layer-input {
@@ -107,7 +107,7 @@
 }
 
 .info-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .button-column,
@@ -125,8 +125,8 @@
   border-radius: 100%;
   height: 20px;
   width: 20px;
-  color: $color-white;
-  background-color: $color-standard-blue;
+  color: colors.$color-white;
+  background-color: colors.$color-standard-blue;
   cursor: pointer;
 
   .mat-icon {
@@ -136,20 +136,20 @@
   }
 
   &:hover {
-    background-color: $color-main-blue;
+    background-color: colors.$color-main-blue;
   }
 
   &.disabled,
   &.disabled:hover {
-    background-color: $color-disabled-gray;
+    background-color: colors.$color-disabled-gray;
   }
 
   &.selected {
-    background-color: $color-medium-blue;
+    background-color: colors.$color-medium-blue;
   }
 
   &.selected:hover {
-    background-color: $color-main-blue;
+    background-color: colors.$color-main-blue;
   }
 }
 
@@ -159,7 +159,7 @@
   justify-content: flex-start;
   align-items: center;
   gap: 16px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   padding-top: 8px;
   padding-bottom: 8px;
 }

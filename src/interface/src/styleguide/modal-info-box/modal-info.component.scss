@@ -1,8 +1,8 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
-  @include xs-label();
+  @include mixins.xs-label();
   width: 100%;
   min-height: 48px;
   display: flex;
@@ -15,32 +15,32 @@
   justify-content: flex-start;
 
   &.info {
-    color: $color-main-blue;
-    background-color: $color-soft-light-blue;
+    color: colors.$color-main-blue;
+    background-color: colors.$color-soft-light-blue;
   }
 
   &.banner {
-    @include small-paragraph();
-    color: $color-dark-gray;
-    background-color: $color-light-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-dark-gray;
+    background-color: colors.$color-light-gray;
   }
 
   &.error {
-    color: $color-dark-red;
-    background-color: $color-light-red;
+    color: colors.$color-dark-red;
+    background-color: colors.$color-light-red;
   }
 
   &.warning {
-    color: $color-dark-yellow;
-    background-color: $color-brand-soft-yellow;
+    color: colors.$color-dark-yellow;
+    background-color: colors.$color-brand-soft-yellow;
   }
 
   &.in-progress {
-    color: $color-black;
+    color: colors.$color-black;
   }
 
   &.complete {
-    color: $color-black;
+    color: colors.$color-black;
   }
 
   // override material inputs and make them 100% with
@@ -52,7 +52,7 @@
 }
 
 .progress-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .leading-icon-box {
