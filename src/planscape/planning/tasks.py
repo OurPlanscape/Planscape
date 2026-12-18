@@ -2,7 +2,6 @@ import logging
 from datetime import timedelta
 
 from celery import chord, group
-from core.flags import feature_enabled
 from datasets.models import DataLayer, DataLayerType
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -244,14 +243,6 @@ def prepare_planning_area(planning_area_id: int) -> int:
         distance_from_roads,
     ]
     datalayers = list(filter(None, datalayers))
-
-    if feature_enabled("CALCULATE_INCLUSION_ZONE"):
-        includes = list(
-            DataLayer.objects.all().by_meta_capability(
-                TreatmentGoalUsageType.INCLUSION_ZONE
-            )
-        )
-        datalayers.extend(includes)
 
     create_stand_metrics_jobs = []
 
