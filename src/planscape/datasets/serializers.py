@@ -896,6 +896,9 @@ class WorkspaceDataLayerDetailSerializer(WorkspaceDataLayerSerializer):
         data = super().to_representation(instance)
         data.update(read_upload_metadata(instance.metadata))
         data["metric_column"] = get_datalayer_metric(instance)
+        classification = (instance.info or {}).get("classification") or {}
+        # "categorical", "continuous", or None when it was never classified
+        data["data_kind"] = classification.get("kind")
         data["bbox"] = list(instance.geometry.extent) if instance.geometry else None
         custom_style = get_upload_style(instance)
         default_style = get_default_raster_style_for(instance)["data"]
@@ -928,7 +931,7 @@ class UploadStyleEntrySerializer(serializers.Serializer):
 
 class UploadStyleSerializer(serializers.Serializer):
     map_type = serializers.ChoiceField(choices=["RAMP", "INTERVALS", "VALUES"])
-    entries = UploadStyleEntrySerializer(many=True, min_length=1, max_length=20)
+    entries = UploadStyleEntrySerializer(many=True, min_length=1, max_length=100)
 
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         values = [entry["value"] for entry in attrs["entries"]]

@@ -1,6 +1,7 @@
 import logging
 import os
 import tempfile
+from typing import Any, Dict, Optional
 
 from core.gcs import (
     download_file,
@@ -11,13 +12,14 @@ from core.gcs import (
     update_file_cache_control,
     upload_file_via_cli,
 )
+from core.flags import feature_enabled
 from core.mattermost import post_to_mattermost
 from core.s3 import get_s3_hash, is_s3_file
 from django.conf import settings
 from django.db import connection, transaction
 from django.utils import timezone
 from gis.errors import InvalidFileFormat
-from gis.info import info_raster
+from gis.info import classify_raster, info_raster
 from gis.rasters import to_planscape_streaming
 from gis.vectors import ogr2ogr
 from planning.geometry import to_multipolygon
@@ -33,6 +35,9 @@ from datasets.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Suggests a VALUES style and the majority metric for categorical uploads
+UPLOAD_CATEGORICAL_DETECTION = "UPLOAD_CATEGORICAL_DETECTION"
 
 
 def process_datalayer(
@@ -325,7 +330,7 @@ def claim_upload(datalayer_id: int) -> bool:
 
 def convert_upload(datalayer: DataLayer, workdir: str) -> None:
     """Replaces the uploaded GeoTIFF with a Planscape COG, in place."""
-    from datasets.services import geometry_from_info
+    from datasets.services import geometry_from_info, suggest_upload_symbology
 
     size = get_file_size(datalayer.url)  # type: ignore
     if size is None:
@@ -345,11 +350,34 @@ def convert_upload(datalayer: DataLayer, workdir: str) -> None:
     upload_file_via_cli(object_name=object_name, input_file=cog_file)
 
     datalayer.info = info_raster(cog_file)
+    classification = None
+    if feature_enabled(UPLOAD_CATEGORICAL_DETECTION):
+        classification = classify_upload(cog_file, raw_file, datalayer.info)
+        if classification:
+            datalayer.info["classification"] = {"kind": classification["kind"]}
     datalayer.geometry = geometry_from_info(
         datalayer.info, datalayer_type=DataLayerType.RASTER
     )
     datalayer.failure_reason = None
     datalayer.save(update_fields=["info", "geometry", "failure_reason", "updated_at"])
+    if classification:
+        try:
+            suggest_upload_symbology(datalayer, classification)
+        except Exception:
+            logger.exception("Suggesting a style for upload %s failed", datalayer.pk)
+
+
+def classify_upload(
+    cog_file: str, raw_file: str, info: Dict[str, Any]
+) -> Optional[Dict[str, Any]]:
+    """`classify_raster`, or None if it failed: a missing suggestion
+    shouldn't fail the upload."""
+    stats = (info.get("stats") or [None])[0]
+    try:
+        return classify_raster(cog_file, stats=stats, palette_file=raw_file)
+    except Exception:
+        logger.exception("Classifying upload %s failed", cog_file)
+        return None
 
 
 @app.task()

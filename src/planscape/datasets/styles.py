@@ -1,6 +1,8 @@
+import colorsys
+import itertools
 import math
 from copy import deepcopy
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from datasets.models import DataLayer, Style
 
@@ -120,3 +122,60 @@ def get_upload_style(datalayer: DataLayer) -> Optional[Style]:
         workspace_id=datalayer.workspace_id,
         rel_styles__datalayer=datalayer,
     ).first()
+
+
+# Tableau 20: distinct qualitative colors for the first classes
+CATEGORICAL_COLORS = [
+    "#4e79a7",
+    "#f28e2b",
+    "#e15759",
+    "#76b7b2",
+    "#59a14f",
+    "#edc948",
+    "#b07aa1",
+    "#ff9da7",
+    "#9c755f",
+    "#bab0ac",
+    "#a0cbe8",
+    "#ffbe7d",
+    "#ff9d9a",
+    "#86bcb6",
+    "#8cd17d",
+    "#f1ce63",
+    "#d4a6c8",
+    "#fabfd2",
+    "#d7b5a6",
+    "#79706e",
+]
+
+GOLDEN_ANGLE = 137.508
+
+
+def _categorical_color(index: int) -> str:
+    if index < len(CATEGORICAL_COLORS):
+        return CATEGORICAL_COLORS[index]
+    # past the palette, spread hues by the golden angle so neighbours differ
+    hue = (index * GOLDEN_ANGLE) % 360 / 360
+    lightness = 0.45 if index % 2 else 0.6
+    r, g, b = colorsys.hls_to_rgb(hue, lightness, 0.65)
+    return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
+
+
+def get_categorical_style(
+    values: List[int], colormap: Optional[Dict[str, str]] = None
+) -> Dict[str, Any]:
+    """A VALUES style, one entry per class, in the shape `set_upload_style`
+    takes. Classes keep the file's own palette color when it has one."""
+    colormap = colormap or {}
+    fallback = (_categorical_color(index) for index in itertools.count())
+    return {
+        "map_type": "VALUES",
+        "entries": [
+            {
+                "value": value,
+                "color": colormap.get(str(value)) or next(fallback),
+                "label": str(value),
+            }
+            for value in values
+        ],
+    }
