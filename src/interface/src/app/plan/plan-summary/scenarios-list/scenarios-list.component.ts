@@ -35,6 +35,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { MatIconModule } from '@angular/material/icon';
+import { DecimalPipe } from '@angular/common';
+import { ForsysService } from '@services/forsys.service';
 import { ProjectAreasEmptyListComponent } from '@app/scenario/project-areas-empty-list/project-areas-empty-list.component';
 import { ScenariosCardListComponent } from '../scenarios-card-list/scenarios-card-list.component';
 import { ScenariosEmptyListComponent } from '../scenarios-empty-list/scenarios-empty-list.component';
@@ -59,6 +61,7 @@ export interface ScenarioRow extends Scenario {
     ProjectAreasEmptyListComponent,
     ScenariosCardListComponent,
     ScenariosEmptyListComponent,
+    DecimalPipe,
   ],
   templateUrl: './scenarios-list.component.html',
   styleUrl: './scenarios-list.component.scss',
@@ -74,6 +77,7 @@ export class ScenariosListComponent implements OnInit {
   private breadcrumbService = inject(BreadcrumbService);
   private planState = inject(PlanState);
   private webSocketService = inject(WebSocketService);
+  private forsysService = inject(ForsysService);
 
   planId: number | null = null;
   plan: Plan | null = null;
@@ -84,6 +88,7 @@ export class ScenariosListComponent implements OnInit {
   selectedTabIndex = 0;
   totalScenarios = 0;
   sortSelection = '-created_at';
+  oversizePlanningAreaAcres: number | null = null;
 
   @Input() mode: 'plan' | 'project-area' = 'plan';
 
@@ -104,6 +109,10 @@ export class ScenariosListComponent implements OnInit {
     this.planState.currentPlan$
       .pipe(untilDestroyed(this))
       .subscribe((plan) => (this.plan = plan));
+
+    this.forsysService.oversizePlanningAreaAcres$
+      .pipe(untilDestroyed(this))
+      .subscribe((acres) => (this.oversizePlanningAreaAcres = acres));
 
     this.listenForChanges();
   }
