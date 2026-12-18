@@ -28,6 +28,10 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
+import {
+  mergeScenarioData,
+  WorkspaceStore,
+} from '@app/workspaces/workspace.store';
 
 @Injectable({
   providedIn: 'root',
@@ -35,8 +39,10 @@ import {
 export class ScenarioState {
   private scenarioService: ScenarioService = inject(ScenarioService);
   private webSocketService = inject(WebSocketService);
+  private workspaceStore = inject(WorkspaceStore);
 
-  // The last scenario we loaded, shown right away when we come back to it
+  // The store only holds scenarios while the socket is up, this is the one we
+  // have on screen either way
   private lastScenario: Scenario | null = null;
 
   // The ID of the current scenario
@@ -153,7 +159,9 @@ export class ScenarioState {
    * shown while it is fetched again, so it doesn't go back to loading.
    */
   private loadScenario$(id: number): Observable<Resource<Scenario>> {
-    const cached = this.lastScenario?.id === id ? this.lastScenario : null;
+    const cached =
+      this.workspaceStore.scenario(id) ??
+      (this.lastScenario?.id === id ? this.lastScenario : null);
     return this.scenarioService.getScenario(id).pipe(
       switchMap((scenario) => this.followScenario$(scenario)),
       map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
@@ -166,6 +174,7 @@ export class ScenarioState {
       tap((resource) => {
         if (resource.data) {
           this.lastScenario = resource.data;
+          this.workspaceStore.setScenario(resource.data);
         }
       })
     );
@@ -205,10 +214,7 @@ export class ScenarioState {
     return merge(of(initial), changes$).pipe(tap((next) => (scenario = next)));
   }
 
-  /**
-   * Applies the scenario an event carries. Events leave out the project area
-   * GeoJSON, so a new result status needs a fetch to get it.
-   */
+  /** A new result status needs a fetch, for the result the event leaves out. */
   private patch(
     scenario: Scenario,
     update: WorkspaceEvent<unknown> | null
@@ -220,14 +226,7 @@ export class ScenarioState {
     if (data.scenario_result?.status !== scenario.scenario_result?.status) {
       return null;
     }
-    return {
-      ...scenario,
-      ...data,
-      scenario_result: scenario.scenario_result && {
-        ...data.scenario_result!,
-        result: scenario.scenario_result.result,
-      },
-    } as Scenario;
+    return mergeScenarioData(scenario, data);
   }
 
   private isProcessing(scenario: Scenario): boolean {

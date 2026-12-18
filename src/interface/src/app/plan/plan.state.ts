@@ -9,7 +9,6 @@ import { Geometry } from 'geojson';
 import {
   BehaviorSubject,
   catchError,
-  concat,
   defer,
   distinctUntilChanged,
   EMPTY,
@@ -21,10 +20,12 @@ import {
   Observable,
   of,
   shareReplay,
+  startWith,
   switchMap,
   tap,
 } from 'rxjs';
 import { PlanService, WebSocketService } from '@services';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 // Events are best effort, so a plan that is still processing checks on itself
 export const PROCESSING_CHECK_INTERVAL = 60000;
@@ -37,6 +38,7 @@ const PROCESSING_MAP_STATUSES = ['PENDING', 'IN_PROGRESS', 'STANDS_DONE'];
 export class PlanState {
   private planService = inject(PlanService);
   private webSocketService = inject(WebSocketService);
+  private workspaceStore = inject(WorkspaceStore);
 
   // The ID of the current plan
   private _currentPlanId$ = new BehaviorSubject<number | null>(null);
@@ -52,14 +54,18 @@ export class PlanState {
           return of({ isLoading: false } as Resource<Plan>);
         }
 
-        return concat(
-          // when loading emit object with loading
-          of({ isLoading: true }),
-          this.planService.getPlan(id.toString()).pipe(
-            switchMap((plan) => this.followPlan$(plan)),
-            map((data) => ({ data, isLoading: false }) as LoadedResult<Plan>),
-            // when we have errors, emit object with loading false and error
-            catchError((error) => of({ isLoading: false, error: error }))
+        // one we already have is shown while it is fetched again
+        const cached = this.workspaceStore.plan(id);
+        return this.planService.getPlan(id.toString()).pipe(
+          switchMap((plan) => this.followPlan$(plan)),
+          tap((plan) => this.workspaceStore.setPlan(plan)),
+          map((data) => ({ data, isLoading: false }) as LoadedResult<Plan>),
+          // when we have errors, emit object with loading false and error
+          catchError((error) => of({ isLoading: false, error: error })),
+          startWith(
+            cached
+              ? ({ data: cached, isLoading: false } as LoadedResult<Plan>)
+              : { isLoading: true }
           )
         );
       }),

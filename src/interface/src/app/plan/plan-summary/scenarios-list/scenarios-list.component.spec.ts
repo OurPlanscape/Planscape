@@ -32,6 +32,7 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 // Helper to build a minimal ScenarioRow
 function makeScenario(id: number) {
@@ -102,6 +103,7 @@ describe('ScenariosListComponent (live updates)', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         MockProvider(PlanState, {
@@ -124,6 +126,30 @@ describe('ScenariosListComponent (live updates)', () => {
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('shows the list the workspace store has while fetching it', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    const cached = [makeScenario(7)];
+    spyOn(store, 'scenarioList').and.returnValue(cached);
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(new Subject<any>());
+
+    fixture.detectChanges();
+
+    expect(store.scenarioList).toHaveBeenCalledWith(24, '-created_at');
+    expect(component.activeScenarios).toEqual(cached);
+    expect(component.loading).toBeFalse();
+  });
+
+  it('gives the workspace store the list it fetched', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    spyOn(store, 'setScenarioList');
+
+    fixture.detectChanges();
+
+    expect(store.setScenarioList).toHaveBeenCalledWith(24, '-created_at', [
+      makeScenario(1),
+    ]);
   });
 
   it('manual fetch triggers a request and populates lists', () => {
@@ -265,6 +291,7 @@ describe('ScenariosListComponent should support various modes', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         { provide: Router, useValue: routerSpy },

@@ -11,6 +11,7 @@ import {
 } from '@types';
 import { of, Subject, throwError } from 'rxjs';
 import { MockProvider } from 'ng-mocks';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 describe('ScenarioState', () => {
   let scenarioState: ScenarioState;
@@ -18,6 +19,7 @@ describe('ScenarioState', () => {
   let updates$: Subject<WorkspaceEvent | null>;
   let roleChanges$: Subject<WorkspaceEvent<any>>;
   let scenarioUpdates: jasmine.Spy;
+  let cachedScenario: Scenario | null;
 
   const mockScenario: Scenario = {
     id: 1,
@@ -58,6 +60,7 @@ describe('ScenarioState', () => {
   beforeEach(() => {
     const spy = jasmine.createSpyObj('ScenarioService', ['getScenario']);
     updates$ = new Subject();
+    cachedScenario = null;
     roleChanges$ = new Subject();
     scenarioUpdates = jasmine
       .createSpy('scenarioUpdates$')
@@ -67,6 +70,9 @@ describe('ScenarioState', () => {
       providers: [
         ScenarioState,
         { provide: ScenarioService, useValue: spy },
+        MockProvider(WorkspaceStore, {
+          scenario: () => cachedScenario,
+        }),
         MockProvider(WebSocketService, {
           scenarioUpdates$: scenarioUpdates,
           ownRoleChanged$: () => roleChanges$,
@@ -216,6 +222,20 @@ describe('ScenarioState', () => {
 
     expect(emissions.map((r) => r.isLoading)).toEqual([true, false, false]);
     expect(emissions[2].data).toEqual(mockScenario);
+    sub.unsubscribe();
+  });
+
+  it('shows the scenario the workspace store has while fetching it', () => {
+    cachedScenario = { ...mockScenario, name: 'Cached' };
+    scenarioServiceSpy.getScenario.and.returnValue(new Subject<Scenario>());
+    const emissions: Resource<Scenario>[] = [];
+    const sub = scenarioState.currentScenarioResource$.subscribe((r) =>
+      emissions.push(r)
+    );
+
+    scenarioState.setScenarioId(1);
+
+    expect(emissions).toEqual([{ data: cachedScenario, isLoading: false }]);
     sub.unsubscribe();
   });
 
