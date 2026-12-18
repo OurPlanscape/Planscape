@@ -2,7 +2,6 @@ import logging
 from datetime import timedelta
 
 from celery import chord, group
-from core.flags import feature_enabled
 from datasets.models import DataLayer, DataLayerType
 from django.conf import settings
 from django.contrib.auth import get_user_model
