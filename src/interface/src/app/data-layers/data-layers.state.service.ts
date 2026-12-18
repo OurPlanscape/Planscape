@@ -198,6 +198,13 @@ export class DataLayersStateService implements OnDestroy {
   private _viewedDataLayer$ = new BehaviorSubject<DataLayer | null>(null);
   viewedDataLayer$ = this._viewedDataLayer$.asObservable();
 
+  // Uploads are only listed in the uploaded tab, so browsing back to the
+  // viewed layer has to happen there
+  private _viewedLayerTab: SearchTab = 'general';
+  get viewedLayerTab(): SearchTab {
+    return this._viewedLayerTab;
+  }
+
   private _draftStyle$ = new BehaviorSubject<StyleJson | null>(null);
   /** A style drawn instead of the viewed layer's own, while it is edited. */
   draftStyle$ = this._draftStyle$.asObservable();
@@ -641,6 +648,8 @@ export class DataLayersStateService implements OnDestroy {
     if (this._draftStyle$.value && !sameLayer) {
       this._draftStyle$.next(null);
     }
+    this._viewedLayerTab =
+      this._searchTab$.value === 'uploaded' ? 'uploaded' : 'general';
     this._viewedDataLayer$.next(dataLayer);
   }
 
@@ -692,6 +701,7 @@ export class DataLayersStateService implements OnDestroy {
   }
 
   goToSelectedLayer(layer: DataLayer) {
+    this.setSearchTab(this._viewedLayerTab);
     // Reset search
     this._searchTerm$.next('');
     this._offset.next(0);
