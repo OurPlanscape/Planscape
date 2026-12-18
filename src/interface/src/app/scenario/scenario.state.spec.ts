@@ -20,6 +20,7 @@ describe('ScenarioState', () => {
   let roleChanges$: Subject<WorkspaceEvent<any>>;
   let scenarioUpdates: jasmine.Spy;
   let cachedScenario: Scenario | null;
+  let listedScenario: Scenario | null;
 
   const mockScenario: Scenario = {
     id: 1,
@@ -61,6 +62,7 @@ describe('ScenarioState', () => {
     const spy = jasmine.createSpyObj('ScenarioService', ['getScenario']);
     updates$ = new Subject();
     cachedScenario = null;
+    listedScenario = null;
     roleChanges$ = new Subject();
     scenarioUpdates = jasmine
       .createSpy('scenarioUpdates$')
@@ -72,6 +74,7 @@ describe('ScenarioState', () => {
         { provide: ScenarioService, useValue: spy },
         MockProvider(WorkspaceStore, {
           scenario: () => cachedScenario,
+          listedScenario: () => listedScenario,
         }),
         MockProvider(WebSocketService, {
           scenarioUpdates$: scenarioUpdates,
@@ -379,6 +382,43 @@ describe('ScenarioState', () => {
     expect(scenarioServiceSpy.getScenario).toHaveBeenCalledTimes(2);
     expect(scenarioServiceSpy.getScenario).toHaveBeenCalledWith(2);
     sub.unsubscribe();
+  });
+
+  describe('currentScenarioSummary$', () => {
+    let summaries: (Scenario | null)[];
+
+    beforeEach(() => {
+      summaries = [];
+      scenarioState.currentScenarioSummary$.subscribe((s) =>
+        summaries.push(s as Scenario | null)
+      );
+    });
+
+    it('is the row of a list while the scenario loads, then the scenario', () => {
+      listedScenario = { ...mockScenario, name: 'Row' };
+      const fetched$ = new Subject<Scenario>();
+      scenarioServiceSpy.getScenario.and.returnValue(fetched$);
+
+      scenarioState.setScenarioId(1);
+      expect(summaries.at(-1)?.name).toBe('Row');
+
+      fetched$.next(mockScenario);
+      expect(summaries.at(-1)).toEqual(mockScenario);
+    });
+
+    it('is null while we have neither, as on a reload', () => {
+      scenarioServiceSpy.getScenario.and.returnValue(new Subject<Scenario>());
+      scenarioState.setScenarioId(1);
+      expect(summaries.at(-1)).toBeNull();
+    });
+
+    it('is never the previous scenario', () => {
+      scenarioServiceSpy.getScenario.and.returnValue(of(mockScenario));
+      scenarioState.setScenarioId(1);
+      scenarioServiceSpy.getScenario.and.returnValue(new Subject<Scenario>());
+      scenarioState.setScenarioId(2);
+      expect(summaries.at(-1)).toBeNull();
+    });
   });
 
   describe('scenarioCapabilities$', () => {

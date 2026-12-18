@@ -1,8 +1,6 @@
 @switch (dashboard$ | async) {
   @case ('loading') {
-    <div class="spinner-row">
-      <mat-spinner diameter="24"></mat-spinner>
-    </div>
+    <sg-overlay-loader></sg-overlay-loader>
   }
   @case ('error') {
     <app-resource-unavailable resource="scenario"></app-resource-unavailable>

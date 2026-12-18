@@ -46,8 +46,7 @@ export class ProjectAreaDashboardComponent implements OnInit {
 
   currentPlan$ = this.planState.currentPlan$;
   loadingPlan$ = this.planState.isPlanLoading$;
-  loadingProjectArea$ = this.scenarioState.isScenarioLoading$;
-  currentScenario$ = this.scenarioState.currentScenario$;
+  summary$ = this.scenarioState.currentScenarioSummary$;
   planId = this.route.parent?.snapshot.data['planId'];
   scenarioId: number = this.route.snapshot.data['scenarioId'];
   @Input() shouldShowInProgressModal = false;

@@ -14,27 +14,23 @@ import { ScenarioState } from '../scenario.state';
 import { ScenarioDashboardComponent } from '../scenario-dashboard/scenario-dashboard.component';
 import { ProjectAreaDashboardComponent } from '../project-area-dashboard/project-area-dashboard.component';
 import { ResourceUnavailableComponent } from '@shared/resource-unavailable/resource-unavailable.component';
-import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 describe('DashboardSwitcherComponent', () => {
   let component: DashboardSwitcherComponent;
   let fixture: ComponentFixture<DashboardSwitcherComponent>;
   let resource$: BehaviorSubject<Resource<Scenario>>;
-  let listed: Scenario | null;
+  let summary$: BehaviorSubject<Scenario | null>;
 
   beforeEach(async () => {
     resource$ = new BehaviorSubject<Resource<Scenario>>({ isLoading: true });
-    listed = null;
+    summary$ = new BehaviorSubject<Scenario | null>(null);
     await TestBed.configureTestingModule({
       imports: [DashboardSwitcherComponent],
       providers: [
         MockProvider(ScenarioState, {
-          currentScenarioId$: new BehaviorSubject<number | null>(
-            MOCK_SCENARIO.id
-          ),
+          currentScenarioSummary$: summary$,
           currentScenarioResource$: resource$,
         }),
-        MockProvider(WorkspaceStore, { listedScenario: () => listed }),
         { provide: ActivatedRoute, useValue: { snapshot: {} } },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
@@ -73,30 +69,25 @@ describe('DashboardSwitcherComponent', () => {
   }
 
   it('shows a spinner while the scenario loads', () => {
-    expect(shown('mat-spinner')).toBeTrue();
+    expect(shown('sg-overlay-loader')).toBeTrue();
     expect(shown('app-scenario-dashboard')).toBeFalse();
   });
 
-  it('does not wait for a scenario we have a row of', () => {
-    listed = { ...MOCK_SCENARIO, type: 'PROJECT_AREAS' };
-    fixture = TestBed.createComponent(DashboardSwitcherComponent);
+  it('does not wait for a scenario whose type we know', () => {
+    summary$.next({ ...MOCK_SCENARIO, type: 'PROJECT_AREAS' });
     expect(shown('app-project-area-dashboard')).toBeTrue();
-    expect(shown('.spinner-row')).toBeFalse();
-  });
-
-  it('does not show the previous scenario while the next one loads', () => {
-    resource$.next({ isLoading: false, data: { ...MOCK_SCENARIO, id: 999 } });
-    expect(shown('app-scenario-dashboard')).toBeFalse();
-    expect(shown('mat-spinner')).toBeTrue();
+    expect(shown('sg-overlay-loader')).toBeFalse();
   });
 
   it('shows the scenario dashboard once it loaded', () => {
+    summary$.next(MOCK_SCENARIO);
     resource$.next({ isLoading: false, data: MOCK_SCENARIO });
     expect(shown('app-scenario-dashboard')).toBeTrue();
-    expect(shown('mat-spinner')).toBeFalse();
+    expect(shown('sg-overlay-loader')).toBeFalse();
   });
 
   it('shows the project area dashboard for project areas', () => {
+    summary$.next({ ...MOCK_SCENARIO, type: 'PROJECT_AREAS' });
     resource$.next({
       isLoading: false,
       data: { ...MOCK_SCENARIO, type: 'PROJECT_AREAS' },

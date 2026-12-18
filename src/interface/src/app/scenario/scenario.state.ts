@@ -34,6 +34,18 @@ import {
   WorkspaceStore,
 } from '@app/workspaces/workspace.store';
 
+// The fields a scenario row of a list has too
+export type ScenarioSummary = Pick<
+  Scenario,
+  | 'id'
+  | 'name'
+  | 'type'
+  | 'parent'
+  | 'planning_approach'
+  | 'capabilities'
+  | 'scenario_result'
+>;
+
 // Carries no data, so it is fetched
 const MISSED_UPDATES: WorkspaceEvent = { type: 'missed_updates' };
 
@@ -101,8 +113,29 @@ export class ScenarioState {
     return this._currentSubUnitsLayerId();
   }
 
+  /**
+   * What the lists also know about the current scenario: the scenario once
+   * loaded, and the row we opened it from until then. Null while we have
+   * neither, as on a reload.
+   */
+  public currentScenarioSummary$: Observable<ScenarioSummary | null> =
+    combineLatest([
+      this._currentScenarioId$,
+      this.currentScenarioResource$,
+    ]).pipe(
+      map(([id, resource]) =>
+        resource.data?.id === id
+          ? resource.data
+          : id
+            ? this.workspaceStore.listedScenario(id)
+            : null
+      ),
+      distinctUntilChanged()
+    );
+
   public scenarioCapabilities$: Observable<Capabilities[]> =
-    this.currentScenario$.pipe(
+    this.currentScenarioSummary$.pipe(
+      filter((scenario): scenario is ScenarioSummary => !!scenario),
       map((scenario) => scenario.capabilities ?? []),
       shareReplay(1)
     );
