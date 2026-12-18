@@ -2878,7 +2878,7 @@ def calculate_and_update_pct_treatable_area(scenario: Scenario, features: list) 
 
 
 STAND_LEVEL_CONSTRAINT_LAYERS = ("slope", "distance_from_roads")
-LEGACY_STAND_LEVEL_CONSTRAINTS = (
+V2_STAND_LEVEL_CONSTRAINTS = (
     ("max_slope", "slope"),
     ("min_distance_from_road", "distance_from_roads"),
 )
@@ -2927,22 +2927,6 @@ def _resolve_datalayers(
 ) -> list[dict[str, Any]]:
     resolved = [datalayers.get(_to_datalayer_id(pk)) for pk in ids]
     return [named(datalayer) for datalayer in resolved if datalayer]
-
-
-def _resolve_legacy_areas(
-    values: list[Any], datalayers: dict[int, DataLayer]
-) -> list[dict[str, Any]]:
-    """
-    Legacy (V1) excluded areas are stored as names instead of datalayer ids.
-    """
-    areas = []
-    for value in values:
-        datalayer_id = _to_datalayer_id(value)
-        if datalayer_id is None:
-            areas.append({"id": None, "name": str(value)})
-        elif datalayer_id in datalayers:
-            areas.append(_named(datalayers[datalayer_id]))
-    return areas
 
 
 def _get_stand_size_details(stand_size: Any) -> dict[str, Any] | None:
@@ -3084,21 +3068,19 @@ def _get_v3_configuration_details(
     }
 
 
-def _get_legacy_configuration_details(
+def _get_v2_configuration_details(
     configuration: dict[str, Any],
     treatment_goal: TreatmentGoal | None,
 ) -> dict[str, Any]:
-    # V2 stores datalayer ids under `excluded_areas_ids`, V1 stores names
-    # under `excluded_areas`.
-    excluded_areas = (
-        configuration.get("excluded_areas_ids")
-        or configuration.get("excluded_areas")
-        or []
-    )
+    """
+    V1 configurations read as V2: `backfill_scenario_configuration` gave
+    them `excluded_areas_ids`, `estimated_cost` and `max_area`.
+    """
+    excluded_areas = configuration.get("excluded_areas_ids") or []
     datalayers = _get_datalayers_by_id(excluded_areas)
 
     stand_level_constraints = []
-    for key, layer_name in LEGACY_STAND_LEVEL_CONSTRAINTS:
+    for key, layer_name in V2_STAND_LEVEL_CONSTRAINTS:
         value = configuration.get(key)
         if value is None:
             continue
@@ -3117,15 +3099,13 @@ def _get_legacy_configuration_details(
         **_get_treatment_goal_usages_details(treatment_goal),
         "sub_units_layer": None,
         "included_areas": [],
-        "excluded_areas": _resolve_legacy_areas(excluded_areas, datalayers),
+        "excluded_areas": _resolve_datalayers(excluded_areas, datalayers),
         "stand_level_constraints": stand_level_constraints,
         "advanced_stand_level_constraints": [],
         "targets": {
-            "max_area": configuration.get("max_area")
-            or configuration.get("max_treatment_area_ratio"),
+            "max_area": configuration.get("max_area"),
             "max_project_count": configuration.get("max_project_count"),
-            "estimated_cost": configuration.get("estimated_cost")
-            or configuration.get("est_cost"),
+            "estimated_cost": configuration.get("estimated_cost"),
             "max_budget": configuration.get("max_budget"),
             "sub_units_fixed_target": None,
             "sub_units_target_value": None,
@@ -3151,7 +3131,7 @@ def get_scenario_configuration_details(scenario: Scenario) -> dict[str, Any]:
     if version == ScenarioVersion.V3:
         details = _get_v3_configuration_details(scenario, configuration, treatment_goal)
     else:
-        details = _get_legacy_configuration_details(configuration, treatment_goal)
+        details = _get_v2_configuration_details(configuration, treatment_goal)
 
     return {
         "version": version,
