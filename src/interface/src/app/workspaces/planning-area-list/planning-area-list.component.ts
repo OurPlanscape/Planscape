@@ -1,3 +1,5 @@
+import { baseMapStyles } from '@app/maplibre-map/map-base-layers';
+import { MapSnapshotDirective } from '@app/maplibre-map/map-snapshot/map-snapshot.directive';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AuthService, PlanService, WebSocketService } from '@app/services';
 import { PlanningAreasDataSource } from '@app/standalone/planning-areas/planning-areas.datasource';
@@ -45,6 +47,7 @@ import { WorkspaceState } from '../workspace.state';
     MatProgressSpinnerModule,
     MatMenuModule,
     PlanningAreaEmptyStateComponent,
+    MapSnapshotDirective,
   ],
   providers: [
     PlanService,
@@ -91,7 +94,8 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
   private webSocketService = inject(WebSocketService);
 
   planningAreas$ = this.dataSource.data();
-  baseLayerUrl$ = this.mapConfigState.baseMapUrl$;
+  // the plan's own map card uses the same, so they share their picture
+  baseLayerUrl = baseMapStyles['road'];
 
   minZoom = FrontendConstants.MAPLIBRE_MAP_MIN_ZOOM;
   maxZoom = FrontendConstants.MAPLIBRE_MAP_MAX_ZOOM;

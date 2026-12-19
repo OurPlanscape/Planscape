@@ -1,3 +1,4 @@
+import { MapSnapshotDirective } from '@app/maplibre-map/map-snapshot/map-snapshot.directive';
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,6 +26,7 @@ import { PlanState } from '../plan.state';
     MapComponent,
     MapViewerLinkCardComponent,
     PlanningAreaLayerComponent,
+    MapSnapshotDirective,
   ],
   providers: [MapConfigState],
   templateUrl: './plan-map-viewer-link-card.component.html',
@@ -38,7 +40,9 @@ export class PlanMapViewerLinkCardComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  baseLayerUrl = baseMapStyles['terrain'];
+  planId = this.route.snapshot.data['planId'];
+
+  baseLayerUrl = baseMapStyles['road'];
 
   bounds$ = this.planState.planningAreaGeometry$.pipe(
     map((geometry) => getBoundsFromGeometry(geometry))
@@ -59,7 +63,6 @@ export class PlanMapViewerLinkCardComponent {
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
 
   navigateToMapViewer() {
-    const planId = this.route.snapshot.data['planId'];
-    this.router.navigate([getMapViewerPath(planId, this.route.snapshot)]);
+    this.router.navigate([getMapViewerPath(this.planId, this.route.snapshot)]);
   }
 }

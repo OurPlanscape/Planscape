@@ -1,3 +1,4 @@
+import { MapSnapshotDirective } from '@app/maplibre-map/map-snapshot/map-snapshot.directive';
 import { Component, Input, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
@@ -31,6 +32,7 @@ import { getMapViewerPath } from '@plan/plan-helpers';
     PlanningAreaLayerComponent,
     RouterModule,
     CardLinkComponent,
+    MapSnapshotDirective,
   ],
   providers: [MapConfigState],
   templateUrl: './map-viewer-card.component.html',
@@ -70,6 +72,11 @@ export class MapViewerCardComponent {
 
   scenarioId = this.route.snapshot.data['scenarioId'];
   planId = this.route.snapshot.data['planId'];
+
+  get snapshotKey() {
+    const projectAreas = this.showProjectAreas ? this.scenarioId : 'none';
+    return `map-viewer-card:${this.planId}:${projectAreas}:${this.height}`;
+  }
 
   constructor() {
     this.mapConfigService.initialize();
