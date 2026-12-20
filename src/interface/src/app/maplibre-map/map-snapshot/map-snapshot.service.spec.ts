@@ -15,14 +15,14 @@ describe('MapSnapshotService', () => {
   });
 
   it('forgets the least recently kept once full', () => {
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 50; i++) {
       service.set(`map:${i}`, `data:${i}`);
     }
     service.set('map:0', 'data:0 again');
-    service.set('map:200', 'data:200');
+    service.set('map:50', 'data:50');
 
     expect(service.get('map:1')).toBeNull();
     expect(service.get('map:0')).toBe('data:0 again');
-    expect(service.get('map:200')).toBe('data:200');
+    expect(service.get('map:50')).toBe('data:50');
   });
 });

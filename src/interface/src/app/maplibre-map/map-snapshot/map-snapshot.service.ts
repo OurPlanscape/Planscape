@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-const MAX_SNAPSHOTS = 200;
+const MAX_SNAPSHOTS = 50;
 
 /** Pictures of small maps as they last finished drawing, by key. */
 @Injectable({

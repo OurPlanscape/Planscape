@@ -194,13 +194,6 @@ export class ViewScenarioComponent {
     this.router.navigate([getPlanPath(this.planId, this.route.snapshot)]);
   }
 
-  scenarioIsPending(scenario: Scenario) {
-    return (
-      scenario.scenario_result?.status === 'PENDING' ||
-      scenario.scenario_result?.status === 'RUNNING'
-    );
-  }
-
   scenarioHasResults(scenario: Scenario) {
     return scenario.scenario_result?.status === 'SUCCESS';
   }

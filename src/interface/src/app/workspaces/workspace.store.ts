@@ -143,6 +143,17 @@ export class WorkspaceStore {
     return null;
   }
 
+  /** The row of a planning area in a page we have: no geometry. */
+  listedPlan(id: number): PreviewPlan | null {
+    for (const page of this.planningAreaPages.values()) {
+      const row = page.results.find((r) => r.id === id);
+      if (row) {
+        return row;
+      }
+    }
+    return null;
+  }
+
   planningAreaPage(query: object): Pagination<PreviewPlan> | null {
     return this.planningAreaPages.get(JSON.stringify(query)) ?? null;
   }

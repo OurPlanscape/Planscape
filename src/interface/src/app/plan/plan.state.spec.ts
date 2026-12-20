@@ -7,6 +7,7 @@ import {
   MEMBER_ROLE_CHANGED_EVENT,
   Plan,
   PLANNING_AREA_DATA_EVENTS,
+  PreviewPlan,
   PLANNING_AREA_MAP_STATUS_EVENT,
   REALTIME_CONNECTED_EVENT,
   WorkspaceEvent,
@@ -21,6 +22,7 @@ describe('PlanState', () => {
   let roleChanges$: Subject<WorkspaceEvent<any>>;
   let planUpdates: jasmine.Spy;
   let cachedPlan: Plan | null;
+  let listedPlan: PreviewPlan | null;
   let setPlan: jasmine.Spy;
 
   beforeEach(() => {
@@ -28,6 +30,7 @@ describe('PlanState', () => {
     roleChanges$ = new Subject();
     planUpdates = jasmine.createSpy('planUpdates$').and.returnValue(updates$);
     cachedPlan = null;
+    listedPlan = null;
     setPlan = jasmine.createSpy('setPlan');
     TestBed.configureTestingModule({
       providers: [
@@ -41,6 +44,8 @@ describe('PlanState', () => {
         }),
         MockProvider(WorkspaceStore, {
           plan: () => cachedPlan,
+          listedPlan: (id: number) =>
+            listedPlan?.id === id ? listedPlan : null,
           setPlan,
         }),
       ],
@@ -230,6 +235,41 @@ describe('PlanState', () => {
       planState.currentPlan$.subscribe();
       planState.setPlanId(1);
       expect(setPlan).toHaveBeenCalledWith({ id: 1 } as Plan);
+    });
+  });
+
+  describe('the summary of the plan', () => {
+    let summaries: (PreviewPlan | null)[];
+
+    beforeEach(() => {
+      summaries = [];
+      planState.currentPlanSummary$.subscribe((s) => summaries.push(s));
+    });
+
+    it('is its row from a planning area list while the plan loads', () => {
+      listedPlan = { id: 1, name: 'Listed' } as PreviewPlan;
+      const fetched$ = new Subject<Plan>();
+      planService.getPlan.and.returnValue(fetched$);
+
+      planState.setPlanId(1);
+      expect(summaries.at(-1)?.name).toBe('Listed');
+
+      fetched$.next({ id: 1, name: 'Fetched' } as Plan);
+      expect(summaries.at(-1)?.name).toBe('Fetched');
+    });
+
+    it('is nothing while a plan we have no row of loads', () => {
+      planService.getPlan.and.returnValue(new Subject<Plan>());
+      planState.setPlanId(1);
+      expect(summaries.at(-1)).toBeNull();
+    });
+
+    it('is not the previous plan while the next one loads', () => {
+      planService.getPlan.and.returnValue(of({ id: 1, name: 'First' } as Plan));
+      planState.setPlanId(1);
+      planService.getPlan.and.returnValue(new Subject<Plan>());
+      planState.setPlanId(2);
+      expect(summaries.at(-1)).toBeNull();
     });
   });
 

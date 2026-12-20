@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, take } from 'rxjs';
+import { take } from 'rxjs';
 import { Plan } from '@types';
 import { Note, PlanningAreaNotesService } from '@services';
 import { NotesPanelState } from '@styleguide';
@@ -73,42 +73,26 @@ export class PlanComponent implements OnInit {
   planNotFound: boolean = !this.planId;
   panelNotes: Note[] = [];
   notesPanelState: NotesPanelState = 'READY';
-  currentPlan$ = this.planState.currentPlan$;
+  // shown from the list row until the plan loads
+  summary$ = this.planState.currentPlanSummary$;
   dataUploadEnabled = this.featureService.isFeatureEnabled('DATA_UPLOAD');
-
-  loadingPlan = false;
 
   constructor() {
     // reset scenario id if any
     this.scenarioState.resetScenarioId();
 
-    this.loadingPlan = true;
     if (this.planId === null) {
-      this.planNotFound = true;
       return;
     }
-    this.currentPlan$
-      .pipe(
-        untilDestroyed(this),
-        finalize(() => {
-          this.loadingPlan = false;
-        })
-      )
-      .subscribe({
-        next: (plan) => {
-          this.loadingPlan = false;
-
-          const workspaceId = getWorkspaceId(this.route.snapshot);
-          this.breadcrumbService.updateBreadCrumb(
-            workspaceId
-              ? { label: 'Workspace', backUrl: `/workspace/${workspaceId}` }
-              : { label: 'Home', backUrl: '/home' }
-          );
-        },
-        error: () => {
-          this.planNotFound = true;
-        },
-      });
+    const workspaceId = getWorkspaceId(this.route.snapshot);
+    this.breadcrumbService.updateBreadCrumb(
+      workspaceId
+        ? { label: 'Workspace', backUrl: `/workspace/${workspaceId}` }
+        : { label: 'Home', backUrl: '/home' }
+    );
+    this.planState.currentPlan$.pipe(untilDestroyed(this)).subscribe({
+      error: () => (this.planNotFound = true),
+    });
 
     this.checkForInProgressModal();
     this.checkForPlanningAreaCreatedModal();

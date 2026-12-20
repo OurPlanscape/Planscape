@@ -152,6 +152,11 @@ describe('WorkspaceStore', () => {
       expect(store.planningAreaPage({ ...query, offset: 10 })).toBeNull();
     });
 
+    it('finds the row of a planning area in the pages it has', () => {
+      expect(store.listedPlan(PLAN_ID)?.name).toBe('Plan');
+      expect(store.listedPlan(99)).toBeNull();
+    });
+
     it('updates the row of a changed planning area, without adding fields', () => {
       messages$.next({
         type: PLANNING_AREA_MAP_STATUS_EVENT,

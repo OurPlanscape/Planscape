@@ -25,7 +25,6 @@ import {
   Observable,
   of,
   shareReplay,
-  startWith,
   switchMap,
   tap,
 } from 'rxjs';
@@ -33,6 +32,9 @@ import {
   mergeScenarioData,
   WorkspaceStore,
 } from '@app/workspaces/workspace.store';
+import { fetchNoticingChanges } from '@app/workspaces/fetch-noticing-changes';
+import { asResource } from '@shared/as-resource';
+import { isScenarioRunning } from './scenario-helper';
 
 // The fields a scenario row of a list has too
 export type ScenarioSummary = Pick<
@@ -46,8 +48,9 @@ export type ScenarioSummary = Pick<
   | 'scenario_result'
 >;
 
-// Carries no data, so it is fetched
-const MISSED_UPDATES: WorkspaceEvent = { type: 'missed_updates' };
+// Stands in for a change that came while we fetched the scenario: it has no
+// data to merge, so it makes us fetch the scenario again
+const CHANGED_WHILE_FETCHING: WorkspaceEvent = { type: 'missed_updates' };
 
 @Injectable({
   providedIn: 'root',
@@ -199,25 +202,15 @@ export class ScenarioState {
     const cached =
       this.workspaceStore.scenario(id) ??
       (this.lastScenario?.id === id ? this.lastScenario : null);
-    return defer(() => {
-      // a change made while we fetch may or may not be in what we get back
-      let missed = false;
-      const early = this.updates$(id)
-        .pipe(filter((update) => !!update))
-        .subscribe(() => (missed = true));
-      return this.scenarioService.getScenario(id).pipe(
-        tap(() => early.unsubscribe()),
-        switchMap((scenario) => this.followScenario$(scenario, missed)),
-        finalize(() => early.unsubscribe())
-      );
-    }).pipe(
-      map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
-      catchError((error) => of({ isLoading: false, error })),
-      startWith(
-        cached
-          ? ({ data: cached, isLoading: false } as LoadedResult<Scenario>)
-          : { isLoading: true }
+    const changes$ = this.updates$(id).pipe(filter((update) => !!update));
+    return fetchNoticingChanges(
+      this.scenarioService.getScenario(id),
+      changes$
+    ).pipe(
+      switchMap(([scenario, changed]) =>
+        this.followScenario$(scenario, changed)
       ),
+      asResource(cached),
       tap((resource) => {
         if (resource.data) {
           this.lastScenario = resource.data;
@@ -230,7 +223,7 @@ export class ScenarioState {
   /** The scenario as it is now, and every change to it from there on. */
   private followScenario$(
     initial: Scenario,
-    missed: boolean
+    changed: boolean
   ): Observable<Scenario> {
     let scenario = initial;
     let fetching = false;
@@ -245,7 +238,7 @@ export class ScenarioState {
     );
 
     const changes$ = merge(
-      missed ? of(MISSED_UPDATES) : EMPTY,
+      changed ? of(CHANGED_WHILE_FETCHING) : EMPTY,
       this.updates$(initial.id)
     ).pipe(
       // null is the fallback poll, only worth it while something is running
@@ -285,11 +278,9 @@ export class ScenarioState {
   }
 
   private isProcessing(scenario: Scenario): boolean {
-    const status = scenario.scenario_result?.status;
     const geoPackageStatus = scenario.geopackage_status;
     return (
-      status === 'PENDING' ||
-      status === 'RUNNING' ||
+      isScenarioRunning(scenario) ||
       geoPackageStatus === 'PENDING' ||
       geoPackageStatus === 'PROCESSING'
     );
