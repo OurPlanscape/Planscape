@@ -236,14 +236,7 @@ export class WorkspaceStore {
       this.plans.set(id, mergePlanData(plan, data));
     }
     // a change can also move the row, which the next fetch of the page fixes
-    this.planningAreaPages.forEach((page, query, pages) =>
-      pages.set(query, {
-        ...page,
-        results: page.results.map((row) =>
-          row.id === id ? { ...row, ...pick(data, row) } : row
-        ),
-      })
-    );
+    patchRows(this.planningAreaPages, id, data);
   }
 
   private applyToDataLayer(event: WorkspaceEvent, id: number) {
@@ -262,15 +255,7 @@ export class WorkspaceStore {
     ) {
       return;
     }
-    const data = event.data as Partial<WorkspaceDataLayer>;
-    this.dataLayerPages.forEach((page, key, pages) =>
-      pages.set(key, {
-        ...page,
-        results: page.results.map((row) =>
-          row.id === id ? { ...row, ...pick(data, row) } : row
-        ),
-      })
-    );
+    patchRows(this.dataLayerPages, id, event.data);
   }
 
   private applyToScenario(event: WorkspaceEvent, id: number, planId: number) {
@@ -321,6 +306,22 @@ export class WorkspaceStore {
       )
     );
   }
+}
+
+// Updates the row of the object in every page we have
+function patchRows<T extends { id: number }>(
+  pages: Map<string, Pagination<T>>,
+  id: number,
+  data: object
+) {
+  pages.forEach((page, key) =>
+    pages.set(key, {
+      ...page,
+      results: page.results.map((row) =>
+        row.id === id ? { ...row, ...pick(data, row) } : row
+      ),
+    })
+  );
 }
 
 // Only the fields the row has: list rows carry fewer than the scenario

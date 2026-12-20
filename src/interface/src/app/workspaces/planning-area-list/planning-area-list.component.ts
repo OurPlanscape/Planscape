@@ -12,7 +12,6 @@ import { AsyncPipe } from '@angular/common';
 import { PlanningAreaCardComponent } from '@styleguide/planning-area-card/planning-area-card.component';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
 import { EventData, MapComponent, MapService } from '@maplibre/ngx-maplibre-gl';
-import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { addRequestHeaders } from '@app/maplibre-map/maplibre.helper';
 import { FrontendConstants } from '@app/map/map.constants';
 import { RequestTransformFunction } from 'maplibre-gl';
@@ -52,7 +51,6 @@ import { WorkspaceState } from '../workspace.state';
   providers: [
     PlanService,
     MapService,
-    MapConfigState,
     NewScenarioState,
     QueryParamsService,
     {
@@ -84,7 +82,6 @@ import { WorkspaceState } from '../workspace.state';
 export class PlanningAreaListComponent implements OnInit, OnDestroy {
   public dataSource = inject(PlanningAreasDataSource);
   public mapService = inject(MapService);
-  public mapConfigState = inject(MapConfigState);
   public authService = inject(AuthService);
   public newScenarioState = inject(NewScenarioState);
   public router = inject(Router);
@@ -116,7 +113,6 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.dataSource.loadData();
-    this.mapConfigState.setShowMapControls(false);
     this.refreshOnWorkspaceEvents();
   }
 

@@ -48,7 +48,6 @@ import {
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
-
 import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 export const DATA_LAYERS_PAGE_SIZE = 20;
