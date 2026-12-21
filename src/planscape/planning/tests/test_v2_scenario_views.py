@@ -3258,8 +3258,11 @@ class GetScenarioConfigurationTest(APITestCase):
     def _named(self, instance):
         return {"id": instance.pk, "name": instance.name}
 
-    def _layer(self, instance, metric_column=None):
-        return {**self._named(instance), "metric_column": metric_column}
+    def _datalayer(self, instance, deleted=False):
+        return {**self._named(instance), "deleted": deleted}
+
+    def _layer(self, instance, metric_column=None, deleted=False):
+        return {**self._datalayer(instance, deleted), "metric_column": metric_column}
 
     def test_metric_column_of_datalayers(self):
         priority = DataLayerFactory(
@@ -3379,12 +3382,12 @@ class GetScenarioConfigurationTest(APITestCase):
                 "cobenefits": [self._layer(self.cobenefit)],
                 "treatment_goal_constraints": [
                     {
-                        "datalayer": self._named(threshold_layer),
+                        "datalayer": self._datalayer(threshold_layer),
                         "threshold": "value < 1",
                     }
                 ],
-                "included_areas": [self._named(self.included_area)],
-                "excluded_areas": [self._named(self.excluded_area)],
+                "included_areas": [self._datalayer(self.included_area)],
+                "excluded_areas": [self._datalayer(self.excluded_area)],
                 "stand_level_constraints": [
                     {
                         "datalayer": self._layer(self.slope),
@@ -3528,7 +3531,7 @@ class GetScenarioConfigurationTest(APITestCase):
             data["planning_approach"],
             {"key": "PRIORITIZE_SUB_UNITS", "label": "Prioritize Sub-Units"},
         )
-        self.assertEqual(data["sub_units_layer"], self._named(sub_units_layer))
+        self.assertEqual(data["sub_units_layer"], self._datalayer(sub_units_layer))
         self.assertEqual(
             data["targets"],
             {
@@ -3560,11 +3563,88 @@ class GetScenarioConfigurationTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
-        self.assertEqual(data["included_areas"], [self._named(self.included_area)])
+        self.assertEqual(data["included_areas"], [self._datalayer(self.included_area)])
         self.assertEqual(data["excluded_areas"], [])
         self.assertEqual(data["stand_level_constraints"], [])
         self.assertEqual(data["advanced_stand_level_constraints"], [])
         self.assertIsNone(data["sub_units_layer"])
+
+    def test_deleted_datalayers_are_flagged(self):
+        sub_units_layer = DataLayerFactory(name="Sub units")
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "targets": {"max_area": 100, "max_project_count": 2},
+                "priorities": [{"datalayer": self.priority.pk, "weight": 2}],
+                "cobenefits": [self.cobenefit.pk],
+                "constraints": [
+                    {"datalayer": self.whp.pk, "operator": "gt", "value": "0"},
+                ],
+                "included_areas_ids": [self.included_area.pk],
+                "excluded_areas_ids": [self.excluded_area.pk],
+                "sub_units_layer": sub_units_layer.pk,
+            },
+        )
+        for datalayer in (
+            self.priority,
+            self.cobenefit,
+            self.whp,
+            self.included_area,
+            self.excluded_area,
+            sub_units_layer,
+        ):
+            datalayer.delete()
+
+        response = self._get(scenario)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(self.priority, deleted=True), "weight": 2}],
+        )
+        self.assertEqual(
+            data["cobenefits"], [self._layer(self.cobenefit, deleted=True)]
+        )
+        self.assertEqual(
+            data["advanced_stand_level_constraints"],
+            [
+                {
+                    "datalayer": self._layer(self.whp, deleted=True),
+                    "operator": "gt",
+                    "value": "0",
+                }
+            ],
+        )
+        self.assertEqual(
+            data["included_areas"], [self._datalayer(self.included_area, True)]
+        )
+        self.assertEqual(
+            data["excluded_areas"], [self._datalayer(self.excluded_area, True)]
+        )
+        self.assertEqual(
+            data["sub_units_layer"], self._datalayer(sub_units_layer, True)
+        )
+
+    def test_deleted_treatment_goal_datalayers_are_flagged(self):
+        goal = TreatmentGoalFactory(datalayers=[self.priority])
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            treatment_goal=goal,
+            configuration={"targets": {"max_area": 100, "max_project_count": 2}},
+        )
+        self.priority.delete()
+
+        data = self._get(scenario).json()
+
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(self.priority, deleted=True), "weight": 1}],
+        )
 
     def test_v2_scenario(self):
         goal = TreatmentGoalFactory(datalayers=[self.priority])
@@ -3594,7 +3674,7 @@ class GetScenarioConfigurationTest(APITestCase):
             data["priority_objectives"],
             [{**self._layer(self.priority), "weight": 1}],
         )
-        self.assertEqual(data["excluded_areas"], [self._named(self.excluded_area)])
+        self.assertEqual(data["excluded_areas"], [self._datalayer(self.excluded_area)])
         self.assertEqual(data["included_areas"], [])
         self.assertEqual(
             data["stand_level_constraints"],
@@ -3648,8 +3728,8 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(
             data["excluded_areas"],
             [
-                {"id": None, "name": "national_forests"},
-                self._named(self.excluded_area),
+                {"id": None, "name": "national_forests", "deleted": False},
+                self._datalayer(self.excluded_area),
             ],
         )
         self.assertEqual(
