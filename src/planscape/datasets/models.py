@@ -637,6 +637,8 @@ class DataLayer(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model):
     )
 
     objects: "Manager[DataLayer]" = DataLayerManager()
+    # soft-deleted layers too, for reading what a finished scenario used
+    dead_or_alive = DataLayerQuerySet.as_manager()
 
     def get_model_name(self):
         """

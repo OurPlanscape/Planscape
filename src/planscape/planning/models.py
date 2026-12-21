@@ -380,14 +380,23 @@ class TreatmentGoal(
             geometry_field="outline"
         )  # type: ignore
 
-    def get_raster_datalayers(self) -> Collection[DataLayer]:
-        datalayers = list(
-            self.active_datalayers.exclude(
+    def get_raster_datalayers(
+        self, include_deleted: bool = False
+    ) -> Collection[DataLayer]:
+        """`include_deleted` keeps soft-deleted datalayers, to read what a
+        scenario that already ran used."""
+        datalayers = (
+            DataLayer.dead_or_alive.filter(
+                pk__in=self.datalayer_usages.values("datalayer_id")
+            )
+            if include_deleted
+            else self.active_datalayers
+        )
+        return list(
+            datalayers.exclude(
                 used_by_treatment_goals__usage_type=TreatmentGoalUsageType.EXCLUSION_ZONE,
             ).filter(type=DataLayerType.RASTER)
         )
-
-        return datalayers
 
     def __str__(self):
         return f"{self.name} - {self.category}"
@@ -660,18 +669,20 @@ class Scenario(CreatedAtMixin, UpdatedAtMixin, DeletedAtMixin, models.Model):
             ]
             cobenefits = self.configuration.get("cobenefits", [])
             datalayer_ids = priorities + cobenefits
-            datalayers = DataLayer.objects.filter(id__in=datalayer_ids).filter(
+            datalayers = DataLayer.dead_or_alive.filter(id__in=datalayer_ids).filter(
                 type=DataLayerType.RASTER
             )
             datalayers = list(datalayers)
 
         else:
-            datalayers = list(self.treatment_goal.get_raster_datalayers())  # type: ignore
+            datalayers = list(
+                self.treatment_goal.get_raster_datalayers(include_deleted=True)  # type: ignore
+            )
 
         constraints = self.configuration.get("constraints", [])
         if constraints:
             datalayer_ids = [constraint.get("datalayer") for constraint in constraints]
-            constraints_datalayers = DataLayer.objects.filter(
+            constraints_datalayers = DataLayer.dead_or_alive.filter(
                 pk__in=datalayer_ids,
                 type=DataLayerType.RASTER,
             )
