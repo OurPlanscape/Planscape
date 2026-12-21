@@ -85,6 +85,12 @@
     .chip-row.mat-mdc-standard-chip {
       --mat-chip-selected-container-color: transparent;
 
+      // Material only sets overflow-x, so y computes to auto and the
+      // 14px-tall cell shows a scrollbar next to the label.
+      .mdc-evolution-chip__action--primary {
+        overflow-y: hidden;
+      }
+
       .mdc-evolution-chip__action--primary::before,
       .mdc-evolution-chip__action--primary::after,
       .mat-mdc-chip-focus-overlay {
