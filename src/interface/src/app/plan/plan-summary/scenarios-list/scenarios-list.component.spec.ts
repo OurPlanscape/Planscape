@@ -23,6 +23,7 @@ import { ButtonComponent } from '@styleguide';
 import { ScenariosCardListComponent } from '@plan/plan-summary/scenarios-card-list/scenarios-card-list.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PlanState } from '@plan/plan.state';
+import { ForsysService } from '@services/forsys.service';
 import { MatCardModule } from '@angular/material/card';
 import {
   ScenarioRow,
@@ -56,6 +57,7 @@ describe('ScenariosListComponent (live updates)', () => {
   let component: ScenariosListComponent;
   let fixture: ComponentFixture<ScenariosListComponent>;
   let scenarioSvcSpy: jasmine.SpyObj<ScenarioService>;
+  let oversizeAcres$: Subject<number>;
   const mockPlan$ = new BehaviorSubject({
     ...MOCK_PLAN,
     permissions: ['add_scenario'],
@@ -63,6 +65,7 @@ describe('ScenariosListComponent (live updates)', () => {
   });
 
   beforeEach(async () => {
+    oversizeAcres$ = new Subject<number>();
     const fakeRoute = jasmine.createSpyObj(
       'ActivatedRoute',
       {},
@@ -107,6 +110,9 @@ describe('ScenariosListComponent (live updates)', () => {
         MockProvider(PlanState, {
           currentPlan$: mockPlan$,
         }),
+        MockProvider(ForsysService, {
+          oversizePlanningAreaAcres$: oversizeAcres$,
+        }),
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
       ],
@@ -119,11 +125,32 @@ describe('ScenariosListComponent (live updates)', () => {
   afterEach(() => {
     // reset spy between tests
     scenarioSvcSpy.getScenariosForPlan.calls.reset();
+    mockPlan$.next({ ...MOCK_PLAN, permissions: ['add_scenario'], user: 1 });
   });
 
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('spells out the acreage limit the backend sends', () => {
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(of([]));
+    mockPlan$.next({ ...mockPlan$.value, map_status: 'OVERSIZE' });
+    fixture.detectChanges();
+
+    oversizeAcres$.next(13_000_000);
+    fixture.detectChanges();
+
+    const message = fixture.debugElement.query(By.css('.large-message'));
+    expect(message.nativeElement.textContent).toContain('13,000,000 acres');
+  });
+
+  it('holds the oversize message back until the limit arrives', () => {
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(of([]));
+    mockPlan$.next({ ...mockPlan$.value, map_status: 'OVERSIZE' });
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.large-message'))).toBeNull();
   });
 
   it('manual fetch triggers a request and populates lists', () => {
