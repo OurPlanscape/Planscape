@@ -12,6 +12,7 @@ export interface ForsysData {
     slope: { id: number };
     distance_from_roads: { id: number };
   };
+  oversize_planning_area_acres: number;
 }
 
 export interface MapData {
