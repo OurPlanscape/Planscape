@@ -29,4 +29,33 @@ describe('DashboardSwitcherComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('in progress modal flag', () => {
+    afterEach(() => history.replaceState({}, document.title));
+
+    it('reads the flag and clears it from the history state', () => {
+      history.replaceState(
+        { showInProgressModal: true, foo: 'bar' },
+        document.title
+      );
+
+      const switcher = TestBed.createComponent(
+        DashboardSwitcherComponent
+      ).componentInstance;
+
+      expect(switcher.showInProgressModal).toBeTrue();
+      expect(history.state).toEqual({ foo: 'bar' });
+    });
+
+    it('is off when the flag is not set', () => {
+      history.replaceState({ foo: 'bar' }, document.title);
+
+      const switcher = TestBed.createComponent(
+        DashboardSwitcherComponent
+      ).componentInstance;
+
+      expect(switcher.showInProgressModal).toBeFalse();
+      expect(history.state).toEqual({ foo: 'bar' });
+    });
+  });
 });
