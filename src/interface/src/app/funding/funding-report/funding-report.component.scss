@@ -347,8 +347,8 @@ h5 {
   align-items: flex-start;
   gap: 16px;
   border-radius: 8px;
-  background: $color-soft-light-blue;
-  color: $color-dark-gray;
+  background: colors.$color-soft-light-blue;
+  color: colors.$color-dark-gray;
   font-size: 16px;
   font-style: normal;
   font-weight: 400;
@@ -361,12 +361,12 @@ h5 {
   align-items: center;
 
   mat-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 
   h4 {
     margin: 0;
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
