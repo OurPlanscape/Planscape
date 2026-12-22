@@ -9,7 +9,6 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { Plan, Scenario } from '@app/types';
 import { ExploreSidebarComponent } from '@explore/explore-sidebar/explore-sidebar.component';
-import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.component';
 import { overrideFeatureFlags } from '@features/testing';
 import { SyncedMapsComponent } from '@maplibre-map/synced-maps/synced-maps.component';
 import { BreadcrumbService } from '@services/breadcrumb.service';
@@ -118,29 +117,16 @@ describe('ExploreComponent', () => {
       ],
     })
       .overrideComponent(ExploreComponent, {
-        remove: { imports: [ExploreSidebarComponent, LegacySidebarComponent] },
-        add: {
-          imports: MockComponents(
-            ExploreSidebarComponent,
-            LegacySidebarComponent
-          ),
-        },
+        remove: { imports: [ExploreSidebarComponent] },
+        add: { imports: MockComponents(ExploreSidebarComponent) },
       })
       .compileComponents();
   });
 
   describe('map module', () => {
-    beforeEach(() => overrideFeatureFlags('DATA_ORGANIZATION'));
-
     it("loads it narrowed to the plan's geometry", () => {
       setupComponent();
       expect(loadMapModule).toHaveBeenCalledOnceWith(mockPlan.geometry);
-    });
-
-    it('loads it unfiltered when DATA_ORGANIZATION is off', () => {
-      overrideFeatureFlags();
-      setupComponent();
-      expect(loadMapModule).toHaveBeenCalledOnceWith(undefined);
     });
 
     it('loads it unfiltered without a plan', () => {
@@ -156,26 +142,12 @@ describe('ExploreComponent', () => {
     });
   });
 
-  it('renders the legacy sidebar when DATA_ORGANIZATION is off', () => {
-    overrideFeatureFlags();
-    setupComponent();
-
-    expect(
-      fixture.debugElement.query(By.css('app-legacy-sidebar'))
-    ).toBeTruthy();
-    expect(
-      fixture.debugElement.query(By.css('app-explore-sidebar'))
-    ).toBeNull();
-  });
-
-  it('renders the icon rail sidebar when DATA_ORGANIZATION is on', () => {
-    overrideFeatureFlags('DATA_ORGANIZATION');
+  it('renders the icon rail sidebar', () => {
     setupComponent();
 
     expect(
       fixture.debugElement.query(By.css('app-explore-sidebar'))
     ).toBeTruthy();
-    expect(fixture.debugElement.query(By.css('app-legacy-sidebar'))).toBeNull();
   });
 
   it('should use scenario breadcrumb label and backUrl when scenarioId, plan and scenario exist', () => {
@@ -240,8 +212,6 @@ describe('ExploreComponent', () => {
       return fixture.debugElement.injector.get(MultiMapConfigState);
     }
 
-    beforeEach(() => overrideFeatureFlags('DATA_ORGANIZATION'));
-
     it('stays on the favorites panel picked from the data layers one', () => {
       setupComponent();
 
@@ -300,14 +270,14 @@ describe('ExploreComponent', () => {
     }
 
     it('restores the uploaded panel with DATA_UPLOAD', () => {
-      overrideFeatureFlags('DATA_ORGANIZATION', 'DATA_UPLOAD');
+      overrideFeatureFlags('DATA_UPLOAD');
       restoreTab(SidebarTabs.UPLOADED);
 
       expect(fixture.componentInstance.tabIndex).toBe(SidebarTabs.UPLOADED);
     });
 
     it('picks the first map for the uploaded panel', () => {
-      overrideFeatureFlags('DATA_ORGANIZATION', 'DATA_UPLOAD');
+      overrideFeatureFlags('DATA_UPLOAD');
       setupComponent();
       mapState().setSelectedMap(null);
 

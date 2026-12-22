@@ -46,7 +46,6 @@ import { PlanState } from '@plan/plan.state';
 import { DataLayer } from '@types';
 import { FrontendConstants } from '@map/map.constants';
 import { ActivatedRoute } from '@angular/router';
-import { FeaturesModule } from '@features/features.module';
 import { MapProjectAreasComponent } from '../map-project-areas/map-project-areas.component';
 import { ScenarioState } from '@app/scenario/scenario.state';
 
@@ -68,7 +67,6 @@ import { ScenarioState } from '@app/scenario/scenario.state';
     MapBoundaryLayerComponent,
     PlanningAreaLayerComponent,
     MapProjectAreasComponent,
-    FeaturesModule,
   ],
   providers: [DataLayersStateService],
   templateUrl: './synced-map.component.html',

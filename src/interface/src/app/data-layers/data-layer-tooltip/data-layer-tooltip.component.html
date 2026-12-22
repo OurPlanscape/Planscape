@@ -11,138 +11,84 @@
     (click)="closed.emit()"></button>
 </h3>
 
-<!-- DATA_ORGANIZATION metadata card -->
-<ng-container *appFeatureFlag="'DATA_ORGANIZATION'">
-  <div class="content">
-    @if (description) {
-      <h4
-        type="button"
-        class="layer-name-toggle"
-        [attr.aria-expanded]="descriptionExpanded"
-        (click)="toggleDescription($event)">
-        <span
-          class="layer-name"
-          [sgHighlighter]="searchText"
-          [sgHighlighterText]="layer.name || '--'"></span>
-        <mat-icon class="material-symbols-outlined">
-          {{ descriptionExpanded ? 'expand_more' : 'expand_less' }}
-        </mat-icon>
-      </h4>
-    } @else {
-      <div
+<div class="content">
+  @if (description) {
+    <h4
+      type="button"
+      class="layer-name-toggle"
+      [attr.aria-expanded]="descriptionExpanded"
+      (click)="toggleDescription($event)">
+      <span
         class="layer-name"
         [sgHighlighter]="searchText"
-        [sgHighlighterText]="layer.name || '--'"></div>
-    }
+        [sgHighlighterText]="layer.name || '--'"></span>
+      <mat-icon class="material-symbols-outlined">
+        {{ descriptionExpanded ? 'expand_more' : 'expand_less' }}
+      </mat-icon>
+    </h4>
+  } @else {
+    <div
+      class="layer-name"
+      [sgHighlighter]="searchText"
+      [sgHighlighterText]="layer.name || '--'"></div>
+  }
 
-    @if (description && descriptionExpanded) {
-      <p
-        class="description"
-        [sgHighlighter]="searchText"
-        [sgHighlighterText]="description"></p>
-    }
+  @if (description && descriptionExpanded) {
+    <p
+      class="description"
+      [sgHighlighter]="searchText"
+      [sgHighlighterText]="description"></p>
+  }
 
-    <dl class="metadata">
-      @if (showAllData) {
-        <dt>Dataset Name</dt>
-        <dd
-          [sgHighlighter]="searchText"
-          [sgHighlighterText]="datasetName || '--'"></dd>
-      }
-
-      <dt>Data Creator</dt>
+  <dl class="metadata">
+    @if (showAllData) {
+      <dt>Dataset Name</dt>
       <dd
         [sgHighlighter]="searchText"
-        [sgHighlighterText]="dataCreator || '--'"></dd>
+        [sgHighlighterText]="datasetName || '--'"></dd>
+    }
 
-      @if (showAllData) {
-        <dt>Geographic Coverage</dt>
-        <dd
-          [sgHighlighter]="searchText"
-          [sgHighlighterText]="geographicCoverage"></dd>
-        <dt>Value Range</dt>
-        <dd>{{ valueRange || '--' }}</dd>
-        <dt>Units</dt>
-        <dd [sgHighlighter]="searchText" [sgHighlighterText]="getUnits()"></dd>
-      }
+    <dt>Data Creator</dt>
+    <dd
+      [sgHighlighter]="searchText"
+      [sgHighlighterText]="dataCreator || '--'"></dd>
 
-      <dt>Vintage</dt>
-      <dd>{{ vintageDate ? (vintageDate | date: 'yyyy') : '--' }}</dd>
-    </dl>
-  </div>
+    @if (showAllData) {
+      <dt>Geographic Coverage</dt>
+      <dd
+        [sgHighlighter]="searchText"
+        [sgHighlighterText]="geographicCoverage"></dd>
+      <dt>Value Range</dt>
+      <dd>{{ valueRange || '--' }}</dd>
+      <dt>Units</dt>
+      <dd [sgHighlighter]="searchText" [sgHighlighterText]="getUnits()"></dd>
+    }
 
-  @if (showDownload || sourceUrl) {
-    <div class="footer">
-      @if (showDownload) {
-        <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
-      }
+    <dt>Vintage</dt>
+    <dd>{{ vintageDate ? (vintageDate | date: 'yyyy') : '--' }}</dd>
+  </dl>
+</div>
 
-      @if (sourceUrl) {
-        <a
-          sg-button
-          variant="primary"
-          icon="open_in_new"
-          class="learn-more-link"
-          [href]="sourceUrl"
-          target="_blank"
-          rel="noopener noreferrer">
-          Learn More
-        </a>
-      }
-    </div>
-  }
-</ng-container>
-
-<!-- TODO: Remove this block once DATA_ORGANIZATION be released -->
-<ng-container *appFeatureFlag="'DATA_ORGANIZATION'; hide: true">
-  <div class="content">
-    <dl>
-      @if (showAllData) {
-        <dt>Layer Name</dt>
-        <dd>{{ layer.name || '--' }}</dd>
-        <dt>Value Range</dt>
-        <dd>
-          @if (hasMinMax()) {
-            {{ this.layer.info.stats[0].min | number: '1.0-2' }} -
-            {{ this.layer.info.stats[0].max | number: '1.0-2' }}
-          } @else {
-            --
-          }
-        </dd>
-        <dt>Units</dt>
-        <dd>
-          {{ getUnits() }}
-        </dd>
-      }
-
-      <dt>Source</dt>
-
-      <dd>
-        @if (getRichSource(); as richSource) {
-          <div [innerHTML]="richSource"></div>
-        } @else {
-          @if (getSourceDownload(); as source) {
-            <a [href]="source.url" target="_blank">
-              {{ source.name }}
-            </a>
-          } @else {
-            --
-          }
-        }
-      </dd>
-
-      <dt>Vintage</dt>
-      <dd>
-        {{ vintageDate ? (vintageDate | date: 'yyyy') : '--' }}
-      </dd>
-    </dl>
-  </div>
-  @if (showAllData && showDownload) {
-    <div class="footer">
+@if (showDownload || sourceUrl) {
+  <div class="footer">
+    @if (showDownload) {
       <ng-container *ngTemplateOutlet="downloadAction"></ng-container>
-    </div>
-  }
-</ng-container>
+    }
+
+    @if (sourceUrl) {
+      <a
+        sg-button
+        variant="primary"
+        icon="open_in_new"
+        class="learn-more-link"
+        [href]="sourceUrl"
+        target="_blank"
+        rel="noopener noreferrer">
+        Learn More
+      </a>
+    }
+  </div>
+}
 
 <ng-template #downloadAction>
   @if (downloadState$ | async; as downloadState) {

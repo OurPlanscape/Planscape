@@ -19,7 +19,6 @@ import {
 } from '@types';
 import { MapModuleService } from '@services/map-module.service';
 import { FeaturesModule } from '@features/features.module';
-import { overrideFeatureFlags } from '@features/testing';
 import { PlanState } from '@plan/plan.state';
 import { MOCK_GEOMETRY, MOCK_PLAN } from '@services/mocks';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -137,8 +136,7 @@ describe('DataLayersStateService', () => {
     });
   });
 
-  function createService(...flags: string[]) {
-    overrideFeatureFlags(...flags);
+  function createService() {
     service = TestBed.inject(DataLayersStateService);
     service.dataTree$.subscribe();
   }
@@ -165,7 +163,7 @@ describe('DataLayersStateService', () => {
   });
 
   it('browses a category through the category endpoint', () => {
-    createService('DATA_ORGANIZATION');
+    createService();
     service.selectCategory({ id: 20, name: 'Fire', icon: null });
     expect(dataLayersService.listCategoryDataLayers).toHaveBeenCalledWith(
       20,
@@ -178,7 +176,7 @@ describe('DataLayersStateService', () => {
 
   it('lists category layers flat instead of nesting them by path', () => {
     dataLayersService.listCategoryDataLayers.and.returnValue(of([layer]));
-    createService('DATA_ORGANIZATION');
+    createService();
     let tree: TreeNode[] | null = null;
     service.dataTree$.subscribe((t) => (tree = t));
 
@@ -188,7 +186,7 @@ describe('DataLayersStateService', () => {
   });
 
   it('leaves the browsed category when a search starts', () => {
-    createService('DATA_ORGANIZATION');
+    createService();
     let selection: unknown = 'unset';
     service.selection$.subscribe((s) => (selection = s));
     service.selectCategory({ id: 20, name: 'Fire', icon: null });
@@ -294,15 +292,9 @@ describe('DataLayersStateService', () => {
 
   describe('the label of the view column', () => {
     it('is short where the panel is narrow', () => {
-      createService('DATA_ORGANIZATION');
-
-      expect(service.viewColumnLabel).toBe('View');
-    });
-
-    it('spells the column out in the legacy panel', () => {
       createService();
 
-      expect(service.viewColumnLabel).toBe('View Layer');
+      expect(service.viewColumnLabel).toBe('View');
     });
   });
 
@@ -346,7 +338,7 @@ describe('DataLayersStateService', () => {
 
     it('sends the plan geometry and workspace when USE_GEOMETRY is on', () => {
       TestBed.overrideProvider(USE_GEOMETRY, { useValue: true });
-      createService('DATA_ORGANIZATION');
+      createService();
       service.searchResults$.subscribe();
 
       service.selectDataSet(dataSet);
@@ -364,7 +356,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('leaves the geometry out when USE_GEOMETRY is off', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.selectDataSet(dataSet);
       expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
         10,
@@ -376,24 +368,13 @@ describe('DataLayersStateService', () => {
 
     it("prefers the workspace route's id over the plan's", () => {
       currentWorkspaceId = 7;
-      createService('DATA_ORGANIZATION');
-      service.selectDataSet(dataSet);
-      expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
-        10,
-        'map',
-        undefined,
-        7
-      );
-    });
-
-    it('sends no workspace with DATA_ORGANIZATION off', () => {
       createService();
       service.selectDataSet(dataSet);
       expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
         10,
         'map',
         undefined,
-        null
+        7
       );
     });
   });
@@ -457,7 +438,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('browses datasets instead of categories', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.setSearchTab('uploaded');
 
       expect(service.browseByCategory()).toBeFalse();
@@ -478,7 +459,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('searches the uploads grouped by dataset', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.searchResults$.subscribe();
       service.setSearchTab('uploaded');
       service.search('fire');
@@ -494,7 +475,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('opens the dataset of a layer, even if it has categories', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.setSearchTab('uploaded');
       service.goToDataLayerCategory(layer);
 
@@ -537,19 +518,8 @@ describe('DataLayersStateService', () => {
   });
 
   describe('goToDataLayerCategory', () => {
-    it("opens the layer's dataset with DATA_ORGANIZATION off", () => {
+    it("opens the layer's first category", () => {
       createService();
-      service.goToDataLayerCategory(layer);
-      expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
-        10,
-        'map',
-        undefined,
-        null
-      );
-    });
-
-    it("opens the layer's first category with DATA_ORGANIZATION on", () => {
-      createService('DATA_ORGANIZATION');
       service.goToDataLayerCategory(layer);
       expect(dataLayersService.listCategoryDataLayers).toHaveBeenCalledWith(
         20,
@@ -560,7 +530,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('stays in the current category when the layer belongs to it', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.selectCategory({ id: 21, name: 'Water', icon: null });
       dataLayersService.listCategoryDataLayers.calls.reset();
 
@@ -569,7 +539,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('falls back to the dataset when the layer has no categories', () => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.goToDataLayerCategory({ ...layer, simple_categories: [] });
       expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
         10,
@@ -585,7 +555,7 @@ describe('DataLayersStateService', () => {
     type BrowseSelectionLike = { type: string; id: number };
 
     beforeEach(() => {
-      createService('DATA_ORGANIZATION');
+      createService();
       service.selection$.subscribe((s) => (selection = s));
     });
 
@@ -641,10 +611,10 @@ describe('DataLayersStateService', () => {
       return value;
     }
 
-    /** Inside a workspace, with the redesign on, which is when stars show. */
-    function createInWorkspace(...flags: string[]) {
+    /** Inside a workspace, which is when stars show. */
+    function createInWorkspace() {
       currentWorkspaceId = 7;
-      createService(...flags);
+      createService();
     }
 
     describe('who is allowed to upload', () => {
@@ -673,13 +643,13 @@ describe('DataLayersStateService', () => {
       }
 
       it('holds off until the workspace is known', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         expect(editingFlags()).toEqual([false]);
       });
 
       it('lets an owner change them', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         const seen = editingFlags();
 
         currentWorkspace$.next(workspaceOf('OWNER'));
@@ -688,7 +658,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('lets a collaborator change them', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         const seen = editingFlags();
 
         currentWorkspace$.next(workspaceOf('COLLABORATOR'));
@@ -697,7 +667,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('leaves a viewer with nothing to change', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         const seen = editingFlags();
 
         currentWorkspace$.next(workspaceOf('VIEWER'));
@@ -706,7 +676,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('changes nothing for a workspace that fails to load', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         const seen = editingFlags();
 
         currentWorkspace$.error(new Error('nope'));
@@ -716,7 +686,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('follows the payload for a layer nobody touched', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
 
       expect(isFavorite(favorited)).toBe(true);
       expect(isFavorite(notFavorited)).toBe(false);
@@ -725,7 +695,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('favorites a layer in the workspace', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
 
       service.toggleFavorite(notFavorited);
 
@@ -734,7 +704,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('unfavorites a layer the payload reported as a favorite', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
 
       service.toggleFavorite(favorited);
 
@@ -743,7 +713,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('agrees about the same layer wherever it shows up', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       // the tree and the search results hand over different objects
       const inTree = { ...notFavorited } as DataLayer;
       const inSearch = { ...notFavorited } as DataLayer;
@@ -763,7 +733,7 @@ describe('DataLayersStateService', () => {
         }) as WorkspaceEvent;
 
       it('fills the star of a layer somebody else favorited', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         workspaceEvents$.next(
           favoriteEvent(DATALAYER_FAVORITED_EVENT, notFavorited.id)
@@ -773,7 +743,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('empties the star of a layer somebody else took out', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         workspaceEvents$.next(
           favoriteEvent(DATALAYER_UNFAVORITED_EVENT, favorited.id)
@@ -783,7 +753,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('asks for the list again, since the event says nothing about the module', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         service.favorites$.subscribe();
         dataLayersService.browseFavorites.calls.reset();
 
@@ -795,7 +765,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('asks for the list again whenever the connection is made', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         service.favorites$.subscribe();
         dataLayersService.browseFavorites.calls.reset();
 
@@ -807,7 +777,7 @@ describe('DataLayersStateService', () => {
 
       it('leaves the list on screen while it refreshes', () => {
         dataLayersService.browseFavorites.and.returnValue(of([favorited]));
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         const seen: (DataLayer[] | undefined)[] = [];
         service.favorites$.subscribe((resource) =>
           seen.push(resource.isLoading ? resource.data : undefined)
@@ -822,7 +792,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('ignores the events of the workspace that are not about favorites', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         service.favorites$.subscribe();
         dataLayersService.browseFavorites.calls.reset();
 
@@ -837,7 +807,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('confirms the layer joined the favorites', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       const toast = spyOn(TestBed.inject(MatSnackBar), 'open');
 
       service.toggleFavorite(notFavorited);
@@ -850,7 +820,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('confirms the layer left the favorites', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       const toast = spyOn(TestBed.inject(MatSnackBar), 'open');
 
       service.toggleFavorite(favorited);
@@ -863,7 +833,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('keeps the confirmation back until the backend takes it', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       const toast = spyOn(TestBed.inject(MatSnackBar), 'open');
       workspacesService.favoriteDataLayer.and.returnValue(
         throwError(() => new Error('nope'))
@@ -879,7 +849,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('puts the star back and warns when favoriting fails', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       const toast = spyOn(TestBed.inject(MatSnackBar), 'open');
       workspacesService.favoriteDataLayer.and.returnValue(
         throwError(() => new Error('nope'))
@@ -892,7 +862,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('puts the star back and warns when unfavoriting fails', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
       const toast = spyOn(TestBed.inject(MatSnackBar), 'open');
       workspacesService.unfavoriteDataLayer.and.returnValue(
         throwError(() => new Error('nope'))
@@ -905,7 +875,7 @@ describe('DataLayersStateService', () => {
     });
 
     it('asks the browse endpoints about the workspace', () => {
-      createInWorkspace('DATA_ORGANIZATION');
+      createInWorkspace();
 
       service.selectDataSet({
         id: 10,
@@ -921,38 +891,10 @@ describe('DataLayersStateService', () => {
       );
     });
 
-    it('offers no favoriting with the feature off', () => {
-      createInWorkspace();
-
-      expect(service.favoritesEnabled()).toBe(false);
-
-      service.toggleFavorite(notFavorited);
-
-      expect(workspacesService.favoriteDataLayer).not.toHaveBeenCalled();
-      expect(isFavorite(notFavorited)).toBe(false);
-    });
-
-    it('leaves the browse calls alone with the feature off', () => {
-      createInWorkspace();
-
-      service.selectDataSet({
-        id: 10,
-        name: 'Dataset',
-        organization: layer.organization,
-      });
-
-      expect(dataLayersService.listDataLayers).toHaveBeenCalledWith(
-        10,
-        'map',
-        undefined,
-        null
-      );
-    });
-
     describe('listing them for the panel', () => {
       it('browses the favorites of the workspace', () => {
         dataLayersService.browseFavorites.and.returnValue(of([]));
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         service.favorites$.subscribe();
 
@@ -966,7 +908,7 @@ describe('DataLayersStateService', () => {
       it('sends the plan geometry when USE_GEOMETRY is on', () => {
         currentPlan = { ...MOCK_PLAN, geometry: MOCK_GEOMETRY };
         TestBed.overrideProvider(USE_GEOMETRY, { useValue: true });
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         service.favorites$.subscribe();
 
@@ -979,7 +921,7 @@ describe('DataLayersStateService', () => {
 
       it('leaves the geometry out when USE_GEOMETRY is off', () => {
         currentPlan = { ...MOCK_PLAN, geometry: MOCK_GEOMETRY };
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         service.favorites$.subscribe();
 
@@ -993,7 +935,7 @@ describe('DataLayersStateService', () => {
       it('hands the panel the layers the backend returned', () => {
         const layers = [{ id: 5, name: 'Fuels' }] as DataLayer[];
         dataLayersService.browseFavorites.and.returnValue(of(layers));
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         let seen: DataLayer[] | undefined;
         service.favorites$.subscribe((r) => (seen = r.data));
@@ -1005,7 +947,7 @@ describe('DataLayersStateService', () => {
         dataLayersService.browseFavorites.and.returnValue(
           throwError(() => new Error('400'))
         );
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         let errored = false;
         service.favorites$.subscribe((r) => (errored = !!r.error));
@@ -1014,7 +956,7 @@ describe('DataLayersStateService', () => {
       });
 
       it('refetches once the backend takes a new favorite', () => {
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         service.favorites$.subscribe();
 
         expect(dataLayersService.browseFavorites.calls.count()).toBe(1);
@@ -1029,7 +971,7 @@ describe('DataLayersStateService', () => {
         workspacesService.favoriteDataLayer.and.returnValue(
           throwError(() => new Error('400'))
         );
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
         service.favorites$.subscribe();
 
         service.toggleFavorite(notFavorited);
@@ -1039,7 +981,7 @@ describe('DataLayersStateService', () => {
 
       it('drops a row as soon as its star is emptied', () => {
         dataLayersService.browseFavorites.and.returnValue(of([favorited]));
-        createInWorkspace('DATA_ORGANIZATION');
+        createInWorkspace();
 
         let seen: DataLayer[] | undefined;
         service.favorites$.subscribe((r) => (seen = r.data));
@@ -1057,7 +999,7 @@ describe('DataLayersStateService', () => {
         currentWorkspaceId = null;
         currentWorkspace$ = new Subject<Workspace>();
         workspaceEvents$ = new Subject<WorkspaceEvent>();
-        createService('DATA_ORGANIZATION');
+        createService();
 
         service.favorites$.subscribe();
 
@@ -1069,7 +1011,7 @@ describe('DataLayersStateService', () => {
       currentWorkspaceId = null;
       currentWorkspace$ = new Subject<Workspace>();
       workspaceEvents$ = new Subject<WorkspaceEvent>();
-      createService('DATA_ORGANIZATION');
+      createService();
 
       expect(service.favoritesEnabled()).toBe(false);
 
