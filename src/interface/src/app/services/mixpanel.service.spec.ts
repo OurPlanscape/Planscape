@@ -43,10 +43,10 @@ describe('MixpanelService', () => {
   });
 
   describe('when disabled', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       environment.mixpanel_enabled = false;
       environment.mixpanel_token = 'some-token';
-      service.init();
+      await service.init();
     });
 
     it('does not initialize mixpanel', () => {
@@ -60,10 +60,10 @@ describe('MixpanelService', () => {
   });
 
   describe('when enabled', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       environment.mixpanel_enabled = true;
       environment.mixpanel_token = 'some-token';
-      service.init();
+      await service.init();
     });
 
     it('initializes mixpanel with the configured token', () => {
@@ -101,10 +101,10 @@ describe('MixpanelService', () => {
       expect(mixpanel.reset).toHaveBeenCalled();
     });
 
-    it('only initializes once, so a second call does not double up', () => {
+    it('only initializes once, so a second call does not double up', async () => {
       (mixpanel.init as jasmine.Spy).calls.reset();
 
-      service.init();
+      await service.init();
 
       expect(mixpanel.init).not.toHaveBeenCalled();
     });

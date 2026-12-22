@@ -12,11 +12,9 @@ import {
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import {
-  InputDirective,
-  InputFieldComponent,
-  ModalComponent,
-} from '@styleguide';
+import { InputDirective } from '@styleguide/input/input.directive';
+import { InputFieldComponent } from '@styleguide/input/input-field.component';
+import { ModalComponent } from '@styleguide/modal/modal.component';
 
 interface DialogData {
   requestStandSize: boolean;

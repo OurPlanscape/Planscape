@@ -1,4 +1,3 @@
-import { DataLayerUploadsTrayComponent } from '@app/data-layers/data-layer-uploads-tray/data-layer-uploads-tray.component';
 import { LayoutModule } from '@angular/cdk/layout';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import {
@@ -18,8 +17,6 @@ import {
 } from 'ngx-google-analytics';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { ButtonComponent, OverlayLoaderComponent } from '@styleguide';
-import { ChipInputComponent } from '@styleguide/chip-input/chip-input.component';
 
 import { FeaturesModule } from '@features/features.module';
 import { JwtInterceptor, WINDOW_PROVIDERS } from '@services';
@@ -28,7 +25,6 @@ import { NgxMaskModule } from 'ngx-mask';
 
 import { SharedModule } from '@shared';
 import { environment } from '@env/environment';
-import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -53,11 +49,6 @@ import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
     MatDialogModule,
     MatSnackBarModule,
     NgxMaskModule.forRoot(),
-    ButtonComponent,
-    DeleteDialogComponent,
-    OverlayLoaderComponent,
-    ChipInputComponent,
-    DataLayerUploadsTrayComponent,
     AppComponent,
   ],
   providers: [

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ModalComponent } from '@styleguide';
+import { ModalComponent } from '@styleguide/modal/modal.component';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({

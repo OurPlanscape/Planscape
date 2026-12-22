@@ -13,7 +13,7 @@ import { DataLayerUploadListenerService } from '@app/workspaces/data-layer-uploa
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { RouterOutlet } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
-import { OverlayLoaderComponent } from '@styleguide';
+import { OverlayLoaderComponent } from '@styleguide/overlay-loader/overlay-loader.component';
 import { TopBarComponent } from '@shared/top-bar/top-bar.component';
 import { DataLayerUploadsTrayComponent } from '@app/data-layers/data-layer-uploads-tray/data-layer-uploads-tray.component';
 
