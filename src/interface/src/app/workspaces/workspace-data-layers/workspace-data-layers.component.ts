@@ -55,14 +55,14 @@ const STATUS_CHIPS: Record<
   WorkspaceDataLayerStatus,
   { status: StatusChipStatus; label: string }
 > = {
-  PENDING: { status: 'inProgress', label: 'Processing' },
-  PROCESSING: { status: 'inProgress', label: 'Processing' },
+  PENDING: { status: 'running', label: 'Processing' },
+  PROCESSING: { status: 'running', label: 'Processing' },
   READY: { status: 'success', label: 'Ready' },
   FAILED: { status: 'failed', label: 'Failed' },
 };
 
 const UPLOADING_CHIP = {
-  status: 'inProgress' as StatusChipStatus,
+  status: 'running' as StatusChipStatus,
   label: 'Uploading',
 };
 
