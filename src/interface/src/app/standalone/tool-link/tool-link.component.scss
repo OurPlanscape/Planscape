@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: block;
@@ -11,15 +11,15 @@
   width: 100%;
   height: 80px;
   padding: 0;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 8px;
   overflow: hidden;
-  background: $color-white;
+  background: colors.$color-white;
   text-align: left;
   cursor: pointer;
 
   &:hover {
-    background: $color-light-gray;
+    background: colors.$color-light-gray;
   }
 }
 
@@ -37,13 +37,13 @@
 }
 
 .label {
-  @include standard-label();
+  @include mixins.standard-label();
   flex: 1;
   padding: 0 16px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .chevron {
   margin-right: 16px;
-  color: $color-black;
+  color: colors.$color-black;
 }

@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: block;
@@ -29,12 +29,12 @@ sg-section {
 }
 
 .option-description {
-  @include xs-label();
-  color: $color-text-gray;
+  @include mixins.xs-label();
+  color: colors.$color-text-gray;
 }
 
 .stand-size ::ng-deep .mat-mdc-form-field-required-marker {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .stand-label {
@@ -42,18 +42,18 @@ sg-section {
   display: flex;
   gap: 16px;
   align-items: center;
-  color: $color-text-gray;
+  color: colors.$color-text-gray;
 }
 
 .stand-icon {
   flex-shrink: 0;
-  color: $color-dark-magenta;
+  color: colors.$color-dark-magenta;
   position: relative;
 
   &::after {
     content: 'hexagon';
     display: block;
-    color: $color-light-magenta;
+    color: colors.$color-light-magenta;
     position: absolute;
     z-index: 1000;
     width: 10px;
@@ -70,6 +70,6 @@ sg-section {
   }
 
   .mat-mdc-select-trigger {
-    padding: $steps-padding;
+    padding: variables.$steps-padding;
   }
 }

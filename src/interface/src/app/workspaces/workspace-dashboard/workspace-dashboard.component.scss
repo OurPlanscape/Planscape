@@ -1,12 +1,12 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .workspace-dashboard-layout {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 
   ::ng-deep .layout-column:first-child {
-    background-color: $color-white;
-    border-right: 1px solid $color-soft-gray;
+    background-color: colors.$color-white;
+    border-right: 1px solid colors.$color-soft-gray;
   }
 }
 
@@ -45,14 +45,14 @@
 }
 
 .title-label {
-  @include xs-label();
+  @include mixins.xs-label();
   font-weight: 700;
   text-transform: uppercase;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
   line-height: 32px;
   overflow-wrap: anywhere;
 }
@@ -62,18 +62,18 @@
   flex-direction: column;
   gap: 8px;
   padding-bottom: 16px;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
 }
 
 .detail-line {
-  @include xs-label();
+  @include mixins.xs-label();
   display: flex;
   align-items: center;
   gap: 8px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   mat-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 

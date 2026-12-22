@@ -1,7 +1,7 @@
-@import "colors";
+@use 'colors';
 
 .review-content {
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   p + p {
     margin-top: 22px;
@@ -17,18 +17,18 @@
 
   table {
     width: 100%;
-    border: 1px solid $color-soft-gray;
+    border: 1px solid colors.$color-soft-gray;
     border-radius: 4px;
     border-collapse: collapse;
   }
 
   tr {
     height: 50px;
-    border-bottom: 1px solid $color-soft-gray;
+    border-bottom: 1px solid colors.$color-soft-gray;
   }
 
   th {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
     text-align: left;
     padding: 14px 14px;
     font-weight: 600;
@@ -43,7 +43,6 @@
     align-items: center;
     justify-content: space-between;
   }
-
 }
 
 ::ng-deep .no-treatments-toggle .mdc-form-field {

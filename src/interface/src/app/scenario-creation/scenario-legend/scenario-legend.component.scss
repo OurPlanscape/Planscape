@@ -1,5 +1,5 @@
-@import '../../../styles/colors';
-@import '../../../styles/mixins';
+@use 'colors';
+@use 'mixins';
 
 // map layers specific colors, see map.styles.ts
 $map_dark_gray: #646464;
@@ -10,17 +10,17 @@ $map_light_gray: #909090;
 }
 
 section {
-  @include public-sans();
+  @include mixins.public-sans();
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
   line-height: 22px;
-  background: rgba($color-black, 0.55);
+  background: rgba(colors.$color-black, 0.55);
   box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(2px);
   border-radius: 4px;
   padding: 16px;
-  color: $color-white;
+  color: colors.$color-white;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -38,7 +38,7 @@ section {
     gap: 4px;
 
     .info-icon {
-      color: $color-white;
+      color: colors.$color-white;
       font-size: 18px;
       cursor: default;
     }
@@ -53,7 +53,7 @@ section {
       content: '';
       width: 14px;
       height: 14px;
-      background-color: $color-dark-gray;
+      background-color: colors.$color-dark-gray;
       margin-right: 10px;
       flex-shrink: 0;
     }
@@ -62,13 +62,13 @@ section {
   // icon colors
   &.blue {
     &:before {
-      background-color: $color-standard-blue;
+      background-color: colors.$color-standard-blue;
     }
   }
 
   &.magenta {
     &:before {
-      background-color: $color-dark-magenta;
+      background-color: colors.$color-dark-magenta;
     }
   }
 
@@ -95,7 +95,7 @@ section {
     // Force to display background colors (some browsers block it)
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    color: $color-black;
+    color: colors.$color-black;
     opacity: 1; // In case we have color with opacity
   }
 }

@@ -1,6 +1,6 @@
-@import "colors";
-@import "mixins";
-@import "variables";
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: flex;
@@ -11,21 +11,17 @@
 
   ::ng-deep {
     .maplibregl-ctrl-top-left {
-      top: $map-nav-bar-height;
+      top: variables.$map-nav-bar-height;
       z-index: 0;
     }
 
     .maplibregl-ctrl-top-right {
-      margin-top: $map-nav-bar-height;
+      margin-top: variables.$map-nav-bar-height;
       z-index: 0;
     }
   }
-
-
 }
 
 mgl-map {
   flex: 1;
 }
-
-

@@ -1,6 +1,6 @@
-@import 'media';
-@import 'colors';
-@import 'mixins';
+@use 'media';
+@use 'colors';
+@use 'mixins';
 
 .changes-chart-select {
   height: 38px;
@@ -29,7 +29,7 @@
   height: 38px;
 
   .title-label {
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 }
 
@@ -55,7 +55,7 @@
 .filter-label {
   font-size: 14px;
   font-weight: 600;
-  color: $color-black;
+  color: colors.$color-black;
 
   &-treatment {
     padding-left: 20px;
@@ -65,11 +65,11 @@
 .filter-value {
   font-size: 14px;
   font-weight: 500;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .project-area-selector {
-  --mat-form-field-outlined-outline-color: #{$color-fields-gray};
+  --mat-form-field-outlined-outline-color: #{colors.$color-fields-gray};
 
   ::ng-deep .mat-mdc-form-field-infix {
     height: 38px;
@@ -78,17 +78,17 @@
 
   ::ng-deep .mat-mdc-select-trigger {
     top: -2px;
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 14px;
     font-weight: 400;
   }
 }
 
 .treatment-dropdown ::ng-deep .dropdown-button {
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
 }
 
-@include on-extra-large() {
+@include media.on-extra-large() {
   .expanded-metric-filters {
     grid-template-columns: repeat(2, max-content);
   }

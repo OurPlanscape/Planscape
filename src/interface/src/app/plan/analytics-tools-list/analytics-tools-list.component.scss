@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .analytics-tools {
   display: flex;
@@ -7,8 +7,8 @@
   gap: 24px;
   padding: 16px;
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background-color: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
 }
 
@@ -19,12 +19,12 @@
 }
 
 .title {
-  @include h4();
-  color: $color-text-dark;
+  @include mixins.h4();
+  color: colors.$color-text-dark;
   margin: 0;
 }
 
 .details {
-  @include small-paragraph();
-  color: $color-dark-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
 }

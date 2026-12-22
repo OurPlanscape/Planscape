@@ -1,13 +1,13 @@
-@import "mixins";
+@use 'mixins';
 
 .regular-paragraph {
-  @include regular-paragraph();
+  @include mixins.regular-paragraph();
 }
 
 .small-paragraph {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
 }
 
 .important-paragraph {
-  @include important-paragraph();
+  @include mixins.important-paragraph();
 }

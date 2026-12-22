@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: block;
@@ -8,14 +8,14 @@
 }
 
 section {
-  border: 1px solid $color-fields-gray;
+  border: 1px solid colors.$color-fields-gray;
   border-radius: 4px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   padding: 24px;
 }
 
 h4 {
-  @include h4();
+  @include mixins.h4();
   display: flex;
   gap: 8px;
 }
@@ -26,8 +26,8 @@ h4 {
 }
 
 p {
-  @include small-input-label();
-  color: $color-md-gray;
+  @include mixins.small-input-label();
+  color: colors.$color-md-gray;
 }
 
 ul {
@@ -35,27 +35,27 @@ ul {
 }
 
 li {
-  @include small-input-label();
-  color: $color-md-gray;
+  @include mixins.small-input-label();
+  color: colors.$color-md-gray;
 }
 
 li::marker {
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 b {
-  @include small-input-label();
+  @include mixins.small-input-label();
   font-weight: 600;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .warning {
-  color: $color-orange;
+  color: colors.$color-orange;
   vertical-align: bottom;
 }
 
 .error {
-  color: $color-error;
+  color: colors.$color-error;
   vertical-align: bottom;
 }
 
@@ -78,7 +78,7 @@ b {
 
 .dashboard {
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
 }
 
@@ -86,14 +86,14 @@ b {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background-color: $color-soft-light-blue;
-  color: $color-main-blue;
-  @include small-input-label();
+  background-color: colors.$color-soft-light-blue;
+  color: colors.$color-main-blue;
+  @include mixins.small-input-label();
   padding: 16px;
   border-radius: 4px;
 
   .heading {
-    @include standard-input-label();
+    @include mixins.standard-input-label();
     text-transform: uppercase;
     font-weight: 700;
     font-size: 14px;

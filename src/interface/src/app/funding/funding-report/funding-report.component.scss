@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   display: flex;
@@ -6,16 +6,16 @@
   height: 100%;
   min-height: 0;
   min-width: 0;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .funding-report-tabs {
   width: 100%;
-  background: $color-white;
+  background: colors.$color-white;
   flex: 0 0 auto;
   padding: 0 16px;
   box-sizing: border-box;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   min-width: 0;
 
   &.fullview {
@@ -35,7 +35,7 @@
   overflow-y: auto;
 
   &.fullview {
-    background-color: $color-soft-purple;
+    background-color: colors.$color-soft-purple;
 
     .report-section {
       scroll-margin-top: 184px;
@@ -51,13 +51,13 @@
   position: relative;
   height: 330px;
   border-radius: 8px;
-  background-color: $color-white;
-  border: 1px solid $color-light-purple;
+  background-color: colors.$color-white;
+  border: 1px solid colors.$color-light-purple;
   overflow: hidden;
 }
 
 .report-footer {
-  border-top: 2px solid $color-soft-gray;
+  border-top: 2px solid colors.$color-soft-gray;
   padding: 16px;
   display: flex;
   flex: 0 0 auto;
@@ -72,24 +72,24 @@ h5 {
   line-height: 15px;
   text-transform: uppercase;
   margin: 8px -8px 12px 0;
-  color: $color-black;
+  color: colors.$color-black;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .chart-subtitle {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 13px;
   margin: 0 0 4px;
 }
 
 .summary-card {
-  background: $color-lighter-gray;
-  border: 1px solid $color-fields-gray;
+  background: colors.$color-lighter-gray;
+  border: 1px solid colors.$color-fields-gray;
   border-radius: 4px;
   padding: 16px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   h5 {
     margin: 0 0 8px;
@@ -101,7 +101,7 @@ h5 {
   }
 
   sg-input-field ::ng-deep .label {
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -111,7 +111,7 @@ h5 {
 
 .flame-length-label {
   display: block;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -122,7 +122,7 @@ h5 {
   width: 100%;
 
   ::ng-deep .mat-mdc-text-field-wrapper {
-    background-color: $color-white;
+    background-color: colors.$color-white;
   }
 }
 
@@ -130,7 +130,7 @@ h5 {
 // report configuration is frozen (public shared view).
 .flame-length-static {
   margin: 0;
-  color: $color-black;
+  color: colors.$color-black;
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -151,12 +151,12 @@ h5 {
 }
 
 .field-error {
-  color: $color-error;
+  color: colors.$color-error;
   margin-top: 4px;
 }
 
 .summary-label {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -169,7 +169,7 @@ h5 {
 }
 
 .summary-tooltip-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .summary-water {
@@ -198,14 +198,14 @@ h5 {
 }
 
 .stat-card {
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 4px;
   padding: 16px;
   flex: 1;
 }
 
 .stat-label {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 14px;
   margin-top: 8px;
 }
@@ -214,14 +214,14 @@ h5 {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .stat-value-sm {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.1;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .stat-unit {
@@ -238,11 +238,10 @@ h5 {
 
 .no-catastrophic-data-card {
   margin-top: 0;
-
 }
 
 .biomass-intro {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   margin: 0;
   font-weight: 600;
 }
@@ -252,11 +251,11 @@ h5 {
   border-collapse: collapse;
   font-size: 14px;
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
 
   th,
   td {
-    border: 1px solid $color-soft-gray;
+    border: 1px solid colors.$color-soft-gray;
     padding: 16px;
     text-align: left;
     vertical-align: middle;
@@ -264,17 +263,17 @@ h5 {
 
   thead th,
   tbody th {
-    background: $color-lighter-gray;
+    background: colors.$color-lighter-gray;
     font-weight: 600;
   }
 
   tbody td {
-    background: $color-white;
+    background: colors.$color-white;
   }
 }
 
 .top-section-divider {
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   padding-top: 24px;
 }
 
@@ -301,7 +300,7 @@ h5 {
   }
 
   li {
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 
@@ -312,8 +311,8 @@ h5 {
   align-items: flex-start;
   gap: 16px;
   border-radius: 8px;
-  background: $color-soft-light-blue;
-  color: $color-dark-gray;
+  background: colors.$color-soft-light-blue;
+  color: colors.$color-dark-gray;
   font-size: 16px;
   font-style: normal;
   font-weight: 400;
@@ -326,12 +325,12 @@ h5 {
   align-items: center;
 
   mat-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 
   h4 {
     margin: 0;
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
@@ -343,18 +342,18 @@ h5 {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .tooltip-links {
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 24px 24px 0;
   margin: 0 -24px;
 }
 
 .tooltip-links-heading {
   margin: 0 0 12px;
-  color: $color-black;
+  color: colors.$color-black;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -371,12 +370,12 @@ h5 {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
     text-decoration: underline;
     font-weight: 600;
 
     &:hover {
-      color: $color-active-blue;
+      color: colors.$color-active-blue;
     }
 
     mat-icon {
@@ -389,13 +388,13 @@ h5 {
 
 .no-project-area-data-view {
   padding: 16px;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   display: flex;
   flex-grow: 1;
 
   .no-forested-land-card {
     padding: 16px;
-    border: 1px $color-light-purple solid;
+    border: 1px colors.$color-light-purple solid;
     max-height: 120px;
   }
 }

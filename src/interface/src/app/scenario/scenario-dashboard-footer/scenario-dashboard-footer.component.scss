@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   flex-shrink: 0;
@@ -11,8 +11,8 @@
   justify-content: space-between;
   align-items: center;
 
-  border-top: 2px solid $color-soft-gray;
-  background: $color-white;
+  border-top: 2px solid colors.$color-soft-gray;
+  background: colors.$color-white;
 }
 
 .right-buttons {

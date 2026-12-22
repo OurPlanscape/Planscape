@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   box-sizing: border-box;
@@ -23,9 +23,9 @@
       max-height: none;
       overflow: visible;
       background: white;
-      background-color: $color-white;
+      background-color: colors.$color-white;
       border-radius: 8px;
-      border: 1px solid $color-light-purple;
+      border: 1px solid colors.$color-light-purple;
       backdrop-filter: none;
       box-shadow: none;
       transition: none;
@@ -76,7 +76,7 @@
   width: 80px;
   min-width: 80px;
   height: auto;
-  max-height: calc(100% - $map-nav-bar-height);
+  max-height: calc(100% - variables.$map-nav-bar-height);
   text-overflow: ellipsis;
   overflow: hidden;
   transition:
@@ -94,11 +94,11 @@
 }
 
 .legend-title {
-  @include standard-label();
+  @include mixins.standard-label();
   /* specifying font family here, since the control defaults to helvetica */
   font-family: 'Public Sans';
   font-size: 14px;
-  color: $color-white;
+  color: colors.$color-white;
   text-overflow: ellipsis;
   overflow-x: hidden;
   white-space: nowrap;
@@ -122,11 +122,11 @@
 
 .swatch-label,
 .ramp-label {
-  @include xs-label();
+  @include mixins.xs-label();
   /* specifying font family here, since the control defaults to helvetica */
   font-family: 'Public Sans';
   font-size: 12px;
-  color: $color-white;
+  color: colors.$color-white;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -160,7 +160,7 @@
   flex-direction: column;
   font-family: 'Public Sans';
   font-size: 12px;
-  color: $color-white;
+  color: colors.$color-white;
   justify-content: space-between;
   gap: 8px;
 }

@@ -1,8 +1,8 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .input-wrapper {
-  @include standard-input-label();
+  @include mixins.standard-input-label();
   box-sizing: border-box;
   cursor: text;
   font-size: 16px;
@@ -12,19 +12,19 @@
   gap: 8px;
 
   border-radius: 4px;
-  background-color: $color-white;
-  border: 1px solid $color-soft-gray;
-  color: $color-md-gray;
+  background-color: colors.$color-white;
+  border: 1px solid colors.$color-soft-gray;
+  color: colors.$color-md-gray;
 
   &:hover {
-    background-color: $color-light-gray;
-    color: $color-black;
+    background-color: colors.$color-light-gray;
+    color: colors.$color-black;
   }
 
   &:focus-within {
-    color: $color-black;
-    background-color: $color-white;
-    border-color: $color-standard-blue;
+    color: colors.$color-black;
+    background-color: colors.$color-white;
+    border-color: colors.$color-standard-blue;
   }
 }
 
@@ -34,24 +34,23 @@
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
-  line-height: 22px
+  line-height: 22px;
 }
 
 .required {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .support-msg {
   margin-top: 4px;
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
 }
 
 .suffix {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   white-space: nowrap;
 }
-
 
 .flex-wrapper {
   display: flex;
@@ -76,20 +75,20 @@
   // input field
   ::ng-deep {
     input {
-      @include standard-input-label();
+      @include mixins.standard-input-label();
       font-size: 14px;
       background: none;
       border: none;
-      color: $color-black;
+      color: colors.$color-black;
       padding: 0;
       width: 100%;
 
       &::placeholder {
-        color: $color-md-gray;
+        color: colors.$color-md-gray;
       }
 
       &:disabled {
-        color: $color-text-gray;
+        color: colors.$color-text-gray;
       }
     }
   }
@@ -98,13 +97,13 @@
 
   &.error {
     .input-wrapper {
-      border: 1px solid $color-error;
+      border: 1px solid colors.$color-error;
       padding: 13px;
-      color: $color-black;
+      color: colors.$color-black;
     }
 
     .support-msg {
-      color: $color-error;
+      color: colors.$color-error;
     }
   }
 
@@ -112,21 +111,21 @@
     .input-wrapper {
       cursor: default;
       padding: 13px;
-      background-color: $color-soft-gray;
-      color: $color-text-gray;
+      background-color: colors.$color-soft-gray;
+      color: colors.$color-text-gray;
     }
   }
 
   &.highlighted:not(.disabled) {
     .input-wrapper {
-      background-color: $color-soft-highlight;
+      background-color: colors.$color-soft-highlight;
     }
   }
 
   &.highlighted.error {
     .input-wrapper,
     .suffix {
-      color: $color-error;
+      color: colors.$color-error;
     }
   }
 
