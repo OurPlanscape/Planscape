@@ -235,7 +235,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
       .open(DeleteDialogComponent, {
         data: {
           title: `Delete "${layer.name}"?`,
-          body: `<strong>${escapeHtml(layer.name)}</strong> will be removed from this workspace.`,
+          body: ` It will be hidden from your view and disabled for future use, but kept in our database. Existing scenarios and analyses using this layer will still display it in their configuration.`,
         },
       })
       .afterClosed()
