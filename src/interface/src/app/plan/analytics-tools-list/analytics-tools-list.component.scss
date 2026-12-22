@@ -1,0 +1,30 @@
+@use 'colors';
+@use 'mixins';
+
+.analytics-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  @include mixins.h4();
+  color: colors.$color-text-dark;
+  margin: 0;
+}
+
+.details {
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
+}

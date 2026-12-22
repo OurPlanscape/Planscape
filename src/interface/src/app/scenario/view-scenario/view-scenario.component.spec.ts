@@ -13,7 +13,6 @@ import {
 import { ScenarioState } from '../scenario.state';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { MOCK_PLAN, MOCK_SCENARIO } from '@services/mocks';
-import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { BehaviorSubject, of, ReplaySubject, Subject } from 'rxjs';
 import {
@@ -27,10 +26,8 @@ import { ScenarioResultsComponent } from '@scenario/scenario-results/scenario-re
 import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
 import { PlanState } from '@plan/plan.state';
 import { ScenarioService, WebSocketService } from '@services';
-import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MapModuleService } from '@services/map-module.service';
-import { overrideFeatureFlags } from '@features/testing';
 
 describe('ViewScenarioComponent', () => {
   let fixture: ComponentFixture<ViewScenarioComponent>;
@@ -108,20 +105,8 @@ describe('ViewScenarioComponent', () => {
       ],
     })
       .overrideComponent(ViewScenarioComponent, {
-        remove: {
-          imports: [
-            DataLayersComponent,
-            DataLayersRailComponent,
-            BaseLayersComponent,
-          ],
-        },
-        add: {
-          imports: MockComponents(
-            DataLayersComponent,
-            DataLayersRailComponent,
-            BaseLayersComponent
-          ),
-        },
+        remove: { imports: [DataLayersRailComponent] },
+        add: { imports: MockComponents(DataLayersRailComponent) },
       })
       .compileComponents();
 
@@ -144,18 +129,11 @@ describe('ViewScenarioComponent', () => {
   describe('map module', () => {
     beforeEach(() => {
       scenario$.next(makeScenario('SUCCESS'));
-      overrideFeatureFlags('DATA_ORGANIZATION');
     });
 
     it("loads it narrowed to the plan's geometry", () => {
       createComponent();
       expect(loadMapModule).toHaveBeenCalledOnceWith(MOCK_PLAN.geometry);
-    });
-
-    it('loads it unfiltered when DATA_ORGANIZATION is off', () => {
-      overrideFeatureFlags();
-      createComponent();
-      expect(loadMapModule).toHaveBeenCalledOnceWith(undefined);
     });
 
     it('does not reload when the same plan emits again', () => {

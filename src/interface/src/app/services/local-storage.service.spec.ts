@@ -241,6 +241,22 @@ describe('MultiMapsStorageService', () => {
     expect(service.getItem()).toBeNull();
     expect(localStorage.getItem(MultiMapsStorageService.storageKey)).toBeNull();
   });
+
+  it('should drop legacy dataLayers and baseLayers from storage', () => {
+    localStorage.setItem(
+      MultiMapsStorageService.storageKey,
+      JSON.stringify({
+        value: { layoutMode: 2, dataLayers: { 1: { id: 5 } }, baseLayers: [] },
+        savedAt: Date.now(),
+      })
+    );
+
+    expect(service.getItem()).toEqual({ layoutMode: 2 });
+    const stored = JSON.parse(
+      localStorage.getItem(MultiMapsStorageService.storageKey)!
+    );
+    expect(stored.value).toEqual({ layoutMode: 2 });
+  });
 });
 
 describe('ExploreStorageService', () => {

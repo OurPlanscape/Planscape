@@ -1,5 +1,5 @@
-@import "colors";
+@use 'colors';
 
 mat-icon {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }

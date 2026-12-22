@@ -1,9 +1,9 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
-  background-color: $color-white;
-  border-top: 1px solid $color-soft-gray;
+  background-color: colors.$color-white;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 16px 8px;
   box-sizing: border-box;
   position: sticky;

@@ -9,6 +9,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import {
   ControlComponent,
   LayerComponent,
@@ -216,6 +217,52 @@ describe('WorkspaceDataLayerEditComponent', () => {
     ).toHaveBeenCalledWith({
       label: 'Manage Data Layers',
       backUrl: '/workspace/7/datalayers',
+    });
+  });
+
+  describe('leaving the page', () => {
+    let dialog: jasmine.Spy;
+    let closed$: Subject<boolean>;
+
+    beforeEach(() => {
+      closed$ = new Subject();
+      dialog = spyOn(
+        fixture.debugElement.injector.get(MatDialog),
+        'open'
+      ).and.returnValue({ afterClosed: () => closed$ } as any);
+    });
+
+    const leave = () => {
+      const result = component.canDeactivate();
+      let allowed: boolean | undefined;
+      if (typeof result === 'boolean') {
+        allowed = result;
+      } else {
+        result.subscribe((value) => (allowed = value));
+      }
+      return () => allowed;
+    };
+
+    it('leaves without asking when nothing changed', () => {
+      expect(leave()()).toBeTrue();
+      expect(dialog).not.toHaveBeenCalled();
+    });
+
+    it('asks before discarding unsaved changes', () => {
+      component.form.patchValue({ units: 'Percent' });
+      const allowed = leave();
+
+      expect(dialog).toHaveBeenCalled();
+      closed$.next(false);
+      expect(allowed()).toBeTrue();
+    });
+
+    it('stays when the user chooses to', () => {
+      component.form.patchValue({ units: 'Percent' });
+      const allowed = leave();
+
+      closed$.next(true);
+      expect(allowed()).toBeFalse();
     });
   });
 

@@ -1,32 +1,32 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 14px;
-  border-bottom: 1px $color-soft-gray solid;
+  border-bottom: 1px colors.$color-soft-gray solid;
 
   &:hover {
-    background-color: $color-light-gray;
-    border: 1px $color-original-purple solid;
+    background-color: colors.$color-light-gray;
+    border: 1px colors.$color-original-purple solid;
   }
 
   &:active {
-    background-color: $color-soft-purple;
+    background-color: colors.$color-soft-purple;
   }
 
   .mat-icon {
     width: 20px;
     height: 20px;
     font-size: 20px;
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 
   .title-line {
-    @include xs-label();
+    @include mixins.xs-label();
     display: flex;
     flex-direction: row;
     white-space: pre-wrap;
@@ -35,7 +35,7 @@
   }
 
   .text-line {
-    @include xs-label();
+    @include mixins.xs-label();
     display: flex;
     flex-direction: row;
     line-height: 22px;
@@ -45,7 +45,7 @@
   }
 
   .year-details {
-    @include small-paragraph();
-    color: $color-md-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-md-gray;
   }
 }

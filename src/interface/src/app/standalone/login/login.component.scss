@@ -1,13 +1,13 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   display: flex;
   height: 100%;
 
   ::ng-deep .mat-form-field-outline {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   ::ng-deep .mat-mdc-form-field-error-wrapper {
@@ -60,11 +60,11 @@
 
 h1 {
   &.signin-title {
-    @include h1();
+    @include mixins.h1();
     margin-bottom: 6%;
     text-align: center;
     vertical-align: middle;
-    color: $color-text-dark;
+    color: colors.$color-text-dark;
   }
 }
 
@@ -73,15 +73,15 @@ h1 {
 }
 
 .standard-label {
-  @include standard-input-label();
-  color: $color-black;
+  @include mixins.standard-input-label();
+  color: colors.$color-black;
   display: block;
   margin-bottom: 4px;
 }
 
 .required-blurb {
-  @include italic-sm();
-  color: $color-text-gray;
+  @include mixins.italic-sm();
+  color: colors.$color-text-gray;
 }
 
 button {
@@ -107,12 +107,12 @@ mat-form-field {
   padding-top: 26px;
 
   &:visited {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 
 .info-text-container {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   width: 50%;
   height: 100%;
   overflow-y: auto;
@@ -145,7 +145,7 @@ mat-form-field {
   text-align: center;
 }
 
-@include on-small() {
+@include media.on-small() {
   :host {
     gap: 10%;
     flex-direction: column;
@@ -178,7 +178,6 @@ mat-form-field {
   }
 }
 
-
 .mb-10 {
   margin-bottom: 10px;
 }
@@ -186,7 +185,6 @@ mat-form-field {
 .mt-10 {
   margin-top: 10px;
 }
-
 
 app-credits-blurb {
   margin-top: auto;

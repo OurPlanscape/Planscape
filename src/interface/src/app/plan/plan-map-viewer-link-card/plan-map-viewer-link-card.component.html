@@ -1,0 +1,15 @@
+<app-map-viewer-link-card (navigate)="navigateToMapViewer()">
+  @if (bounds$ | async; as bounds) {
+    <mgl-map
+      thumbnail
+      [id]="'plan_map_viewer_link_card'"
+      [fitBoundsOptions]="boundsOptions"
+      [fitBounds]="bounds"
+      [attributionControl]="false"
+      [transformRequest]="transformRequest"
+      [interactive]="false"
+      [style]="baseLayerUrl">
+      <app-planning-area-layer></app-planning-area-layer>
+    </mgl-map>
+  }
+</app-map-viewer-link-card>

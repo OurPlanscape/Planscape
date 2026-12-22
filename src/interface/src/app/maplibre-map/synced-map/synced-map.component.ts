@@ -29,7 +29,7 @@ import { baseMapStyles } from '../map-base-layers';
 import { MapBaseLayersComponent } from '@maplibre-map/map-base-layers/map-base-layers.component';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MultiMapConfigState } from '../multi-map-config.state';
-import { firstValueFrom, map, switchMap, take, tap } from 'rxjs';
+import { firstValueFrom, map, switchMap, take } from 'rxjs';
 import { MapDrawingToolboxComponent } from '@maplibre-map/map-drawing-toolbox/map-drawing-toolbox.component';
 import { DrawService } from '../draw.service';
 import { MapTooltipComponent } from '@treatments/map-tooltip/map-tooltip.component';
@@ -44,11 +44,8 @@ import { MapBoundaryLayerComponent } from '@maplibre-map/map-boundary-layer/map-
 import { PlanningAreaLayerComponent } from '@maplibre-map/planning-area-layer/planning-area-layer.component';
 import { PlanState } from '@plan/plan.state';
 import { DataLayer } from '@types';
-import { MultiMapsStorageService } from '@services/local-storage.service';
 import { FrontendConstants } from '@map/map.constants';
-import { MULTIMAP_STORAGE } from '@app/services/multimap-storage.token';
 import { ActivatedRoute } from '@angular/router';
-import { FeaturesModule } from '@features/features.module';
 import { MapProjectAreasComponent } from '../map-project-areas/map-project-areas.component';
 import { ScenarioState } from '@app/scenario/scenario.state';
 
@@ -70,7 +67,6 @@ import { ScenarioState } from '@app/scenario/scenario.state';
     MapBoundaryLayerComponent,
     PlanningAreaLayerComponent,
     MapProjectAreasComponent,
-    FeaturesModule,
   ],
   providers: [DataLayersStateService],
   templateUrl: './synced-map.component.html',
@@ -79,13 +75,11 @@ import { ScenarioState } from '@app/scenario/scenario.state';
 export class SyncedMapComponent implements OnInit, OnDestroy {
   private mapConfigState = inject(MapConfigState);
   private multiMapConfigState = inject(MultiMapConfigState);
-  private multimapStorage = inject(MultiMapsStorageService);
   private authService = inject(AuthService);
   private drawService = inject(DrawService);
   private dataLayersStateService = inject(DataLayersStateService);
   private registry = inject(DataLayersRegistryService);
   private planState = inject(PlanState);
-  private readonly multiDataLayerView = inject(MULTIMAP_STORAGE);
   private route = inject(ActivatedRoute);
   private scenarioState = inject(ScenarioState);
 
@@ -148,14 +142,7 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
     map((mapId) => mapId && this.mapNumber === mapId)
   );
 
-  selectedLayer$ = this.dataLayersStateService.viewedDataLayer$.pipe(
-    tap((layer) => {
-      // If the selected layer was updated we want to update the storage
-      if (this.multiDataLayerView) {
-        this.saveSelectedLayerOnStorage(layer);
-      }
-    })
-  );
+  selectedLayer$ = this.dataLayersStateService.viewedDataLayer$;
 
   projectAreaCount$ = this.scenarioState.currentScenario$.pipe(
     map((scenario) => {
@@ -191,15 +178,6 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.registry.set(this.mapNumber, this.dataLayersStateService);
-    // Loading layer from the storage if exists
-    if (this.multiDataLayerView) {
-      const multimapStorage = this.multimapStorage.getItem();
-      const selectedLayer =
-        multimapStorage?.dataLayers?.[this.mapNumber] || null;
-      if (selectedLayer) {
-        this.dataLayersStateService.restoreDataLayer(selectedLayer);
-      }
-    }
   }
 
   /*
@@ -342,19 +320,4 @@ export class SyncedMapComponent implements OnInit, OnDestroy {
 
   transformRequest: RequestTransformFunction = (url, resourceType) =>
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
-
-  saveSelectedLayerOnStorage(layer: DataLayer | null) {
-    const existingStorage = this.multimapStorage.getItem();
-    if (existingStorage?.dataLayers) {
-      existingStorage.dataLayers[this.mapNumber] = layer;
-      this.multimapStorage.setItem(existingStorage);
-    } else {
-      this.multimapStorage.setItem({
-        ...existingStorage,
-        dataLayers: {
-          [this.mapNumber]: layer,
-        },
-      });
-    }
-  }
 }

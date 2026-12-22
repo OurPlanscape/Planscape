@@ -1,7 +1,7 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'media';
+@use 'variables';
 
 $plan-left-min: 300px;
 
@@ -30,7 +30,7 @@ $plan-left-min: 300px;
 }
 
 .layout {
-  max-width: $layout-max-width;
+  max-width: variables.$layout-max-width;
   margin: 0 auto;
   display: flex;
   flex-direction: row;
@@ -52,7 +52,7 @@ $plan-left-min: 300px;
   }
 
   .layout-column:first-child {
-    max-width: $plan-left-lg-max;
+    max-width: variables.$plan-left-lg-max;
     padding: 16px 8px 16px 16px;
   }
 
@@ -60,7 +60,7 @@ $plan-left-min: 300px;
     padding: 16px 16px 16px 8px;
   }
 
-  @include on-small() {
+  @include media.on-small() {
     flex-direction: column;
 
     .layout-column:first-child {
@@ -78,7 +78,7 @@ $plan-left-min: 300px;
 
   .layout-column:first-child {
     min-width: $plan-left-min;
-    max-width: $plan-left-lg-max;
+    max-width: variables.$plan-left-lg-max;
     overflow: auto;
     padding: 16px 8px 16px 16px;
   }
@@ -87,10 +87,10 @@ $plan-left-min: 300px;
     display: flex;
     overflow: hidden;
     padding: 16px 16px 16px 8px;
-    min-width: $plan-right-md-max;
+    min-width: variables.$plan-right-md-max;
   }
 
-  @include on-small() {
+  @include media.on-small() {
     flex-direction: column;
     overflow: auto;
     display: block;
@@ -121,13 +121,17 @@ $plan-left-min: 300px;
   box-sizing: border-box;
 
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background-color: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
 
   overflow-y: auto;
+}
+
+.layout .layout-column.even-padding:first-child {
+  padding-right: 16px;
 }
 
 // When the layout is NOT 'disable-right-scroll', this wrapper should behave as if it doesn't exist.

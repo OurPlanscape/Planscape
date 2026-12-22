@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
   --mat-expansion-header-hover-state-layer-color: $color-white;
@@ -11,12 +11,12 @@
   ::ng-deep {
     .mat-expansion-panel {
       box-shadow: none;
-      border-bottom: 1px $color-soft-gray solid;
+      border-bottom: 1px colors.$color-soft-gray solid;
       border-radius: 0;
     }
 
     .mat-expansion-panel.selected {
-      background-color: $color-soft-purple;
+      background-color: colors.$color-soft-purple;
       border-left: none;
       border-right: none;
     }
@@ -26,7 +26,7 @@
     }
 
     .mat-expansion-panel:hover:not([class*='selected']) {
-      background-color: $color-light-gray;
+      background-color: colors.$color-light-gray;
       border-left: none;
       border-right: none;
     }
@@ -58,7 +58,7 @@
     }
 
     .mat-expansion-panel-header .mat-expansion-indicator::after {
-      color: $color-black;
+      color: colors.$color-black;
     }
 
     .mat-expansion-panel-body {
@@ -76,7 +76,7 @@
 }
 
 .left-content {
-  @include xs-label();
+  @include mixins.xs-label();
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -97,14 +97,14 @@
 }
 
 .highlighted {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   border-radius: 4px;
-  color: $color-original-purple;
+  color: colors.$color-original-purple;
 }
 
 .right-content {
-  @include xs-label();
-  color: $color-md-gray;
+  @include mixins.xs-label();
+  color: colors.$color-md-gray;
   display: flex;
   align-items: center;
   line-height: 24px;
@@ -123,18 +123,18 @@
 }
 
 .treatment-detail-name {
-  @include xs-label();
+  @include mixins.xs-label();
   font-weight: 600;
   line-height: 14px;
   text-align: left;
 }
 
 .treatment-detail-value {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
 }
 
 .percentage-total {
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .stand-count {
@@ -149,25 +149,25 @@
 }
 
 .rx-detail-year {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   white-space: nowrap;
 }
 
 .rx-detail-name {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
 
   .highlighted {
-    background-color: $color-soft-purple;
+    background-color: colors.$color-soft-purple;
     border-radius: 4px;
-    color: $color-original-purple;
+    color: colors.$color-original-purple;
   }
 
   .regular {
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 
 .rx-detail-value {
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
 }

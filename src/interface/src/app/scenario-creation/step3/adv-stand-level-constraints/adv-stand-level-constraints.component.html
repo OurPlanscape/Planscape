@@ -149,13 +149,8 @@ They help ensure that only feasible and operationally suitable areas are targete
 
     @if (layersLoaded$ | async) {
       <app-data-layers-rail
-        *appFeatureFlag="'DATA_ORGANIZATION'"
         [useClearFooter]="false"
         [displayAddButton]="true"></app-data-layers-rail>
-      <app-data-layers
-        *appFeatureFlag="'DATA_ORGANIZATION'; hide: true"
-        [useClearFooter]="false"
-        [displayAddButton]="true"></app-data-layers>
     }
   </mat-expansion-panel>
 </sg-section>

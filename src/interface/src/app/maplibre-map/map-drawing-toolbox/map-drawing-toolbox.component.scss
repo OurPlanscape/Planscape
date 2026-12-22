@@ -1,14 +1,14 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .drawing-toolbox {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   padding: 1px;
   width: 30px;
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   box-shadow:
     0 4px 4px 0 rgba(0, 0, 0, 0.25),
     0 2px 2px 0 rgba(0, 0, 0, 0.1);
@@ -33,24 +33,24 @@
     }
 
     &:hover:not(.disabled):not(:disabled) {
-      background: $color-soft-gray;
+      background: colors.$color-soft-gray;
     }
 
     &.active:not(.disabled):not(:disabled),
     &:active:not(.disabled):not(:disabled) {
-      background: $color-standard-blue;
-      color: $color-white;
+      background: colors.$color-standard-blue;
+      color: colors.$color-white;
 
       &:hover {
-        background: $color-standard-blue;
-        color: $color-white;
+        background: colors.$color-standard-blue;
+        color: colors.$color-white;
       }
     }
 
     &.disabled,
     &:disabled {
-      background: $color-soft-gray;
-      color: $color-dark-gray;
+      background: colors.$color-soft-gray;
+      color: colors.$color-dark-gray;
       cursor: not-allowed;
     }
   }

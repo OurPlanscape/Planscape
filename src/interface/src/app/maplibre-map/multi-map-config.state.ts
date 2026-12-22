@@ -1,17 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Subject, take } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MapConfigState } from './map-config.state';
 import { MultiMapsStorageService } from '@services/local-storage.service';
 import { MAP_WEST_CONUS_BOUNDS } from '@map/map.constants';
 import { Extent } from '@types';
-import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
 
 export type LayoutOption = 1 | 2 | 4;
 
 @Injectable()
 export class MultiMapConfigState extends MapConfigState {
   private multiMapsStorageService = inject(MultiMapsStorageService);
-  private baseLayersStateService = inject(BaseLayersStateService);
 
   // adds additional logic and config for multi map view.
   private _layoutMode$ = new BehaviorSubject<LayoutOption>(1);
@@ -48,24 +46,15 @@ export class MultiMapConfigState extends MapConfigState {
    * The number of visible maps
    */
   saveStateToLocalStorage(extent: Extent) {
-    // NOTE: This logic is only relevant when MULTIMAP_STORAGE is enabled.
-    this.baseLayersStateService.selectedBaseLayers$
-      .pipe(take(1))
-      .subscribe((baseLayers) => {
-        const existingStorage = this.multiMapsStorageService.getItem();
-        this.multiMapsStorageService.setItem({
-          ...existingStorage,
-          layoutMode: this._layoutMode$.value,
-          baseMap: this._baseMap$.value,
-          extent: extent,
-          baseLayers: baseLayers,
-          selectedMapId: this._selectedMapId$.value,
-        });
-      });
+    this.multiMapsStorageService.setItem({
+      layoutMode: this._layoutMode$.value,
+      baseMap: this._baseMap$.value,
+      extent: extent,
+      selectedMapId: this._selectedMapId$.value,
+    });
   }
 
   loadStateFromLocalStorage() {
-    // NOTE: This logic is only relevant when MULTIMAP_STORAGE is enabled.
     const options = this.multiMapsStorageService.getItem();
     if (options?.layoutMode) {
       this._layoutMode$.next(options.layoutMode);
@@ -75,9 +64,6 @@ export class MultiMapConfigState extends MapConfigState {
     }
     if (options?.extent) {
       this._mapExtent$.next(options.extent);
-    }
-    if (options?.baseLayers) {
-      this.baseLayersStateService.setBaseLayers(options.baseLayers);
     }
     if (options?.selectedMapId !== undefined) {
       this._selectedMapId$.next(options.selectedMapId);

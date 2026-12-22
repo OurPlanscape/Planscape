@@ -69,6 +69,7 @@ class ForsysOptionsSerializer(BaseModuleOptionsSerializer):
     inclusions = serializers.ListField(child=BrowseDataLayerSerializer())
     exclusions = serializers.ListField(child=BrowseDataLayerSerializer())
     thresholds = OptionThresholdsSerializer()
+    oversize_planning_area_acres = serializers.IntegerField()
 
 
 class MapOptionsSerializer(BaseModuleOptionsSerializer):

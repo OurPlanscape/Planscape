@@ -6,7 +6,6 @@ import {
 } from '@angular/material/snack-bar';
 
 export interface DataLayerReadyNoticeData {
-  name: string;
   canEdit: boolean;
 }
 

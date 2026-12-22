@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   height: 100%;
@@ -17,14 +17,14 @@
     justify-content: center;
     height: 70px;
     padding: 4px 16px;
-    border-bottom: 1px $color-soft-gray solid;
+    border-bottom: 1px colors.$color-soft-gray solid;
     top: 0;
-    background: $color-white;
+    background: colors.$color-white;
     z-index: 100;
   }
 
   .results-count {
-    @include h5();
+    @include mixins.h5();
     padding: 16px;
   }
 
@@ -42,12 +42,12 @@
 
   ::ng-deep .search-bar .input-wrapper {
     width: 100%;
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
     height: 42px;
   }
 
   ::ng-deep .search-bar input {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 400;
     font-family: 'Public Sans';
     width: 100%;

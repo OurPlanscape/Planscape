@@ -23,11 +23,19 @@
           [created_at]="plan.created_at"
           [subtitle]="plan?.name || ''"></sg-details-card>
       }
-      <app-map-viewer-card height="extra-tall"></app-map-viewer-card>
-      <app-planning-analytics-tools
-        [planningAreaCapabilities]="
-          plan.capabilities
-        "></app-planning-analytics-tools>
+      @if (dataUploadEnabled) {
+        <app-plan-map-viewer-link-card></app-plan-map-viewer-link-card>
+        <app-analytics-tools-list
+          [planningAreaCapabilities]="
+            plan.capabilities
+          "></app-analytics-tools-list>
+      } @else {
+        <app-map-viewer-card height="extra-tall"></app-map-viewer-card>
+        <app-planning-analytics-tools
+          [planningAreaCapabilities]="
+            plan.capabilities
+          "></app-planning-analytics-tools>
+      }
       <app-notes-expansion-card></app-notes-expansion-card>
     </div>
     <div right-column class="scenario-list-content">

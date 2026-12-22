@@ -1,12 +1,12 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 .nav-bar {
   display: flex;
   align-items: center;
   background-color: white;
-  height: $navbar-height;
+  height: variables.$navbar-height;
   position: relative;
   z-index: 200;
   padding-left: 10px;
@@ -29,7 +29,7 @@
 }
 
 .nav-heading {
-  @include h4();
+  @include mixins.h4();
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
@@ -44,11 +44,11 @@
 }
 
 .current-page {
-  @include top-level-label();
-  color: $color-md-gray;
+  @include mixins.top-level-label();
+  color: colors.$color-md-gray;
 
   &.black-text {
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 

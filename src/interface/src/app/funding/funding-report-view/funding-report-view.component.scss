@@ -1,7 +1,7 @@
-@import 'colors';
-@import 'media';
-@import 'variables';
-@import 'mixins';
+@use 'colors';
+@use 'media';
+@use 'variables';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -36,7 +36,7 @@
   height: 100%;
   overflow: hidden;
 
-  @include on-small() {
+  @include media.on-small() {
     overflow: initial;
     flex-direction: column-reverse;
     height: initial;
@@ -44,19 +44,19 @@
 }
 
 .full-report-sidebar {
-  max-width: $funding-sidebar-width;
-  background-color: $color-soft-purple;
+  max-width: variables.$funding-sidebar-width;
+  background-color: colors.$color-soft-purple;
   box-shadow: 6px 0 8px 0 rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
 
-  @include on-small() {
+  @include media.on-small() {
     width: 100%;
     max-width: 100%;
   }
 
-  @include on-extra-extra-large() {
-    max-width: $funding-sidebar-xxl-width;
+  @include media.on-extra-extra-large() {
+    max-width: variables.$funding-sidebar-xxl-width;
   }
 }
 
@@ -67,7 +67,7 @@
   flex-direction: column;
   position: relative;
 
-  @include on-small() {
+  @include media.on-small() {
     height: 600px;
     width: 100%;
   }
@@ -78,16 +78,16 @@
   background-color: white;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px $color-soft-gray solid;
+  border-bottom: 1px colors.$color-soft-gray solid;
 
   .section-title {
-    @include top-level-label();
+    @include mixins.top-level-label();
     text-transform: uppercase;
     font-weight: 700;
   }
 
   .section-text {
-    @include small-input-label();
+    @include mixins.small-input-label();
   }
 }
 
@@ -115,54 +115,24 @@
 }
 
 .data-layers-view {
-  background-color: $color-white;
-  width: $funding-sidebar-width;
+  background-color: colors.$color-white;
+  width: variables.$funding-sidebar-width;
   // Don't scroll here — let the tab content's own scroll container handle it.
   overflow: hidden;
   flex: 1;
   min-height: 0;
 
-  @include on-small() {
+  @include media.on-small() {
     width: 100%;
   }
 
-  @include on-extra-extra-large() {
-    width: $funding-sidebar-xxl-width;
+  @include media.on-extra-extra-large() {
+    width: variables.$funding-sidebar-xxl-width;
   }
 }
 
 .data-layers-rail {
   height: 100%;
-}
-
-// Make the tab group fill the sidebar height so the tab content (and its
-// own internal scroll container) is properly constrained. Otherwise the
-// tab body wrapper grows to fit its content and the inner scrollbar gutter
-// is painted with nothing to scroll, adding phantom spacing.
-.map-layers-tabs {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-
-  ::ng-deep .mat-mdc-tab-body-wrapper {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-.map-layers-tabs::ng-deep
-  .mat-mdc-tab-header
-  .mat-mdc-tab-label-container
-  .mat-mdc-tab {
-  flex-grow: 1;
-}
-
-.map-layers-tabs::ng-deep .mat-mdc-tab-header {
-  position: sticky;
-  text-align: 0;
-  top: 0;
-  z-index: 100;
-  background-color: white;
 }
 
 .no-wrap-link {

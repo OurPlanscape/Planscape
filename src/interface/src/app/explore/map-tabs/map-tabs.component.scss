@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host,
 .map-panel {
@@ -9,7 +9,7 @@
 // Same look as the global .mat-mdc-tab-labels rules, which the nav bar doesn't use
 .map-tabs ::ng-deep .mat-mdc-tab-links {
   padding: 0 16px;
-  border-bottom: 2px solid $color-soft-gray;
+  border-bottom: 2px solid colors.$color-soft-gray;
 
   .mat-mdc-tab-link {
     position: relative;
