@@ -110,7 +110,10 @@
                             matTooltip="More actions"
                             [attr.aria-label]="'More actions for ' + layer.name"
                             [matMenuTriggerFor]="layerMenu"></button>
-                          <mat-menu #layerMenu="matMenu" xPosition="before">
+                          <mat-menu
+                            #layerMenu="matMenu"
+                            class="data-layer-menu"
+                            xPosition="before">
                             <a
                               mat-menu-item
                               [routerLink]="[
@@ -119,11 +122,18 @@
                                 'datalayers',
                                 layer.id,
                               ]">
-                              <mat-icon>edit</mat-icon>
-                              <span>Edit</span>
+                              <mat-icon class="material-symbols-outlined"
+                                >edit</mat-icon
+                              >
+                              <span>Edit layer</span>
                             </a>
-                            <button mat-menu-item (click)="delete(layer)">
-                              <mat-icon>delete_outline</mat-icon>
+                            <button
+                              mat-menu-item
+                              class="delete"
+                              (click)="delete(layer)">
+                              <mat-icon class="material-symbols-outlined"
+                                >delete</mat-icon
+                              >
                               <span>Delete</span>
                             </button>
                           </mat-menu>

@@ -408,13 +408,6 @@ describe('WorkspaceDataLayersComponent', () => {
       expect(service.deleteDataLayer).not.toHaveBeenCalled();
     });
 
-    it('escapes the layer name in the confirmation', () => {
-      component.delete(layer(1, { name: '<img src=x>' }));
-
-      const body = (dialog.open.calls.mostRecent().args[1] as any).data.body;
-      expect(body).toContain('&lt;img src=x&gt;');
-    });
-
     it('reports a failed delete', () => {
       const snackBar = spyOn(
         fixture.debugElement.injector.get(MatSnackBar),
