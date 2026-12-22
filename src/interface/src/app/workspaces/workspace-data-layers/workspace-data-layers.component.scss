@@ -145,6 +145,36 @@ tbody tr {
   }
 }
 
+::ng-deep .data-layer-menu.mat-mdc-menu-panel {
+  --mat-menu-item-icon-size: 20px;
+  --mat-menu-item-spacing: 8px;
+  --mat-menu-item-with-icon-leading-spacing: 12px;
+  --mat-menu-item-with-icon-trailing-spacing: 12px;
+  --mat-menu-item-label-text-color: #{$color-black};
+  --mat-menu-item-icon-color: #{$color-black};
+  --mat-menu-container-elevation-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  width: 200px;
+  border: 1px solid $color-soft-gray;
+
+  .mat-mdc-menu-content {
+    padding: 6px 0;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 50px;
+    text-decoration: none;
+  }
+
+  .mat-icon {
+    font-size: 20px;
+  }
+
+  .delete {
+    --mat-menu-item-label-text-color: #{$color-error};
+    --mat-menu-item-icon-color: #{$color-error};
+  }
+}
+
 .loading-row {
   display: flex;
   justify-content: center;
