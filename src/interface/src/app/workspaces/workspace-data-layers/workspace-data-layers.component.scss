@@ -150,11 +150,11 @@ tbody tr {
   --mat-menu-item-spacing: 8px;
   --mat-menu-item-with-icon-leading-spacing: 12px;
   --mat-menu-item-with-icon-trailing-spacing: 12px;
-  --mat-menu-item-label-text-color: #{$color-black};
-  --mat-menu-item-icon-color: #{$color-black};
+  --mat-menu-item-label-text-color: #{colors.$color-black};
+  --mat-menu-item-icon-color: #{colors.$color-black};
   --mat-menu-container-elevation-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
   width: 200px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
 
   .mat-mdc-menu-content {
     padding: 6px 0;
@@ -170,8 +170,8 @@ tbody tr {
   }
 
   .delete {
-    --mat-menu-item-label-text-color: #{$color-error};
-    --mat-menu-item-icon-color: #{$color-error};
+    --mat-menu-item-label-text-color: #{colors.$color-error};
+    --mat-menu-item-icon-color: #{colors.$color-error};
   }
 }
 
