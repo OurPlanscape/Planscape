@@ -98,7 +98,7 @@ export const TREATMENT_PLAN_LIST_EVENTS = [
 
 export const FUNDING_REPORT_CREATED_EVENT = 'funding_report.report.created';
 export const FUNDING_REPORT_STATUS_EVENT =
-  'funding_report.report.status_changed';
+  'funding_report.report.status_changed'; // this includes two statuses in payload
 export const FUNDING_REPORT_GEOPACKAGE_EVENT =
   'funding_report.report.geopackage_status_changed';
 
