@@ -36,7 +36,10 @@
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": ["src/styles"]
+              "includePaths": ["src/styles"],
+              "sass": {
+                "fatalDeprecations": ["import"]
+              }
             },
             "scripts": [],
             "allowedCommonJsDependencies": [
