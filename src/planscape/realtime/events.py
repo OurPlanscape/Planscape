@@ -100,6 +100,12 @@ def publish_workspace_event(
     transaction.on_commit(
         lambda: _publish(workspace_id, event_type, obj, data, actor_id)
     )
+    log.info(
+        "Published event %s for object %s with content %s", 
+        str(event_type),
+        str(obj),
+        str(data),
+    )
 
 
 def _publish(
