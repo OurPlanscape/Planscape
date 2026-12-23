@@ -1,15 +1,15 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 // the corners come from `.rounded-dialog` on the dialog surface, not from here
 :host {
   display: block;
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 .illustration {
   height: 250px;
-  background-color: $color-brand-teal;
+  background-color: colors.$color-brand-teal;
   background-image: url('/assets/png/workspaces.png');
   background-size: cover;
   background-position: center;
@@ -21,11 +21,11 @@
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
   line-height: 32px;
   margin: 0 0 24px;
   text-align: center;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 // Rows read as a left-aligned block, centered as a group.
@@ -44,11 +44,11 @@
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  color: $color-black;
+  color: colors.$color-black;
 
   mat-icon {
     flex-shrink: 0;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 

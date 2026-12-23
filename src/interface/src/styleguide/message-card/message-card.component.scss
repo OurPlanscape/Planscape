@@ -1,8 +1,8 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 :host {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -10,14 +10,13 @@
 }
 
 :host.with-border {
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   padding: 24px;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
 }
 
-
 h4 {
-  color: $color-black;
+  color: colors.$color-black;
   font-size: 18px;
   font-style: normal;
   font-weight: 600;
@@ -28,16 +27,16 @@ h4 {
   gap: 8px;
 
   mat-icon.warning {
-    color: $color-orange;
+    color: colors.$color-orange;
   }
 
   mat-icon.error {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 
 .content {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;

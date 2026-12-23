@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   padding: 16px 12px;
@@ -43,8 +43,8 @@
 
   &.completed:not(.current) {
     .step-circle {
-      background-color: $color-brand-teal;
-      border-color: $color-brand-teal;
+      background-color: colors.$color-brand-teal;
+      border-color: colors.$color-brand-teal;
       color: white;
     }
   }
@@ -52,12 +52,12 @@
   &.current {
     .step-circle {
       background-color: white;
-      border-color: $color-brand-teal;
-      color: $color-brand-teal;
+      border-color: colors.$color-brand-teal;
+      color: colors.$color-brand-teal;
       font-weight: 600;
 
       .step-number {
-        color: $color-brand-teal;
+        color: colors.$color-brand-teal;
       }
     }
 
@@ -68,13 +68,13 @@
 
   &.future {
     .step-circle {
-      background-color: $color-lighter-gray;
+      background-color: colors.$color-lighter-gray;
       border-color: transparent; // avoid border shift when changing color
-      color: $color-text-gray;
+      color: colors.$color-text-gray;
     }
 
     .step-label {
-      color: $color-text-gray;
+      color: colors.$color-text-gray;
     }
   }
 }
@@ -120,17 +120,16 @@
 .step-connector {
   flex: auto;
   height: 2px;
-  background-color: $color-text-gray;
+  background-color: colors.$color-text-gray;
   top: 50%;
   z-index: 0;
 
   &-completed {
-    background-color: $color-brand-teal;
+    background-color: colors.$color-brand-teal;
   }
 }
 
 @media (max-width: 768px) {
-  
   .step-item {
     min-width: 80px;
   }

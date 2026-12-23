@@ -1,25 +1,25 @@
-@import 'colors';
-@import 'media';
+@use 'colors';
+@use 'media';
 
 :host {
   flex: 1;
   height: 100%;
-  @include on-large() {
+  @include media.on-large() {
     display: flex;
   }
 }
 
 .welcome {
-  color: $color-white;
+  color: colors.$color-white;
   min-height: 572px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 0 20px;
   background-image: url('/assets/webp/background.webp');
-  background-color: $color-text-dark;
+  background-color: colors.$color-text-dark;
   background-size: cover;
-  @include on-large() {
+  @include media.on-large() {
     width: 55%;
     padding: 0 65px;
   }
@@ -30,12 +30,12 @@
 }
 
 .info {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   padding: 24px;
   display: flex;
   gap: 24px;
   flex-direction: column;
-  @include on-large() {
+  @include media.on-large() {
     width: 45%;
     overflow-y: scroll;
     padding: 60px;
@@ -62,16 +62,16 @@ h5 {
 
 .text-link {
   text-decoration: none;
-  color: $color-white;
+  color: colors.$color-white;
 }
 
 .card {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   padding: 20px;
-  border: 1px solid $color-original-purple-50pct;
+  border: 1px solid colors.$color-original-purple-50pct;
   border-radius: 8px;
   box-shadow: 0 4px 4px 0 #00000040;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .card-title {
@@ -82,6 +82,6 @@ h5 {
 
   h5 {
     margin: 0;
-    color: $color-text-dark;
+    color: colors.$color-text-dark;
   }
 }

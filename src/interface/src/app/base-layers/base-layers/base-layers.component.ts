@@ -1,8 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { FeaturesModule } from '@features/features.module';
 import { BaseLayersPanelComponent } from '@base-layers/base-layers-panel/base-layers-panel.component';
-import { LegacyBaseLayersComponent } from '@base-layers/legacy-base-layers/legacy-base-layers.component';
 import { MapModuleService } from '@services/map-module.service';
 import { ButtonComponent } from '@styleguide';
 import { MessageCardComponent } from '@styleguide/message-card/message-card.component';
@@ -13,9 +11,7 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
     AsyncPipe,
     ButtonComponent,
     MessageCardComponent,
-    FeaturesModule,
     BaseLayersPanelComponent,
-    LegacyBaseLayersComponent,
   ],
   templateUrl: './base-layers.component.html',
   styleUrl: './base-layers.component.scss',

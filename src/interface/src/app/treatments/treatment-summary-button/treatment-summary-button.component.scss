@@ -1,10 +1,10 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   display: flex;
   padding: 0px;
   font-size: 14px;
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .treatment-link {

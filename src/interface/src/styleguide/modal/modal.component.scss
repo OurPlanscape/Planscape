@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -44,7 +44,7 @@
 }
 
 .header {
-  @include h4();
+  @include mixins.h4();
   display: flex;
   flex-shrink: 0;
   flex-direction: row;
@@ -55,12 +55,12 @@
   line-height: 32px;
   text-align: left;
   padding: 16px 24px;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   box-sizing: border-box;
 
   .leading-icon {
     &.info {
-      color: $color-black;
+      color: colors.$color-black;
     }
 
     &.alert {
@@ -68,11 +68,11 @@
     }
 
     &.error {
-      color: $color-dark-red;
+      color: colors.$color-dark-red;
     }
 
     &.success {
-      color: $color-brand-green;
+      color: colors.$color-brand-green;
     }
   }
 }
@@ -101,7 +101,7 @@
 }
 
 .modal-body {
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -118,7 +118,7 @@
 }
 
 .footer {
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 16px 24px;
   display: flex;
   align-items: center;

@@ -11,7 +11,7 @@ import { DataLayersRegistryService } from '../data-layers-registry';
 
 /**
  * Data layers for each map, switched with tabs under the search bar.
- * Map viewer panel used when DATA_ORGANIZATION is on.
+ * Map viewer panel.
  */
 @Component({
   selector: 'app-map-tabs',

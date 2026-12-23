@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   display: flex;
@@ -21,7 +21,7 @@
   gap: 8px;
 
   box-sizing: border-box;
-  background: $color-white;
+  background: colors.$color-white;
   border-radius: 8px;
 }
 
@@ -35,7 +35,7 @@
   padding: 0;
   margin-bottom: 8px;
 
-  @include on-small() {
+  @include media.on-small() {
     flex-direction: column-reverse;
     justify-content: flex-start;
     align-items: flex-start;
@@ -43,7 +43,7 @@
 }
 
 .sort-header {
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .content {
@@ -60,7 +60,7 @@
 
   // The page scrolls on small, so the list grows instead of scrolling inside a
   // zero-basis flex item that collapses in an auto-height card.
-  @include on-small() {
+  @include media.on-small() {
     flex: 0 0 auto;
   }
 }
@@ -76,7 +76,7 @@
 
   overflow-y: auto;
 
-  @include on-small() {
+  @include media.on-small() {
     flex: 0 0 auto;
     overflow-y: visible;
   }
@@ -97,7 +97,7 @@
 
   p {
     margin: 0;
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 14px;
   }
 }
@@ -131,5 +131,5 @@
   margin-left: 6px;
   margin-right: -12px;
 
-  border-left: 1px solid $color-soft-gray;
+  border-left: 1px solid colors.$color-soft-gray;
 }

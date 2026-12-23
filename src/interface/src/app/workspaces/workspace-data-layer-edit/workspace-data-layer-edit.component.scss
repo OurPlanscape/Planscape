@@ -1,12 +1,12 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .page {
@@ -21,7 +21,7 @@
   margin: 0 auto;
   padding: 24px;
 
-  @include on-small() {
+  @include media.on-small() {
     overflow-y: auto;
     padding: 16px;
   }
@@ -43,14 +43,14 @@
 }
 
 .detail {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   display: flex;
   align-items: center;
   gap: 8px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   mat-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 
@@ -67,7 +67,7 @@
   gap: 24px;
   max-height: 1024px;
 
-  @include on-small() {
+  @include media.on-small() {
     flex: none;
     grid-template-columns: 1fr;
     grid-template-rows: auto;
@@ -81,12 +81,12 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
-  background: $color-white;
-  border: 1px solid $color-soft-gray;
+  background: colors.$color-white;
+  border: 1px solid colors.$color-soft-gray;
   border-radius: 8px;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
 
-  @include on-small() {
+  @include media.on-small() {
     height: auto;
   }
 }
@@ -101,7 +101,7 @@
   margin: 0 -16px;
   padding: 16px;
 
-  @include on-small() {
+  @include media.on-small() {
     overflow: visible;
   }
 }
@@ -114,7 +114,7 @@
   ::ng-deep {
     .mat-mdc-tab-labels {
       padding: 0 16px;
-      border-bottom: 1px $color-soft-gray solid;
+      border-bottom: 1px colors.$color-soft-gray solid;
     }
 
     .mat-mdc-tab-body-wrapper {
@@ -145,31 +145,31 @@
     font-size: 16px;
     font-weight: 500;
     line-height: 22px;
-    color: $color-black;
+    color: colors.$color-black;
   }
 
   textarea {
-    @include standard-input-label();
+    @include mixins.standard-input-label();
     font-size: 14px;
     padding: 13px;
-    border: 1px solid $color-soft-gray;
+    border: 1px solid colors.$color-soft-gray;
     border-radius: 4px;
     resize: vertical;
     font-family: inherit;
-    color: $color-black;
+    color: colors.$color-black;
 
     &::placeholder {
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
     }
 
     &:hover {
-      background-color: $color-light-gray;
+      background-color: colors.$color-light-gray;
     }
 
     &:focus {
       outline: none;
-      background-color: $color-white;
-      border-color: $color-standard-blue;
+      background-color: colors.$color-white;
+      border-color: colors.$color-standard-blue;
     }
   }
 }
@@ -182,7 +182,7 @@
 
 .help-link {
   display: flex;
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 
   mat-icon {
     width: 20px;
@@ -210,14 +210,14 @@
   gap: 8px;
   margin: 0 -16px;
   padding: 16px 16px 0;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }
 
 .preview {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  background: $color-white;
+  background: colors.$color-white;
   border-radius: 8px;
 
   mgl-map {
@@ -226,7 +226,7 @@
     height: 100%;
   }
 
-  @include on-small() {
+  @include media.on-small() {
     height: 360px;
   }
 }
@@ -238,7 +238,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba($color-black, 0.4);
+  background-color: rgba(colors.$color-black, 0.4);
   opacity: 0;
   transition: opacity 400ms cubic-bezier(0.25, 0.8, 0.25, 1);
   pointer-events: none;
