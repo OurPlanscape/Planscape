@@ -167,6 +167,17 @@ describe('ExploreComponent', () => {
     expect(config.backUrl).not.toContain('/scenario/');
   });
 
+  it('leaves the breadcrumb alone once the user leaves the map viewer', () => {
+    setupComponent();
+    const updateBreadCrumb = breadcrumbService.updateBreadCrumb as jasmine.Spy;
+    updateBreadCrumb.calls.reset();
+
+    fixture.destroy();
+    currentPlan$.next({ ...mockPlan, id: 1000, name: 'Another Plan' });
+
+    expect(updateBreadCrumb).not.toHaveBeenCalled();
+  });
+
   it('should set a "New Plan" breadcrumb with no plan', () => {
     delete mockRouteSnapshotData.planId;
     delete mockRouteSnapshotData.scenarioId;
