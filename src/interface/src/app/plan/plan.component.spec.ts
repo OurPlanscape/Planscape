@@ -10,14 +10,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { NEVER, of, throwError } from 'rxjs';
 import { Plan } from '@types';
 import { MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { PlanningAreaNotesService } from '@services';
 import { PlanComponent } from './plan.component';
 import { PlanModule } from './plan.module';
 import { ScenarioState } from '@scenario/scenario.state';
 import { MOCK_PLAN } from '@services/mocks';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MockComponents, MockDeclaration } from 'ng-mocks';
 import { MapViewerCardComponent } from './map-viewer-card/map-viewer-card.component';
 import { PlanMapViewerLinkCardComponent } from './plan-map-viewer-link-card/plan-map-viewer-link-card.component';
@@ -44,9 +41,6 @@ const CARDS = [
 
 describe('PlanComponent', () => {
   let router: Router;
-
-  // shared fakes/mocks
-  let mockNotesService: PlanningAreaNotesService;
 
   const fakeGeoJson: GeoJSON.GeoJSON = {
     type: 'FeatureCollection',
@@ -97,43 +91,17 @@ describe('PlanComponent', () => {
       children: [mockChildRoute as any],
     };
 
-    mockNotesService = jasmine.createSpyObj('PlanningAreaNotesService', [
-      'getNotes',
-      'addNote',
-      'deleteNote',
-    ]) as unknown as PlanningAreaNotesService;
-
-    (mockNotesService.getNotes as unknown as jasmine.Spy).and.returnValue(
-      of([])
-    );
-    Object.assign(mockNotesService, {
-      modelName: 'planning_area',
-      multipleUrl: 'mock-multiple-url',
-      singleUrl: 'mock-single-url',
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([]),
         NoopAnimationsModule,
         MatDialogModule,
-        // keep these if your PlanComponent template relies on them
-        MatSnackBarModule,
         PlanModule,
         PlanComponent,
         MockDeclaration(NavBarComponent),
       ],
       providers: [
         { provide: ActivatedRoute, useValue: fakeRoute },
-        { provide: PlanningAreaNotesService, useValue: mockNotesService },
-        {
-          provide: MatSnackBar,
-          useValue: jasmine.createSpyObj('MatSnackBar', [
-            'open',
-            'openFromComponent',
-            'dismiss',
-          ]),
-        },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
       ],
