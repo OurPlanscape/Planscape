@@ -1744,7 +1744,7 @@ def export_scenario_inputs_to_geopackage(
         weighted_datalayers = configuration.get("priorities")
 
         for wd in weighted_datalayers:
-            datalayer = DataLayer.objects.get(pk=wd.get("datalayer"))
+            datalayer = DataLayer.dead_or_alive.get(pk=wd.get("datalayer"))
             wd["name"] = datalayer.name
 
     forsys_folder = scenario.get_forsys_folder()
@@ -1906,7 +1906,7 @@ def export_scenario_sub_units_outputs_to_geopackage(
         project_areas = scenario.parent.project_areas.all()
     else:
         sub_units_layer_id = scenario.configuration.get("sub_units_layer")
-        datalayer = DataLayer.objects.get(pk=sub_units_layer_id)
+        datalayer = DataLayer.dead_or_alive.get(pk=sub_units_layer_id)
         DynamicModel = model_from_fiona(datalayer=datalayer)
         sub_units = DynamicModel.objects.filter(
             geometry__bboverlaps=planning_area.geometry
@@ -1961,10 +1961,10 @@ def export_treatable_area_to_geopackage(
 
     included_areas_ids = scenario.configuration.get("included_areas_ids")
 
-    includes = DataLayer.objects.filter(pk__in=included_areas_ids)
+    includes = DataLayer.dead_or_alive.filter(pk__in=included_areas_ids)
 
     crs = from_epsg(settings.CRS_GEOPACKAGE_EXPORT)
-    datalayer = DataLayer.objects.get(pk=included_areas_ids[0])
+    datalayer = DataLayer.dead_or_alive.get(pk=included_areas_ids[0])
     schema = datalayer.info.get(list(datalayer.info.keys())[0], {}).get("schema")
     schema["geometry"] = {}
     extended_schema = get_schema(schema, {"ownership": "str:254"})
@@ -2878,7 +2878,7 @@ def calculate_and_update_pct_treatable_area(scenario: Scenario, features: list) 
 
 
 STAND_LEVEL_CONSTRAINT_LAYERS = ("slope", "distance_from_roads")
-LEGACY_STAND_LEVEL_CONSTRAINTS = (
+V2_STAND_LEVEL_CONSTRAINTS = (
     ("max_slope", "slope"),
     ("min_distance_from_road", "distance_from_roads"),
 )
@@ -2897,8 +2897,9 @@ def _get_datalayers_by_id(ids: list[Any]) -> dict[int, DataLayer]:
     parsed_ids = {pk for pk in map(_to_datalayer_id, ids) if pk is not None}
     if not parsed_ids:
         return {}
-    datalayers = DataLayer.objects.filter(pk__in=parsed_ids).only(
-        "id", "name", "metadata"
+    # a finished scenario still shows the layers deleted since
+    datalayers = DataLayer.dead_or_alive.filter(pk__in=parsed_ids).only(
+        "id", "name", "metadata", "deleted_at"
     )
     return {datalayer.pk: datalayer for datalayer in datalayers}
 
@@ -2912,37 +2913,25 @@ def _named(instance: Any) -> dict[str, Any]:
     return {"id": instance.pk, "name": instance.name}
 
 
+def _named_datalayer(datalayer: DataLayer) -> dict[str, Any]:
+    return {**_named(datalayer), "deleted": datalayer.deleted_at is not None}
+
+
 def _named_metric(datalayer: DataLayer) -> dict[str, Any]:
     """`metric_column` is only set when the datalayer overrides the default."""
     modules = (datalayer.metadata or {}).get("modules") or {}
     metric = (modules.get("forsys") or {}).get("metric_column")
     return {
-        **_named(datalayer),
+        **_named_datalayer(datalayer),
         "metric_column": metric if metric in MODEL_AGGREGATION_MAP else None,
     }
 
 
 def _resolve_datalayers(
-    ids: list[Any], datalayers: dict[int, DataLayer], named=_named
+    ids: list[Any], datalayers: dict[int, DataLayer], named=_named_datalayer
 ) -> list[dict[str, Any]]:
     resolved = [datalayers.get(_to_datalayer_id(pk)) for pk in ids]
     return [named(datalayer) for datalayer in resolved if datalayer]
-
-
-def _resolve_legacy_areas(
-    values: list[Any], datalayers: dict[int, DataLayer]
-) -> list[dict[str, Any]]:
-    """
-    Legacy (V1) excluded areas are stored as names instead of datalayer ids.
-    """
-    areas = []
-    for value in values:
-        datalayer_id = _to_datalayer_id(value)
-        if datalayer_id is None:
-            areas.append({"id": None, "name": str(value)})
-        elif datalayer_id in datalayers:
-            areas.append(_named(datalayers[datalayer_id]))
-    return areas
 
 
 def _get_stand_size_details(stand_size: Any) -> dict[str, Any] | None:
@@ -2974,10 +2963,8 @@ def _get_treatment_goal_usages_details(
     if not treatment_goal:
         return details
 
-    usages = (
-        treatment_goal.datalayer_usages.filter(datalayer__deleted_at__isnull=True)
-        .select_related("datalayer")
-        .order_by("id")
+    usages = treatment_goal.datalayer_usages.select_related("datalayer").order_by(
+        "id"
     )
     for usage in usages:
         match usage.usage_type:
@@ -2989,7 +2976,10 @@ def _get_treatment_goal_usages_details(
                 details["cobenefits"].append(_named_metric(usage.datalayer))
             case TreatmentGoalUsageType.THRESHOLD:
                 details["treatment_goal_constraints"].append(
-                    {"datalayer": _named(usage.datalayer), "threshold": usage.threshold}
+                    {
+                        "datalayer": _named_datalayer(usage.datalayer),
+                        "threshold": usage.threshold,
+                    }
                 )
     return details
 
@@ -3068,7 +3058,9 @@ def _get_v3_configuration_details(
 
     return {
         **goal_details,
-        "sub_units_layer": _named(sub_units_layer) if sub_units_layer else None,
+        "sub_units_layer": (
+            _named_datalayer(sub_units_layer) if sub_units_layer else None
+        ),
         "included_areas": _resolve_datalayers(included_areas_ids, datalayers),
         "excluded_areas": _resolve_datalayers(excluded_areas_ids, datalayers),
         "stand_level_constraints": stand_level_constraints,
@@ -3084,21 +3076,19 @@ def _get_v3_configuration_details(
     }
 
 
-def _get_legacy_configuration_details(
+def _get_v2_configuration_details(
     configuration: dict[str, Any],
     treatment_goal: TreatmentGoal | None,
 ) -> dict[str, Any]:
-    # V2 stores datalayer ids under `excluded_areas_ids`, V1 stores names
-    # under `excluded_areas`.
-    excluded_areas = (
-        configuration.get("excluded_areas_ids")
-        or configuration.get("excluded_areas")
-        or []
-    )
+    """
+    V1 configurations read as V2: `backfill_scenario_configuration` gave
+    them `excluded_areas_ids`, `estimated_cost` and `max_area`.
+    """
+    excluded_areas = configuration.get("excluded_areas_ids") or []
     datalayers = _get_datalayers_by_id(excluded_areas)
 
     stand_level_constraints = []
-    for key, layer_name in LEGACY_STAND_LEVEL_CONSTRAINTS:
+    for key, layer_name in V2_STAND_LEVEL_CONSTRAINTS:
         value = configuration.get(key)
         if value is None:
             continue
@@ -3117,15 +3107,13 @@ def _get_legacy_configuration_details(
         **_get_treatment_goal_usages_details(treatment_goal),
         "sub_units_layer": None,
         "included_areas": [],
-        "excluded_areas": _resolve_legacy_areas(excluded_areas, datalayers),
+        "excluded_areas": _resolve_datalayers(excluded_areas, datalayers),
         "stand_level_constraints": stand_level_constraints,
         "advanced_stand_level_constraints": [],
         "targets": {
-            "max_area": configuration.get("max_area")
-            or configuration.get("max_treatment_area_ratio"),
+            "max_area": configuration.get("max_area"),
             "max_project_count": configuration.get("max_project_count"),
-            "estimated_cost": configuration.get("estimated_cost")
-            or configuration.get("est_cost"),
+            "estimated_cost": configuration.get("estimated_cost"),
             "max_budget": configuration.get("max_budget"),
             "sub_units_fixed_target": None,
             "sub_units_target_value": None,
@@ -3151,7 +3139,7 @@ def get_scenario_configuration_details(scenario: Scenario) -> dict[str, Any]:
     if version == ScenarioVersion.V3:
         details = _get_v3_configuration_details(scenario, configuration, treatment_goal)
     else:
-        details = _get_legacy_configuration_details(configuration, treatment_goal)
+        details = _get_v2_configuration_details(configuration, treatment_goal)
 
     return {
         "version": version,

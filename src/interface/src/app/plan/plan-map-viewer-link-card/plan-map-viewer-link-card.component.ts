@@ -16,6 +16,7 @@ import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-laye
 import { MapViewerLinkCardComponent } from '@app/workspaces/map-viewer-link-card/map-viewer-link-card.component';
 import { FrontendConstants } from '@app/map/map.constants';
 import { AuthService } from '@app/services';
+import { DEFAULT_BASE_MAP } from '@types';
 import { getMapViewerPath } from '@plan/plan-helpers';
 import { PlanState } from '../plan.state';
 
@@ -42,7 +43,7 @@ export class PlanMapViewerLinkCardComponent {
 
   planId = this.route.snapshot.data['planId'];
 
-  baseLayerUrl = baseMapStyles['road'];
+  baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
   // the list row's box lets us draw before the plan's geometry arrives
   bounds$ = this.planState.currentPlanSummary$.pipe(

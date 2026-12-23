@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -15,7 +15,7 @@
   ::ng-deep {
     .mat-form-field-outline-start,
     .mat-form-field-outline-end {
-      background-color: $color-light-gray;
+      background-color: colors.$color-light-gray;
     }
 
     .mat-form-field-infix {
@@ -39,27 +39,27 @@
 
 .note {
   padding: 16px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .note-head {
-  @include small-input-label();
+  @include mixins.small-input-label();
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
 .date {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-weight: 400;
 }
 
 .arrow-up {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 
   &.active {
     cursor: pointer;
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 
@@ -74,11 +74,11 @@ textarea {
 
 .delete-note-button {
   .delete-icon {
-    color: $color-error;
+    color: colors.$color-error;
     line-height: 20px;
     width: 20px;
   }
 
-  color: $color-error;
-  @include regular-paragraph();
+  color: colors.$color-error;
+  @include mixins.regular-paragraph();
 }

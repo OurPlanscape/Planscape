@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   height: 100%;
@@ -11,7 +11,7 @@
 }
 
 .white-background {
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 // fill the tab so the rail runs the full height
@@ -22,7 +22,7 @@
 .failure-notice {
   flex: 1;
   overflow: hidden;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   padding: 16px;
 }
 
@@ -32,13 +32,13 @@
 
   ::ng-deep {
     .mat-mdc-tab-body-wrapper {
-      background-color: $color-soft-purple;
+      background-color: colors.$color-soft-purple;
       flex: 1;
     }
 
     .mat-mdc-tab-labels {
       padding: 0 16px;
-      border-bottom: 2px $color-soft-gray solid;
+      border-bottom: 2px colors.$color-soft-gray solid;
     }
 
     // remove paddings if showing pagination
@@ -47,7 +47,7 @@
     }
 
     .mat-mdc-tab-header-pagination {
-      border-bottom: 2px $color-soft-gray solid;
+      border-bottom: 2px colors.$color-soft-gray solid;
       padding-top: 2px;
     }
   }

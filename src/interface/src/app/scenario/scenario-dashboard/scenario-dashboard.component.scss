@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 .plan-overview-column {
   display: flex;
@@ -8,8 +8,8 @@
 }
 
 .description {
-  @include small-paragraph();
-  color: $color-dark-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-dark-gray;
   margin: 0;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .scenario-dashboard-layout {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .right-column-card {
@@ -36,7 +36,7 @@
 }
 
 .results-header {
-  @include h4();
+  @include mixins.h4();
 }
 
 .map-container {

@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 // The interactive tooltip's menu panel is attached at the body level (outside
 // this component), so it must be targeted globally. mat-menu supplies the
@@ -20,12 +20,12 @@
   // material overrides
   --mat-expansion-header-collapsed-state-height: 54px;
   --mat-expansion-header-expanded-state-height: 54px;
-  --mat-expansion-header-hover-state-layer-color: #{$color-white};
-  --mat-expansion-header-disabled-state-text-color: #{$color-black};
-  --mat-expansion-header-indicator-color: #{$color-black};
+  --mat-expansion-header-hover-state-layer-color: #{colors.$color-white};
+  --mat-expansion-header-disabled-state-text-color: #{colors.$color-black};
+  --mat-expansion-header-indicator-color: #{colors.$color-black};
 
   .mat-expansion-panel {
-    border: 1px solid $color-light-purple;
+    border: 1px solid colors.$color-light-purple;
     box-shadow: none;
   }
 
@@ -65,11 +65,11 @@
 }
 
 .popover-right {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .title-txt {
-  @include public-sans();
+  @include mixins.public-sans();
   font-size: 14px;
   font-style: normal;
   font-weight: 700;
@@ -80,11 +80,11 @@
 }
 
 .required {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .headline-hint {
-  color: $color-brand-teal;
+  color: colors.$color-brand-teal;
   text-align: right;
   font-size: 14px;
   font-style: normal;

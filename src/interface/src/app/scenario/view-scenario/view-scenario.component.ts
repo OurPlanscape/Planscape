@@ -20,15 +20,12 @@ import { DataLayersStateService } from '@data-layers/data-layers.state.service';
 import { Scenario } from '@types';
 import { AsyncPipe } from '@angular/common';
 import { ScenarioDownloadFooterComponent } from '@scenario/scenario-download-footer/scenario-download-footer.component';
-import { DataLayersComponent } from '@data-layers/data-layers/data-layers.component';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
-import { FeaturesModule } from '@features/features.module';
 import { ScenarioFailureComponent } from '@scenario/scenario-failure/scenario-failure.component';
 import { ScenarioResultsComponent } from '@scenario/scenario-results/scenario-results.component';
 import { userCanAddTreatmentPlan } from '@plan/permissions';
 import { PlanState } from '@plan/plan.state';
 import { getPlanPath } from '@plan/plan-helpers';
-import { BaseLayersComponent } from '@base-layers/base-layers/base-layers.component';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import {
   isPlanningApproachSubUnits,
@@ -39,16 +36,11 @@ import { ScenarioSetupModalComponent } from '@scenario/scenario-setup-modal/scen
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MapModuleService } from '@services/map-module.service';
-import { FeatureService } from '@features/feature.service';
 import { ScenarioService } from '@services';
 
 enum ScenarioTabs {
   RESULTS,
-  // With DATA_ORGANIZATION this is the Map Layers tab.
-  // TODO: once DATA_ORGANIZATION is fully on, rename to MAP_LAYERS and delete BASE_LAYERS.
-  DATA_LAYERS,
-  BASE_LAYERS,
-  TREATMENTS,
+  MAP_LAYERS,
 }
 
 @UntilDestroy()
@@ -57,12 +49,9 @@ enum ScenarioTabs {
     AsyncPipe,
     ScenarioDownloadFooterComponent,
     MatTabsModule,
-    DataLayersComponent,
     DataLayersRailComponent,
-    FeaturesModule,
     ScenarioFailureComponent,
     ScenarioResultsComponent,
-    BaseLayersComponent,
     MatTooltipModule,
   ],
   selector: 'app-view-scenario',
@@ -79,7 +68,6 @@ export class ViewScenarioComponent {
   private breadcrumbService = inject(BreadcrumbService);
   private dialog = inject(MatDialog);
   private mapModuleService = inject(MapModuleService);
-  private featureService = inject(FeatureService);
 
   planId = this.route.snapshot.parent?.data['planId'];
   scenarioId = this.route.snapshot.data['scenarioId'];
@@ -115,16 +103,12 @@ export class ViewScenarioComponent {
   @ViewChild('tabGroup') tabGroup!: MatTabGroup;
 
   constructor() {
-    const dataOrganizationEnabled =
-      this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
-    // Narrowed to the planning area under DATA_ORGANIZATION. Otherwise reload
-    // unfiltered in case another view left the module filtered.
     this.planState.currentPlanOrNull$
       .pipe(
         distinctUntilChanged((a, b) => a?.id === b?.id),
         switchMap((plan) =>
           this.mapModuleService
-            .loadMapModule(dataOrganizationEnabled ? plan?.geometry : undefined)
+            .loadMapModule(plan?.geometry)
             .pipe(catchError(() => EMPTY))
         ),
         untilDestroyed(this)
@@ -136,7 +120,7 @@ export class ViewScenarioComponent {
       .pipe(untilDestroyed(this), skip(1))
       .subscribe((path) => {
         if (path.length > 0) {
-          this.tabGroup.selectedIndex = ScenarioTabs.DATA_LAYERS;
+          this.tabGroup.selectedIndex = ScenarioTabs.MAP_LAYERS;
         }
       });
 
@@ -213,10 +197,6 @@ export class ViewScenarioComponent {
 
   scenarioCanHaveTreatmentPlans(s: Scenario) {
     return scenarioCanHaveTreatmentPlans(s);
-  }
-
-  get onTreatmentsTab() {
-    return this.selectedTab === ScenarioTabs.TREATMENTS;
   }
 
   get onResultsTab() {

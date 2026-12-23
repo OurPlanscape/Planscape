@@ -1,11 +1,11 @@
-@import 'variables';
+@use 'variables';
 
 :host {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: $map-nav-bar-height;
+  height: variables.$map-nav-bar-height;
   background: #00000066;
   display: flex;
   flex-direction: row;

@@ -46,6 +46,8 @@ import {
   FUNDING_REPORT_GEOPACKAGE_EVENT,
   FundingReportDataLayers,
   FundingReportTimeSeriesMetric,
+  BurnSimulationStatus,
+  FUNDING_REPORT_STATUS_EVENT,
 } from '@types';
 import { FundingModuleService } from '@services/funding-module.service';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
@@ -82,6 +84,8 @@ import {
   map,
   switchMap,
   take,
+  takeWhile,
+  tap,
 } from 'rxjs';
 
 import { SNACK_ERROR_CONFIG, SUPPORT_URL } from '@app/shared';
@@ -119,7 +123,6 @@ interface ReportSection {
   id: string;
   label: string;
 }
-
 /**
  * Behaviour of the report's Water / Flame Length configuration sections:
  * `true` = editable form, `'readonly'` = static frozen value, `false` = hidden.
@@ -213,6 +216,14 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   /** Disables the download button until the rebuilt geopackage is ready. */
   pollingForGeopackage$ = new BehaviorSubject<boolean>(false);
 
+  /** holds the current status of the burn simulation report */
+  burnSimulationStatus$ = new BehaviorSubject<BurnSimulationStatus | undefined>(
+    undefined
+  );
+
+  private burnDatalayerId?: number | null;
+  burnResults?: NonNullable<FundingReport['results']>['burn_simulation'];
+
   INITIAL_AET_PERCENTAGE = 25;
 
   protected readonly SUPPORT_URL = SUPPORT_URL;
@@ -234,6 +245,37 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
         catchError(() => EMPTY),
         finalize(() => this.pollingForGeopackage$.next(false))
       );
+  }
+
+  private watchBurnSimulationStatus(): void {
+    if (this.isTerminalBurnStatus(this.report.burn_simulation_status)) {
+      return;
+    }
+    const scenario = this.report.scenario;
+
+    this.webSocketService
+      .scenarioUpdates$(scenario, [FUNDING_REPORT_STATUS_EVENT])
+      .pipe(
+        switchMap(() =>
+          this.fundingReportService
+            .getReport(scenario)
+            // A failed fetch must not kill the stream: the simulation may
+            // still finish, and the next event will try again.
+            .pipe(catchError(() => EMPTY))
+        ),
+        filter((report): report is FundingReport => !!report),
+        tap((report) => this.applyBurnState(report)),
+        takeWhile(
+          (report) => !this.isTerminalBurnStatus(report.burn_simulation_status),
+          true
+        ),
+        untilDestroyed(this)
+      )
+      .subscribe();
+  }
+
+  isTerminalBurnStatus(s?: BurnSimulationStatus): boolean {
+    return s === 'SUCCESS' || s === 'FAILED' || s === 'EMPTY';
   }
 
   sections: ReportSection[] = [];
@@ -389,11 +431,8 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
     this.assignSections();
     this.loadSectionLayers();
 
-    if (this.report.results?.summary.AET?.percentage) {
-      this.waterAvailabilityControl.setValue(
-        this.report.results?.summary.AET?.percentage
-      );
-    }
+    this.watchBurnSimulationStatus();
+
     // Recalculate water availability as the user types, after a short pause.
     this.waterAvailabilityControl.valueChanges
       .pipe(
@@ -415,10 +454,25 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(() => this.buildFlameLengthChart());
   }
 
+  private applyBurnState(report?: FundingReport): void {
+    this.burnSimulationStatus$.next(report?.burn_simulation_status);
+    this.burnDatalayerId = report?.burn_simulation_datalayer;
+    this.burnResults = report?.results?.burn_simulation;
+    this.sectionLayers = {
+      ...this.sectionLayers,
+      burn_simulation: this.burnSimulationLayers(),
+    };
+  }
+
+  private applyReport(): void {
+    this.applyBurnState(this.report);
+    this.buildCharts();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
-    // Fires before ngOnInit on first render, so this also does the initial build.
-    // Redraw whenever the report or the selected project areas change.
-    if (changes['report'] || changes['projectAreas']) {
+    if (changes['report']) {
+      this.applyReport();
+    } else if (changes['projectAreas']) {
       this.buildCharts();
     }
   }
@@ -493,8 +547,11 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private burnSimulationLayers(): MapLayer[] {
-    const id = this.report?.burn_simulation_datalayer;
-    return id != null ? [{ id, name: BURN_SIMULATION_LAYER_NAME }] : [];
+    const id = this.burnDatalayerId;
+    if (id == null) {
+      return [];
+    }
+    return [{ id, name: BURN_SIMULATION_LAYER_NAME }];
   }
 
   /** Reduce vector base layers to id/name plus the swatch colors for checkboxes. */
@@ -788,19 +845,15 @@ export class FundingReportComponent implements OnInit, OnChanges, OnDestroy {
   get hasBurnSimulationResults() {
     // Note: PENDING is the default state on the BE,
     // so this will be the case for old FoR reports w/o burn results
-    return (
-      !!this.report.burn_simulation_status &&
-      this.report.burn_simulation_status !== 'PENDING'
-    );
+    const status = this.burnSimulationStatus$.value;
+    return !!status && status !== 'PENDING';
   }
 
   get catastrophicFire() {
-    const burnResults = this.report.results?.burn_simulation;
-
     // This may include several attributes in the near future,
     //  so keeping this as an object for now.
     return {
-      acresReduced: burnResults?.catastrophic_wildfire_reduction_acres,
+      acresReduced: this.burnResults?.catastrophic_wildfire_reduction_acres,
     };
   }
 

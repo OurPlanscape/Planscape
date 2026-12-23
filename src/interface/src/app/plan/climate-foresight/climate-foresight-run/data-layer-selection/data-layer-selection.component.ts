@@ -19,9 +19,7 @@ import { StepDirective } from '@styleguide/steps/step.component';
 import { MapConfigService } from '@maplibre-map/map-config.service';
 import { DataLayersRailComponent } from '@data-layers/data-layers-rail/data-layers-rail.component';
 import { DataLayersStateService } from '@data-layers/data-layers.state.service';
-import { FeaturesModule } from '@features/features.module';
 import { ClimateForesightMapComponent } from '@plan/climate-foresight/climate-foresight-run/climate-foresight-map/climate-foresight-map.component';
-import { LegacyDataLayerSelectionComponent } from '@plan/climate-foresight/climate-foresight-run/legacy-data-layer-selection/legacy-data-layer-selection.component';
 import { MAX_CLIMATE_DATALAYERS } from '@shared';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -32,8 +30,6 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
     AsyncPipe,
     ChipSelectorComponent,
     DataLayersRailComponent,
-    FeaturesModule,
-    LegacyDataLayerSelectionComponent,
     SectionComponent,
     ClimateForesightMapComponent,
   ],

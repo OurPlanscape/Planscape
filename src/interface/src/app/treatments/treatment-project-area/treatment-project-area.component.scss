@@ -1,13 +1,13 @@
-@import 'variables';
-@import 'mixins';
-@import "colors";
+@use 'variables';
+@use 'mixins';
+@use 'colors';
 
 $stand-progress-height: 48px;
 
 .root-container {
   display: flex;
   flex-direction: row;
-  height: calc(100% - $navbar-height);
+  height: calc(100% - variables.$navbar-height);
   width: 100%;
 }
 
@@ -19,12 +19,11 @@ $stand-progress-height: 48px;
   ::ng-deep .mat-mdc-tab-body-wrapper {
     height: 100%;
   }
-
 }
 
 .placeholder-navbar {
-  @include h3();
-  height: $navbar-height;
+  @include mixins.h3();
+  height: variables.$navbar-height;
   padding: 0 10px 0 10px;
 }
 
@@ -35,8 +34,6 @@ $stand-progress-height: 48px;
   ::ng-deep .mat-mdc-tab-body-wrapper {
     height: 100%;
   }
-
-
 }
 
 .summary-panel {

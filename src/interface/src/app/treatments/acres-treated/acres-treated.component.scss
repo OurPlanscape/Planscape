@@ -1,19 +1,19 @@
-@import "mixins";
-@import "colors";
+@use 'mixins';
+@use 'colors';
 
 :host {
-  @include xs-label();
+  @include mixins.xs-label();
   line-height: 20px;
   padding: 14px 16px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   display: flex;
   gap: 8px;
 }
 
 .black {
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .outdated {
-  color: $color-md-gray-disabled;
+  color: colors.$color-md-gray-disabled;
 }

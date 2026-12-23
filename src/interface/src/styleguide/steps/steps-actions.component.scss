@@ -1,18 +1,17 @@
-@import '../../styles/colors';
-
+@use 'colors';
 
 .actions {
   display: flex;
   gap: 8px;
   background-color: white;
-  border-top: 1px solid $color-fields-gray;
+  border-top: 1px solid colors.$color-fields-gray;
   padding: 16px;
   align-items: center;
   justify-content: flex-end;
 }
 
 .step-count {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   margin-right: auto;
   font-size: 14px;
   font-weight: 500;

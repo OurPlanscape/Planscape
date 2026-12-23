@@ -38,7 +38,11 @@ export class DashboardSwitcherComponent {
   showInProgressModal = false;
 
   constructor() {
-    const navState = window.history.state;
-    this.showInProgressModal = navState?.['showInProgressModal'] ?? false;
+    const { showInProgressModal, ...rest } = history.state ?? {};
+    this.showInProgressModal = !!showInProgressModal;
+    if (showInProgressModal) {
+      // One time flag: clear it so a reload or going back doesn't show it again
+      history.replaceState(rest, document.title);
+    }
   }
 }

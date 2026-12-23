@@ -3,6 +3,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -29,12 +30,12 @@ import {
 import { StatusChipStatus } from '@styleguide/status-chip/status-chip.component';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
-import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
+import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
-import { SNACK_ERROR_CONFIG } from '@shared';
+import { SNACK_BOTTOM_NOTICE_CONFIG, SNACK_ERROR_CONFIG } from '@shared';
 import {
   DATALAYER_UPLOAD_EVENTS,
   Workspace,
@@ -56,14 +57,14 @@ const STATUS_CHIPS: Record<
   WorkspaceDataLayerStatus,
   { status: StatusChipStatus; label: string }
 > = {
-  PENDING: { status: 'inProgress', label: 'Processing' },
-  PROCESSING: { status: 'inProgress', label: 'Processing' },
+  PENDING: { status: 'running', label: 'Processing' },
+  PROCESSING: { status: 'running', label: 'Processing' },
   READY: { status: 'success', label: 'Ready' },
   FAILED: { status: 'failed', label: 'Failed' },
 };
 
 const UPLOADING_CHIP = {
-  status: 'inProgress' as StatusChipStatus,
+  status: 'running' as StatusChipStatus,
   label: 'Uploading',
 };
 
@@ -80,6 +81,7 @@ const INTERRUPTED_CHIP = {
     RouterLink,
     MatDialogModule,
     MatIconModule,
+    MatMenuModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatTooltipModule,
@@ -159,6 +161,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
       // deleting the last row of a page leaves nothing to show on it
       const page = this.page$.value;
       if (result && result.results.length === 0 && page > 1) {
+        this.pageLoading = true;
         this.page$.next(page - 1);
         return false;
       }
@@ -195,7 +198,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
       : STATUS_CHIPS[layer.status];
   }
 
-  canDelete(layer: WorkspaceDataLayer) {
+  canDiscard(layer: WorkspaceDataLayer) {
     return layer.status === 'FAILED' || this.isInterrupted(layer);
   }
 
@@ -234,6 +237,7 @@ export class WorkspaceDataLayersComponent implements OnInit {
       .afterClosed()
       .pipe(filter((layer) => !!layer))
       .subscribe(() => {
+        this.pageLoading = true;
         this.page$.next(1);
         this.reload$.next();
       });
@@ -241,16 +245,16 @@ export class WorkspaceDataLayersComponent implements OnInit {
 
   delete(layer: WorkspaceDataLayer) {
     this.dialog
-      .open(ConfirmationDialogComponent, {
+      .open(DeleteDialogComponent, {
         data: {
-          title: 'Delete data layer?',
-          body: `<strong>${escapeHtml(layer.name)}</strong> will be removed from this workspace.`,
-          primaryCta: 'Delete',
+          title: `Delete "${layer.name}"?`,
+          body: ` It will be hidden from your view and disabled for future use, but kept in our database. Existing scenarios and analyses using this layer will still display it in their configuration.`,
         },
       })
       .afterClosed()
       .pipe(
         filter((confirmed) => !!confirmed),
+        tap(() => (this.pageLoading = true)),
         switchMap(() =>
           this.workspaceDataLayersService.deleteDataLayer(
             this.workspaceId,
@@ -259,13 +263,22 @@ export class WorkspaceDataLayersComponent implements OnInit {
         )
       )
       .subscribe({
-        next: () => this.reload$.next(),
-        error: () =>
+        next: () => {
+          this.reload$.next();
+          this.snackBar.open(
+            `"${layer.name}" deleted.`,
+            'Dismiss',
+            SNACK_BOTTOM_NOTICE_CONFIG
+          );
+        },
+        error: () => {
+          this.pageLoading = false;
           this.snackBar.open(
             `[Error] Unable to delete "${layer.name}".`,
             'Dismiss',
             SNACK_ERROR_CONFIG
-          ),
+          );
+        },
       });
   }
 
@@ -286,10 +299,4 @@ export function formatFileSize(bytes: number | null): string {
     unit++;
   }
   return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
-}
-
-function escapeHtml(text: string) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
 }

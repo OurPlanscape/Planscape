@@ -199,7 +199,7 @@ def replace_forisk_mill_datalayer(
     created_by = user_model.objects.get(email=settings.DEFAULT_ADMIN_EMAIL)
     original_name = f"{name.lower().replace(' ', '_')}.geojson"
     uuid = str(uuid4())
-    storage_url, storage_path = get_storage_url_and_path(
+    storage_url, _ = get_storage_url_and_path(
         organization_id=organization.pk,
         uuid=uuid,
         original_name=original_name,
@@ -207,7 +207,7 @@ def replace_forisk_mill_datalayer(
     )
 
     upload_geojson_to_storage(
-        storage_url=storage_path or storage_url,
+        storage_url=storage_url,
         feature_collection=feature_collection,
     )
 

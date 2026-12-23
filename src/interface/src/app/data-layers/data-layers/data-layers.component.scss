@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 $search-container-height: 79px;
 
@@ -18,14 +18,14 @@ $search-container-height: 79px;
 .data-set {
   padding: 14px;
   cursor: pointer;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
   display: flex;
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
 
   &:hover {
-    background-color: $color-lighter-gray;
+    background-color: colors.$color-lighter-gray;
   }
 }
 
@@ -41,7 +41,7 @@ $search-container-height: 79px;
 }
 
 .selected-org {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -54,7 +54,7 @@ $search-container-height: 79px;
 
 .no-data {
   margin: 28px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .loader {
@@ -67,7 +67,7 @@ $search-container-height: 79px;
 }
 
 .result-count {
-  @include h5();
+  @include mixins.h5();
   padding: 14px 16px;
 }
 
@@ -79,9 +79,9 @@ $search-container-height: 79px;
   justify-content: center;
   height: $search-container-height;
   padding: 4px 16px;
-  border-bottom: 1px $color-soft-gray solid;
+  border-bottom: 1px colors.$color-soft-gray solid;
   top: 0;
-  background: $color-white;
+  background: colors.$color-white;
   z-index: 100;
   box-sizing: border-box;
 }
@@ -93,12 +93,12 @@ $search-container-height: 79px;
 :host {
   ::ng-deep .search-bar .input-wrapper {
     width: 100%;
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
     height: 42px;
   }
 
   ::ng-deep .search-bar input {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 400;
     font-family: 'Public Sans';
     width: 100%;
@@ -113,10 +113,6 @@ $search-container-height: 79px;
   gap: 4px;
 }
 
-.clear-btn {
-  margin-left: auto;
-}
-
 .sticky {
   position: sticky;
   top: 0;
@@ -124,8 +120,8 @@ $search-container-height: 79px;
   z-index: 100;
 }
 
-// DATA_ORGANIZATION: match the base layers panel
-:host(.data-organization) {
+// match the base layers panel
+:host {
   .scrollable {
     overflow-y: auto;
   }
@@ -152,7 +148,7 @@ $search-container-height: 79px;
 
 .load-error {
   padding: 16px;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }
 
 .load-error-actions {

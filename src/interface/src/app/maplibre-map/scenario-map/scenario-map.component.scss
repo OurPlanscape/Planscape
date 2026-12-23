@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
   display: flex;
@@ -12,21 +12,25 @@
 
   ::ng-deep {
     .maplibregl-ctrl-top-left {
-      top: $map-nav-bar-height;
+      top: variables.$map-nav-bar-height;
       z-index: 0;
       height: 100%;
 
       .maplibregl-ctrl {
         max-height: calc(
-          100% - ($map-nav-bar-height + $map-bottom-name-height)
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
         );
         margin: 10px;
-        height: calc(100% - ($map-nav-bar-height + $map-bottom-name-height));
+        height: calc(
+          100% -
+            (variables.$map-nav-bar-height + variables.$map-bottom-name-height)
+        );
       }
     }
 
     .maplibregl-ctrl-top-right {
-      margin-top: $map-nav-bar-height;
+      margin-top: variables.$map-nav-bar-height;
       z-index: 0;
     }
   }
@@ -36,7 +40,7 @@
   position: absolute;
   height: 100%;
   width: 100%;
-  background-color: rgba($color-black, 0.4);
+  background-color: rgba(colors.$color-black, 0.4);
   z-index: 10;
   display: flex;
   align-items: center;

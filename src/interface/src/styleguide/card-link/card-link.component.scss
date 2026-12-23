@@ -1,11 +1,11 @@
-@import 'colors';
-@import 'media';
-@import 'mixins';
+@use 'colors';
+@use 'media';
+@use 'mixins';
 
 :host {
   position: relative;
   border-radius: 8px;
-  background: $color-white;
+  background: colors.$color-white;
   display: flex;
   overflow: hidden;
   flex-direction: column;
@@ -27,7 +27,7 @@
   }
 
   &.collapseHeight {
-    @include on-vert-small-min-med-width() {
+    @include media.on-vert-small-min-med-width() {
       height: 56px;
       &.tall,
       &.extra-tall {
@@ -37,7 +37,7 @@
     }
 
     mgl-map {
-      @include on-vert-small-min-med-width() {
+      @include media.on-vert-small-min-med-width() {
         display: none;
       }
     }
@@ -63,7 +63,7 @@ mgl-map {
   background: linear-gradient(
     193deg,
     rgba(6, 75, 186, 0) -134.4%,
-    $color-standard-blue 97.6%
+    colors.$color-standard-blue 97.6%
   );
   display: flex;
   padding: 16px;
@@ -74,13 +74,13 @@ mgl-map {
     background: linear-gradient(
       193deg,
       rgba(6, 75, 186, 0) -244.4%,
-      $color-standard-blue 67.6%
+      colors.$color-standard-blue 67.6%
     );
     cursor: pointer;
   }
 
   mat-icon {
-    color: $color-white;
+    color: colors.$color-white;
   }
 }
 
@@ -89,14 +89,14 @@ mgl-map {
   flex-direction: column;
 
   .label {
-    color: $color-white;
+    color: colors.$color-white;
     font-size: 16px;
     font-weight: 600;
     text-transform: capitalize;
   }
 
   .sub-label {
-    @include small-paragraph();
-    color: $color-white;
+    @include mixins.small-paragraph();
+    color: colors.$color-white;
   }
 }

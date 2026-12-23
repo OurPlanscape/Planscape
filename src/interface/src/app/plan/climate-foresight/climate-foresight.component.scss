@@ -1,6 +1,6 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 $analyses-header-height: 40px;
 :host {
@@ -12,7 +12,7 @@ $analyses-header-height: 40px;
 .climate-foresight-container {
   flex: 1;
   display: flex;
-  background: $color-soft-white;
+  background: colors.$color-soft-white;
   overflow-y: auto;
   gap: 16px;
   padding: 16px;
@@ -20,7 +20,7 @@ $analyses-header-height: 40px;
 }
 
 .left-panel {
-  width: $climate-stepper-left-panel-width;
+  width: variables.$climate-stepper-left-panel-width;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -30,8 +30,8 @@ $analyses-header-height: 40px;
     flex-direction: column;
     gap: 16px;
 
-    background: $color-white;
-    border: 1px solid $color-fields-gray;
+    background: colors.$color-white;
+    border: 1px solid colors.$color-fields-gray;
     border-radius: 8px;
     padding: 16px;
     box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.2);
@@ -49,11 +49,11 @@ $analyses-header-height: 40px;
     gap: 16px;
 
     border-radius: 8px;
-    border: 1px solid $color-soft-gray;
-    background: $color-white;
+    border: 1px solid colors.$color-soft-gray;
+    background: colors.$color-white;
 
     h2 {
-      @include h2();
+      @include mixins.h2();
       margin: 0;
     }
   }
@@ -69,19 +69,19 @@ $analyses-header-height: 40px;
       flex-direction: row;
       gap: 8px;
 
-      @include small-input-label();
+      @include mixins.small-input-label();
     }
 
     .info-button {
-      color: $color-standard-blue;
+      color: colors.$color-standard-blue;
     }
   }
 
   .tool-description {
     p {
-      @include standard-label();
+      @include mixins.standard-label();
       font-weight: 400;
-      color: $color-dark-gray;
+      color: colors.$color-dark-gray;
       margin: 0;
     }
   }
@@ -92,7 +92,7 @@ $analyses-header-height: 40px;
     gap: 8px;
 
     .planning-area-name {
-      @include h4();
+      @include mixins.h4();
     }
 
     .map-legend {
@@ -104,7 +104,7 @@ $analyses-header-height: 40px;
       .legend-symbol {
         width: 20px;
         height: 16px;
-        border: 2px solid $color-standard-blue;
+        border: 2px solid colors.$color-standard-blue;
         border-radius: 4px;
       }
 
@@ -114,7 +114,7 @@ $analyses-header-height: 40px;
         align-items: center;
         gap: 4px;
 
-        @include xs-label();
+        @include mixins.xs-label();
         font-weight: 500;
 
         .label {
@@ -153,12 +153,12 @@ $analyses-header-height: 40px;
   gap: 12px;
 
   .back-button {
-    color: $color-white;
+    color: colors.$color-white;
   }
 
   .page-title {
     margin: 0;
-    color: $color-white;
+    color: colors.$color-white;
     font-size: 20px;
     font-weight: 500;
   }
@@ -170,8 +170,8 @@ $analyses-header-height: 40px;
   display: flex;
   flex-direction: column;
 
-  background: $color-white;
-  border: 1px solid $color-fields-gray;
+  background: colors.$color-white;
+  border: 1px solid colors.$color-fields-gray;
   border-radius: 8px;
   padding: 0px;
   box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.2);
@@ -185,7 +185,7 @@ $analyses-header-height: 40px;
 
     h3 {
       margin: 0;
-      @include h4();
+      @include mixins.h4();
     }
 
     .start-analysis-btn {
@@ -231,11 +231,11 @@ $analyses-header-height: 40px;
         gap: 4px;
 
         h4 {
-          @include h4();
+          @include mixins.h4();
         }
         p {
-          @include regular-paragraph();
-          color: $color-dark-gray;
+          @include mixins.regular-paragraph();
+          color: colors.$color-dark-gray;
         }
 
         h4,

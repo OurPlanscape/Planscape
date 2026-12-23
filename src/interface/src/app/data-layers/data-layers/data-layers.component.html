@@ -122,11 +122,6 @@
           [pageCount]="pages"
           (pageChanged)="showPage($event)"></sg-paginator>
       }
-      @if (showClearButton && (viewedDataLayer$ | async)) {
-        <button sg-button (click)="clearViewedDataLayer()" class="clear-btn">
-          Clear
-        </button>
-      }
     </div>
   }
 } @else {
