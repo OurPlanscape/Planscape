@@ -94,7 +94,6 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
   // the plan's own map card uses the same, so they share their picture
   baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
-  minZoom = FrontendConstants.MAPLIBRE_MAP_MIN_ZOOM;
   maxZoom = FrontendConstants.MAPLIBRE_MAP_MAX_ZOOM;
 
   source = MARTIN_SOURCES.planningArea.sources.planningArea;

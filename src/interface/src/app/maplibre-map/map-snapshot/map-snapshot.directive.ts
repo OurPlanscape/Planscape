@@ -91,9 +91,10 @@ export class MapSnapshotDirective implements OnInit, OnDestroy {
   private keepPicture(map: MapLibreMap) {
     map.once('render', () => {
       try {
+        // lossless, or the labels visibly sharpen when the map takes over
         this.snapshots.set(
           this.appMapSnapshot,
-          map.getCanvas().toDataURL('image/webp', 0.8)
+          map.getCanvas().toDataURL('image/png')
         );
       } catch {
         // a tile from elsewhere without CORS makes the canvas unreadable
