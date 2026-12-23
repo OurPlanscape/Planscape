@@ -1,9 +1,17 @@
-@if (currentScenario$ | async; as scenario) {
-  @if (scenario.type === 'PROJECT_AREAS') {
+@switch (dashboard$ | async) {
+  @case ('loading') {
+    <sg-overlay-loader></sg-overlay-loader>
+  }
+  @case ('error') {
+    <app-resource-unavailable resource="scenario"></app-resource-unavailable>
+  }
+  @case ('PROJECT_AREAS') {
     <app-project-area-dashboard
       [shouldShowInProgressModal]="showInProgressModal">
     </app-project-area-dashboard>
-  } @else {
+  }
+  @case (null) {}
+  @default {
     <app-scenario-dashboard></app-scenario-dashboard>
   }
 }

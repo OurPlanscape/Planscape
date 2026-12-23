@@ -1,34 +1,68 @@
 import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ScenarioService } from '@services';
+import { ScenarioService, WebSocketService } from '@services';
 import {
-  AvailableStands,
   Capabilities,
+  isScenarioDataEvent,
   LoadedResult,
   Resource,
   Scenario,
+  SCENARIO_DETAIL_EVENTS,
   ScenarioV3Config,
+  WorkspaceEvent,
 } from '@types';
 import {
   BehaviorSubject,
   catchError,
   combineLatest,
-  concat,
+  defer,
   distinctUntilChanged,
+  EMPTY,
   filter,
+  finalize,
   map,
+  merge,
   Observable,
   of,
   shareReplay,
-  Subject,
   switchMap,
+  tap,
 } from 'rxjs';
+import {
+  mergeScenarioData,
+  WorkspaceStore,
+} from '@app/workspaces/workspace.store';
+import { fetchNoticingChanges } from '@app/workspaces/fetch-noticing-changes';
+import { asResource } from '@shared/as-resource';
+import { isScenarioRunning } from './scenario-helper';
+
+// The fields a scenario row of a list has too
+export type ScenarioSummary = Pick<
+  Scenario,
+  | 'id'
+  | 'name'
+  | 'type'
+  | 'parent'
+  | 'planning_approach'
+  | 'capabilities'
+  | 'scenario_result'
+>;
+
+// Stands in for a change that came while we fetched the scenario: it has no
+// data to merge, so it makes us fetch the scenario again
+const CHANGED_WHILE_FETCHING: WorkspaceEvent = { type: 'missed_updates' };
 
 @Injectable({
   providedIn: 'root',
 })
 export class ScenarioState {
   private scenarioService: ScenarioService = inject(ScenarioService);
+  private webSocketService = inject(WebSocketService);
+  private workspaceStore = inject(WorkspaceStore);
+
+  // The store only holds scenarios while the socket is up, this is the one we
+  // have on screen either way
+  private lastScenario: Scenario | null = null;
 
   // The ID of the current scenario
   private _currentScenarioId$ = new BehaviorSubject<number | null>(null);
@@ -36,11 +70,6 @@ export class ScenarioState {
 
   // BehaviorSubject that we are going to use to manually reload the scenario
   private _reloadScenario$ = new BehaviorSubject<void>(undefined);
-
-  private _excludedStands$ = new Subject<AvailableStands>();
-  public excludedStands$ = this._excludedStands$
-    .asObservable()
-    .pipe(shareReplay(1));
 
   // Listen to ID changes and trigger network calls, returning typed results.
   currentScenarioResource$: Observable<Resource<Scenario>> = combineLatest([
@@ -53,18 +82,7 @@ export class ScenarioState {
     ),
     this._reloadScenario$,
   ]).pipe(
-    switchMap(([id]) =>
-      concat(
-        // when loading emit object with loading
-        of({ isLoading: true }),
-        this.scenarioService.getScenario(id).pipe(
-          // when done, emit object with loading false and data
-          map((data) => ({ data, isLoading: false }) as LoadedResult<Scenario>),
-          // when we have errors, emit object with loading false and error
-          catchError((error) => of({ isLoading: false, error }))
-        )
-      )
-    ),
+    switchMap(([id]) => this.loadScenario$(id)),
     // ensure each new subscriber gets the cached result immediately without re-fetching
     shareReplay(1)
   );
@@ -98,8 +116,29 @@ export class ScenarioState {
     return this._currentSubUnitsLayerId();
   }
 
+  /**
+   * What the lists also know about the current scenario: the scenario once
+   * loaded, and the row we opened it from until then. Null while we have
+   * neither, as on a reload.
+   */
+  public currentScenarioSummary$: Observable<ScenarioSummary | null> =
+    combineLatest([
+      this._currentScenarioId$,
+      this.currentScenarioResource$,
+    ]).pipe(
+      map(([id, resource]) =>
+        resource.data?.id === id
+          ? resource.data
+          : id
+            ? this.workspaceStore.listedScenario(id)
+            : null
+      ),
+      distinctUntilChanged()
+    );
+
   public scenarioCapabilities$: Observable<Capabilities[]> =
-    this.currentScenario$.pipe(
+    this.currentScenarioSummary$.pipe(
+      filter((scenario): scenario is ScenarioSummary => !!scenario),
       map((scenario) => scenario.capabilities ?? []),
       shareReplay(1)
     );
@@ -108,7 +147,8 @@ export class ScenarioState {
    * Observable that maps only to loading status.
    */
   public isScenarioLoading$ = this.currentScenarioResource$.pipe(
-    map((d) => d.isLoading)
+    map((d) => d.isLoading),
+    distinctUntilChanged()
   );
 
   public isScenarioSuccessful$ = this.currentScenarioId$.pipe(
@@ -152,5 +192,97 @@ export class ScenarioState {
 
   setDisplayOverlay(display: boolean) {
     this._displayConfigOverlay$.next(display);
+  }
+
+  /**
+   * Fetches the scenario and follows it from there. One we already have is
+   * shown while it is fetched again, so it doesn't go back to loading.
+   */
+  private loadScenario$(id: number): Observable<Resource<Scenario>> {
+    const cached =
+      this.workspaceStore.scenario(id) ??
+      (this.lastScenario?.id === id ? this.lastScenario : null);
+    const changes$ = this.updates$(id).pipe(filter((update) => !!update));
+    return fetchNoticingChanges(
+      this.scenarioService.getScenario(id),
+      changes$
+    ).pipe(
+      switchMap(([scenario, changed]) =>
+        this.followScenario$(scenario, changed)
+      ),
+      asResource(cached),
+      tap((resource) => {
+        if (resource.data) {
+          this.lastScenario = resource.data;
+          this.workspaceStore.setScenario(resource.data);
+        }
+      })
+    );
+  }
+
+  /** The scenario as it is now, and every change to it from there on. */
+  private followScenario$(
+    initial: Scenario,
+    changed: boolean
+  ): Observable<Scenario> {
+    let scenario = initial;
+    let fetching = false;
+
+    const fetchScenario$ = defer(() => {
+      fetching = true;
+      return this.scenarioService.getScenario(initial.id);
+    }).pipe(
+      // the scenario we have is still better than none
+      catchError(() => EMPTY),
+      finalize(() => (fetching = false))
+    );
+
+    const changes$ = merge(
+      changed ? of(CHANGED_WHILE_FETCHING) : EMPTY,
+      this.updates$(initial.id)
+    ).pipe(
+      // null is the fallback poll, only worth it while something is running
+      filter(
+        (update) => !!update || (!fetching && this.isProcessing(scenario))
+      ),
+      switchMap((update) => {
+        const patched = this.patch(scenario, update);
+        return patched ? of(patched) : fetchScenario$;
+      })
+    );
+
+    return merge(of(initial), changes$).pipe(tap((next) => (scenario = next)));
+  }
+
+  private updates$(id: number) {
+    return merge(
+      this.webSocketService.scenarioUpdates$(id, SCENARIO_DETAIL_EVENTS),
+      this.webSocketService.ownRoleChanged$()
+    );
+  }
+
+  /** A new result status needs a fetch, for the result the event leaves out. */
+  private patch(
+    scenario: Scenario,
+    update: WorkspaceEvent<unknown> | null
+  ): Scenario | null {
+    if (!isScenarioDataEvent(update)) {
+      return null;
+    }
+    if (
+      update.data.scenario_result?.status !== scenario.scenario_result?.status
+    ) {
+      return null;
+    }
+    return mergeScenarioData(scenario, update.data);
+  }
+
+  private isProcessing(scenario: Scenario): boolean {
+    const geoPackageStatus = scenario.geopackage_status;
+    return (
+      isScenarioRunning(scenario) ||
+      geoPackageStatus === 'PENDING' ||
+      geoPackageStatus === 'PROCESSING'
+    );
   }
 }

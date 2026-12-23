@@ -18,7 +18,10 @@ describe('PlanMapViewerLinkCardComponent', () => {
       imports: [PlanMapViewerLinkCardComponent],
       providers: [
         MockProviders(MapConfigService, AuthService),
-        MockProvider(PlanState, { planningAreaGeometry$: of() as any }),
+        MockProvider(PlanState, {
+          planningAreaGeometry$: of() as any,
+          currentPlanSummary$: of(null),
+        }),
         MockProvider(ActivatedRoute, {
           snapshot: { data: { planId: 24 }, params: {} } as any,
         }),

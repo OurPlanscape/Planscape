@@ -1,15 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import {
-  LoadedResult,
+  isPlanningAreaDataEvent,
   Plan,
   PLANNING_AREA_DATA_EVENTS,
+  PreviewPlan,
   Resource,
+  WorkspaceEvent,
 } from '@types';
 import { Geometry } from 'geojson';
 import {
   BehaviorSubject,
   catchError,
-  concat,
+  combineLatest,
   defer,
   distinctUntilChanged,
   EMPTY,
@@ -25,11 +27,21 @@ import {
   tap,
 } from 'rxjs';
 import { PlanService, WebSocketService } from '@services';
+import { mergePlanData, WorkspaceStore } from '@app/workspaces/workspace.store';
+import { fetchNoticingChanges } from '@app/workspaces/fetch-noticing-changes';
+import { asResource } from '@shared/as-resource';
 
 // Events are best effort, so a plan that is still processing checks on itself
 export const PROCESSING_CHECK_INTERVAL = 60000;
 
 const PROCESSING_MAP_STATUSES = ['PENDING', 'IN_PROGRESS', 'STANDS_DONE'];
+
+// Stands in for a change that came while we fetched the plan: it has no
+// data to merge, so it makes us fetch the plan again
+const CHANGED_WHILE_FETCHING: WorkspaceEvent = { type: 'missed_updates' };
+
+/** What the planning area list rows and the plan share. */
+export type PlanSummary = PreviewPlan;
 
 @Injectable({
   providedIn: 'root',
@@ -37,6 +49,7 @@ const PROCESSING_MAP_STATUSES = ['PENDING', 'IN_PROGRESS', 'STANDS_DONE'];
 export class PlanState {
   private planService = inject(PlanService);
   private webSocketService = inject(WebSocketService);
+  private workspaceStore = inject(WorkspaceStore);
 
   // The ID of the current plan
   private _currentPlanId$ = new BehaviorSubject<number | null>(null);
@@ -46,23 +59,11 @@ export class PlanState {
   private currentPlanResource$: Observable<Resource<Plan>> =
     this._currentPlanId$.pipe(
       distinctUntilChanged(),
-      switchMap((id) => {
-        // clear resource when id is not provided
-        if (id == null) {
-          return of({ isLoading: false } as Resource<Plan>);
-        }
-
-        return concat(
-          // when loading emit object with loading
-          of({ isLoading: true }),
-          this.planService.getPlan(id.toString()).pipe(
-            switchMap((plan) => this.followPlan$(plan)),
-            map((data) => ({ data, isLoading: false }) as LoadedResult<Plan>),
-            // when we have errors, emit object with loading false and error
-            catchError((error) => of({ isLoading: false, error: error }))
-          )
-        );
-      }),
+      switchMap((id) =>
+        id == null
+          ? of({ isLoading: false } as Resource<Plan>)
+          : this.loadPlan$(id)
+      ),
       shareReplay(1)
     );
 
@@ -78,6 +79,24 @@ export class PlanState {
       return !!d.data; // only emit when we actually have a plan
     }),
     map((d) => d.data as Plan)
+  );
+
+  /**
+   * The current plan, or until it loads its row from a planning area list we
+   * have, so the page can show what it knows.
+   */
+  public currentPlanSummary$: Observable<PlanSummary | null> = combineLatest([
+    this._currentPlanId$,
+    this.currentPlanResource$,
+  ]).pipe(
+    map(([id, resource]) =>
+      resource.data?.id === id
+        ? resource.data
+        : id
+          ? this.workspaceStore.listedPlan(id)
+          : null
+    ),
+    distinctUntilChanged()
   );
 
   /**
@@ -125,8 +144,25 @@ export class PlanState {
     this._currentPlanId$.next(null);
   }
 
+  /**
+   * Fetches the plan and follows it from there. One we already have is shown
+   * while it is fetched again.
+   */
+  private loadPlan$(id: number): Observable<Resource<Plan>> {
+    const cached = this.workspaceStore.plan(id);
+    const changes$ = this.updates$(id).pipe(filter((update) => !!update));
+    return fetchNoticingChanges(
+      this.planService.getPlan(id.toString()),
+      changes$
+    ).pipe(
+      switchMap(([plan, changed]) => this.followPlan$(plan, changed)),
+      tap((plan) => this.workspaceStore.setPlan(plan)),
+      asResource(cached)
+    );
+  }
+
   /** The plan as it is now, and every change to it from there on. */
-  private followPlan$(initial: Plan): Observable<Plan> {
+  private followPlan$(initial: Plan, changed: boolean): Observable<Plan> {
     let plan = initial;
     let fetching = false;
 
@@ -140,21 +176,28 @@ export class PlanState {
     );
 
     const changes$ = merge(
-      this.webSocketService.planUpdates$(initial.id, PLANNING_AREA_DATA_EVENTS),
-      this.webSocketService.ownRoleChanged$(),
+      changed ? of(CHANGED_WHILE_FETCHING) : EMPTY,
+      this.updates$(initial.id),
       interval(PROCESSING_CHECK_INTERVAL).pipe(map(() => null))
     ).pipe(
       // null is a timer, which only matters for what events would report, and
       // must not cancel a fetch that is on its way
       filter((update) => !!update || (!fetching && this.isProcessing(plan))),
       switchMap((update) =>
-        update?.data && PLANNING_AREA_DATA_EVENTS.includes(update.type)
-          ? of({ ...plan, ...update.data } as Plan)
+        isPlanningAreaDataEvent(update)
+          ? of(mergePlanData(plan, update.data))
           : fetchPlan$
       )
     );
 
     return merge(of(initial), changes$).pipe(tap((next) => (plan = next)));
+  }
+
+  private updates$(id: number) {
+    return merge(
+      this.webSocketService.planUpdates$(id, PLANNING_AREA_DATA_EVENTS),
+      this.webSocketService.ownRoleChanged$()
+    );
   }
 
   private isProcessing(plan: Plan): boolean {

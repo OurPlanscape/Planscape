@@ -28,6 +28,10 @@ import { TreatmentsService } from '@services/treatments.service';
 import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ScenarioSetupModalComponent } from '@scenario/scenario-setup-modal/scenario-setup-modal.component';
 import { PlanState } from '@plan/plan.state';
+import {
+  ScenarioListOf,
+  WorkspaceStore,
+} from '@app/workspaces/workspace.store';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BannerComponent, ButtonComponent } from '@styleguide';
 import { MatMenuModule } from '@angular/material/menu';
@@ -77,6 +81,7 @@ export class ScenariosListComponent implements OnInit {
   private breadcrumbService = inject(BreadcrumbService);
   private planState = inject(PlanState);
   private webSocketService = inject(WebSocketService);
+  private workspaceStore = inject(WorkspaceStore);
   private forsysService = inject(ForsysService);
 
   planId: number | null = null;
@@ -114,7 +119,27 @@ export class ScenariosListComponent implements OnInit {
       .pipe(untilDestroyed(this))
       .subscribe((acres) => (this.oversizePlanningAreaAcres = acres));
 
+    this.showCachedScenarios();
     this.listenForChanges();
+  }
+
+  // what we had for this list, shown while we fetch it again
+  private showCachedScenarios() {
+    const cached = this.workspaceStore.scenarioList(
+      this.listOf(),
+      this.sortSelection
+    );
+    if (cached) {
+      this.activeScenarios = cached;
+      this.totalScenarios = cached.length;
+      this.loading = false;
+    }
+  }
+
+  private listOf(): ScenarioListOf {
+    return this.mode === 'project-area'
+      ? { parent: this.projectAreaId! }
+      : { plan: Number(this.planId) };
   }
 
   private listenForChanges() {
@@ -138,6 +163,7 @@ export class ScenariosListComponent implements OnInit {
     this.sortSelection =
       this.sortSelection === '-created_at' ? 'created_at' : '-created_at';
     this.loading = true;
+    this.showCachedScenarios();
     this.fetchScenarios();
   }
 
@@ -150,16 +176,15 @@ export class ScenariosListComponent implements OnInit {
   }
 
   private fetchScenarios$() {
+    const sort = this.sortSelection;
+    const listOf = this.listOf();
     const request$ =
       this.mode === 'project-area'
         ? this.scenarioService.getProjectAreaChildScenarios(
             this.projectAreaId!,
-            this.sortSelection
+            sort
           )
-        : this.scenarioService.getScenariosForPlan(
-            this.planId!,
-            this.sortSelection
-          );
+        : this.scenarioService.getScenariosForPlan(this.planId!, sort);
 
     return request$.pipe(
       take(1),
@@ -169,6 +194,7 @@ export class ScenariosListComponent implements OnInit {
           this.activeScenarios = scenarios;
         }
         this.loading = false;
+        this.workspaceStore.setScenarioList(listOf, sort, scenarios);
       }),
 
       // keep listening on errors

@@ -7,7 +7,7 @@ import { PlanNotesService } from '@app/services/plan-notes.service';
 import { AsyncPipe } from '@angular/common';
 import { PlanState } from '../plan.state';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { distinctUntilChanged, switchMap } from 'rxjs';
+import { distinctUntilChanged, filter, switchMap } from 'rxjs';
 
 @UntilDestroy()
 @Component({
@@ -30,10 +30,11 @@ export class NotesExpansionCardComponent {
       .pipe(untilDestroyed(this))
       .subscribe((plan) => (this.plan = plan));
 
-    this.planState.currentPlan$
+    this.planState.currentPlanId$
       .pipe(
-        distinctUntilChanged((a, b) => a.id === b.id),
-        switchMap((plan) => this.notesService.getNotes(plan.id)),
+        filter((id): id is number => id !== null),
+        distinctUntilChanged(),
+        switchMap((id) => this.notesService.getNotes(id)),
         untilDestroyed(this)
       )
       .subscribe();

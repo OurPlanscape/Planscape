@@ -32,6 +32,7 @@ describe('ScenarioDashboardComponent', () => {
       providers: [
         MockProvider(ScenarioState, {
           currentScenario$: new BehaviorSubject(MOCK_SCENARIO),
+          currentScenarioSummary$: new BehaviorSubject(MOCK_SCENARIO),
         }),
         MockProvider(PlanState),
         MockProvider(ScenarioService),

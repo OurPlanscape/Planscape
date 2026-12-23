@@ -5,6 +5,7 @@
   [showFooter]="planId ? true : false">
   @if (bounds$ | async; as bounds) {
     <mgl-map
+      [appMapSnapshot]="snapshotKey"
       [id]="'map_viewer_card'"
       [fitBoundsOptions]="boundsOptions"
       [fitBounds]="bounds"

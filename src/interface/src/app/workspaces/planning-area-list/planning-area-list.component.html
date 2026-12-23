@@ -50,40 +50,35 @@
           }
         </div>
         <div class="planning-list">
-          @if (baseLayerUrl$ | async; as baseLayerUrl) {
-            @for (
-              planning of planningAreas;
-              track trackById($index, planning)
-            ) {
-              @if (planning) {
-                <sg-planning-area-card
-                  [planningArea]="planning"
-                  [link]="['/workspace', workspaceId, 'plan', planning.id]">
-                  <div mapSlot class="map">
-                    <mgl-map
-                      [style]="baseLayerUrl"
-                      [transformRequest]="transformRequest"
-                      [maxZoom]="maxZoom"
-                      [minZoom]="minZoom"
-                      [fitBounds]="planning.bbox"
-                      [dragRotate]="false"
-                      [dragPan]="false"
-                      [scrollZoom]="false"
-                      [doubleClickZoom]="false"
-                      [touchZoomRotate]="false"
-                      [keyboard]="false"
-                      [attributionControl]="false"
-                      [fitBoundsOptions]="{
-                        padding: 8,
-                      }"
-                      (mapError)="onMapError($event)">
-                      <app-planning-area-layer
-                        mapSlot
-                        [planId]="planning.id"></app-planning-area-layer>
-                    </mgl-map>
-                  </div>
-                </sg-planning-area-card>
-              }
+          @for (planning of planningAreas; track trackById($index, planning)) {
+            @if (planning) {
+              <sg-planning-area-card
+                [planningArea]="planning"
+                [link]="['/workspace', workspaceId, 'plan', planning.id]">
+                <div mapSlot class="map">
+                  <mgl-map
+                    [appMapSnapshot]="'planning-area:' + planning.id"
+                    [style]="baseLayerUrl"
+                    [transformRequest]="transformRequest"
+                    [maxZoom]="maxZoom"
+                    [fitBounds]="planning.bbox"
+                    [dragRotate]="false"
+                    [dragPan]="false"
+                    [scrollZoom]="false"
+                    [doubleClickZoom]="false"
+                    [touchZoomRotate]="false"
+                    [keyboard]="false"
+                    [attributionControl]="false"
+                    [fitBoundsOptions]="{
+                      padding: 8,
+                    }"
+                    (mapError)="onMapError($event)">
+                    <app-planning-area-layer
+                      mapSlot
+                      [planId]="planning.id"></app-planning-area-layer>
+                  </mgl-map>
+                </div>
+              </sg-planning-area-card>
             }
           }
         </div>

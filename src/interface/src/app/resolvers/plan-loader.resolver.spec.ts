@@ -8,6 +8,7 @@ import { PlanState } from '@plan/plan.state';
 import { planLoaderResolver } from './plan-loader.resolver';
 import { PlanService, WebSocketService } from '@services';
 import { MockProvider } from 'ng-mocks';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 /**
  * Minimal mock ParamMap helper.
@@ -28,6 +29,7 @@ describe('planLoaderResolver', () => {
         // Provide a mocked PlanService so we don't need HttpClient
         MockProvider(PlanService),
         MockProvider(WebSocketService),
+        MockProvider(WorkspaceStore),
       ],
     });
   });

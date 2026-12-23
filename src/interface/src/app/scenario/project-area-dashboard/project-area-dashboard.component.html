@@ -10,32 +10,27 @@
       <!-- NavBar -->
       <app-nav-bar area="SCENARIO"></app-nav-bar>
     </div>
-    @if (currentScenario$ | async; as scenario) {
-      <div left-column class="plan-overview-column">
-        <sg-details-card
-          cardTitle="Project Area Dashboard"
-          [subtitle]="scenario.name || ''"
-          [creator]="plan.creator"
-          [acres]="plan.area_acres"
-          [created_at]="plan.created_at"
-          [loading]="(loadingProjectArea$ | async) === true"
-          [planning_area_name]="plan?.name || ''"></sg-details-card>
-        <app-map-viewer-card height="tall" [showProjectAreas]="true">
-        </app-map-viewer-card>
-        <!-- Dashboard tools -->
-        <app-scenario-tools
-          cardTitle="Project Area Tools"
-          subtitle="Refine your project planning further by using our specialized
+    <div left-column class="plan-overview-column">
+      <sg-details-card
+        cardTitle="Project Area Dashboard"
+        [subtitle]="(summary$ | async)?.name || ''"
+        [creator]="plan.creator"
+        [acres]="plan.area_acres"
+        [created_at]="plan.created_at"
+        [planning_area_name]="plan?.name || ''"></sg-details-card>
+      <app-map-viewer-card height="tall" [showProjectAreas]="true">
+      </app-map-viewer-card>
+      <!-- Dashboard tools -->
+      <app-scenario-tools
+        cardTitle="Project Area Tools"
+        subtitle="Refine your project planning further by using our specialized
             project area tools."
-          (toolClicked)="onToolClick($event)"></app-scenario-tools>
-      </div>
-    }
-    @if (currentScenario$ | async; as scenario) {
-      <div right-column class="project-area-column">
-        <app-scenarios-list
-          mode="project-area"
-          [projectAreaId]="scenario.id"></app-scenarios-list>
-      </div>
-    }
+        (toolClicked)="onToolClick($event)"></app-scenario-tools>
+    </div>
+    <div right-column class="project-area-column">
+      <app-scenarios-list
+        mode="project-area"
+        [projectAreaId]="scenarioId"></app-scenarios-list>
+    </div>
   </sg-dashboard-layout>
 }

@@ -23,6 +23,7 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 describe('TreatmentOverviewComponent', () => {
   let component: TreatmentOverviewComponent;
@@ -45,6 +46,7 @@ describe('TreatmentOverviewComponent', () => {
       ],
       providers: [
         MockProvider(WebSocketService),
+        MockProvider(WorkspaceStore),
         MockProviders(MapConfigState, TreatedStandsState),
         MockProvider(TreatmentsState),
         provideHttpClient(withInterceptorsFromDi()),

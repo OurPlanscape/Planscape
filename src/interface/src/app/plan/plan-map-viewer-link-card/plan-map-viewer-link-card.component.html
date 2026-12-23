@@ -2,6 +2,7 @@
   @if (bounds$ | async; as bounds) {
     <mgl-map
       thumbnail
+      [appMapSnapshot]="'planning-area:' + planId"
       [id]="'plan_map_viewer_link_card'"
       [fitBoundsOptions]="boundsOptions"
       [fitBounds]="bounds"
