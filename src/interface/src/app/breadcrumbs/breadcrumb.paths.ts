@@ -26,22 +26,14 @@ export function buildBreadcrumbPaths(
   params: Record<string, string>
 ): BreadcrumbPaths {
   const workspaceId = params['workspaceId'] ?? null;
-  const planId = params['planId'] ?? null;
   const scenarioId = params['scenarioId'] ?? null;
-  const prefix = workspaceId ? `/workspace/${workspaceId}` : '';
-  const planPath = `${prefix}/plan/${planId}`;
+  const workspacePath = workspaceId ? `/workspace/${workspaceId}` : '/home';
+  const planPath = `${workspaceId ? workspacePath : ''}/plan/${params['planId']}`;
 
   return {
-    params,
     workspaceId,
-    planId,
     scenarioId,
-    treatmentId: params['treatmentId'] ?? null,
-    runId: params['runId'] ?? null,
-    dataLayerId: params['dataLayerId'] ?? null,
-    homePath: '/home',
-    workspacePath: workspaceId ? `/workspace/${workspaceId}` : '/home',
-    mapViewerPath: `${prefix}/map-viewer/${planId}`,
+    workspacePath,
     planPath,
     scenarioPath: `${planPath}/scenario/${scenarioId}`,
   };

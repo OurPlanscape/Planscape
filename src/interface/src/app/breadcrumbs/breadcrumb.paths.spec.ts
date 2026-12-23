@@ -40,14 +40,12 @@ describe('buildBreadcrumbPaths', () => {
   it('keeps the workspace prefix on the plan path', () => {
     const paths = buildBreadcrumbPaths({ workspaceId: '7', planId: '3' });
     expect(paths.planPath).toBe('/workspace/7/plan/3');
-    expect(paths.mapViewerPath).toBe('/workspace/7/map-viewer/3');
     expect(paths.workspacePath).toBe('/workspace/7');
   });
 
   it('falls back to the bare path outside a workspace', () => {
     const paths = buildBreadcrumbPaths({ planId: '3' });
     expect(paths.planPath).toBe('/plan/3');
-    expect(paths.mapViewerPath).toBe('/map-viewer/3');
   });
 
   it('sends the back button home when there is no workspace', () => {
@@ -63,18 +61,10 @@ describe('buildBreadcrumbPaths', () => {
     expect(paths.scenarioPath).toBe('/workspace/7/plan/3/scenario/9');
   });
 
-  it('exposes the ids the pages need', () => {
-    const paths = buildBreadcrumbPaths({
-      planId: '3',
-      scenarioId: '9',
-      treatmentId: '4',
-      runId: '11',
-      dataLayerId: '22',
-    });
+  it('exposes the ids the definitions read', () => {
+    const paths = buildBreadcrumbPaths({ workspaceId: '7', scenarioId: '9' });
+    expect(paths.workspaceId).toBe('7');
     expect(paths.scenarioId).toBe('9');
-    expect(paths.treatmentId).toBe('4');
-    expect(paths.runId).toBe('11');
-    expect(paths.dataLayerId).toBe('22');
   });
 });
 

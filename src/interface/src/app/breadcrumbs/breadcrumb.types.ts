@@ -14,16 +14,9 @@ export interface BreadCrumb {
  * one, and omits it when it is not.
  */
 export interface BreadcrumbPaths {
-  params: Record<string, string>;
   workspaceId: string | null;
-  planId: string | null;
   scenarioId: string | null;
-  treatmentId: string | null;
-  runId: string | null;
-  dataLayerId: string | null;
-  homePath: string;
   workspacePath: string;
-  mapViewerPath: string;
   planPath: string;
   scenarioPath: string;
 }
