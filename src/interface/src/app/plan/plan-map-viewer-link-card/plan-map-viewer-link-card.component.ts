@@ -15,6 +15,7 @@ import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-laye
 import { MapViewerLinkCardComponent } from '@app/workspaces/map-viewer-link-card/map-viewer-link-card.component';
 import { FrontendConstants } from '@app/map/map.constants';
 import { AuthService } from '@app/services';
+import { DEFAULT_BASE_MAP } from '@types';
 import { getMapViewerPath } from '@plan/plan-helpers';
 import { PlanState } from '../plan.state';
 
@@ -38,7 +39,7 @@ export class PlanMapViewerLinkCardComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  baseLayerUrl = baseMapStyles['terrain'];
+  baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
   bounds$ = this.planState.planningAreaGeometry$.pipe(
     map((geometry) => getBoundsFromGeometry(geometry))

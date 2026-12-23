@@ -3709,13 +3709,18 @@ class GetScenarioConfigurationTest(APITestCase):
             planning_area=self.planning_area,
             user=self.creator,
             treatment_goal=None,
+            # as left by backfill_scenario_configuration: the V2 keys next to
+            # the V1 ones, and None for excluded area names it couldn't find
             configuration={
                 "question_id": goal.pk,
                 "stand_size": "MEDIUM",
                 "est_cost": 2000,
+                "estimated_cost": 2000,
                 "max_treatment_area_ratio": 40000,
+                "max_area": 40000,
                 "max_slope": 25,
-                "excluded_areas": ["national_forests", str(self.excluded_area.pk)],
+                "excluded_areas": ["national_forests", "private_land"],
+                "excluded_areas_ids": [None, self.excluded_area.pk],
             },
         )
 
@@ -3726,11 +3731,7 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(data["version"], ScenarioVersion.V1)
         self.assertEqual(data["treatment_goal"], self._named(goal))
         self.assertEqual(
-            data["excluded_areas"],
-            [
-                {"id": None, "name": "national_forests", "deleted": False},
-                self._datalayer(self.excluded_area),
-            ],
+            data["excluded_areas"], [self._datalayer(self.excluded_area)]
         )
         self.assertEqual(
             data["stand_level_constraints"],

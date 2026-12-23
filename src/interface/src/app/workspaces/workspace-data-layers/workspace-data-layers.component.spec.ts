@@ -10,6 +10,7 @@ import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
+import { SNACK_BOTTOM_NOTICE_CONFIG } from '@shared';
 import { Pagination, WorkspaceDataLayer, WorkspaceEvent } from '@types';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
@@ -360,13 +361,22 @@ describe('WorkspaceDataLayersComponent', () => {
       ).toBeTruthy();
     });
 
-    it('deletes after confirmation and reloads', () => {
+    it('deletes after confirmation, reloads and notifies', () => {
+      const snackBar = spyOn(
+        fixture.debugElement.injector.get(MatSnackBar),
+        'open'
+      );
       service.listDataLayers.calls.reset();
       component.delete(layer(1));
       dialogResult$.next(true);
 
       expect(service.deleteDataLayer).toHaveBeenCalledWith(7, 1);
       expect(service.listDataLayers).toHaveBeenCalled();
+      expect(snackBar).toHaveBeenCalledOnceWith(
+        '"Layer 1" deleted.',
+        'Dismiss',
+        SNACK_BOTTOM_NOTICE_CONFIG
+      );
     });
 
     it('covers the table with a loader until the list reloads', () => {
