@@ -34,7 +34,7 @@ import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
-import { SNACK_ERROR_CONFIG } from '@shared';
+import { SNACK_BOTTOM_NOTICE_CONFIG, SNACK_ERROR_CONFIG } from '@shared';
 import {
   DATALAYER_UPLOAD_EVENTS,
   Workspace,
@@ -250,7 +250,14 @@ export class WorkspaceDataLayersComponent implements OnInit {
         )
       )
       .subscribe({
-        next: () => this.reload$.next(),
+        next: () => {
+          this.reload$.next();
+          this.snackBar.open(
+            `"${layer.name}" deleted.`,
+            'Dismiss',
+            SNACK_BOTTOM_NOTICE_CONFIG
+          );
+        },
         error: () => {
           this.pageLoading = false;
           this.snackBar.open(
