@@ -200,7 +200,8 @@ export class ExploreComponent implements OnDestroy, OnInit {
               ? this.scenarioState.currentScenario$
               : of(null),
           }).pipe(catchError(() => EMPTY));
-        })
+        }),
+        untilDestroyed(this)
       )
       .subscribe(({ plan, scenario }) => {
         const route = this.route.snapshot;
