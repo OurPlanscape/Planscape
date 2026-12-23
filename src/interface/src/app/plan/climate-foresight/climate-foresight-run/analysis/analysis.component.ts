@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { delay, finalize, map, startWith, switchMap, take } from 'rxjs';
+import { delay, finalize, map, startWith, switchMap } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -24,8 +24,7 @@ import {
   SNACK_ERROR_CONFIG,
 } from '@shared/constants';
 import { SharedModule } from '@shared/shared.module';
-import { BreadcrumbService } from '@services/breadcrumb.service';
-import { getPlanPath } from '@plan/plan-helpers';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MatMenuModule } from '@angular/material/menu';
 import { MultiMapConfigState } from '@app/maplibre-map/multi-map-config.state';
@@ -184,21 +183,9 @@ export class AnalysisComponent implements OnInit, OnDestroy {
             group: 'primary',
           })) as ResultsLayer[];
           this.buildClimateLayers();
-          this.breadcrumbService.breadcrumb$
-            .pipe(take(1))
-            .subscribe((breadcrumb) => {
-              if (
-                breadcrumb?.label !==
-                `New Climate Foresight Analysis: ${run.name}`
-              ) {
-                this.breadcrumbService.updateBreadCrumb({
-                  label: `New Climate Foresight Analysis: ${run.name}`,
-                  backUrl: `${getPlanPath(this.planId!, this.route.snapshot)}/climate-foresight`,
-                  blackText: true,
-                  icon: 'close',
-                });
-              }
-            });
+          this.breadcrumbService.setPageLabel(
+            `New Climate Foresight Analysis: ${run.name}`
+          );
           this.loading = false;
 
           if (this.mpatMatrixLayer) {

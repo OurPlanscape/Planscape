@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -6,7 +6,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
@@ -22,9 +21,7 @@ import {
 } from './workspace-data-layers.component';
 
 @Component({ selector: 'app-nav-bar', standalone: true, template: '' })
-class NavBarStubComponent {
-  @Input() area = '';
-}
+class NavBarStubComponent {}
 
 function layer(
   id: number,
@@ -109,12 +106,6 @@ describe('WorkspaceDataLayersComponent', () => {
           provide: FeatureService,
           useValue: { isFeatureEnabled: () => uploadEnabled },
         },
-        {
-          provide: BreadcrumbService,
-          useValue: jasmine.createSpyObj('BreadcrumbService', [
-            'updateBreadCrumb',
-          ]),
-        },
       ],
     })
       .overrideComponent(WorkspaceDataLayersComponent, {
@@ -146,15 +137,6 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(rows()[0].textContent).toContain('layer_1.tif');
     expect(rows()[0].textContent).toContain('Pablo Lopez');
     expect(rows()[0].textContent).toContain('2.0 KB');
-  });
-
-  it('points the breadcrumb back to the map viewer', () => {
-    expect(
-      TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({
-      label: 'Map Viewer',
-      backUrl: '/map-viewer/workspace/7',
-    });
   });
 
   it('shows processing and failed layers with the failure reason', () => {

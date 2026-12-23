@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { NavBarComponent } from '@standalone/nav-bar/nav-bar.component';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ProductAnalyticsService } from '@services/product-analytics.service';
 import { WebSocketService } from '@services';
 import { ToolInfoCardPartner } from '@styleguide/tool-info-card/tool-info-card.component';
@@ -63,7 +62,6 @@ import { MessageCardComponent } from '@styleguide/message-card/message-card.comp
   styleUrl: './funding-dashboard.component.scss',
 })
 export class FundingDashboardComponent implements OnInit {
-  private breadcrumbService = inject(BreadcrumbService);
   private scenarioState = inject(ScenarioState);
   private planState = inject(PlanState);
   private authService = inject(AuthService);
@@ -197,10 +195,6 @@ export class FundingDashboardComponent implements OnInit {
   ];
 
   ngOnInit() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Scenario Dashboard ',
-      backUrl: '../dashboard',
-    });
     this.redirectIfScenarioUnavailable();
     this.redirectIfFundingReportUnavailable();
   }

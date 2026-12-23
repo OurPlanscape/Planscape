@@ -4,7 +4,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 import { filter, map, shareReplay, startWith, switchMap, take } from 'rxjs';
 
-import { BreadcrumbService } from '@services/breadcrumb.service';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { FundingReportService } from '@services/funding-report.service';
 import { FundingReportViewComponent } from '@app/funding/funding-report-view/funding-report-view.component';
 import { FilterProjectFormat } from '@app/funding/funding-project-areas-selector/funding-project-areas-selector.component';
@@ -85,9 +85,6 @@ export class ForSharedComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.setBreadcrumb('Funding Opportunity Report');
-
-    // Once the shared report resolves, append its scenario name.
     this.report$
       .pipe(
         filter((report): report is FundingReportPublic => !!report),
@@ -101,12 +98,7 @@ export class ForSharedComponent implements OnInit {
   }
 
   private setBreadcrumb(label: string): void {
-    this.breadcrumbService.updateBreadCrumb({
-      label,
-      backUrl: '/',
-      icon: 'close',
-      blackText: true,
-    });
+    this.breadcrumbService.setPageLabel(label);
   }
 
   /**

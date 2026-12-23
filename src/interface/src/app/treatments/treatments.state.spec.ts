@@ -239,4 +239,44 @@ describe('TreatmentsState', () => {
       originalStands
     );
   });
+  describe('breadcrumb$', () => {
+    function setState(
+      summary: typeof MOCK_SUMMARY | null,
+      treatmentPlan: typeof MOCK_TREATMENT_PLAN | null,
+      projectAreaId?: number
+    ) {
+      (service as any)._summary$.next(summary);
+      (service as any)._treatmentPlan.next(treatmentPlan);
+      (service as any)._projectAreaId$.next(projectAreaId);
+    }
+
+    it('says nothing until the summary arrives', async () => {
+      setState(null, null);
+      expect(await firstValueFrom(service.breadcrumb$)).toBeNull();
+    });
+
+    it('names the project area being viewed', async () => {
+      setState(MOCK_SUMMARY, MOCK_TREATMENT_PLAN, 1);
+      expect(await firstValueFrom(service.breadcrumb$)).toEqual({
+        label: 'Project Area:  Area 1',
+        backUrl: '/plan/1/scenario/2/treatment/3',
+        icon: 'arrow_back',
+      });
+    });
+
+    it('names a treatment plan that is still running', async () => {
+      setState(MOCK_SUMMARY, { ...MOCK_TREATMENT_PLAN, status: 'PENDING' });
+      expect(await firstValueFrom(service.breadcrumb$)).toEqual({
+        label: 'Treatment Effects: Plan 1',
+        backUrl: '/plan/1/scenario/2/treatment',
+        icon: 'close',
+        blackText: true,
+      });
+    });
+
+    it('defers to the route when no case applies', async () => {
+      setState(MOCK_SUMMARY, MOCK_TREATMENT_PLAN);
+      expect(await firstValueFrom(service.breadcrumb$)).toBeNull();
+    });
+  });
 });

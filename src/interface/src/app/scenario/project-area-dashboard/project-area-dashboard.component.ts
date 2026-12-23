@@ -7,8 +7,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
 import { PlanState } from '@app/plan/plan.state';
 import { OverlayLoaderComponent } from '@styleguide';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
-import { getPlanPath } from '@app/plan/plan-helpers';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MapViewerCardComponent } from '@app/plan/map-viewer-card/map-viewer-card.component';
 import { ScenarioState } from '../scenario.state';
@@ -39,7 +37,6 @@ import { ScenariosListComponent } from '@app/plan/plan-summary/scenarios-list/sc
 export class ProjectAreaDashboardComponent implements OnInit {
   private scenarioState = inject(ScenarioState);
   private planState = inject(PlanState);
-  private breadcrumbService = inject(BreadcrumbService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -60,24 +57,13 @@ export class ProjectAreaDashboardComponent implements OnInit {
   }[] = [];
 
   ngOnInit(): void {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Planning Area Overview',
-      backUrl: getPlanPath(this.planId, this.route.snapshot),
-    });
     if (this.shouldShowInProgressModal) {
       this.showInProgressModal();
     }
   }
 
   onToolClick(route: string): void {
-    const planId = this.route.snapshot.data['planId'];
-    if (planId) {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Project Area Dashboard',
-        backUrl: `../projdashboard`,
-      });
-      this.router.navigate([route], { relativeTo: this.route });
-    }
+    this.router.navigate([route], { relativeTo: this.route });
   }
 
   private showInProgressModal() {

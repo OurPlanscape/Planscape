@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MockProvider } from 'ng-mocks';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { AnalyticsToolsListComponent } from './analytics-tools-list.component';
 
 describe('AnalyticsToolsListComponent', () => {
@@ -18,7 +17,6 @@ describe('AnalyticsToolsListComponent', () => {
         MockProvider(ActivatedRoute, {
           snapshot: { data: { planId: 12 }, params: {} } as any,
         }),
-        MockProvider(BreadcrumbService),
       ],
     }).compileComponents();
 
