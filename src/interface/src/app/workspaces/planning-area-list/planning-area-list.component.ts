@@ -29,7 +29,7 @@ import { PlanningAreaCreationModalComponent } from '../planning-area-creation-mo
 import { MatDialog } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { catchError, EMPTY, map, merge, switchMap } from 'rxjs';
-import { PLANNING_AREA_LIST_EVENTS } from '@types';
+import { DEFAULT_BASE_MAP, PLANNING_AREA_LIST_EVENTS } from '@types';
 import { WorkspaceState } from '../workspace.state';
 
 @UntilDestroy()
@@ -92,7 +92,7 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
 
   planningAreas$ = this.dataSource.data();
   // the plan's own map card uses the same, so they share their picture
-  baseLayerUrl = baseMapStyles['road'];
+  baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
   minZoom = FrontendConstants.MAPLIBRE_MAP_MIN_ZOOM;
   maxZoom = FrontendConstants.MAPLIBRE_MAP_MAX_ZOOM;
