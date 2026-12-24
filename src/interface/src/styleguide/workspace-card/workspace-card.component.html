@@ -4,7 +4,7 @@
   [routerLink]="link"
   [attr.aria-label]="name">
   <div class="title-row">
-    <mat-icon class="material-symbols-outlined workspace-icon">folder</mat-icon>
+    <mat-icon class="workspace-icon">folder</mat-icon>
 
     @if (hasActions) {
       <button
@@ -19,19 +19,19 @@
       <mat-menu #menu="matMenu" class="workspace-more-menu">
         @if (userCanRename) {
           <button mat-menu-item class="action-button" (click)="rename.emit()">
-            <mat-icon class="material-symbols-outlined">edit</mat-icon>
+            <mat-icon>edit</mat-icon>
             <span>Rename</span>
           </button>
         }
         @if (userCanShare) {
           <button mat-menu-item class="action-button" (click)="share.emit()">
-            <mat-icon class="material-symbols-outlined">share</mat-icon>
+            <mat-icon>share</mat-icon>
             <span>Share</span>
           </button>
         }
         @if (userCanLeave) {
           <button mat-menu-item class="action-button" (click)="leave.emit()">
-            <mat-icon class="material-symbols-outlined">logout</mat-icon>
+            <mat-icon>logout</mat-icon>
             <span>Leave Workspace</span>
           </button>
         }
@@ -40,7 +40,7 @@
             mat-menu-item
             class="action-button delete"
             (click)="delete.emit()">
-            <mat-icon class="material-symbols-outlined">delete</mat-icon>
+            <mat-icon>delete</mat-icon>
             <span>Delete</span>
           </button>
         }
@@ -56,16 +56,14 @@
 
   <div class="detail-row">
     <div class="detail-line">
-      <mat-icon class="material-symbols-outlined detail-icon">person</mat-icon>
+      <mat-icon class="detail-icon">person</mat-icon>
       <span
         >Creator: <span class="detail-info">{{ creator || 'N/A' }}</span>
       </span>
     </div>
     <span class="separator" aria-hidden="true">&bull;</span>
     <div class="detail-line">
-      <mat-icon class="material-symbols-outlined detail-icon"
-        >calendar_month
-      </mat-icon>
+      <mat-icon class="detail-icon">calendar_month </mat-icon>
       <span
         >Created Date:
         <span class="detail-info">{{

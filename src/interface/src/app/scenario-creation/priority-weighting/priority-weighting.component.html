@@ -37,7 +37,6 @@
                 sg-button
                 variant="icon-form-button"
                 icon="keyboard_arrow_up"
-                [outlined]="true"
                 type="button"
                 [disabled]="group.controls.value.value >= 100"
                 (click)="increment(i)"></button>
@@ -45,7 +44,6 @@
                 sg-button
                 variant="icon-form-button"
                 icon="keyboard_arrow_down"
-                [outlined]="true"
                 type="button"
                 [disabled]="group.controls.value.value <= 1"
                 (click)="decrement(i)"></button>

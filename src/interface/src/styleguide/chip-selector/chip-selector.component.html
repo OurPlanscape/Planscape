@@ -9,9 +9,7 @@
       [class.selected-chip]="isSelected(item)"
       [class.truncate]="truncate">
       @if (showEdit) {
-        <mat-icon class="material-symbols-outlined" matChipAvatar
-          >edit</mat-icon
-        >
+        <mat-icon matChipAvatar>edit</mat-icon>
       }
       <span class="chip-label" [title]="truncate ? item.name : ''">{{
         item.name

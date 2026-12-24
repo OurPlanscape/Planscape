@@ -12,17 +12,17 @@
     </p>
   </div>
   <div class="action-row">
-    <button sg-button (click)="handleDraw()">Draw Planning Area</button>
-    <button sg-button variant="primary" (click)="handleUpload()">
+    <button sg-button icon="draw" (click)="handleDraw()">
+      Draw Planning Area
+    </button>
+    <button sg-button variant="primary" icon="upload" (click)="handleUpload()">
       Upload Planning Area
     </button>
   </div>
 } @else {
   <div class="awaiting-block">
     <div class="icon-row">
-      <mat-icon class="material-symbols-outlined search-icon">
-        document_search
-      </mat-icon>
+      <mat-icon class="search-icon"> document_search </mat-icon>
     </div>
     <div class="title">Awaiting planning areas</div>
     <div class="awaiting-blurb">

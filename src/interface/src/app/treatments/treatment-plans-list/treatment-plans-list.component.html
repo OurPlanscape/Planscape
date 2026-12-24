@@ -4,9 +4,7 @@
       @if (userCanAddTreatmentPlan()) {
         <div class="create-plans-block">
           <div class="icon-row">
-            <mat-icon class="material-symbols-outlined no-plans-icon">
-              analytics
-            </mat-icon>
+            <mat-icon class="no-plans-icon"> analytics </mat-icon>
           </div>
           <div class="title">No Treatment Plans Yet</div>
           <div class="awaiting-blurb">
@@ -27,9 +25,7 @@
       @if (!userCanAddTreatmentPlan()) {
         <div class="awaiting-block">
           <div class="icon-row">
-            <mat-icon class="material-symbols-outlined no-plans-icon">
-              document_search
-            </mat-icon>
+            <mat-icon class="no-plans-icon"> document_search </mat-icon>
           </div>
           <div class="title">Awaiting Treatment Plans</div>
           <div class="awaiting-blurb">
@@ -50,7 +46,7 @@
             sg-button
             (click)="handleSortChange()"
             variant="text">
-            <mat-icon class="material-symbols-outlined">
+            <mat-icon>
               {{
                 sortSelection === '-created_at'
                   ? 'arrow_downward_alt'

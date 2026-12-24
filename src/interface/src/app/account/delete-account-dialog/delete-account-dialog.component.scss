@@ -13,6 +13,7 @@
 }
 
 .warning-icon {
+  @include mixins.filled-icon();
   color: #f3b300;
   font-size: 60px;
   height: 60px;

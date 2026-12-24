@@ -13,7 +13,7 @@
             sg-button
             variant="text"
             (click)="changeSort()">
-            <mat-icon class="material-symbols-outlined">
+            <mat-icon>
               {{
                 sortDirection === 'desc'
                   ? 'arrow_downward_alt'
@@ -31,19 +31,17 @@
               [matMenuTriggerFor]="menu"
               #trigger="matMenuTrigger">
               Planning Area
-              <mat-icon class="material-symbols-outlined new-planning-down"
+              <mat-icon class="new-planning-down"
                 >{{ trigger.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
               </mat-icon>
             </button>
             <mat-menu #menu="matMenu" class="planning-area-options-menu">
               <button mat-menu-item (click)="uploadPlanningArea()">
-                <mat-icon class="material-symbols-outlined"
-                  >upload_file</mat-icon
-                >
+                <mat-icon>upload_file</mat-icon>
                 Upload
               </button>
               <button mat-menu-item (click)="drawPlanningArea()">
-                <mat-icon class="material-symbols-outlined">draw</mat-icon>
+                <mat-icon>draw</mat-icon>
                 Draw
               </button>
             </mat-menu>

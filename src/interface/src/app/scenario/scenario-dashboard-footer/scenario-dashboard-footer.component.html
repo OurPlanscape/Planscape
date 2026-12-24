@@ -28,7 +28,6 @@
         scenario.geopackage_status === 'PENDING' ||
         scenario.geopackage_status === 'PROCESSING'
       "
-      [outlined]="true"
       (click)="handleButton()">
       {{ buttonLabels[scenario.geopackage_status] || 'Generating GeoPackage' }}
     </button>
@@ -40,7 +39,6 @@
       variant="primary"
       class="footer-button"
       icon="open_in_full"
-      [outlined]="true"
       (click)="navigateToScenario()">
       Open Full View
     </button>
@@ -53,7 +51,6 @@
         variant="primary"
         class="footer-button"
         icon="file_copy"
-        [outlined]="true"
         (click)="copyScenario.emit()">
         Copy Scenario & Edit
       </button>
@@ -63,7 +60,6 @@
         sg-button
         variant="primary"
         class="footer-button"
-        [outlined]="true"
         (click)="handleFeedback()">
         Submit Feedback
       </button>

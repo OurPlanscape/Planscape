@@ -118,3 +118,8 @@ Declare mixins based on styleguide and apply to classes
 @mixin public-sans() {
   font-family: 'Public Sans', sans-serif;
 }
+
+// solid version of a material symbol
+@mixin filled-icon() {
+  font-variation-settings: 'FILL' 1;
+}

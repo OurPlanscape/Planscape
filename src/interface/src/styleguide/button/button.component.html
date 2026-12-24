@@ -1,7 +1,5 @@
 @if (icon && !loading) {
-  <mat-icon [ngClass]="{ 'material-symbols-outlined': outlined }">{{
-    icon
-  }}</mat-icon>
+  <mat-icon>{{ icon }}</mat-icon>
 }
 @if (loading) {
   <mat-spinner diameter="20"></mat-spinner>

@@ -1,7 +1,7 @@
 <section [class.dashboard]="variant === 'dashboard'">
   @if (!isSystemError && !isPanic) {
     <h4>
-      <mat-icon class="material-symbols-filled warning">warning</mat-icon>
+      <mat-icon class="warning">warning</mat-icon>
       Forsys couldn’t find enough eligible areas for treatment
     </h4>
     <p>Review your scenario configurations and try adjusting the following:</p>
@@ -49,7 +49,7 @@
     }
   } @else {
     <h4>
-      <mat-icon class="material-symbols-filled error">error</mat-icon>
+      <mat-icon class="error">error</mat-icon>
       There was an error generating your scenario
     </h4>
     <p>Sorry, we were unable to generate your scenario. Please try again.</p>

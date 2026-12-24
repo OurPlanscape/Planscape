@@ -22,6 +22,7 @@ export function dataLayersRailItems(options: {
     {
       id: 'favorites',
       icon: 'star',
+      filled: true,
       label: 'Favorite Data Layers',
       disabled: !options.favoritesEnabled,
     },

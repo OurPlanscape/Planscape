@@ -18,7 +18,6 @@
     @if (favorites.error) {
       <sg-empty-state
         icon="error_outline"
-        [outlined]="true"
         title="We couldn't load your favorites"
         description="The server could not return the favorites of this workspace. Try again later."></sg-empty-state>
     }
@@ -72,7 +71,6 @@
             variant="icon-only"
             icon="info"
             class="info-icon"
-            [outlined]="true"
             [matMenuTriggerFor]="popoverMenu"
             #infoTrigger="matMenuTrigger"
             appSingleOpenMenu
@@ -94,7 +92,6 @@
       @if ((searchTerm$ | async) === '' && (hasResults$ | async) === false) {
         <sg-empty-state
           icon="star"
-          [outlined]="true"
           title="No favorite data layers yet"
           [description]="
             (emptyStateDescription$ | async) || ''
