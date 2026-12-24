@@ -26,8 +26,8 @@ type Story = StoryObj<PagePropsAndCustomArgs>;
 export const Default: Story = {
   args: {
     buttons: [
-      { name: 'Report', value: 'report', icon: 'analytics_outline' },
-      { name: 'Data Layers', value: 'data_layers', icon: 'layers_outline' },
+      { name: 'Report', value: 'report', icon: 'analytics' },
+      { name: 'Data Layers', value: 'data_layers', icon: 'layers' },
     ],
     defaultSelection: 'report',
   },

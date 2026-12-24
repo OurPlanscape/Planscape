@@ -38,21 +38,17 @@
           <h3>{{ detail.name }}</h3>
           <div class="details">
             <span class="detail">
-              <mat-icon class="material-symbols-outlined">upload_file</mat-icon>
+              <mat-icon>upload_file</mat-icon>
               <span class="detail-label">File:</span>
               {{ detail.original_name }}
             </span>
             <span class="detail">
-              <mat-icon class="material-symbols-outlined"
-                >person_outline</mat-icon
-              >
+              <mat-icon>person_outline</mat-icon>
               <span class="detail-label">Uploaded by:</span>
               {{ detail.creator_name }}
             </span>
             <span class="detail">
-              <mat-icon class="material-symbols-outlined"
-                >calendar_month</mat-icon
-              >
+              <mat-icon>calendar_month</mat-icon>
               <span class="detail-label">Uploaded date:</span>
               {{ detail.created_at | date: 'mediumDate' }}
             </span>
@@ -126,9 +122,7 @@
                           target="_blank"
                           rel="noopener"
                           aria-label="Learn about stand metric calculation">
-                          <mat-icon class="material-symbols-outlined"
-                            >help</mat-icon
-                          >
+                          <mat-icon>help</mat-icon>
                         </a>
                       </div>
                       <mat-form-field
@@ -201,7 +195,6 @@
             <sg-empty-state
               class="not-ready"
               icon="hourglass_top"
-              [outlined]="true"
               title="This layer isn't ready yet"
               description="You can edit it once processing has finished.">
             </sg-empty-state>
@@ -234,7 +227,6 @@
             } @else {
               <sg-empty-state
                 icon="map"
-                [outlined]="true"
                 title="No preview available"
                 description="This layer has no extent to show yet.">
               </sg-empty-state>

@@ -24,7 +24,7 @@
     @if (planning_area_name) {
       <div class="detail-line">
         <div class="detail-icon">
-          <mat-icon class="material-symbols-outlined">activity_zone</mat-icon>
+          <mat-icon>activity_zone</mat-icon>
         </div>
         Planning area: {{ planning_area_name }}
       </div>
@@ -32,7 +32,7 @@
     @if (creator) {
       <div class="detail-line">
         <div class="detail-icon">
-          <mat-icon class="material-symbols-outlined">person_outline</mat-icon>
+          <mat-icon>person_outline</mat-icon>
         </div>
         Creator: {{ creator }}
       </div>
@@ -40,7 +40,7 @@
     @if (acres) {
       <div class="detail-line">
         <div class="detail-icon">
-          <mat-icon class="material-symbols-outlined">crop_landscape</mat-icon>
+          <mat-icon>crop_landscape</mat-icon>
         </div>
         Acres: {{ acres | number: '1.0-0' }}
       </div>
@@ -48,7 +48,7 @@
     @if (created_at) {
       <div class="detail-line">
         <div class="detail-icon">
-          <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
+          <mat-icon>calendar_month</mat-icon>
         </div>
         Created Date: {{ created_at | date: 'mediumDate' }}
       </div>
@@ -57,7 +57,7 @@
     @for (d of details; track $index) {
       <div class="detail-line">
         <div class="detail-icon">
-          <mat-icon class="material-symbols-outlined">{{ d.icon }}</mat-icon>
+          <mat-icon>{{ d.icon }}</mat-icon>
         </div>
         {{ d.label }}: {{ d.value }}
       </div>

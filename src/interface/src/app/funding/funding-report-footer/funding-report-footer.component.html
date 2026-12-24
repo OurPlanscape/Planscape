@@ -1,5 +1,5 @@
 @if (showShare) {
-  <button sg-button [outlined]="true" icon="send" (click)="shareReport()">
+  <button sg-button icon="send" (click)="shareReport()">
     Send results summary
   </button>
 }
@@ -12,9 +12,7 @@
   [disabled]="isGeneratingAsset || buttonDisabled"
   [variant]="isFullView ? 'primary' : 'ghost'">
   {{ buttonLabel }}
-  <mat-icon
-    class="material-symbols-outlined download-options-down"
-    [ngClass]="{ full: isFullView }"
+  <mat-icon class="download-options-down" [ngClass]="{ full: isFullView }"
     >{{ trigger.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
   </mat-icon>
 </button>

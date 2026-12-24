@@ -9,6 +9,7 @@ import {
 } from '@angular/common/http';
 import { ErrorHandler, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
@@ -61,6 +62,10 @@ import { LoggingHttpInterceptor } from '@services/logging-http.interceptor';
     AppComponent,
   ],
   providers: [
+    {
+      provide: MAT_ICON_DEFAULT_OPTIONS,
+      useValue: { fontSet: 'material-symbols-outlined' },
+    },
     WINDOW_PROVIDERS,
     CurrencyPipe,
     {

@@ -5,7 +5,7 @@
       class="svg-icon icon"></div>
   }
   @if (!svgIcon && icon) {
-    <mat-icon class="material-symbols-outlined icon">{{ icon }} </mat-icon>
+    <mat-icon class="icon">{{ icon }} </mat-icon>
   }
   <div class="text-area">
     <h3 class="title">{{ title }}</h3>
@@ -16,7 +16,6 @@
   sg-button
   variant="primary"
   [icon]="buttonIcon"
-  [outlined]="true"
   (click)="handleClick($event)">
   {{ buttonText }}
 </a>

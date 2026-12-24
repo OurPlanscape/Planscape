@@ -19,11 +19,6 @@ export class EmptyStateComponent {
    */
   @Input() icon = '';
 
-  /**
-   * If the icon uses the outline version
-   */
-  @Input() outlined = false;
-
   @Input() title = '';
 
   @Input() description = '';

@@ -42,10 +42,10 @@ export class BannerComponent {
    * @ignore
    */
   readonly icon: Record<BannerType, string> = {
-    info: 'info_filled',
-    warning: 'warning_filled',
-    error: 'error_filled',
-    success: 'error_filled',
+    info: 'info',
+    warning: 'warning',
+    error: 'error',
+    success: 'error',
   };
 
   @HostBinding('class.info')

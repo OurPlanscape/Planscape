@@ -32,6 +32,10 @@
 
   &.favorited {
     color: colors.$color-standard-blue;
+
+    mat-icon {
+      font-variation-settings: 'FILL' 1;
+    }
   }
 
   &:disabled {
