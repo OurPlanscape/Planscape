@@ -29,7 +29,7 @@
     [maxZoom]="maxZoom"
     [minZoom]="minZoom"
     [pitchWithRotate]="false"
-    [style]="(baseLayerUrl$ | async) || ''"
+    [mapStyle]="(baseLayerUrl$ | async) || ''"
     [transformRequest]="transformRequest">
     @if (mapLibreMap) {
       <app-map-data-layer [mapLibreMap]="mapLibreMap"></app-map-data-layer>

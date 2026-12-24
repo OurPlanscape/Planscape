@@ -209,7 +209,7 @@
           <section class="preview" aria-label="Map preview">
             @if (bounds(detail); as bounds) {
               <mgl-map
-                [style]="(baseLayerUrl$ | async) || ''"
+                [mapStyle]="(baseLayerUrl$ | async) || ''"
                 [transformRequest]="transformRequest"
                 [minZoom]="minZoom"
                 [maxZoom]="maxZoom"

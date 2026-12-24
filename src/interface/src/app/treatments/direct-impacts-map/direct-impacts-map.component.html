@@ -22,7 +22,7 @@
     [maxZoom]="maxZoom"
     [minZoom]="minZoom"
     [pitchWithRotate]="false"
-    [style]="(baseLayerUrl$ | async) || ''"
+    [mapStyle]="(baseLayerUrl$ | async) || ''"
     [transformRequest]="transformRequest"
     (zoomEvt)="saveZoom()"
     (sourceData)="sourceData($event)">
