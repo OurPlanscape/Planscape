@@ -38,7 +38,7 @@ import { TreatmentsService } from '@services/treatments.service';
 import { FileSaverService } from '@services';
 import { STAND_SIZES, STAND_SIZES_LABELS } from '@plan/plan-helpers';
 import { standIsForested } from '../stands';
-import { MapGeoJSONFeature } from 'maplibre-gl';
+import { GeoJSONFeature } from 'maplibre-gl';
 import { TreatmentFilterComponent } from '@treatments/treatment-filter/treatment-filter.component';
 import { TreatmentSummaryButtonComponent } from '@treatments/treatment-summary-button/treatment-summary-button.component';
 import { ScenarioState } from '@scenario/scenario.state';
@@ -171,7 +171,7 @@ export class DirectImpactsComponent implements OnInit, OnDestroy {
     })
   );
 
-  standChartTitle(standFeature: MapGeoJSONFeature) {
+  standChartTitle(standFeature: GeoJSONFeature) {
     if (standIsForested(standFeature)) {
       return 'Percentage Change From Baseline';
     } else {
@@ -179,7 +179,7 @@ export class DirectImpactsComponent implements OnInit, OnDestroy {
     }
   }
 
-  forestedLabel(standFeature: MapGeoJSONFeature) {
+  forestedLabel(standFeature: GeoJSONFeature) {
     if (standIsForested(standFeature)) {
       return `(Forested Stand)`;
     } else return `(Non-forested Stand)`;

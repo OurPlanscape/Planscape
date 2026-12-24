@@ -88,7 +88,7 @@ export class FundingReportCaptureService {
 
     const map = new MapLibreMap({
       container,
-      preserveDrawingBuffer: true,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
       fadeDuration: 0,
       pixelRatio,
       style: snapshot.style,
