@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SharedModule } from '@app/shared';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { UntilDestroy } from '@ngneat/until-destroy';
@@ -8,11 +8,7 @@ import { DetailsCardComponent } from '@styleguide/details-card/details-card.comp
 import { ScenarioState } from '../scenario.state';
 import { PlanState } from '@app/plan/plan.state';
 import { OverlayLoaderComponent, SectionComponent } from '@styleguide';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
-import {
-  getPlanPath,
-  parseResultsToProjectAreas,
-} from '@app/plan/plan-helpers';
+import { parseResultsToProjectAreas } from '@app/plan/plan-helpers';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatMenuModule } from '@angular/material/menu';
 import { ScenarioDashboardFooterComponent } from '../scenario-dashboard-footer/scenario-dashboard-footer.component';
@@ -54,10 +50,9 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
   styleUrl: './scenario-dashboard.component.scss',
   providers: [NewScenarioState],
 })
-export class ScenarioDashboardComponent implements OnInit {
+export class ScenarioDashboardComponent {
   private scenarioState = inject(ScenarioState);
   private planState = inject(PlanState);
-  private breadcrumbService = inject(BreadcrumbService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private scenarioService = inject(ScenarioService);
@@ -81,22 +76,6 @@ export class ScenarioDashboardComponent implements OnInit {
 
   isLoadingDialog = false;
 
-  ngOnInit(): void {
-    const planPath = getPlanPath(this.planId, this.route.snapshot);
-    this.currentScenario$.pipe(take(1)).subscribe((scenario) => {
-      const breadcrumb = scenario?.parent
-        ? {
-            label: 'Project Area Dashboard',
-            backUrl: `${planPath}/scenario/${scenario.parent}/dashboard`,
-          }
-        : {
-            label: 'Planning Area Overview',
-            backUrl: planPath,
-          };
-      this.breadcrumbService.updateBreadCrumb(breadcrumb);
-    });
-  }
-
   headlineText(scenario: Scenario) {
     return getResultsTableHeadline(
       scenario.planning_approach || 'OPTIMIZE_PROJECT_AREAS',
@@ -111,14 +90,7 @@ export class ScenarioDashboardComponent implements OnInit {
   }
 
   onToolClick(route: string): void {
-    const planId = this.route.snapshot.data['planId'];
-    if (planId) {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Scenario Dashboard',
-        backUrl: `../dashboard`,
-      });
-      this.router.navigate([route], { relativeTo: this.route });
-    }
+    this.router.navigate([route], { relativeTo: this.route });
   }
 
   scenarioHasFailed(scenario: Scenario) {

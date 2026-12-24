@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -30,7 +30,6 @@ import { StatusChipStatus } from '@styleguide/status-chip/status-chip.component'
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
@@ -94,11 +93,10 @@ const INTERRUPTED_CHIP = {
   templateUrl: './workspace-data-layers.component.html',
   styleUrl: './workspace-data-layers.component.scss',
 })
-export class WorkspaceDataLayersComponent implements OnInit {
+export class WorkspaceDataLayersComponent {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
-  private breadcrumbService = inject(BreadcrumbService);
   private webSocketService = inject(WebSocketService);
   private workspaceState = inject(WorkspaceState);
   private featureService = inject(FeatureService);
@@ -167,13 +165,6 @@ export class WorkspaceDataLayersComponent implements OnInit {
         : null
     )
   );
-
-  ngOnInit() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Map Viewer',
-      backUrl: `/map-viewer/workspace/${this.workspaceId}`,
-    });
-  }
 
   canManage(workspace: Workspace) {
     return canManageDataLayers(workspace, this.featureService);

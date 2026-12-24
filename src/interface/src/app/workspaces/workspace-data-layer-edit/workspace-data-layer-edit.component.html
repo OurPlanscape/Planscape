@@ -9,7 +9,7 @@
 }
 
 @if (currentWorkspace$ | async; as workspace) {
-  <app-nav-bar area="SCENARIO"></app-nav-bar>
+  <app-nav-bar></app-nav-bar>
   @if (!canManage(workspace) || loadState === 'not-found') {
     <div class="unavailable">
       <app-resource-unavailable

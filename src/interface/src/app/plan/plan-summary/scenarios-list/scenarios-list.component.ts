@@ -25,7 +25,6 @@ import { canAddScenario } from '@plan/permissions';
 import { UploadProjectAreasModalComponent } from '@plan/upload-project-areas-modal/upload-project-areas-modal.component';
 import { ScenarioCreateConfirmationComponent } from '@plan/scenario-create-confirmation/scenario-create-confirmation.component';
 import { TreatmentsService } from '@services/treatments.service';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ScenarioSetupModalComponent } from '@scenario/scenario-setup-modal/scenario-setup-modal.component';
 import { PlanState } from '@plan/plan.state';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -74,7 +73,6 @@ export class ScenariosListComponent implements OnInit {
   private scenarioService = inject(ScenarioService);
   private dialog = inject(MatDialog);
   private treatmentsService = inject(TreatmentsService);
-  private breadcrumbService = inject(BreadcrumbService);
   private planState = inject(PlanState);
   private webSocketService = inject(WebSocketService);
   private forsysService = inject(ForsysService);
@@ -244,13 +242,6 @@ export class ScenariosListComponent implements OnInit {
       ];
       // Note that these child scenarios should not navigate to a dashboard on completion
       this.router.navigate(isFinished ? [...base] : base);
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Project Area Dashboard',
-        backUrl: getPlanPath(
-          clickedScenario.planning_area,
-          this.route.snapshot
-        ),
-      });
     } else {
       const base = ['scenario', clickedScenario.id];
 
@@ -259,13 +250,6 @@ export class ScenariosListComponent implements OnInit {
         relativeTo: this.route,
       });
       if (wasSuccessful) {
-        this.breadcrumbService.updateBreadCrumb({
-          label: 'Planning Area Overview',
-          backUrl: getPlanPath(
-            clickedScenario.planning_area,
-            this.route.snapshot
-          ),
-        });
       }
     }
   }

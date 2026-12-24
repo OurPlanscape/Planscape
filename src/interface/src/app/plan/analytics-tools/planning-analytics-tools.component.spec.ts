@@ -3,7 +3,6 @@ import { PlanningAnalyticsToolsComponent } from './planning-analytics-tools.comp
 import { FeatureService } from '@features/feature.service';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { PlanState } from '../plan.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { of } from 'rxjs';
 import { Plan } from '@types';
 import { By } from '@angular/platform-browser';
@@ -16,7 +15,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
   let mockRouter: jasmine.SpyObj<Router>;
   let mockActivatedRoute: any;
   let mockPlanState: jasmine.SpyObj<PlanState>;
-  let mockBreadcrumbService: jasmine.SpyObj<BreadcrumbService>;
 
   const mockPlan: Plan = {
     id: 1,
@@ -66,10 +64,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
       currentPlan$: of(mockPlan),
     });
 
-    mockBreadcrumbService = jasmine.createSpyObj('BreadcrumbService', [
-      'updateBreadCrumb',
-    ]);
-
     await TestBed.configureTestingModule({
       imports: [PlanningAnalyticsToolsComponent],
       providers: [
@@ -77,7 +71,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: PlanState, useValue: mockPlanState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbService },
       ],
     }).compileComponents();
 
@@ -139,10 +132,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
   it('should navigate to climate-foresight when climate tool is clicked', () => {
     component.onToolClick('climate-foresight');
 
-    expect(mockBreadcrumbService.updateBreadCrumb).toHaveBeenCalledWith({
-      label: 'Planning Area Overview',
-      backUrl: '/plan/1',
-    });
     expect(mockRouter.navigate).toHaveBeenCalledWith([
       '/plan/1',
       'climate-foresight',
@@ -156,10 +145,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
 
     component.onToolClick('climate-foresight');
 
-    expect(mockBreadcrumbService.updateBreadCrumb).toHaveBeenCalledWith({
-      label: 'Planning Area Overview',
-      backUrl: '/workspace/7/plan/1',
-    });
     expect(mockRouter.navigate).toHaveBeenCalledWith([
       '/workspace/7/plan/1',
       'climate-foresight',
@@ -189,7 +174,6 @@ describe('PlanningAnalyticsToolsComponent', () => {
 
     component.onToolClick('climate-foresight');
     expect(mockRouter.navigate).not.toHaveBeenCalled();
-    expect(mockBreadcrumbService.updateBreadCrumb).not.toHaveBeenCalled();
   });
 
   it('should filter tools based on feature flags', () => {

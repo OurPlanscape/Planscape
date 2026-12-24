@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   ComponentFixture,
   fakeAsync,
@@ -18,7 +18,6 @@ import {
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { MockComponents } from 'ng-mocks';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, DataLayersService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
@@ -31,9 +30,7 @@ import { WorkspaceState } from '../workspace.state';
 import { WorkspaceDataLayerEditComponent } from './workspace-data-layer-edit.component';
 
 @Component({ selector: 'app-nav-bar', standalone: true, template: '' })
-class NavBarStubComponent {
-  @Input() area = '';
-}
+class NavBarStubComponent {}
 
 const AUTOMATIC: StyleJson = {
   map_type: 'RAMP',
@@ -143,12 +140,6 @@ describe('WorkspaceDataLayerEditComponent', () => {
         { provide: FeatureService, useValue: { isFeatureEnabled: () => true } },
         { provide: AuthService, useValue: { getAuthCookie: () => '' } },
         {
-          provide: BreadcrumbService,
-          useValue: jasmine.createSpyObj('BreadcrumbService', [
-            'updateBreadCrumb',
-          ]),
-        },
-        {
           provide: Router,
           useValue: jasmine.createSpyObj('Router', ['navigate']),
         },
@@ -209,15 +200,6 @@ describe('WorkspaceDataLayerEditComponent', () => {
     expect(dataLayersService.getDataLayerById).toHaveBeenCalledWith(5);
     expect(dataLayersState.selectDataLayer).toHaveBeenCalledWith(layer);
     expect(fixture.nativeElement.querySelector('mgl-map')).toBeTruthy();
-  });
-
-  it('points the breadcrumb back to the list', () => {
-    expect(
-      TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({
-      label: 'Manage Data Layers',
-      backUrl: '/workspace/7/datalayers',
-    });
   });
 
   describe('leaving the page', () => {
