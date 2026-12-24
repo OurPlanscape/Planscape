@@ -1,4 +1,5 @@
 @use 'colors';
+@use 'mixins';
 
 :host-context(.sg-toggle--top) {
   margin-top: 1px;
@@ -34,7 +35,7 @@
     color: colors.$color-standard-blue;
 
     mat-icon {
-      font-variation-settings: 'FILL' 1;
+      @include mixins.filled-icon();
     }
   }
 

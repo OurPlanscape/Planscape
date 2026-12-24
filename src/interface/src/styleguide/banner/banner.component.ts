@@ -45,7 +45,7 @@ export class BannerComponent {
     info: 'info',
     warning: 'warning',
     error: 'error',
-    success: 'error',
+    success: 'check_circle',
   };
 
   @HostBinding('class.info')
