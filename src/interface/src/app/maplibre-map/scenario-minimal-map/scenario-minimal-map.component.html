@@ -1,6 +1,6 @@
 @if (bounds$ | async; as bounds) {
   <mgl-map
-    [style]="(baseLayerUrl$ | async) || ''"
+    [mapStyle]="(baseLayerUrl$ | async) || ''"
     [transformRequest]="transformRequest"
     [maxZoom]="maxZoom"
     [minZoom]="minZoom"

@@ -27,4 +27,32 @@ describe('AllTreatableStandsToggleComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('starts with all treatable stands hidden', () => {
+    expect(component.showAllTreatableStands).toBe(false);
+  });
+
+  it('asks the map to show all treatable stands when switched on', () => {
+    const display = spyOn(
+      TestBed.inject(NewScenarioState),
+      'setDisplayAllTreatableStands'
+    );
+
+    component.showAllTreatableStands = true;
+    component.toggleTreatedStands();
+
+    expect(display).toHaveBeenCalledWith(true);
+  });
+
+  it('asks the map to hide them again when switched off', () => {
+    const display = spyOn(
+      TestBed.inject(NewScenarioState),
+      'setDisplayAllTreatableStands'
+    );
+
+    component.showAllTreatableStands = false;
+    component.toggleTreatedStands();
+
+    expect(display).toHaveBeenCalledWith(false);
+  });
 });

@@ -189,4 +189,102 @@ describe('MapDataLayerComponent', () => {
       expect(redraws).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('a data layer that fails to load', () => {
+    let setLoading: jasmine.Spy;
+    let reload: jasmine.Spy;
+    let openSnackBar: jasmine.Spy;
+
+    // what MapLibre delivers when the source URL cannot be opened. Version 4
+    // sent the same event with `isSourceLoaded` false; version 5 sends true.
+    const sourceFailed = () =>
+      ({
+        sourceId: 'rasterImage',
+        isSourceLoaded: true,
+        source: { url: 'cog://cog.example/layer.tif' },
+        error: new Error('File not found (404)'),
+      }) as any;
+
+    // a single tile failing comes with the tile that failed
+    const tileFailed = () => ({ ...sourceFailed(), tile: {} }) as any;
+
+    const fail = (event: any) => (component as any).onErrorListener(event);
+
+    beforeEach(() => {
+      const state = TestBed.inject(DataLayersStateService);
+      setLoading = jasmine.isSpy(state.setDataLayerLoading)
+        ? (state.setDataLayerLoading as jasmine.Spy)
+        : spyOn(state, 'setDataLayerLoading');
+      reload = jasmine.isSpy(state.reloadDataLayerUrl)
+        ? (state.reloadDataLayerUrl as jasmine.Spy)
+        : spyOn(state, 'reloadDataLayerUrl');
+      setLoading.calls.reset();
+      reload.calls.reset();
+      openSnackBar = spyOn(TestBed.inject(MatSnackBar), 'open');
+      mockMap.getSource.and.returnValue({} as any);
+    });
+
+    it('retries the first two times', () => {
+      fail(sourceFailed());
+      fail(sourceFailed());
+
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up on the third and stops loading', () => {
+      fail(sourceFailed());
+      fail(sourceFailed());
+      fail(sourceFailed());
+
+      expect(reload).toHaveBeenCalledTimes(2);
+      expect(setLoading.calls.mostRecent().args[0]).toBeFalse();
+    });
+
+    it('says so instead of spinning forever', () => {
+      fail(sourceFailed());
+      fail(sourceFailed());
+      fail(sourceFailed());
+
+      expect(openSnackBar.calls.mostRecent().args[0]).toBe(
+        '[Error] Unable to load data layer.'
+      );
+    });
+
+    // a fetch that 404s throws a plain Error, with no `errors` to report
+    it('reports a failure whose error carries no list of causes', () => {
+      fail(sourceFailed());
+      fail(sourceFailed());
+
+      expect(() => fail(sourceFailed())).not.toThrow();
+      expect(setLoading.calls.mostRecent().args[0]).toBeFalse();
+    });
+
+    it('leaves the layer alone when a single tile fails', () => {
+      fail(tileFailed());
+      fail(tileFailed());
+      fail(tileFailed());
+
+      expect(reload).not.toHaveBeenCalled();
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('ignores an error from another source', () => {
+      fail({ ...sourceFailed(), sourceId: 'somethingElse' });
+
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('starts counting again once a layer loads', () => {
+      fail(sourceFailed());
+      fail(sourceFailed());
+      (component as any).onDataListener({
+        sourceId: 'rasterImage',
+        isSourceLoaded: true,
+      });
+      reload.calls.reset();
+      fail(sourceFailed());
+
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+  });
 });
