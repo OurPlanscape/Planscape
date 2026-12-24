@@ -1,7 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import {
   ButtonComponent,
@@ -40,8 +39,7 @@ import { MapViewerLinkCardComponent } from '../map-viewer-link-card/map-viewer-l
 
   styleUrl: './workspace-dashboard.component.scss',
 })
-export class WorkspaceDashboardComponent implements OnInit {
-  private breadcrumbService = inject(BreadcrumbService);
+export class WorkspaceDashboardComponent {
   private route = inject(ActivatedRoute);
   private workspaceState = inject(WorkspaceState);
   private workspaceActionsService = inject(WorkspaceActionsService);
@@ -64,13 +62,6 @@ export class WorkspaceDashboardComponent implements OnInit {
 
   shareWorkspace(workspace: Workspace) {
     this.workspaceActionsService.shareWorkspace(workspace);
-  }
-
-  ngOnInit(): void {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Home ',
-      backUrl: '/home',
-    });
   }
 
   handleNavigation() {

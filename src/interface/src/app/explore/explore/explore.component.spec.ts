@@ -11,17 +11,11 @@ import { Plan, Scenario } from '@app/types';
 import { ExploreSidebarComponent } from '@explore/explore-sidebar/explore-sidebar.component';
 import { overrideFeatureFlags } from '@features/testing';
 import { SyncedMapsComponent } from '@maplibre-map/synced-maps/synced-maps.component';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ExploreStorageService } from '@services/local-storage.service';
 import { MapModuleService } from '@services/map-module.service';
 import { SharedModule } from '@shared';
 import { Geometry } from 'geojson';
-import {
-  MockComponents,
-  MockDeclarations,
-  MockProvider,
-  MockProviders,
-} from 'ng-mocks';
+import { MockComponents, MockDeclarations, MockProvider } from 'ng-mocks';
 import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { SidebarTabs } from '@explore/sidebar-tabs';
@@ -30,7 +24,6 @@ import { ExploreComponent } from './explore.component';
 
 describe('ExploreComponent', () => {
   let fixture: ComponentFixture<ExploreComponent>;
-  let breadcrumbService: BreadcrumbService;
   let currentPlanId$: BehaviorSubject<number | null>;
   let currentPlanOrNull$: BehaviorSubject<Plan | null>;
   let currentPlanWorkspaceId$: Subject<number | null>;
@@ -61,16 +54,8 @@ describe('ExploreComponent', () => {
   };
 
   function setupComponent() {
-    breadcrumbService = TestBed.inject(BreadcrumbService);
     fixture = TestBed.createComponent(ExploreComponent);
-    spyOn(breadcrumbService, 'updateBreadCrumb');
     fixture.detectChanges();
-  }
-
-  function lastBreadcrumbConfig() {
-    return (
-      breadcrumbService.updateBreadCrumb as jasmine.Spy
-    ).calls.mostRecent().args[0];
   }
 
   beforeEach(async () => {
@@ -95,7 +80,7 @@ describe('ExploreComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        MockProviders(BreadcrumbService, ExploreStorageService),
+        MockProvider(ExploreStorageService),
         MockProvider(PlanState, {
           currentPlanId$,
           currentPlanWorkspaceId$,
@@ -148,45 +133,6 @@ describe('ExploreComponent', () => {
     expect(
       fixture.debugElement.query(By.css('app-explore-sidebar'))
     ).toBeTruthy();
-  });
-
-  it('should use scenario breadcrumb label and backUrl when scenarioId, plan and scenario exist', () => {
-    setupComponent();
-
-    const config = lastBreadcrumbConfig();
-    expect(config.label).toEqual('Map Viewer: Test Scenario');
-    expect(config.backUrl).toContain('/scenario/1234/dashboard');
-  });
-
-  it('should set a breadcrumb to Plan when no scenarioId is present', () => {
-    delete mockRouteSnapshotData.scenarioId;
-    setupComponent();
-
-    const config = lastBreadcrumbConfig();
-    expect(config.label).toEqual('Map Viewer: Test Plan');
-    expect(config.backUrl).not.toContain('/scenario/');
-  });
-
-  it('leaves the breadcrumb alone once the user leaves the map viewer', () => {
-    setupComponent();
-    const updateBreadCrumb = breadcrumbService.updateBreadCrumb as jasmine.Spy;
-    updateBreadCrumb.calls.reset();
-
-    fixture.destroy();
-    currentPlan$.next({ ...mockPlan, id: 1000, name: 'Another Plan' });
-
-    expect(updateBreadCrumb).not.toHaveBeenCalled();
-  });
-
-  it('should set a "New Plan" breadcrumb with no plan', () => {
-    delete mockRouteSnapshotData.planId;
-    delete mockRouteSnapshotData.scenarioId;
-    currentPlanId$.next(null);
-    setupComponent();
-
-    const config = lastBreadcrumbConfig();
-    expect(config.label).toEqual('New Plan');
-    expect(config.backUrl).toEqual('/');
   });
 
   describe('the favorites of a planning area', () => {
@@ -318,18 +264,6 @@ describe('ExploreComponent', () => {
       expect(fixture.componentInstance.tabIndex).toBe(SidebarTabs.DATA_LAYERS);
       expect(fixture.componentInstance.panelExpanded).toBe(true);
     });
-  });
-
-  it('points "New Plan" back to the workspace in the workspace map viewer', () => {
-    delete mockRouteSnapshotData.planId;
-    delete mockRouteSnapshotData.scenarioId;
-    currentPlanId$.next(null);
-    (TestBed.inject(ActivatedRoute).snapshot as any).pathFromRoot = [
-      { paramMap: convertToParamMap({ workspaceId: '7' }) },
-    ];
-    setupComponent();
-
-    expect(lastBreadcrumbConfig().backUrl).toEqual('/workspace/7');
   });
 
   describe('a link to something the user cannot open', () => {

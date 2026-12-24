@@ -29,7 +29,6 @@ import { ScenarioResultsComponent } from '@scenario/scenario-results/scenario-re
 import { userCanAddTreatmentPlan } from '@plan/permissions';
 import { PlanState } from '@plan/plan.state';
 import { getPlanPath } from '@plan/plan-helpers';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import {
   isPlanningApproachSubUnits,
   scenarioCanHaveTreatmentPlans,
@@ -68,7 +67,6 @@ export class ViewScenarioComponent {
   private scenarioService = inject(ScenarioService);
   private router = inject(Router);
   private dataLayersStateService = inject(DataLayersStateService);
-  private breadcrumbService = inject(BreadcrumbService);
   private dialog = inject(MatDialog);
   private mapModuleService = inject(MapModuleService);
   private webSocketService = inject(WebSocketService);
@@ -127,24 +125,6 @@ export class ViewScenarioComponent {
           this.tabGroup.selectedIndex = ScenarioTabs.MAP_LAYERS;
         }
       });
-
-    this.scenario$.pipe(untilDestroyed(this)).subscribe((s) => {
-      // On specific scenario
-      let scenarioBackUrl = getPlanPath(this.planId, this.route.snapshot);
-      const status = s.scenario_result?.status;
-
-      // Only modify the URL if it's NOT a failure or panic
-      if (status !== 'FAILURE' && status !== 'PANIC') {
-        const targetId = s.parent || s.id;
-        scenarioBackUrl += `/scenario/${targetId}/dashboard`;
-      }
-      this.breadcrumbService.updateBreadCrumb({
-        label: s.name,
-        backUrl: scenarioBackUrl,
-        icon: 'close',
-        blackText: true,
-      });
-    });
 
     this.listenForChanges();
   }

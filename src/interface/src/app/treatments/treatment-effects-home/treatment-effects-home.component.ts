@@ -6,7 +6,6 @@ import { AsyncPipe } from '@angular/common';
 import { ScenarioState } from '@app/scenario/scenario.state';
 import { PlanState } from '@app/plan/plan.state';
 import { TREATMENT_EFFECTS_URL, SharedModule } from '@app/shared';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 
 @Component({
@@ -25,17 +24,9 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 export class TreatmentEffectsHomeComponent {
   private scenarioState = inject(ScenarioState);
   private planState = inject(PlanState);
-  private breadcrumbService = inject(BreadcrumbService);
 
   currentScenario$ = this.scenarioState.currentScenario$;
   currentPlan$ = this.planState.currentPlan$;
-
-  constructor() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Scenario Dashboard ',
-      backUrl: '../dashboard',
-    });
-  }
 
   openTooltipLink() {
     window.open(TREATMENT_EFFECTS_URL, '_blank');

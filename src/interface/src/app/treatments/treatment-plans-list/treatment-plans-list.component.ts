@@ -16,7 +16,6 @@ import {
   canEditTreatmentPlan,
   userCanAddTreatmentPlan,
 } from '@app/plan/permissions';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
@@ -54,7 +53,6 @@ import { AnalyticsService } from '@app/services/analytics.service';
 export class TreatmentPlansListComponent {
   private treatmentsService = inject(TreatmentsService);
   private webSocketService = inject(WebSocketService);
-  private breadcrumbService = inject(BreadcrumbService);
   private analyticsService = inject(AnalyticsService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -106,18 +104,6 @@ export class TreatmentPlansListComponent {
 
     if (status === 'SUCCESS') {
       route.push('impacts');
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Direct Treatment Impacts: ' + treatment.name,
-        backUrl: this.router.url,
-        blackText: true,
-      });
-    } else {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Treatment Plan: ' + treatment.name,
-        backUrl: this.router.url,
-        blackText: true,
-        icon: 'close',
-      });
     }
     this.router.navigate(route, { relativeTo: this.route });
   }

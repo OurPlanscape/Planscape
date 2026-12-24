@@ -1,43 +1,28 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 
+import { AsyncPipe } from '@angular/common';
 import { Params, RouterModule } from '@angular/router';
 import { HomeParametersStorageService } from '@services/local-storage.service';
-import { MatDialogModule } from '@angular/material/dialog';
-import { PlanState } from '@plan/plan.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { ButtonComponent } from '@styleguide';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-nav-bar',
-  imports: [CommonModule, ButtonComponent, RouterModule, MatDialogModule],
+  imports: [AsyncPipe, ButtonComponent, RouterModule],
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.scss'],
 })
-export class NavBarComponent implements OnInit {
+export class NavBarComponent {
   private homeParametersStorageService = inject(HomeParametersStorageService);
-  private planState = inject(PlanState);
   private breadcrumbService = inject(BreadcrumbService);
-
-  @Input() area:
-    | 'SCENARIOS'
-    | 'EXPLORE'
-    | 'SCENARIO' // remove after SCENARIO_CONFIG_UI
-    | 'NEW_SCENARIO'
-    | 'TREATMENTS'
-    | 'TREATMENTS_PROJECT_AREA'
-    | 'DIRECT_IMPACTS'
-    | 'CLIMATE_FORESIGHT' = 'EXPLORE';
-
-  params: Params | null = null;
-
-  currentPlan$ = this.planState.currentPlan$;
 
   breadcrumb$ = this.breadcrumbService.breadcrumb$;
 
-  @Input() showForsysLogo = false;
+  /**
+   * The page, sort and filters the planning area list was left on. Carried onto
+   * the back link so going back lands on the list as the user left it.
+   */
+  savedListParams: Params | null = this.homeParametersStorageService.getItem();
 
-  ngOnInit(): void {
-    this.params = this.homeParametersStorageService.getItem();
-  }
+  @Input() showForsysLogo = false;
 }

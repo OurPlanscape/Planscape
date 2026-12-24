@@ -3,11 +3,10 @@
     <section class="nav-heading">
       <button
         sg-button
-        class="help"
         variant="icon-only"
         [icon]="breadCrumb.icon || 'arrow_back'"
         [routerLink]="breadCrumb.backUrl"
-        [queryParams]="params"
+        [queryParams]="savedListParams"
         queryParamsHandling="merge"></button>
       <div class="current-page" [class.black-text]="breadCrumb.blackText">
         {{ breadCrumb.label }}

@@ -2,7 +2,7 @@
   <sg-overlay-loader [offsetTop]="48"></sg-overlay-loader>
 }
 
-<app-nav-bar [area]="($navBarArea$ | async) || 'TREATMENTS'">
+<app-nav-bar>
   <app-treatment-navbar-menu
     [treatmentPlanName]="(treatmentPlanName$ | async) || ''"
     (treatmentPlanDeleted)="redirectToScenario()"

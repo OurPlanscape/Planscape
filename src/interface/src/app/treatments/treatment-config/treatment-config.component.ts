@@ -40,7 +40,7 @@ import { canRunTreatmentAnalysis } from '@plan/permissions';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AnalyticsService } from '@services/analytics.service';
 import { PlanState } from '@plan/plan.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import { getPlanPath } from '@plan/plan-helpers';
@@ -99,10 +99,6 @@ export class TreatmentConfigComponent {
   showTreatmentLegend$ = this.mapConfig.showTreatmentLegend$;
   @ViewChild(TreatmentMapComponent) mapElement: any;
 
-  $navBarArea$ = this.projectAreaId$.pipe(
-    map((id) => (id ? 'TREATMENTS_PROJECT_AREA' : 'TREATMENTS'))
-  );
-
   loading = true;
 
   constructor() {
@@ -131,13 +127,7 @@ export class TreatmentConfigComponent {
           .subscribe((_) => (this.loading = false));
       });
 
-    this.treatmentsState.breadcrumb$
-      .pipe(untilDestroyed(this))
-      .subscribe((breadcrumb) => {
-        if (breadcrumb) {
-          this.breadcrumbService.updateBreadCrumb(breadcrumb);
-        }
-      });
+    this.breadcrumbService.setPageBreadcrumb(this.treatmentsState.breadcrumb$);
   }
 
   getMapAttributions() {
