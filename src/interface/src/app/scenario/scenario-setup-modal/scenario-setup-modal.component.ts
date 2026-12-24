@@ -12,13 +12,12 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { SNACK_ERROR_CONFIG } from '@shared';
 import { ScenarioService } from '@services';
 import { Router, UrlTree } from '@angular/router';
 import { Scenario, SCENARIO_TYPE } from '@types';
 import { EMPTY, from, map, Observable, switchMap, take, tap } from 'rxjs';
 import { ForsysService } from '@services/forsys.service';
+import { getFieldError } from '@services/errors';
 import { ForsysData } from '../../types/module.types';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { getPlanPath } from '@plan/plan-helpers';
@@ -43,7 +42,6 @@ export class ScenarioSetupModalComponent implements OnInit {
     parentId?: number;
     type: SCENARIO_TYPE;
   }>(MAT_DIALOG_DATA);
-  private matSnackBar = inject(MatSnackBar);
   private scenarioService = inject(ScenarioService);
   private router = inject(Router);
   private forsysService = inject(ForsysService);
@@ -111,13 +109,14 @@ export class ScenarioSetupModalComponent implements OnInit {
   handleSubmit(): void {
     if (this.scenarioNameForm.valid) {
       this.submitting = true;
+      this.errorMessage = '';
       const scenarioName =
         this.scenarioNameForm.get('scenarioName')?.value || '';
 
       // in handleSubmit
       if (this.data.fromClone && !this.editMode && this.data.scenario) {
         this.handleClone(this.data.scenario, scenarioName).subscribe({
-          error: (e) => this.handleCloneError(e),
+          error: (e) => this.showError(e, 'Unable to copy scenario.'),
         });
       } else if (!this.editMode) {
         this.createScenario(scenarioName);
@@ -184,15 +183,8 @@ export class ScenarioSetupModalComponent implements OnInit {
         })
       )
       .subscribe({
-        error: (e) => {
-          this.handleSubmitError(e);
-        },
+        error: (e) => this.showError(e, 'Unable to create scenario.'),
       });
-  }
-
-  private showErrorSnackbar(message?: string) {
-    const displayMessage = message ?? '[Error] Unable to create scenario...';
-    this.matSnackBar.open(displayMessage, 'Dismiss', SNACK_ERROR_CONFIG);
   }
 
   private editScenarioName(name: string) {
@@ -207,23 +199,7 @@ export class ScenarioSetupModalComponent implements OnInit {
           this.dialogRef.close(true);
           this.submitting = false;
         },
-        error: (e) => {
-          // detect known errors
-          this.submitting = false;
-          if (
-            e.error.errors?.global &&
-            e.error.errors?.global.some((msg: string) =>
-              msg.includes(
-                'The fields planning_area, name must make a unique set.'
-              )
-            )
-          ) {
-            this.errorMessage =
-              'This name is already used by another scenario in this planning area.';
-          } else {
-            this.showErrorSnackbar();
-          }
-        },
+        error: (e) => this.showError(e, 'Unable to rename scenario.'),
       });
   }
 
@@ -236,25 +212,19 @@ export class ScenarioSetupModalComponent implements OnInit {
     this.handleSubmit();
   }
 
-  private handleCloneError(e: any) {
+  private showError(e: any, fallbackMessage: string) {
     this.submitting = false;
-    this.dialogRef.close(false);
-    this.showErrorSnackbar('[Error] Unable to clone scenario.');
+    this.errorMessage = this.getNameError(e) || fallbackMessage;
   }
 
-  private handleSubmitError(e: any, closeOnGeneric = false) {
-    this.submitting = false;
-    this.dialogRef.close(false);
-
-    const isNameConflict = e?.error?.errors?.global?.some((msg: string) =>
-      msg.includes('The fields planning_area, name must make a unique set.')
+  // Returns the message to show on the name field, or '' if the error is unrelated to it
+  private getNameError(e: any): string {
+    const isNameConflict = getFieldError(e, 'global')?.includes(
+      'The fields planning_area, name must make a unique set.'
     );
     if (isNameConflict) {
-      this.errorMessage =
-        'This name is already used by another scenario in this planning area.';
-    } else {
-      this.showErrorSnackbar();
-      if (closeOnGeneric) this.dialogRef.close(false);
+      return 'This name is already used by another scenario in this planning area.';
     }
+    return getFieldError(e, 'name') ?? '';
   }
 }
