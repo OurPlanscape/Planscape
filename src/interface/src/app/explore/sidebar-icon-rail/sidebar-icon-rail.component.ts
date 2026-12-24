@@ -7,6 +7,8 @@ export interface SidebarRailItem {
   id: string;
   /** Material symbol name. */
   icon: string;
+  /** Uses the solid version of the icon. */
+  filled?: boolean;
   /** Shown as the tooltip, and as the panel title. */
   label: string;
   /** Rendered muted and not selectable, for items whose panel doesn't exist yet. */
