@@ -52,7 +52,10 @@
 }
 
 .mobile-menu {
+  background: none;
   border: none;
+  color: colors.$color-white;
+  cursor: pointer;
   line-height: 0;
   @include media.on-large() {
     display: none;

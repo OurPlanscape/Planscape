@@ -85,6 +85,20 @@
       color: colors.$color-black;
     }
 
+    .mat-expansion-panel-header.header-content .mat-expansion-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-top: 0;
+      padding: 0;
+
+      &::after {
+        margin-top: -5px; // the caret is drawn in the lower half of its box
+      }
+    }
+
     .mat-expansion-panel-body {
       padding: 0 14px 0;
       display: flex;
@@ -108,7 +122,7 @@
 .left-content {
   @include mixins.xs-label();
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-left: 4px;

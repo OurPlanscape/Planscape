@@ -57,7 +57,11 @@
   }
 
   <!--  Mobile menu-->
-  <button class="mat-icon-button mobile-menu" (click)="toggleSidePanel()">
+  <button
+    class="mobile-menu"
+    aria-label="Menu"
+    [attr.aria-expanded]="sidebarOpen"
+    (click)="toggleSidePanel()">
     @if (!sidebarOpen) {
       <mat-icon>menu</mat-icon>
     }
