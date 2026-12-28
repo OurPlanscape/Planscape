@@ -68,20 +68,43 @@ export class FundingReportToZipService {
     tick();
 
     await this.capture.withExportMode(async () => {
-      const used = new Set<string>();
-      for (const [i, card] of cards.entries()) {
-        const name = this.uniqueName(this.cardName(card, i), used);
+      const usedSections = new Set<string>();
+      const usedCharts = new Set<string>(); // charts/ is a separate folder, so separate names
 
-        // collect the charts from each section
-        const chartCanvases = Array.from(card.querySelectorAll('canvas'));
-        for (const [j, canvas] of chartCanvases.entries()) {
-          if (Chart.getChart(canvas)) {
-            const suffix = chartCanvases.length > 1 ? `-${j + 1}` : '';
-            zip.file(
-              `charts/${name}${suffix}.png`,
-              await canvasToBlob(this.capture.captureChartCanvas(canvas))
-            );
-          }
+      for (const [i, card] of cards.entries()) {
+        const name = this.uniqueName(this.cardName(card, i), usedSections);
+
+        // capture the surrounding chart element, with title and subtitle
+        const wrappers = Array.from(
+          card.querySelectorAll<HTMLElement>('.chart-w-label')
+        );
+        for (const [j, wrapper] of wrappers.entries()) {
+          const raw =
+            wrapper.dataset['exportName'] ||
+            wrapper.id ||
+            wrapper.querySelector('h5')?.textContent?.trim() ||
+            `${name}-chart-${j + 1}`;
+          const chartName = this.uniqueName(
+            this.slugify(raw, `${name}-chart-${j + 1}`),
+            usedCharts
+          );
+          zip.file(
+            `charts/${chartName}.png`,
+            await canvasToBlob(await this.capture.captureElement(wrapper, 3))
+          );
+        }
+
+        // then also capture any other charts without a title...
+        const bareCharts = Array.from(card.querySelectorAll('canvas')).filter(
+          (c) => Chart.getChart(c) && !c.closest('.chart-w-label')
+        );
+        for (const [j, canvas] of bareCharts.entries()) {
+          const suffix = bareCharts.length > 1 ? `-${j + 1}` : '';
+          const chartName = this.uniqueName(`${name}${suffix}`, usedCharts);
+          zip.file(
+            `charts/${chartName}.png`,
+            await canvasToBlob(this.capture.captureChartCanvas(canvas))
+          );
         }
         zip.file(
           `sections/${name}.png`,
@@ -116,18 +139,11 @@ export class FundingReportToZipService {
 
   // sanitize element names for inclusion
   private cardName(card: HTMLElement, index: number): string {
-    const raw =
-      card.dataset['exportName'] ||
-      card.id || // ids actually describe the cards -- TODO: maybe add another label in the template?
-      `section-${index + 1}`;
-
-    const slug = raw
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return slug || `section-${index + 1}`;
+    const fallback = `section-${index + 1}`;
+    return this.slugify(
+      card.dataset['exportName'] || card.id || fallback,
+      fallback
+    );
   }
 
   // prevent name collisions for sections with multiple elements
@@ -150,5 +166,17 @@ export class FundingReportToZipService {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  //create safe asset file name
+  private slugify(raw: string, fallback: string): string {
+    const slug = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1-$2') // camelCase ids -> camel-case
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug || fallback;
   }
 }

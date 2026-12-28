@@ -434,3 +434,21 @@ h5 {
     max-height: 120px;
   }
 }
+
+.export-only {
+  display: none;
+}
+
+:host-context(body.is-exporting) {
+  .screen-only {
+    display: none;
+  }
+
+  .export-only {
+    display: inline;
+  }
+
+  .chart-w-label {
+    padding: 4px;
+  }
+}

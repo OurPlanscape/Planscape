@@ -92,7 +92,7 @@
         </div>
       }
 
-      <div>
+      <div class="chart-w-label">
         <h5>Unhealthy Smoke Production</h5>
         @if (smokeHasData) {
           <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
@@ -120,7 +120,7 @@
           </sg-message-card>
         }
       </div>
-      <div class="top-section-divider">
+      <div class="top-section-divider chart-w-label">
         <h5>Standing Aboveground Live Tree Carbon</h5>
         @if (treeCarbonHasData) {
           <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
@@ -168,17 +168,18 @@
             (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
         </div>
       }
-      <div>
+      <div class="chart-w-label">
         <h5>
           Flame Length
           <sg-popover
+            class="screen-only"
             [modal]="true"
             icon="info"
             [contentTemplate]="tooltipContent"
             (opened)="tooltipName = 'Flame Length'"></sg-popover>
         </h5>
         @if (!isPreview && configEditable) {
-          <div class="summary-card">
+          <div class="summary-card screen-only">
             <label class="flame-length-label" for="flame-length-interval">
               Percentage of project area(s) with flame length reduced from:
             </label>
@@ -197,6 +198,10 @@
               </mat-select>
             </mat-form-field>
           </div>
+          <p class="chart-subtitle export-only">
+            Percentage of project area(s) with flame length reduced from:
+            {{ selectedFlameLengthLabel }}
+          </p>
         }
         @if (!isPreview && configReadonly) {
           <div class="summary-card">
