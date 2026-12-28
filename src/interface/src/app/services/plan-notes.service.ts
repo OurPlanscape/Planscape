@@ -22,7 +22,14 @@ export class PlanNotesService {
   private _notes$: BehaviorSubject<Note[]> = new BehaviorSubject<Note[]>([]);
   public notes$: Observable<Note[]> = this._notes$.asObservable();
 
+  // the planning area the notes belong to
+  private notesPlanId: number | null = null;
+
   getNotes(planningAreaId: number): Observable<Note[]> {
+    if (planningAreaId !== this.notesPlanId) {
+      this.notesPlanId = planningAreaId;
+      this._notes$.next([]);
+    }
     return this.http
       .get<Note[]>(
         environment.backend_endpoint.concat(
@@ -35,7 +42,9 @@ export class PlanNotesService {
       .pipe(
         shareReplay(1),
         tap((notes: Note[]) => {
-          this._notes$.next(notes);
+          if (planningAreaId === this.notesPlanId) {
+            this._notes$.next(notes);
+          }
         })
       );
   }

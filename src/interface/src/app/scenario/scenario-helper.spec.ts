@@ -4,6 +4,7 @@ import {
   getGroupedGoals,
   getResultsTableHeadline,
   getThresholdDisplayText,
+  isScenarioRunning,
   sanitizePayloadForScenarioType,
   scenarioHasCapability,
   suggestUniqueName,
@@ -506,5 +507,23 @@ describe('getThresholdDisplayText', () => {
     expect(
       getThresholdDisplayText([{ operator: 'btw' as never, value: '1,2' }])
     ).toBe('btw 1,2');
+  });
+});
+
+describe('isScenarioRunning', () => {
+  const withStatus = (status?: string) =>
+    ({
+      scenario_result: status ? { status } : undefined,
+    }) as unknown as Scenario;
+
+  it('is running while it waits to run or runs', () => {
+    expect(isScenarioRunning(withStatus('PENDING'))).toBeTrue();
+    expect(isScenarioRunning(withStatus('RUNNING'))).toBeTrue();
+  });
+
+  it('is not running once done, or without a result', () => {
+    expect(isScenarioRunning(withStatus('SUCCESS'))).toBeFalse();
+    expect(isScenarioRunning(withStatus('FAILURE'))).toBeFalse();
+    expect(isScenarioRunning(withStatus())).toBeFalse();
   });
 });
