@@ -33,6 +33,7 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 // Helper to build a minimal ScenarioRow
 function makeScenario(id: number) {
@@ -105,6 +106,7 @@ describe('ScenariosListComponent (live updates)', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         MockProvider(PlanState, {
@@ -131,6 +133,35 @@ describe('ScenariosListComponent (live updates)', () => {
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('shows the list the workspace store has while fetching it', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    const cached = [makeScenario(7)];
+    spyOn(store, 'scenarioList').and.returnValue(cached);
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(new Subject<any>());
+
+    fixture.detectChanges();
+
+    expect(store.scenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at'
+    );
+    expect(component.activeScenarios).toEqual(cached);
+    expect(component.loading).toBeFalse();
+  });
+
+  it('gives the workspace store the list it fetched', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    spyOn(store, 'setScenarioList');
+
+    fixture.detectChanges();
+
+    expect(store.setScenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at',
+      [makeScenario(1)]
+    );
   });
 
   it('spells out the acreage limit the backend sends', () => {
@@ -292,6 +323,7 @@ describe('ScenariosListComponent should support various modes', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         { provide: Router, useValue: routerSpy },
@@ -359,6 +391,38 @@ describe('ScenariosListComponent should support various modes', () => {
       fixture.componentRef.setInput('projectAreaId', undefined);
       expect(() => fixture.detectChanges()).toThrowError(
         'ScenariosListComponent: projectAreaId is required when mode is "project-area"'
+      );
+    });
+
+    it('shows the children the workspace store has while fetching them', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      const cached = [makeScenario(7)];
+      spyOn(store, 'scenarioList').and.returnValue(cached);
+      spyOn(store, 'setScenarioList');
+      scenarioSvcSpy.getProjectAreaChildScenarios.and.returnValue(
+        new Subject<any>()
+      );
+
+      fixture.detectChanges();
+
+      expect(store.scenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at'
+      );
+      expect(component.activeScenarios).toEqual(cached);
+      expect(component.loading).toBeFalse();
+    });
+
+    it('gives the workspace store the children it fetched', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      spyOn(store, 'setScenarioList');
+
+      fixture.detectChanges();
+
+      expect(store.setScenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at',
+        [makeScenario(1)]
       );
     });
 

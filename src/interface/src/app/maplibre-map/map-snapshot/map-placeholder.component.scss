@@ -1,0 +1,8 @@
+@use 'colors';
+
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: colors.$color-light-gray;
+}

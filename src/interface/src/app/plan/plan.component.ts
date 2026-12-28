@@ -1,22 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, take } from 'rxjs';
 import { Plan } from '@types';
-import { Note, PlanningAreaNotesService } from '@services';
-import { NotesPanelState } from '@styleguide';
-import {
-  NOTE_DELETE_DIALOG,
-  SNACK_ERROR_CONFIG,
-  SNACK_NOTICE_CONFIG,
-} from '@shared';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { PlanState } from './plan.state';
 import { ScenarioState } from '@scenario/scenario.state';
 import { canAddScenario } from './permissions';
 import { getPlanPath, PlanningAreaCreationOrigin } from './plan-helpers';
-import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
 import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/success-dialog.component';
 import { OverlayLoaderComponent } from '../../styleguide/overlay-loader/overlay-loader.component';
 import { ResourceUnavailableComponent } from '../shared/resource-unavailable/resource-unavailable.component';
@@ -37,7 +27,6 @@ import { AnalyticsToolsListComponent } from './analytics-tools-list/analytics-to
   selector: 'app-plan',
   templateUrl: './plan.component.html',
   styleUrls: ['./plan.component.scss'],
-  providers: [PlanningAreaNotesService],
   imports: [
     OverlayLoaderComponent,
     ResourceUnavailableComponent,
@@ -53,120 +42,37 @@ import { AnalyticsToolsListComponent } from './analytics-tools-list/analytics-to
     AsyncPipe,
   ],
 })
-export class PlanComponent implements OnInit {
+export class PlanComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private notesService = inject(PlanningAreaNotesService);
   private dialog = inject(MatDialog);
-  private snackbar = inject(MatSnackBar);
   private planState = inject(PlanState);
   private scenarioState = inject(ScenarioState);
   private featureService = inject(FeatureService);
 
   planId = this.route.snapshot.paramMap.get('planId');
   planNotFound: boolean = !this.planId;
-  panelNotes: Note[] = [];
-  notesPanelState: NotesPanelState = 'READY';
-  currentPlan$ = this.planState.currentPlan$;
+  // shown from the list row until the plan loads
+  summary$ = this.planState.currentPlanSummary$;
   dataUploadEnabled = this.featureService.isFeatureEnabled('DATA_UPLOAD');
-
-  loadingPlan = false;
 
   constructor() {
     // reset scenario id if any
     this.scenarioState.resetScenarioId();
 
-    this.loadingPlan = true;
     if (this.planId === null) {
-      this.planNotFound = true;
       return;
     }
-    this.currentPlan$
-      .pipe(
-        untilDestroyed(this),
-        finalize(() => {
-          this.loadingPlan = false;
-        })
-      )
-      .subscribe({
-        next: () => {
-          this.loadingPlan = false;
-        },
-        error: () => {
-          this.planNotFound = true;
-        },
-      });
+    this.planState.currentPlan$.pipe(untilDestroyed(this)).subscribe({
+      error: () => (this.planNotFound = true),
+    });
 
     this.checkForInProgressModal();
     this.checkForPlanningAreaCreatedModal();
   }
 
-  ngOnInit() {
-    this.loadNotes();
-  }
-
   backToOverview() {
     this.router.navigate([getPlanPath(this.planId!, this.route.snapshot)]);
-  }
-
-  //notes handling functions
-  addNote(comment: string) {
-    this.notesPanelState = 'SAVING';
-    if (this.planId) {
-      this.notesService.addNote(this.planId, comment).subscribe({
-        next: () => {
-          this.loadNotes();
-        },
-        error: () => {
-          this.snackbar.open(
-            `Error: could not add note.`,
-            'Dismiss',
-            SNACK_ERROR_CONFIG
-          );
-        },
-        complete: () => {
-          this.notesPanelState = 'READY';
-        },
-      });
-    }
-  }
-
-  handleNoteDelete(n: Note) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: NOTE_DELETE_DIALOG,
-    });
-    dialogRef
-      .afterClosed()
-      .pipe(take(1))
-      .subscribe((confirmed: boolean) => {
-        if (confirmed && this.planId) {
-          this.notesService.deleteNote(this.planId, n.id).subscribe({
-            next: () => {
-              this.snackbar.open(
-                `Deleted note`,
-                'Dismiss',
-                SNACK_NOTICE_CONFIG
-              );
-              this.loadNotes();
-            },
-            error: () => {
-              this.snackbar.open(
-                `Error: Could not delete note.`,
-                'Dismiss',
-                SNACK_ERROR_CONFIG
-              );
-            },
-          });
-        }
-      });
-  }
-
-  loadNotes() {
-    if (this.planId) {
-      this.notesService.getNotes(this.planId).subscribe((notes: Note[]) => {
-        this.panelNotes = notes;
-      });
-    }
   }
 
   canAddScenario(plan: Plan) {
