@@ -1,3 +1,10 @@
+import {
+  fundingDashboardCrumb,
+  fundingReportCrumb,
+  planningAreaOverviewCrumb,
+  scenarioDashboardCrumb,
+  scenarioDetailCrumb,
+} from '@app/breadcrumbs/breadcrumb.definitions';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { resetDatalayerResolver } from '@resolvers/reset-datalayer.resolver';
@@ -9,11 +16,12 @@ import { DashboardSwitcherComponent } from './dashboard-switcher/dashboard-switc
 import { FundingDashboardComponent } from '@app/funding/funding-dashboard/funding-dashboard.component';
 import { FullReportViewComponent } from '@app/funding/full-report-view/full-report-view.component';
 
-const routes: Routes = [
+export const scenarioModuleRoutes: Routes = [
   {
     path: '',
     component: ScenarioComponent,
     title: 'Scenario Configuration',
+    data: { breadcrumb: planningAreaOverviewCrumb },
     resolve: {
       scenarioId: scenarioLoaderResolver,
     },
@@ -21,6 +29,7 @@ const routes: Routes = [
   {
     path: ':scenarioId/dashboard',
     component: DashboardSwitcherComponent,
+    data: { breadcrumb: scenarioDashboardCrumb },
     title: 'Scenario Dashboard',
     canDeactivate: [canDeactivateGuard],
     resolve: {
@@ -31,6 +40,7 @@ const routes: Routes = [
   {
     path: ':scenarioId/funding',
     component: FundingDashboardComponent,
+    data: { breadcrumb: fundingDashboardCrumb },
     title: 'Funding Dashboard',
     canDeactivate: [canDeactivateGuard],
     resolve: {
@@ -41,6 +51,7 @@ const routes: Routes = [
   {
     path: ':scenarioId/funding/report',
     component: FullReportViewComponent,
+    data: { breadcrumb: fundingReportCrumb },
     title: 'Funding Report',
     canDeactivate: [canDeactivateGuard],
     resolve: {
@@ -52,6 +63,7 @@ const routes: Routes = [
   {
     path: ':scenarioId',
     component: ScenarioRoutePlaceholderComponent,
+    data: { breadcrumb: scenarioDetailCrumb },
     title: 'Scenario Configuration',
     canDeactivate: [canDeactivateGuard],
     resolve: {
@@ -62,7 +74,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forChild(scenarioModuleRoutes)],
   exports: [RouterModule],
 })
 export class ScenarioRoutingModule {}

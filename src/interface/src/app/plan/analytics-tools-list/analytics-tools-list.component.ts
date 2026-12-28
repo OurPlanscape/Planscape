@@ -1,6 +1,5 @@
 import { Component, Input, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { Capabilities } from '@types';
 import { ToolLinkComponent } from '@app/standalone/tool-link/tool-link.component';
@@ -12,7 +11,6 @@ import { ToolLinkComponent } from '@app/standalone/tool-link/tool-link.component
   styleUrl: './analytics-tools-list.component.scss',
 })
 export class AnalyticsToolsListComponent {
-  private breadcrumbService = inject(BreadcrumbService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -28,10 +26,6 @@ export class AnalyticsToolsListComponent {
       return;
     }
     const planPath = getPlanPath(planId, this.route.snapshot);
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Planning Area Overview',
-      backUrl: planPath,
-    });
     this.router.navigate([planPath, 'climate-foresight']);
   }
 }

@@ -5,13 +5,12 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Subject, of } from 'rxjs';
 import { FundingDashboardComponent } from '@app/funding/funding-dashboard/funding-dashboard.component';
 import { MockProvider } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { ToolInfoCardComponent } from '@styleguide/tool-info-card/tool-info-card.component';
 import { ProductAnalyticsService } from '@services/product-analytics.service';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { ScenarioState } from '@scenario/scenario.state';
 import { PlanState } from '@plan/plan.state';
 import { AuthService } from '@services/auth.service';
@@ -83,7 +82,10 @@ describe('FundingDashboardComponent', () => {
     plan: Plan = makePlan(7),
     user: User = { id: 7 } as User
   ) {
-    mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+    mockRouter = jasmine.createSpyObj('Router', ['navigate'], {
+      events: EMPTY,
+      routerState: { snapshot: { root: null } },
+    });
     currentScenario$ = new BehaviorSubject<Scenario>(scenario);
     currentScenarioId$ = new BehaviorSubject<number | null>(scenario.id);
     currentScenarioResource$ = new BehaviorSubject<Resource<Scenario>>({
@@ -105,7 +107,6 @@ describe('FundingDashboardComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FundingDashboardComponent, NoopAnimationsModule],
       providers: [
-        MockProvider(BreadcrumbService),
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: activatedRoute },
         {

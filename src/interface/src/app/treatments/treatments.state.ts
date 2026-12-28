@@ -28,7 +28,7 @@ import { TreatmentRoutingData } from './treatments-routing-data';
 import { ActivatedRoute } from '@angular/router';
 import { getPrescriptionsFromSummary } from './prescriptions';
 import { DirectImpactsStateService } from './direct-impacts.state.service';
-import { BreadCrumb } from '@app/services/breadcrumb.service';
+import { BreadCrumb } from '@app/breadcrumbs/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 
 /**
@@ -125,6 +125,8 @@ export class TreatmentsState {
         navStateObject.backUrl = `${scenarioPath}/treatment`;
         navStateObject.icon = 'close';
         navStateObject.blackText = true;
+      } else {
+        return null;
       }
       return navStateObject;
     })

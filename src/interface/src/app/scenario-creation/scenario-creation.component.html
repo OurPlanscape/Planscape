@@ -1,4 +1,4 @@
-<app-nav-bar area="NEW_SCENARIO" [showForsysLogo]="true"></app-nav-bar>
+<app-nav-bar [showForsysLogo]="true"></app-nav-bar>
 <!--New scenario ui flow-->
 @if (scenarioType$ | async; as scenarioType) {
   @if ((isOnPreStep$ | async) === false) {

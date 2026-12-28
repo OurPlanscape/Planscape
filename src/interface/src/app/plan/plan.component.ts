@@ -3,15 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Plan } from '@types';
 import { MatDialog } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { PlanState } from './plan.state';
 import { ScenarioState } from '@scenario/scenario.state';
 import { canAddScenario } from './permissions';
-import {
-  getPlanPath,
-  getWorkspaceId,
-  PlanningAreaCreationOrigin,
-} from './plan-helpers';
+import { getPlanPath, PlanningAreaCreationOrigin } from './plan-helpers';
 import { SuccessDialogComponent } from '@styleguide/dialogs/success-dialog/success-dialog.component';
 import { OverlayLoaderComponent } from '../../styleguide/overlay-loader/overlay-loader.component';
 import { ResourceUnavailableComponent } from '../shared/resource-unavailable/resource-unavailable.component';
@@ -51,7 +46,6 @@ export class PlanComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
-  private breadcrumbService = inject(BreadcrumbService);
   private planState = inject(PlanState);
   private scenarioState = inject(ScenarioState);
   private featureService = inject(FeatureService);
@@ -69,12 +63,6 @@ export class PlanComponent {
     if (this.planId === null) {
       return;
     }
-    const workspaceId = getWorkspaceId(this.route.snapshot);
-    this.breadcrumbService.updateBreadCrumb(
-      workspaceId
-        ? { label: 'Workspace', backUrl: `/workspace/${workspaceId}` }
-        : { label: 'Home', backUrl: '/home' }
-    );
     this.planState.currentPlan$.pipe(untilDestroyed(this)).subscribe({
       error: () => (this.planNotFound = true),
     });

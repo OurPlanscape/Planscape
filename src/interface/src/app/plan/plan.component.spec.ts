@@ -23,7 +23,6 @@ import { AnalyticsToolsListComponent } from './analytics-tools-list/analytics-to
 import { NotesExpansionCardComponent } from './notes-expansion-card/notes-expansion-card.component';
 import { ScenariosListComponent } from './plan-summary/scenarios-list/scenarios-list.component';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { PlanState } from './plan.state';
 import {
   provideHttpClient,
@@ -290,37 +289,6 @@ describe('PlanComponent', () => {
 
       expect(query(fixture, 'app-resource-unavailable')).not.toBeNull();
       expect(query(fixture, 'sg-details-card')).toBeNull();
-    });
-  });
-
-  describe('breadcrumb', () => {
-    let updateSpy: jasmine.Spy;
-
-    beforeEach(() => {
-      (TestBed.inject(PlanState) as any).currentPlan$ = of(fakePlan);
-      updateSpy = spyOn(TestBed.inject(BreadcrumbService), 'updateBreadCrumb');
-    });
-
-    it('points back home outside a workspace', () => {
-      create();
-
-      expect(updateSpy).toHaveBeenCalledWith({
-        label: 'Home',
-        backUrl: '/home',
-      });
-    });
-
-    it('points back to the workspace when nested under one', () => {
-      (TestBed.inject(ActivatedRoute).snapshot as any).pathFromRoot = [
-        { paramMap: convertToParamMap({ workspaceId: '7' }) },
-      ];
-
-      create();
-
-      expect(updateSpy).toHaveBeenCalledWith({
-        label: 'Workspace',
-        backUrl: '/workspace/7',
-      });
     });
   });
 

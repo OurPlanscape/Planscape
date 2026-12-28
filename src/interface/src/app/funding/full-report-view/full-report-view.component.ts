@@ -2,7 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScenarioState } from '@app/scenario/scenario.state';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { ProjectArea } from '@app/types';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FundingReportService } from '@services/funding-report.service';
@@ -135,21 +135,10 @@ export class FullReportViewComponent implements OnInit {
   }
 
   initializeBreadcrumb(): void {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Funding Opportunity Report',
-      backUrl: '..',
-      icon: 'close',
-      blackText: true,
-    });
-
-    // Once the scenario loads, append its name to the breadcrumb.
-    this.currentScenario$.pipe(untilDestroyed(this)).subscribe((scenario) =>
-      this.breadcrumbService.updateBreadCrumb({
-        label: `Funding Opportunity Report: ${scenario.name}`,
-        backUrl: '..',
-        icon: 'close',
-        blackText: true,
-      })
+    this.breadcrumbService.setPageLabel(
+      this.currentScenario$.pipe(
+        map((scenario) => `Funding Opportunity Report: ${scenario.name}`)
+      )
     );
 
     this.waterRequest$

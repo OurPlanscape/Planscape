@@ -1,3 +1,14 @@
+import {
+  mapViewerPlanCrumb,
+  mapViewerScenarioCrumb,
+  newPlanCrumb,
+  sharedFundingReportCrumb,
+  treatmentEffectsHomeCrumb,
+  treatmentPlanCrumb,
+  workspaceDashboardCrumb,
+  workspaceDataLayerEditCrumb,
+  workspaceDataLayersCrumb,
+} from '@app/breadcrumbs/breadcrumb.definitions';
 import { Injectable, NgModule, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import {
@@ -29,10 +40,11 @@ import {
   workspaceResetResolver,
 } from './resolvers/workspace-loader.resolver';
 
-const planRoutes: Routes = [
+export const planRoutes: Routes = [
   {
     path: 'map-viewer/:planId',
     title: 'Map Viewer',
+    data: { breadcrumb: mapViewerPlanCrumb },
     loadComponent: () =>
       import('@explore/explore/explore.component').then(
         (m) => m.ExploreComponent
@@ -46,6 +58,7 @@ const planRoutes: Routes = [
   {
     path: 'map-viewer/:planId/:scenarioId',
     title: 'Map Viewer',
+    data: { breadcrumb: mapViewerScenarioCrumb },
     loadComponent: () =>
       import('@explore/explore/explore.component').then(
         (m) => m.ExploreComponent
@@ -73,6 +86,7 @@ const planRoutes: Routes = [
   {
     path: 'plan/:planId/scenario/:scenarioId/treatment',
     pathMatch: 'full',
+    data: { breadcrumb: treatmentEffectsHomeCrumb },
     canActivate: [AuthGuard],
     resolve: {
       planInit: planLoaderResolver,
@@ -84,6 +98,7 @@ const planRoutes: Routes = [
     // follow the route structure of plan, but without nesting modules and components
     path: 'plan/:planId/scenario/:scenarioId/treatment/:treatmentId',
     canActivate: [AuthGuard],
+    data: { breadcrumb: treatmentPlanCrumb },
     resolve: {
       planInit: planLoaderResolver,
       treatmentId: numberResolver('treatmentId', ''),
@@ -94,7 +109,7 @@ const planRoutes: Routes = [
   },
 ];
 
-const routes: Routes = [
+export const appRoutes: Routes = [
   {
     path: '',
     title: 'Planscape',
@@ -147,6 +162,7 @@ const routes: Routes = [
       {
         path: 'workspace/:workspaceId',
         title: 'Workspace',
+        data: { breadcrumb: workspaceDashboardCrumb },
         canActivate: [AuthGuard],
         resolve: {
           workspaceId: workspaceLoaderResolver,
@@ -159,6 +175,7 @@ const routes: Routes = [
       {
         path: 'workspace/:workspaceId/datalayers',
         title: 'Data Layers',
+        data: { breadcrumb: workspaceDataLayersCrumb },
         canActivate: [AuthGuard],
         resolve: {
           workspaceId: workspaceLoaderResolver,
@@ -171,6 +188,7 @@ const routes: Routes = [
       {
         path: 'workspace/:workspaceId/datalayers/:dataLayerId',
         title: 'Edit Data Layer',
+        data: { breadcrumb: workspaceDataLayerEditCrumb },
         canActivate: [AuthGuard],
         canDeactivate: [canDeactivateGuard],
         resolve: {
@@ -231,6 +249,7 @@ const routes: Routes = [
       {
         path: 'map-viewer/workspace/:workspaceId',
         title: 'Map Viewer',
+        data: { breadcrumb: newPlanCrumb },
         canActivate: [AuthGuard],
         loadComponent: () =>
           import('@explore/explore/explore.component').then(
@@ -253,6 +272,7 @@ const routes: Routes = [
       {
         path: 'funding-report/:id',
         title: 'Funding Opportunity Report',
+        data: { breadcrumb: sharedFundingReportCrumb },
         loadComponent: () =>
           import('@app/funding/for-shared/for-shared.component').then(
             (m) => m.ForSharedComponent
@@ -281,7 +301,7 @@ export class PlanscapeTitleStrategy extends TitleStrategy {
 }
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(appRoutes)],
   exports: [RouterModule],
   providers: [
     {

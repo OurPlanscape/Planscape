@@ -42,8 +42,8 @@ import { MapGeoJSONFeature } from 'maplibre-gl';
 import { TreatmentFilterComponent } from '@treatments/treatment-filter/treatment-filter.component';
 import { TreatmentSummaryButtonComponent } from '@treatments/treatment-summary-button/treatment-summary-button.component';
 import { ScenarioState } from '@scenario/scenario.state';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { BreadcrumbService } from '@services/breadcrumb.service';
+import { UntilDestroy } from '@ngneat/until-destroy';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 
 @UntilDestroy()
@@ -135,13 +135,7 @@ export class DirectImpactsComponent implements OnInit, OnDestroy {
         this.loading = false;
       });
 
-    this.treatmentsState.breadcrumb$
-      .pipe(untilDestroyed(this))
-      .subscribe((breadcrumb) => {
-        if (breadcrumb) {
-          this.breadcrumbService.updateBreadCrumb(breadcrumb);
-        }
-      });
+    this.breadcrumbService.setPageBreadcrumb(this.treatmentsState.breadcrumb$);
   }
 
   treatmentPlan$ = this.treatmentsState.treatmentPlan$;

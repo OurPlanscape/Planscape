@@ -46,7 +46,6 @@ import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ConfirmationDialogComponent } from '@standalone/confirmation-dialog/confirmation-dialog.component';
 import { CanComponentDeactivate } from '@services/can-deactivate.guard';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, DataLayersService } from '@services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
@@ -141,7 +140,6 @@ export class WorkspaceDataLayerEditComponent
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private authService = inject(AuthService);
-  private breadcrumbService = inject(BreadcrumbService);
   private featureService = inject(FeatureService);
   private workspaceState = inject(WorkspaceState);
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
@@ -219,10 +217,6 @@ export class WorkspaceDataLayerEditComponent
   }
 
   ngOnInit() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Manage Data Layers',
-      backUrl: `/workspace/${this.workspaceId}/datalayers`,
-    });
     this.load();
   }
 
