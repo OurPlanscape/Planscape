@@ -41,6 +41,7 @@
   }
 
   .centered-icon {
+    @include mixins.filled-icon();
     width: 36px;
     height: 36px;
     font-size: 36px;

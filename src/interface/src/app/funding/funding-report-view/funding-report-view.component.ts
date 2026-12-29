@@ -143,8 +143,8 @@ export class FundingReportViewComponent {
   protected readonly FUNDING_REPORT_INFO_URL = FUNDING_REPORT_INFO_URL;
 
   tabButtons: ToggleButtonsConfig[] = [
-    { name: 'Report', value: 'report', icon: 'analytics_outline' },
-    { name: 'Data Layers', value: 'data_layers', icon: 'layers_outline' },
+    { name: 'Report', value: 'report', icon: 'analytics' },
+    { name: 'Data Layers', value: 'data_layers', icon: 'layers' },
   ];
   currentView = 'report';
 

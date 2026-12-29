@@ -45,17 +45,4 @@ describe('EmptyStateComponent', () => {
     expect(element.querySelector('.empty-state-title')).toBeNull();
     expect(element.querySelector('.empty-state-description')).toBeNull();
   });
-
-  it('only marks the icon as outlined when requested', () => {
-    fixture.componentRef.setInput('icon', 'folder');
-    fixture.detectChanges();
-
-    const icon = fixture.nativeElement.querySelector('.empty-state-icon');
-    expect(icon.classList).not.toContain('material-symbols-outlined');
-
-    fixture.componentRef.setInput('outlined', true);
-    fixture.detectChanges();
-
-    expect(icon.classList).toContain('material-symbols-outlined');
-  });
 });

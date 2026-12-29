@@ -60,6 +60,7 @@
 }
 
 .leading-icon {
+  @include mixins.filled-icon();
   width: 30px;
 }
 

@@ -23,7 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { AboutComponent } from '@standalone/about/about.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BannerComponent } from '@styleguide';
+import { BannerComponent, ButtonComponent } from '@styleguide';
 
 @Component({
   selector: 'app-login',
@@ -40,6 +40,7 @@ import { BannerComponent } from '@styleguide';
     RouterModule,
     SharedModule,
     BannerComponent,
+    ButtonComponent,
   ],
 })
 export class LoginComponent {
@@ -48,6 +49,7 @@ export class LoginComponent {
   private router = inject(Router);
   private snackbar = inject(MatSnackBar);
 
+  protected submitting = false;
   protected offerReverify: boolean = false;
   protected loginError = '';
   protected passwordError: string = '';
@@ -83,7 +85,9 @@ export class LoginComponent {
   }
 
   login() {
-    if (!this.form.valid) return;
+    if (!this.form.valid || this.submitting) return;
+
+    this.submitting = true;
 
     const email: string = this.form.get('email')?.value;
     const password: string = this.form.get('password')?.value;
@@ -93,13 +97,18 @@ export class LoginComponent {
         this.router.navigate([redirect]);
       },
       (error) => {
+        this.submitting = false;
+        this.loginError = '';
+        this.offerReverify = false;
+
         // determine the cause of the error...
         // errors from the backend can be in a variety of formats
 
         // present the user with the strings that we decided for UX, rather than
         //  the errors provided by the backend and dj-rest-auth
         let errorMsg: string = '';
-        const errorObject = error.error.errors;
+        // missing when the server is unreachable or fails unexpectedly
+        const errorObject = error.error?.errors ?? {};
 
         if (errorObject.email) {
           this.form.controls['email'].setErrors({
@@ -117,10 +126,12 @@ export class LoginComponent {
           ) {
             this.loginError =
               'Either the user name or password that you have entered is incorrect. Please try again.';
-            this.offerReverify = false;
           } else {
             this.loginError = errorMsg;
           }
+        } else if (!errorObject.email) {
+          this.loginError =
+            'Something went wrong while logging in. Please try again.';
         }
       }
     );

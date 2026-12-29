@@ -1,5 +1,4 @@
 import { Component, HostBinding, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -16,7 +15,7 @@ export type ButtonVariant =
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'button[sg-button], a[sg-button]',
-  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatIconModule, MatProgressSpinnerModule],
   templateUrl: './button.component.html',
   styleUrls: ['./button.component.scss'],
 })
@@ -31,11 +30,6 @@ export class ButtonComponent {
    * If blank the button will not have an icon
    */
   @Input() icon: string = '';
-
-  /**
-   * If the icon uses the outline version
-   */
-  @Input() outlined = false;
 
   @Input() hasError = false;
 

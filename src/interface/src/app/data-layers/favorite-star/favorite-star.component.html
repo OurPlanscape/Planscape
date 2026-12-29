@@ -13,10 +13,7 @@
         (isFavorite$ | async) ? 'Remove from favorites' : 'Add to favorites'
       "
       (click)="toggle($event)">
-      <mat-icon
-        [class.material-symbols-outlined]="(isFavorite$ | async) === false">
-        star
-      </mat-icon>
+      <mat-icon>star</mat-icon>
     </button>
   </span>
 }

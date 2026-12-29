@@ -59,6 +59,8 @@
   box-sizing: border-box;
 
   .leading-icon {
+    @include mixins.filled-icon();
+
     &.info {
       color: colors.$color-black;
     }

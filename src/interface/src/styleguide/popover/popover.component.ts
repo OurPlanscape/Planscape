@@ -23,7 +23,7 @@ import { ButtonComponent } from '@styleguide/button/button.component';
   styleUrls: ['./popover.component.scss'],
 })
 export class PopoverComponent {
-  @Input() icon: string = 'info_outline';
+  @Input() icon: string = 'info';
   // We have black and default (blue) color variants on our figma
   @Input() iconColor: 'default' | 'black' = 'default';
   // We can pass either the content string or use the <ng-content>

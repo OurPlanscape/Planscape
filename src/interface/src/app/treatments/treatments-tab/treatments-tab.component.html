@@ -1,9 +1,7 @@
 @if (prescriptions$ | async; as prescriptions) {
   @if (prescriptions.length < 1) {
     <div class="no-treatments-blurb">
-      <mat-icon class="no-treatments-icon material-symbols-outlined"
-        >medication
-      </mat-icon>
+      <mat-icon class="no-treatments-icon">medication </mat-icon>
       <div class="no-treatments-header">No Treatments Yet</div>
       <div class="no-treatments-text">
         Start applying treatments to each stand
