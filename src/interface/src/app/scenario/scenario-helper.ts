@@ -206,6 +206,12 @@ export function isScenarioPending(scenario: Scenario) {
   return scenario.scenario_result?.status === 'PENDING';
 }
 
+/** Waiting to run, or running. */
+export function isScenarioRunning(scenario: Scenario) {
+  const status = scenario.scenario_result?.status;
+  return status === 'PENDING' || status === 'RUNNING';
+}
+
 export function isCustomScenario(type: SCENARIO_TYPE) {
   return type === 'CUSTOM';
 }

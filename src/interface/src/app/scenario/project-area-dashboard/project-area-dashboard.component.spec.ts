@@ -23,7 +23,10 @@ describe('ProjectAreaDashboardComponent', () => {
         MatSnackBarModule,
       ],
       providers: [
-        { provide: ActivatedRoute, useValue: { firstChild: {} } },
+        {
+          provide: ActivatedRoute,
+          useValue: { firstChild: {}, snapshot: { data: { scenarioId: 4 } } },
+        },
         MockProvider(FeatureService),
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),

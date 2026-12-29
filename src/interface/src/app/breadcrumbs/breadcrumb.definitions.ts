@@ -63,9 +63,12 @@ export const climateForesightAnalysisCrumb: BreadcrumbDefinition = (paths) => ({
 });
 
 export const scenarioDashboardCrumb: BreadcrumbDefinition = (paths) =>
-  inject(ScenarioState).currentScenario$.pipe(
-    map((scenario) =>
-      scenario.type !== 'PROJECT_AREAS' && scenario.parent
+  inject(ScenarioState).currentScenarioSummary$.pipe(
+    map((scenario) => {
+      if (!scenario) {
+        return null;
+      }
+      return scenario.type !== 'PROJECT_AREAS' && scenario.parent
         ? {
             label: 'Project Area Dashboard',
             backUrl: scenarioDashboardUrl(paths, scenario.parent),
@@ -73,8 +76,8 @@ export const scenarioDashboardCrumb: BreadcrumbDefinition = (paths) =>
         : {
             label: 'Planning Area Overview',
             backUrl: paths.planPath,
-          }
-    )
+          };
+    })
   );
 
 export const fundingDashboardCrumb: BreadcrumbDefinition = (paths) => ({

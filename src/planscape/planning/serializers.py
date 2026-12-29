@@ -1363,6 +1363,29 @@ class UpsertScenarioV3Serializer(serializers.ModelSerializer):
             "parent",
         )
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # DRF skips the `unique_scenario` constraint because its condition uses
+        # `deleted_at`, which is not a field of this serializer.
+        name = attrs.get("name", getattr(self.instance, "name", None))
+        planning_area = attrs.get(
+            "planning_area", getattr(self.instance, "planning_area", None)
+        )
+        parent = attrs.get("parent")
+        if parent and not self.instance:
+            # new child scenarios are created in the planning area of the parent
+            planning_area = parent.planning_area
+
+        duplicates = Scenario.objects.filter(name=name, planning_area=planning_area)
+        if self.instance:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+
+        if duplicates.exists():
+            raise serializers.ValidationError(
+                {"name": "A scenario with this name already exists."}
+            )
+        return attrs
+
     def update(self, instance, validated_data):
         validated_data.pop("user", None)
         return super().update(instance, validated_data)

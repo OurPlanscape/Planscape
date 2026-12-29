@@ -5,7 +5,7 @@ import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
-import { ScenarioState } from '../scenario.state';
+import { ScenarioState, ScenarioSummary } from '../scenario.state';
 import { PlanState } from '@app/plan/plan.state';
 import { OverlayLoaderComponent, SectionComponent } from '@styleguide';
 import { parseResultsToProjectAreas } from '@app/plan/plan-helpers';
@@ -20,6 +20,7 @@ import {
 import { Scenario } from '@app/types';
 import { ProjectAreasComponent } from '@app/plan/project-areas/project-areas.component';
 import { catchError, map, of, take } from 'rxjs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NewScenarioState } from '@app/scenario-creation/new-scenario.state';
 import { ScenarioMinimalMapComponent } from '@app/maplibre-map/scenario-minimal-map/scenario-minimal-map.component';
 import { ScenarioFailureComponent } from '../scenario-failure/scenario-failure.component';
@@ -32,6 +33,7 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
 @Component({
   selector: 'app-scenario-dashboard',
   imports: [
+    MatProgressSpinnerModule,
     CommonModule,
     SharedModule,
     DashboardLayoutComponent,
@@ -59,6 +61,7 @@ export class ScenarioDashboardComponent {
   private dialog = inject(MatDialog);
 
   currentScenario$ = this.scenarioState.currentScenario$;
+  summary$ = this.scenarioState.currentScenarioSummary$;
   currentPlan$ = this.planState.currentPlan$;
   loadingPlan$ = this.planState.isPlanLoading$;
   loadingScenario$ = this.scenarioState.isScenarioLoading$;
@@ -76,14 +79,14 @@ export class ScenarioDashboardComponent {
 
   isLoadingDialog = false;
 
-  headlineText(scenario: Scenario) {
+  headlineText(scenario: ScenarioSummary) {
     return getResultsTableHeadline(
       scenario.planning_approach || 'OPTIMIZE_PROJECT_AREAS',
       scenario.parent
     );
   }
 
-  isPlanningApproachSubUnits(scenario: Scenario) {
+  isPlanningApproachSubUnits(scenario: ScenarioSummary) {
     return isPlanningApproachSubUnits(
       scenario.planning_approach || 'OPTIMIZE_PROJECT_AREAS'
     );
@@ -93,12 +96,12 @@ export class ScenarioDashboardComponent {
     this.router.navigate([route], { relativeTo: this.route });
   }
 
-  scenarioHasFailed(scenario: Scenario) {
+  scenarioHasFailed(scenario: ScenarioSummary) {
     const status = scenario.scenario_result?.status;
     return status === 'FAILURE' || status === 'PANIC' || status === 'TIMED_OUT';
   }
 
-  scenarioStatus(scenario: Scenario) {
+  scenarioStatus(scenario: ScenarioSummary) {
     return scenario.scenario_result?.status || 'PENDING';
   }
 

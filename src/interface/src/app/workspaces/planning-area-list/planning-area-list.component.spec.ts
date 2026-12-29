@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlanningAreaListComponent } from './planning-area-list.component';
 import { PlanningAreasDataSource } from '@app/standalone/planning-areas/planning-areas.datasource';
-import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { NewScenarioState } from '@app/scenario-creation/new-scenario.state';
 import { AuthService, WebSocketService } from '@app/services';
 import { BehaviorSubject, filter, of, Subject, throwError } from 'rxjs';
@@ -25,7 +24,6 @@ describe('PlanningAreaListComponent', () => {
   let fixture: ComponentFixture<PlanningAreaListComponent>;
 
   let dataSourceMock: jasmine.SpyObj<PlanningAreasDataSource>;
-  let mapConfigStateMock: jasmine.SpyObj<MapConfigState>;
   let newScenarioStateMock: jasmine.SpyObj<NewScenarioState>;
   let authServiceMock: jasmine.SpyObj<AuthService>;
   let currentWorkspace$: BehaviorSubject<Workspace>;
@@ -38,7 +36,6 @@ describe('PlanningAreaListComponent', () => {
   const planningAreas$ = of([]);
   const pages$ = of(3);
   const loading$ = new BehaviorSubject<boolean>(false);
-  const baseMapUrl$ = of('test-style-url');
 
   beforeEach(async () => {
     dataSourceMock = jasmine.createSpyObj<PlanningAreasDataSource>(
@@ -65,14 +62,6 @@ describe('PlanningAreaListComponent', () => {
 
     dataSourceMock.data.and.returnValue(planningAreas$);
     dataSourceMock.refresh.and.returnValue(of({ count: 0, results: [] }));
-
-    mapConfigStateMock = jasmine.createSpyObj<MapConfigState>(
-      'MapConfigState',
-      ['setShowMapControls'],
-      {
-        baseMapUrl$,
-      }
-    );
 
     newScenarioStateMock = jasmine.createSpyObj<NewScenarioState>(
       'NewScenarioState',
@@ -103,10 +92,6 @@ describe('PlanningAreaListComponent', () => {
             {
               provide: PlanningAreasDataSource,
               useValue: dataSourceMock,
-            },
-            {
-              provide: MapConfigState,
-              useValue: mapConfigStateMock,
             },
             {
               provide: NewScenarioState,
@@ -162,12 +147,6 @@ describe('PlanningAreaListComponent', () => {
       component.ngOnInit();
 
       expect(dataSourceMock.loadData).toHaveBeenCalled();
-    });
-
-    it('hides map controls', () => {
-      component.ngOnInit();
-
-      expect(mapConfigStateMock.setShowMapControls).toHaveBeenCalledWith(false);
     });
   });
 

@@ -13,14 +13,13 @@
     <div left-column class="plan-overview-column">
       <sg-details-card
         cardTitle="Scenario Dashboard"
-        [subtitle]="(currentScenario$ | async)?.name || ''"
+        [subtitle]="(summary$ | async)?.name || ''"
         [creator]="plan.creator"
         [acres]="plan.area_acres"
         [created_at]="plan.created_at"
-        [loading]="(loadingScenario$ | async) === true"
         [planning_area_name]="plan?.name || ''"></sg-details-card>
       <!-- Dashboard tools: We display the tools just if our status didn't fail -->
-      @if (currentScenario$ | async; as scenario) {
+      @if (summary$ | async; as scenario) {
         @if (!scenarioHasFailed(scenario)) {
           <app-scenario-tools
             cardTitle="Project Area Tools"
@@ -32,35 +31,37 @@
     </div>
     <div right-column class="right-column-card">
       <div class="right-column-content">
-        @if (currentScenario$ | async; as scenario) {
-          <p class="results-header">Scenario Results</p>
-          <!-- We should display map and table just if the scenario hasn't failed-->
-          @if (!scenarioHasFailed(scenario)) {
-            <div class="map-container">
-              <app-scenario-minimal-map></app-scenario-minimal-map>
-            </div>
-            <sg-section
-              [headline]="headlineText(scenario)"
-              [isCollapsible]="true"
-              [defaultExpanded]="true"
-              class="project-areas">
-              @if (projectAreas$ | async; as projectAreas) {
-                <app-project-areas
-                  [areas]="projectAreas"
-                  [showRxLeverage]="
-                    isPlanningApproachSubUnits(scenario)
-                  "></app-project-areas>
-              }
-            </sg-section>
-          } @else {
-            <app-scenario-failure
-              class="error"
-              [scenarioName]="scenario.name"
-              [scenarioId]="scenario.id"
-              [scenarioResultStatus]="scenarioStatus(scenario)"
-              variant="dashboard"></app-scenario-failure>
-          }
-          <!-- If the scenario has failed we display the error -->
+        <p class="results-header">Scenario Results</p>
+        @let scenario = summary$ | async;
+        <!-- Until we know it failed, the map can show the planning area -->
+        @if (!scenario || !scenarioHasFailed(scenario)) {
+          <div class="map-container">
+            <app-scenario-minimal-map></app-scenario-minimal-map>
+          </div>
+          <sg-section
+            [headline]="scenario ? headlineText(scenario) : ''"
+            [isCollapsible]="true"
+            [defaultExpanded]="true"
+            class="project-areas">
+            @if (projectAreas$ | async; as projectAreas) {
+              <app-project-areas
+                [areas]="projectAreas"
+                [showRxLeverage]="
+                  !!scenario && isPlanningApproachSubUnits(scenario)
+                "></app-project-areas>
+            } @else if ((loadingScenario$ | async) === true) {
+              <div class="results-loader">
+                <mat-spinner diameter="24"></mat-spinner>
+              </div>
+            }
+          </sg-section>
+        } @else {
+          <app-scenario-failure
+            class="error"
+            [scenarioName]="scenario.name"
+            [scenarioId]="scenario.id"
+            [scenarioResultStatus]="scenarioStatus(scenario)"
+            variant="dashboard"></app-scenario-failure>
         }
       </div>
       @if (currentScenario$ | async; as scenario) {

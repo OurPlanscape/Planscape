@@ -68,6 +68,7 @@ function provideStates(
       }),
       MockProvider(ScenarioState, {
         currentScenario$: of(options.scenario ?? MOCK_SCENARIO) as any,
+        currentScenarioSummary$: of(options.scenario ?? MOCK_SCENARIO) as any,
       }),
     ],
   });
@@ -199,6 +200,12 @@ describe('breadcrumb definitions: scenario dashboard', () => {
       label: 'Project Area Dashboard',
       backUrl: '/workspace/7/plan/3/scenario/4/dashboard',
     });
+  });
+
+  it('shows nothing until something of the scenario is known', async () => {
+    provideStates();
+    (TestBed.inject(ScenarioState) as any).currentScenarioSummary$ = of(null);
+    expect(await resolve(scenarioDashboardCrumb, SCENARIO)).toBeNull();
   });
 });
 
