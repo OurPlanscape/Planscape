@@ -1,5 +1,5 @@
-@use 'sass:color';
-@use 'colors';
+@import 'sass:color';
+@import 'colors';
 
 :host {
   box-sizing: border-box;
