@@ -49,6 +49,11 @@ b {
   color: colors.$color-black;
 }
 
+.warning,
+.error {
+  @include mixins.filled-icon();
+}
+
 .warning {
   color: colors.$color-orange;
   vertical-align: bottom;

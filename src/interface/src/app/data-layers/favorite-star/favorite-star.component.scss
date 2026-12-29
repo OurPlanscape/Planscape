@@ -1,4 +1,5 @@
 @use 'colors';
+@use 'mixins';
 
 :host-context(.sg-toggle--top) {
   margin-top: 1px;
@@ -32,6 +33,10 @@
 
   &.favorited {
     color: colors.$color-standard-blue;
+
+    mat-icon {
+      @include mixins.filled-icon();
+    }
   }
 
   &:disabled {

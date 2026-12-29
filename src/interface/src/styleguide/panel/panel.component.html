@@ -5,7 +5,6 @@
       @for (button of buttons; track button.actionName) {
         <button
           sg-button
-          [outlined]="true"
           variant="icon-only"
           [icon]="button.icon"
           (click)="clickButton(button.actionName)"></button>

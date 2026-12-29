@@ -1,4 +1,5 @@
 @use 'colors';
+@use 'mixins';
 
 .notice {
   display: grid;
@@ -11,6 +12,7 @@
 }
 
 .status-icon {
+  @include mixins.filled-icon();
   color: #8bc37b;
 }
 

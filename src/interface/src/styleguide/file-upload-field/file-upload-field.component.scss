@@ -119,5 +119,6 @@
 }
 
 :host.failed .status-icon {
+  @include mixins.filled-icon();
   color: colors.$color-error;
 }

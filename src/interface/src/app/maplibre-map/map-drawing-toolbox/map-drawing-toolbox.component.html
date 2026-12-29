@@ -5,24 +5,22 @@
         (click)="handlePolygonButton()"
         matTooltip="Draw Polygons"
         [ngClass]="{ active: drawState === 'polygon' }">
-        <mat-icon class="material-symbols-outlined">polyline</mat-icon>
+        <mat-icon>polyline</mat-icon>
       </button>
       <button
         (click)="handleSelectButton()"
         matTooltip="Edit Polygons"
         [ngClass]="{ active: drawState === 'select' }">
-        <mat-icon class="material-symbols-outlined"
-          >arrow_selector_tool</mat-icon
-        >
+        <mat-icon>arrow_selector_tool</mat-icon>
       </button>
       <button
         [disabled]="(selectedFeatureId$ | async) === null"
         matTooltip="Delete Selected Polygon"
         (click)="handleDeleteFeature()">
-        <mat-icon class="material-symbols-outlined">cut</mat-icon>
+        <mat-icon>cut</mat-icon>
       </button>
       <button (click)="handleTrashButton()" matTooltip="Clear Polygons">
-        <mat-icon class="material-symbols-outlined">delete</mat-icon>
+        <mat-icon>delete</mat-icon>
       </button>
     </div>
   }
