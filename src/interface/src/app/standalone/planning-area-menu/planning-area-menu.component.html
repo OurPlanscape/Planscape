@@ -10,31 +10,31 @@
   <mat-menu #menu="matMenu" class="planning-area-menu">
     @if (showOpen) {
       <a mat-menu-item [routerLink]="planPath">
-        <mat-icon class="material-symbols-outlined">folder_open</mat-icon>
+        <mat-icon>folder_open</mat-icon>
         <span>Open</span>
       </a>
     }
     @if (showViewMap) {
       <a mat-menu-item [routerLink]="mapViewerPath">
-        <mat-icon class="material-symbols-outlined">map</mat-icon>
+        <mat-icon>map</mat-icon>
         <span>View Map</span>
       </a>
     }
     @if (showRename && canEditPlanName) {
       <button mat-menu-item (click)="editPlanName()">
-        <mat-icon class="material-symbols-outlined">edit</mat-icon>
+        <mat-icon>edit</mat-icon>
         <span>Rename</span>
       </button>
     }
     @if (showShare && shareEnabled) {
       <button mat-menu-item (click)="sharePlan()">
-        <mat-icon class="material-symbols-outlined">share</mat-icon>
+        <mat-icon>share</mat-icon>
         <span>Share</span>
       </button>
     }
     @if (showDelete && canDeletePlanningArea) {
       <button mat-menu-item class="delete" (click)="deletePlan()">
-        <mat-icon class="material-symbols-outlined">delete_outlined</mat-icon>
+        <mat-icon>delete</mat-icon>
         <span>Delete</span>
       </button>
     }

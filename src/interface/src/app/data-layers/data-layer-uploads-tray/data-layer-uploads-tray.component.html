@@ -17,9 +17,7 @@
           @for (upload of uploads; track trackById($index, upload)) {
             <li class="item" [class.failed]="upload.state === 'failed'">
               <div class="row">
-                <mat-icon class="material-symbols-outlined file-icon"
-                  >upload_file</mat-icon
-                >
+                <mat-icon class="file-icon">upload_file</mat-icon>
                 <span class="name" [title]="upload.name">{{
                   upload.name
                 }}</span>

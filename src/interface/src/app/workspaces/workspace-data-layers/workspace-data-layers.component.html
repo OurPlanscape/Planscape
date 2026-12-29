@@ -34,7 +34,6 @@
           @if (dataLayers.layers.length === 0) {
             <sg-empty-state
               icon="drive_folder_upload"
-              [outlined]="true"
               title="No data layers yet"
               description="Upload a GeoTIFF to use it on the map of this workspace.">
             </sg-empty-state>
@@ -122,18 +121,14 @@
                                 'datalayers',
                                 layer.id,
                               ]">
-                              <mat-icon class="material-symbols-outlined"
-                                >edit</mat-icon
-                              >
+                              <mat-icon>edit</mat-icon>
                               <span>Edit layer</span>
                             </a>
                             <button
                               mat-menu-item
                               class="delete"
                               (click)="delete(layer)">
-                              <mat-icon class="material-symbols-outlined"
-                                >delete</mat-icon
-                              >
+                              <mat-icon>delete</mat-icon>
                               <span>Delete</span>
                             </button>
                           </mat-menu>
@@ -142,7 +137,7 @@
                           <button
                             sg-button
                             variant="icon-only"
-                            icon="delete_outlined"
+                            icon="delete"
                             matTooltip="Delete"
                             [attr.aria-label]="'Delete ' + layer.name"
                             (click)="delete(layer)"></button>

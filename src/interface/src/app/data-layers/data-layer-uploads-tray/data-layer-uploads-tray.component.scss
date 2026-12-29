@@ -85,6 +85,7 @@
 }
 
 .failed-icon {
+  @include mixins.filled-icon();
   font-size: 20px;
   height: 20px;
   width: 20px;

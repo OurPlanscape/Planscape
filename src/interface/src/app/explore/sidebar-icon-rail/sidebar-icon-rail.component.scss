@@ -1,5 +1,6 @@
 @use 'variables';
 @use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -45,5 +46,9 @@
     width: 24px;
     height: 24px;
     font-size: 24px;
+
+    &.filled {
+      @include mixins.filled-icon();
+    }
   }
 }

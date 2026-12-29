@@ -4,7 +4,7 @@
   (change)="handleSelection($event)">
   @for (btn of buttons; track btn.value) {
     <mat-button-toggle [value]="btn.value">
-      <mat-icon class="material-symbols-outlined">{{ btn.icon }}</mat-icon>
+      <mat-icon>{{ btn.icon }}</mat-icon>
       {{ btn.name }}</mat-button-toggle
     >
   }

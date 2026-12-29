@@ -12,7 +12,6 @@
         sg-button
         variant="ghost"
         icon="download"
-        [outlined]="true"
         [disabled]="downloadingShapefile"
         [loading]="downloadingShapefile"
         (click)="download()">
@@ -22,24 +21,22 @@
     @if (treatmentPlan$ | async; as treatmentPlan) {
       <div class="treatment-plan">
         <div class="item">
-          <mat-icon class="material-symbols-outlined">person</mat-icon>
+          <mat-icon>person</mat-icon>
           <span class="item-label">Run By:</span>
           {{ treatmentPlan.creator_name }}
         </div>
         <div class="item">
-          <mat-icon class="material-symbols-outlined">calendar_month</mat-icon>
+          <mat-icon>calendar_month</mat-icon>
           <span class="item-label">Run Date:</span>
           {{ treatmentPlan.updated_at | date }}
         </div>
         <div class="item">
-          <mat-icon class="material-symbols-outlined"
-            >check_box_outline_blank
-          </mat-icon>
+          <mat-icon>check_box_outline_blank </mat-icon>
           <span class="item-label">Total Planning Area Acres:</span>
           {{ (summary$ | async)?.total_area_acres | number: '1.0-0' }}
         </div>
         <div class="item">
-          <mat-icon class="material-symbols-outlined">hexagon</mat-icon>
+          <mat-icon>hexagon</mat-icon>
           <span class="item-label">Stand Size:</span>
           {{ standSizeScenarioValue$ | async }}
         </div>
@@ -65,7 +62,6 @@
         sg-button
         icon="help"
         variant="link"
-        [outlined]="true"
         [href]="LANDSCAPE_OUTPUTS_URL"
         target="_blank"
         >Learn About Metrics</a

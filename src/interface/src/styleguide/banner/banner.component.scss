@@ -40,6 +40,7 @@
 }
 
 .icon {
+  @include mixins.filled-icon();
   flex-shrink: 0;
 }
 

@@ -73,21 +73,11 @@ export const Text: Story = {
   },
 };
 
-export const Outline: Story = {
-  args: {
-    variant: 'ghost',
-    icon: 'explore',
-    outlined: true,
-    content: 'A button with outline icon',
-  },
-};
-
 export const Link: Story = {
   args: {
     variant: 'link',
     icon: 'help',
-    outlined: true,
-    content: 'A link with outline icon',
+    content: 'A link with an icon',
   },
 };
 
@@ -95,7 +85,6 @@ export const Icon: Story = {
   args: {
     variant: 'icon-only',
     icon: 'explore',
-    outlined: true,
   },
   render: ({ content, ...args }) => ({
     props: args,
@@ -124,7 +113,6 @@ export const Loading: Story = {
     variant: 'ghost',
     loading: true,
     icon: 'explore',
-    outlined: true,
     content: 'Loading stuff',
   },
 };
