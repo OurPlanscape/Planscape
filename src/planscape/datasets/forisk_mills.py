@@ -2,9 +2,12 @@ import json
 import logging
 import ssl
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 from uuid import uuid4
 
+import fiona
 import requests
 from core.gcs import get_bucket_and_key as get_gcs_bucket_and_key
 from core.gcs import is_gcs_file
@@ -43,6 +46,19 @@ FORISK_PROPERTY_RENAMES = {
     "Recycled%": "recycledpercent",
 }
 FORISK_MILLS_MIMETYPE = "application/geo+json"
+FORISK_EMPTY_LAYER_MIMETYPE = "application/geopackage+sqlite3"
+
+FORISK_EMPTY_LAYER_SCHEMA = {
+    "geometry": "Point",
+    "properties": {
+        "MillName": "str",
+        "MillType": "str",
+        "Status": "str",
+        "CurrentCapacity": "float",
+        "ProductionUnits": "str",
+        "WoodDemandatCapacity": "float",
+    },
+}
 
 
 class TLS13Adapter(HTTPAdapter):
@@ -187,6 +203,40 @@ def upload_geojson_to_storage(
     blob.upload_from_string(data, content_type=FORISK_MILLS_MIMETYPE)
 
 
+def upload_empty_forisk_layer_to_storage(storage_url: str):
+    if not is_gcs_file(storage_url):
+        raise ValueError(f"Unsupported datalayer storage URL: {storage_url}")
+
+    with TemporaryDirectory() as temp_dir:
+        file_path = Path(temp_dir) / "facilities.gpkg"
+
+        with fiona.open(
+            str(file_path),
+            mode="w",
+            driver="GPKG",
+            layer="facilities",
+            crs="EPSG:4326",
+            schema=FORISK_EMPTY_LAYER_SCHEMA,
+        ):
+            pass
+
+        layer_type, layer_info = get_layer_info(input_file=str(file_path))
+
+        for info in layer_info.values():
+            info["bounds"] = None
+
+        bucket_name, object_name = get_gcs_bucket_and_key(storage_url)
+        client = storage.Client()
+        blob = client.bucket(bucket_name).blob(object_name)
+
+        blob.upload_from_filename(
+            str(file_path),
+            content_type=FORISK_EMPTY_LAYER_MIMETYPE,
+        )
+
+    return layer_type, layer_info
+
+
 def replace_forisk_mill_datalayer(
     dataset: Dataset,
     organization: Organization,
@@ -197,23 +247,36 @@ def replace_forisk_mill_datalayer(
 
     user_model = get_user_model()
     created_by = user_model.objects.get(email=settings.DEFAULT_ADMIN_EMAIL)
-    original_name = f"{name.lower().replace(' ', '_')}.geojson"
+    is_empty = not feature_collection["features"]
+    extension = "gpkg" if is_empty else "geojson"
+    storage_mimetype = (
+        FORISK_EMPTY_LAYER_MIMETYPE if is_empty else FORISK_MILLS_MIMETYPE
+    )
+
+    original_name = f"{name.lower().replace(' ', '_')}.{extension}"
     uuid = str(uuid4())
     storage_url, _ = get_storage_url_and_path(
         organization_id=organization.pk,
         uuid=uuid,
         original_name=original_name,
-        mimetype=FORISK_MILLS_MIMETYPE,
+        mimetype=storage_mimetype,
     )
 
-    upload_geojson_to_storage(
-        storage_url=storage_url,
-        feature_collection=feature_collection,
-    )
+    if is_empty:
+        layer_type, layer_info = upload_empty_forisk_layer_to_storage(
+            storage_url=storage_url,
+        )
+        mimetype = storage_mimetype
+    else:
+        upload_geojson_to_storage(
+            storage_url=storage_url,
+            feature_collection=feature_collection,
+        )
 
-    vsi_input_file = with_vsi_prefix(storage_url)
-    layer_type, layer_info = get_layer_info(input_file=vsi_input_file)
-    mimetype = detect_mimetype(input_file=vsi_input_file) or FORISK_MILLS_MIMETYPE
+        vsi_input_file = with_vsi_prefix(storage_url)
+        layer_type, layer_info = get_layer_info(input_file=vsi_input_file)
+        mimetype = detect_mimetype(input_file=vsi_input_file) or storage_mimetype
+
     geometry_type = fetch_geometry_type(layer_type=layer_type, info=layer_info)
 
     existing_layers = DataLayer.dead_or_alive.filter(dataset=dataset, name=name)
@@ -242,7 +305,9 @@ def replace_forisk_mill_datalayer(
         type=layer_type,
         storage_type=storage_type,
         geometry_type=geometry_type,
-        geometry=geometry_from_info(layer_info, datalayer_type=layer_type),
+        geometry=None
+        if is_empty
+        else geometry_from_info(layer_info, datalayer_type=layer_type),
         info=layer_info,
         mimetype=mimetype,
         metadata=metadata,
