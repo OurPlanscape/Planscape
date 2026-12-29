@@ -4,8 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PlanState } from '../plan.state';
 import { AuthService, WINDOW } from '@services';
 import { MapConfigState } from '@maplibre-map/map-config.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
-import { of, Subject } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { Plan } from '@types';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,7 +25,6 @@ describe('ClimateForesightComponent', () => {
   let mockPlanState: jasmine.SpyObj<PlanState>;
   let mockAuthService: jasmine.SpyObj<AuthService>;
   let mockMapConfigState: jasmine.SpyObj<MapConfigState>;
-  let mockBreadcrumbService: jasmine.SpyObj<BreadcrumbService>;
   let mockHttpClient: jasmine.SpyObj<HttpClient>;
   let mockDialog: jasmine.SpyObj<MatDialog>;
   let mockSnackBar: jasmine.SpyObj<MatSnackBar>;
@@ -60,13 +58,11 @@ describe('ClimateForesightComponent', () => {
     permissions: ['read', 'write'],
   };
 
-  const mockBreadcrumb = {
-    label: 'Test Breadcrumb',
-    backUrl: '/test',
-  };
-
   beforeEach(async () => {
-    mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+    mockRouter = jasmine.createSpyObj('Router', ['navigate'], {
+      events: EMPTY,
+      routerState: { snapshot: { root: null } },
+    });
 
     mockActivatedRoute = {
       snapshot: {
@@ -91,14 +87,6 @@ describe('ClimateForesightComponent', () => {
     mockMapConfigState = jasmine.createSpyObj('MapConfigState', [], {
       baseMapUrl$: of('https://test-map-url.com/style.json'),
     });
-
-    mockBreadcrumbService = jasmine.createSpyObj(
-      'BreadcrumbService',
-      ['updateBreadCrumb'],
-      {
-        breadcrumb$: of(mockBreadcrumb),
-      }
-    );
 
     mockHttpClient = jasmine.createSpyObj('HttpClient', [
       'post',
@@ -139,7 +127,6 @@ describe('ClimateForesightComponent', () => {
         { provide: PlanState, useValue: mockPlanState },
         { provide: AuthService, useValue: mockAuthService },
         { provide: MapConfigState, useValue: mockMapConfigState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbService },
         { provide: HttpClient, useValue: mockHttpClient },
         { provide: MatDialog, useValue: mockDialog },
         { provide: MatSnackBar, useValue: mockSnackBar },
@@ -203,7 +190,6 @@ describe('ClimateForesightComponent', () => {
         { provide: PlanState, useValue: mockPlanStateNoAcres },
         { provide: AuthService, useValue: mockAuthService },
         { provide: MapConfigState, useValue: mockMapConfigState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbService },
         { provide: HttpClient, useValue: mockHttpClient },
         { provide: MatDialog, useValue: mockDialog },
         { provide: MatSnackBar, useValue: mockSnackBar },
@@ -221,61 +207,6 @@ describe('ClimateForesightComponent', () => {
     localFixture.detectChanges();
 
     expect(localComponent.currentPlan?.area_acres).toBe(0);
-  });
-
-  it('should update breadcrumb on init', () => {
-    fixture.detectChanges();
-
-    expect(mockBreadcrumbService.updateBreadCrumb).toHaveBeenCalledWith({
-      label: 'Planning Area Overview',
-      backUrl: '/plan/123',
-    });
-  });
-
-  it('should not update breadcrumb if already set to Planning Area Overview', async () => {
-    const mockBreadcrumbAlreadySet = jasmine.createSpyObj(
-      'BreadcrumbService',
-      ['updateBreadCrumb'],
-      {
-        breadcrumb$: of({
-          label: 'Planning Area Overview',
-          backUrl: '/plan/123',
-        }),
-      }
-    );
-
-    TestBed.resetTestingModule();
-    await TestBed.configureTestingModule({
-      imports: [
-        ClimateForesightComponent,
-        CommonModule,
-        MatButtonModule,
-        MatIconModule,
-        MatTooltipModule,
-      ],
-      providers: [
-        { provide: Router, useValue: mockRouter },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: PlanState, useValue: mockPlanState },
-        { provide: AuthService, useValue: mockAuthService },
-        { provide: MapConfigState, useValue: mockMapConfigState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbAlreadySet },
-        { provide: HttpClient, useValue: mockHttpClient },
-        { provide: MatDialog, useValue: mockDialog },
-        { provide: MatSnackBar, useValue: mockSnackBar },
-        {
-          provide: ClimateForesightService,
-          useValue: mockClimateForesightService,
-        },
-        { provide: WINDOW, useValue: window },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
-
-    const localFixture = TestBed.createComponent(ClimateForesightComponent);
-    localFixture.detectChanges();
-
-    expect(mockBreadcrumbAlreadySet.updateBreadCrumb).not.toHaveBeenCalled();
   });
 
   it('should handle null plan gracefully', async () => {
@@ -300,7 +231,6 @@ describe('ClimateForesightComponent', () => {
         { provide: PlanState, useValue: mockPlanStateNull },
         { provide: AuthService, useValue: mockAuthService },
         { provide: MapConfigState, useValue: mockMapConfigState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbService },
         { provide: HttpClient, useValue: mockHttpClient },
         { provide: MatDialog, useValue: mockDialog },
         { provide: MatSnackBar, useValue: mockSnackBar },
@@ -537,7 +467,6 @@ describe('ClimateForesightComponent', () => {
         { provide: PlanState, useValue: mockPlanStateNoBounds },
         { provide: AuthService, useValue: mockAuthService },
         { provide: MapConfigState, useValue: mockMapConfigState },
-        { provide: BreadcrumbService, useValue: mockBreadcrumbService },
         { provide: HttpClient, useValue: mockHttpClient },
         { provide: MatDialog, useValue: mockDialog },
         { provide: MatSnackBar, useValue: mockSnackBar },

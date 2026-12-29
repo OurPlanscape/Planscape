@@ -5,7 +5,7 @@ import { MockProvider } from 'ng-mocks';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ScenarioState } from '@scenario/scenario.state';
 import { MOCK_SCENARIO } from '@app/services/mocks';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
@@ -57,7 +57,10 @@ describe('FullReportViewComponent', () => {
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
         {
           provide: Router,
-          useValue: jasmine.createSpyObj('Router', ['navigate']),
+          useValue: jasmine.createSpyObj('Router', ['navigate'], {
+            events: EMPTY,
+            routerState: { snapshot: { root: null } },
+          }),
         },
         { provide: FEATURES_JSON, useValue: {} },
         provideHttpClient(withInterceptorsFromDi()),
@@ -189,7 +192,10 @@ describe('FullReportViewComponent recalculations', () => {
         { provide: ActivatedRoute, useValue: { firstChild: {} } },
         {
           provide: Router,
-          useValue: jasmine.createSpyObj('Router', ['navigate']),
+          useValue: jasmine.createSpyObj('Router', ['navigate'], {
+            events: EMPTY,
+            routerState: { snapshot: { root: null } },
+          }),
         },
         { provide: FEATURES_JSON, useValue: {} },
         provideHttpClient(withInterceptorsFromDi()),

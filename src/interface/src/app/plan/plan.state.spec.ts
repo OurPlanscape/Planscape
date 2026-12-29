@@ -7,11 +7,13 @@ import {
   MEMBER_ROLE_CHANGED_EVENT,
   Plan,
   PLANNING_AREA_DATA_EVENTS,
+  PreviewPlan,
   PLANNING_AREA_MAP_STATUS_EVENT,
   REALTIME_CONNECTED_EVENT,
   WorkspaceEvent,
 } from '@types';
 import { GeoJSON, Geometry } from 'geojson';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 describe('PlanState', () => {
   let planState: PlanState;
@@ -19,11 +21,17 @@ describe('PlanState', () => {
   let updates$: Subject<WorkspaceEvent | null>;
   let roleChanges$: Subject<WorkspaceEvent<any>>;
   let planUpdates: jasmine.Spy;
+  let cachedPlan: Plan | null;
+  let listedPlan: PreviewPlan | null;
+  let setPlan: jasmine.Spy;
 
   beforeEach(() => {
     updates$ = new Subject();
     roleChanges$ = new Subject();
     planUpdates = jasmine.createSpy('planUpdates$').and.returnValue(updates$);
+    cachedPlan = null;
+    listedPlan = null;
+    setPlan = jasmine.createSpy('setPlan');
     TestBed.configureTestingModule({
       providers: [
         PlanState,
@@ -33,6 +41,12 @@ describe('PlanState', () => {
         MockProvider(WebSocketService, {
           planUpdates$: planUpdates,
           ownRoleChanged$: () => roleChanges$,
+        }),
+        MockProvider(WorkspaceStore, {
+          plan: () => cachedPlan,
+          listedPlan: (id: number) =>
+            listedPlan?.id === id ? listedPlan : null,
+          setPlan,
         }),
       ],
     });
@@ -198,7 +212,100 @@ describe('PlanState', () => {
     loadingSub.unsubscribe();
   });
 
+  describe('the workspace store', () => {
+    it('shows the plan it has while fetching it again', () => {
+      cachedPlan = { id: 1, name: 'Cached' } as Plan;
+      const fetched$ = new Subject<Plan>();
+      planService.getPlan.and.returnValue(fetched$);
+
+      const loading: boolean[] = [];
+      const plans: Plan[] = [];
+      planState.isPlanLoading$.subscribe((l) => loading.push(l));
+      planState.currentPlan$.subscribe((p) => plans.push(p));
+      planState.setPlanId(1);
+
+      expect(plans).toEqual([cachedPlan]);
+      fetched$.next({ id: 1, name: 'Fetched' } as Plan);
+      expect(plans.map((p) => p.name)).toEqual(['Cached', 'Fetched']);
+      expect(loading).toEqual([false]);
+    });
+
+    it('is given every version of the plan', () => {
+      planService.getPlan.and.returnValue(of({ id: 1 } as Plan));
+      planState.currentPlan$.subscribe();
+      planState.setPlanId(1);
+      expect(setPlan).toHaveBeenCalledWith({ id: 1 } as Plan);
+    });
+  });
+
+  describe('the summary of the plan', () => {
+    let summaries: (PreviewPlan | null)[];
+
+    beforeEach(() => {
+      summaries = [];
+      planState.currentPlanSummary$.subscribe((s) => summaries.push(s));
+    });
+
+    it('is its row from a planning area list while the plan loads', () => {
+      listedPlan = { id: 1, name: 'Listed' } as PreviewPlan;
+      const fetched$ = new Subject<Plan>();
+      planService.getPlan.and.returnValue(fetched$);
+
+      planState.setPlanId(1);
+      expect(summaries.at(-1)?.name).toBe('Listed');
+
+      fetched$.next({ id: 1, name: 'Fetched' } as Plan);
+      expect(summaries.at(-1)?.name).toBe('Fetched');
+    });
+
+    it('is nothing while a plan we have no row of loads', () => {
+      planService.getPlan.and.returnValue(new Subject<Plan>());
+      planState.setPlanId(1);
+      expect(summaries.at(-1)).toBeNull();
+    });
+
+    it('is not the previous plan while the next one loads', () => {
+      planService.getPlan.and.returnValue(of({ id: 1, name: 'First' } as Plan));
+      planState.setPlanId(1);
+      planService.getPlan.and.returnValue(new Subject<Plan>());
+      planState.setPlanId(2);
+      expect(summaries.at(-1)).toBeNull();
+    });
+  });
+
   describe('keeping the plan current', () => {
+    it('fetches again when it changed while we fetched it', () => {
+      const first$ = new Subject<Plan>();
+      planService.getPlan.and.returnValues(
+        first$,
+        of({ id: 1, name: 'Fresh' } as Plan)
+      );
+      const plans: Plan[] = [];
+      planState.currentPlan$.subscribe((p) => plans.push(p));
+      planState.setPlanId(1);
+
+      updates$.next({
+        type: PLANNING_AREA_MAP_STATUS_EVENT,
+        data: { name: 'Fresh' },
+      });
+      first$.next({ id: 1, name: 'Stale' } as Plan);
+
+      expect(planService.getPlan).toHaveBeenCalledTimes(2);
+      expect(plans.at(-1)?.name).toBe('Fresh');
+    });
+
+    it('does not fetch again for a poll while we fetched it', () => {
+      const first$ = new Subject<Plan>();
+      planService.getPlan.and.returnValue(first$);
+      planState.currentPlan$.subscribe();
+      planState.setPlanId(1);
+
+      updates$.next(null);
+      first$.next({ id: 1 } as Plan);
+
+      expect(planService.getPlan).toHaveBeenCalledTimes(1);
+    });
+
     const geometry = { type: 'Polygon', coordinates: [] } as Geometry;
     const plan = {
       id: 1,

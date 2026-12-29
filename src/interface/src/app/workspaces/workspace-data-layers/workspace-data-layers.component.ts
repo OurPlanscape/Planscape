@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -15,6 +15,7 @@ import {
   map,
   merge,
   of,
+  startWith,
   Subject,
   switchMap,
   tap,
@@ -30,7 +31,6 @@ import { StatusChipStatus } from '@styleguide/status-chip/status-chip.component'
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ResourceUnavailableComponent } from '@app/shared/resource-unavailable/resource-unavailable.component';
 import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
@@ -48,6 +48,7 @@ import {
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
 import { canManageDataLayers } from '../data-layer-access';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 export const DATA_LAYERS_PAGE_SIZE = 20;
 
@@ -94,17 +95,17 @@ const INTERRUPTED_CHIP = {
   templateUrl: './workspace-data-layers.component.html',
   styleUrl: './workspace-data-layers.component.scss',
 })
-export class WorkspaceDataLayersComponent implements OnInit {
+export class WorkspaceDataLayersComponent {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
-  private breadcrumbService = inject(BreadcrumbService);
   private webSocketService = inject(WebSocketService);
   private workspaceState = inject(WorkspaceState);
   private featureService = inject(FeatureService);
   private workspaceDataLayersService = inject(WorkspaceDataLayersService);
   private authService = inject(AuthService);
   private activeUploads = inject(DataLayerUploadsService);
+  private workspaceStore = inject(WorkspaceStore);
   private host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly pageSize = DATA_LAYERS_PAGE_SIZE;
@@ -128,15 +129,21 @@ export class WorkspaceDataLayersComponent implements OnInit {
       this.webSocketService.workspaceUpdates$(DATALAYER_UPLOAD_EVENTS)
     ),
   ]).pipe(
-    switchMap(([page]) =>
-      this.workspaceDataLayersService
+    switchMap(([page]) => {
+      const cached = this.workspaceStore.dataLayerPage(this.workspaceId, page);
+      const fetched$ = this.workspaceDataLayersService
         .listDataLayers(
           this.workspaceId,
           this.pageSize,
           (page - 1) * this.pageSize
         )
         .pipe(
-          tap(() => {
+          tap((result) => {
+            this.workspaceStore.setDataLayerPage(
+              this.workspaceId,
+              page,
+              result
+            );
             this.loadFailed = false;
             this.pageLoading = false;
           }),
@@ -145,8 +152,9 @@ export class WorkspaceDataLayersComponent implements OnInit {
             this.pageLoading = false;
             return of(null);
           })
-        )
-    ),
+        );
+      return cached ? fetched$.pipe(startWith(cached)) : fetched$;
+    }),
     filter((result) => {
       // deleting the last row of a page leaves nothing to show on it
       const page = this.page$.value;
@@ -167,13 +175,6 @@ export class WorkspaceDataLayersComponent implements OnInit {
         : null
     )
   );
-
-  ngOnInit() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Map Viewer',
-      backUrl: `/map-viewer/workspace/${this.workspaceId}`,
-    });
-  }
 
   canManage(workspace: Workspace) {
     return canManageDataLayers(workspace, this.featureService);
@@ -208,7 +209,10 @@ export class WorkspaceDataLayersComponent implements OnInit {
   }
 
   goToPage(page: number) {
-    this.pageLoading = true;
+    this.pageLoading = !this.workspaceStore.dataLayerPage(
+      this.workspaceId,
+      page
+    );
     this.host.querySelector('.scroll-area')?.scrollTo({ top: 0 });
     this.page$.next(page);
   }

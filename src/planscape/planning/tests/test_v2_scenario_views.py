@@ -16,6 +16,7 @@ from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from modules.base import compute_scenario_capabilities
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -2639,6 +2640,73 @@ class CreateScenarioForDraftsTest(APITestCase):
         self.assertFalse(
             Scenario.objects.filter(name="invalid child scenario").exists()
         )
+
+    def _create_draft(self, **overrides):
+        self.client.force_authenticate(self.user)
+        return self.client.post(
+            reverse("api:planning:scenarios-create-draft"),
+            {
+                "name": "repeated",
+                "planning_area": self.planning_area.pk,
+                "type": ScenarioType.PRESET,
+                **overrides,
+            },
+            format="json",
+        )
+
+    def _rename(self, scenario, name):
+        self.client.force_authenticate(self.user)
+        return self.client.patch(
+            reverse("api:planning:scenarios-detail", args=[scenario.pk]),
+            {"name": name, "planning_area": scenario.planning_area_id},
+            format="json",
+        )
+
+    def assertDuplicateName(self, response):
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json()["errors"],
+            {"name": ["A scenario with this name already exists."]},
+        )
+
+    def test_create_with_duplicate_name(self):
+        ScenarioFactory(planning_area=self.planning_area, name="repeated")
+        self.assertDuplicateName(self._create_draft())
+
+    def test_create_with_name_used_in_other_planning_area(self):
+        ScenarioFactory(planning_area=self.planning_area2, name="repeated")
+        response = self._create_draft()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_with_name_of_deleted_scenario(self):
+        ScenarioFactory(
+            planning_area=self.planning_area,
+            name="repeated",
+            deleted_at=timezone.now(),
+        )
+        response = self._create_draft()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_child_checks_name_in_parent_planning_area(self):
+        parent = ScenarioFactory(
+            user=self.user,
+            planning_area=PlanningAreaFactory(user=self.user),
+            type=ScenarioType.PROJECT_AREAS,
+        )
+        ScenarioFactory(planning_area=parent.planning_area, name="repeated")
+        self.assertDuplicateName(self._create_draft(parent=parent.pk))
+
+    def test_rename_to_duplicate_name(self):
+        ScenarioFactory(planning_area=self.planning_area, name="repeated")
+        scenario = ScenarioFactory(planning_area=self.planning_area, name="original")
+        self.assertDuplicateName(self._rename(scenario, "repeated"))
+        scenario.refresh_from_db()
+        self.assertEqual(scenario.name, "original")
+
+    def test_rename_to_its_own_name(self):
+        scenario = ScenarioFactory(planning_area=self.planning_area, name="original")
+        response = self._rename(scenario, "original")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
 class CloneScenariosTest(APITestCase):

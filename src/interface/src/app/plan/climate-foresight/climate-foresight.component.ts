@@ -31,7 +31,6 @@ import {
   getBoundsFromGeometry,
 } from '@maplibre-map/maplibre.helper';
 import { FrontendConstants } from '@map/map.constants';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { NewAnalysisModalComponent } from '@plan/climate-foresight/new-analysis-modal/new-analysis-modal.component';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -69,7 +68,6 @@ const POLLING_INTERVAL = 5000; // 5 seconds
   styleUrls: ['./climate-foresight.component.scss'],
 })
 export class ClimateForesightComponent implements OnInit, OnDestroy {
-  private breadcrumbService = inject(BreadcrumbService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private planState = inject(PlanState);
@@ -109,17 +107,6 @@ export class ClimateForesightComponent implements OnInit, OnDestroy {
     this.planState.currentPlan$.pipe(take(1)).subscribe((plan) => {
       if (plan) {
         this.currentPlan = plan;
-
-        this.breadcrumbService.breadcrumb$
-          .pipe(take(1))
-          .subscribe((breadcrumb) => {
-            if (breadcrumb?.label !== 'Planning Area Overview') {
-              this.breadcrumbService.updateBreadCrumb({
-                label: 'Planning Area Overview',
-                backUrl: getPlanPath(plan.id, this.route.snapshot),
-              });
-            }
-          });
 
         // Load existing runs for this planning area
         this.loadRuns();

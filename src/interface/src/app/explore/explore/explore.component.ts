@@ -1,3 +1,4 @@
+import { getWorkspaceId } from '@plan/plan-helpers';
 import {
   Component,
   HostListener,
@@ -9,14 +10,12 @@ import { AsyncPipe, CommonModule, NgClass } from '@angular/common';
 import { MapNavbarComponent } from '@maplibre-map/map-nav-bar/map-nav-bar.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { SharedModule } from '@shared';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { SyncedMapsComponent } from '@maplibre-map/synced-maps/synced-maps.component';
 import { MultiMapControlComponent } from '@maplibre-map/multi-map-control/multi-map-control.component';
 import { OpacitySliderComponent } from '@styleguide';
 import {
   catchError,
-  combineLatest,
   distinctUntilChanged,
   EMPTY,
   filter,
@@ -39,13 +38,11 @@ import { MapConfigService } from '@maplibre-map/map-config.service';
 import { PlanState } from '@plan/plan.state';
 import { MapModuleService } from '@services/map-module.service';
 import { provideDataOrganizationGeometry } from '@data-layers/data-layers/geometry-datalayers.token';
-import { getPlanPath, getWorkspaceId } from '@plan/plan-helpers';
 
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FrontendConstants } from '@map/map.constants';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ScenarioState } from '@app/scenario/scenario.state';
 import { FeatureService } from '@features/feature.service';
 
 // Side panels that show the data layers of a single map
@@ -84,12 +81,10 @@ const PER_MAP_TABS = [
   ],
 })
 export class ExploreComponent implements OnDestroy, OnInit {
-  private breadcrumbService = inject(BreadcrumbService);
   private exploreStorageService = inject(ExploreStorageService);
   private multiMapConfigState = inject(MultiMapConfigState);
   private mapConfigService = inject(MapConfigService);
   private planState = inject(PlanState);
-  private scenarioState = inject(ScenarioState);
   private drawService = inject(DrawService);
   private route = inject(ActivatedRoute);
   private featureService = inject(FeatureService);
@@ -172,8 +167,6 @@ export class ExploreComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
-    const scenarioId = this.route.snapshot.data['scenarioId'];
-
     this.planState.currentPlanOrNull$
       .pipe(
         distinctUntilChanged((a, b) => a?.id === b?.id),
@@ -185,46 +178,6 @@ export class ExploreComponent implements OnDestroy, OnInit {
         untilDestroyed(this)
       )
       .subscribe();
-
-    this.planState.currentPlanId$
-      .pipe(
-        take(1),
-        switchMap((id) => {
-          if (!id) {
-            return of({ plan: null, scenario: null });
-          }
-
-          return combineLatest({
-            plan: this.planState.currentPlan$,
-            scenario: scenarioId
-              ? this.scenarioState.currentScenario$
-              : of(null),
-          }).pipe(catchError(() => EMPTY));
-        }),
-        untilDestroyed(this)
-      )
-      .subscribe(({ plan, scenario }) => {
-        const route = this.route.snapshot;
-        const workspaceId = getWorkspaceId(route);
-        let label = 'New Plan';
-        let backUrl = workspaceId ? `/workspace/${workspaceId}` : '/';
-        // If we have a scenarioId (from the route) AND plan and scenario
-        if (scenarioId && plan && scenario) {
-          label = 'Map Viewer: ' + scenario.name;
-          backUrl = `${getPlanPath(plan.id, route)}/scenario/${scenarioId}/dashboard`;
-          // otherwise, just route back to the planning area
-        } else if (plan) {
-          label = 'Map Viewer: ' + plan.name;
-          backUrl = getPlanPath(plan.id, route);
-        }
-
-        this.breadcrumbService.updateBreadCrumb({
-          label,
-          backUrl,
-          blackText: true,
-          icon: 'close',
-        });
-      });
   }
 
   handleOpacityChange(opacity: number) {

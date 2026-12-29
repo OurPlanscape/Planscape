@@ -1,6 +1,9 @@
+import { baseMapStyles } from '@app/maplibre-map/map-base-layers';
+import { MapSnapshotDirective } from '@app/maplibre-map/map-snapshot/map-snapshot.directive';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AuthService, PlanService, WebSocketService } from '@app/services';
 import { PlanningAreasDataSource } from '@app/standalone/planning-areas/planning-areas.datasource';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 import {
   DEFAULT_SORT_OPTIONS,
   QueryParamsService,
@@ -9,7 +12,6 @@ import { AsyncPipe } from '@angular/common';
 import { PlanningAreaCardComponent } from '@styleguide/planning-area-card/planning-area-card.component';
 import { PlanningAreaLayerComponent } from '@app/maplibre-map/planning-area-layer/planning-area-layer.component';
 import { EventData, MapComponent, MapService } from '@maplibre/ngx-maplibre-gl';
-import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { addRequestHeaders } from '@app/maplibre-map/maplibre.helper';
 import { FrontendConstants } from '@app/map/map.constants';
 import { RequestTransformFunction } from 'maplibre-gl';
@@ -27,7 +29,7 @@ import { PlanningAreaCreationModalComponent } from '../planning-area-creation-mo
 import { MatDialog } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { catchError, EMPTY, map, merge, switchMap } from 'rxjs';
-import { PLANNING_AREA_LIST_EVENTS } from '@types';
+import { DEFAULT_BASE_MAP, PLANNING_AREA_LIST_EVENTS } from '@types';
 import { WorkspaceState } from '../workspace.state';
 
 @UntilDestroy()
@@ -44,11 +46,11 @@ import { WorkspaceState } from '../workspace.state';
     MatProgressSpinnerModule,
     MatMenuModule,
     PlanningAreaEmptyStateComponent,
+    MapSnapshotDirective,
   ],
   providers: [
     PlanService,
     MapService,
-    MapConfigState,
     NewScenarioState,
     QueryParamsService,
     {
@@ -60,16 +62,18 @@ import { WorkspaceState } from '../workspace.state';
       useFactory: (
         planService: PlanService,
         queryParamsService: QueryParamsService,
-        route: ActivatedRoute
+        route: ActivatedRoute,
+        workspaceStore: WorkspaceStore
       ) => {
         const workspaceId = route.snapshot.data['workspaceId'];
         return new PlanningAreasDataSource(
           planService,
           queryParamsService,
-          workspaceId
+          workspaceId,
+          workspaceStore
         );
       },
-      deps: [PlanService, QueryParamsService, ActivatedRoute],
+      deps: [PlanService, QueryParamsService, ActivatedRoute, WorkspaceStore],
     },
   ],
   templateUrl: './planning-area-list.component.html',
@@ -78,7 +82,6 @@ import { WorkspaceState } from '../workspace.state';
 export class PlanningAreaListComponent implements OnInit, OnDestroy {
   public dataSource = inject(PlanningAreasDataSource);
   public mapService = inject(MapService);
-  public mapConfigState = inject(MapConfigState);
   public authService = inject(AuthService);
   public newScenarioState = inject(NewScenarioState);
   public router = inject(Router);
@@ -88,9 +91,9 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
   private webSocketService = inject(WebSocketService);
 
   planningAreas$ = this.dataSource.data();
-  baseLayerUrl$ = this.mapConfigState.baseMapUrl$;
+  // the plan's own map card uses the same, so they share their picture
+  baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
-  minZoom = FrontendConstants.MAPLIBRE_MAP_MIN_ZOOM;
   maxZoom = FrontendConstants.MAPLIBRE_MAP_MAX_ZOOM;
 
   source = MARTIN_SOURCES.planningArea.sources.planningArea;
@@ -109,7 +112,6 @@ export class PlanningAreaListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.dataSource.loadData();
-    this.mapConfigState.setShowMapControls(false);
     this.refreshOnWorkspaceEvents();
   }
 

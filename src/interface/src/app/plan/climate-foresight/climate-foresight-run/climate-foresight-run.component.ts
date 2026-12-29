@@ -1,15 +1,7 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  interval,
-  Observable,
-  of,
-  Subject,
-  switchMap,
-  take,
-  takeUntil,
-} from 'rxjs';
+import { interval, Observable, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { FormGroup } from '@angular/forms';
 import { CdkStepperModule } from '@angular/cdk/stepper';
@@ -31,7 +23,7 @@ import {
 } from '@types';
 import { DataLayerSelectionComponent } from '@plan/climate-foresight/climate-foresight-run/data-layer-selection/data-layer-selection.component';
 import { AssignFavorabilityComponent } from '@plan/climate-foresight/climate-foresight-run/assign-favorability/assign-favorability.component';
-import { BreadcrumbService } from '@services/breadcrumb.service';
+import { BreadcrumbService } from '@app/breadcrumbs/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { AssignPillarsComponent } from '@plan/climate-foresight/climate-foresight-run/assign-pillars/assign-pillars.component';
@@ -179,18 +171,7 @@ export class ClimateForesightRunComponent implements OnInit {
         next: (run) => {
           this.currentRun = run;
 
-          this.breadcrumbService.breadcrumb$
-            .pipe(take(1))
-            .subscribe((breadcrumb) => {
-              if (breadcrumb?.label !== `Climate Foresight: ${run.name}`) {
-                this.breadcrumbService.updateBreadCrumb({
-                  label: `Climate Foresight: ${run.name}`,
-                  backUrl: `${this.planPath}/climate-foresight`,
-                  icon: 'close',
-                  blackText: true,
-                });
-              }
-            });
+          this.breadcrumbService.setPageLabel(`Climate Foresight: ${run.name}`);
           this.loadRunState(run);
         },
         error: (error) => {

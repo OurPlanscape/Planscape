@@ -32,6 +32,7 @@
   width: 80px;
   height: 100%;
   flex-shrink: 0;
+  overflow: hidden;
   background: colors.$color-brand-teal;
 
   i {

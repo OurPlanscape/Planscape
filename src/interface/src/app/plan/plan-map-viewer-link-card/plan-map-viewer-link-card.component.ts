@@ -1,9 +1,10 @@
+import { MapSnapshotDirective } from '@app/maplibre-map/map-snapshot/map-snapshot.directive';
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MapComponent } from '@maplibre/ngx-maplibre-gl';
 import { RequestTransformFunction } from 'maplibre-gl';
-import { map } from 'rxjs';
+import { distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { MapConfigState } from '@app/maplibre-map/map-config.state';
 import { MapConfigService } from '@app/maplibre-map/map-config.service';
 import {
@@ -26,6 +27,7 @@ import { PlanState } from '../plan.state';
     MapComponent,
     MapViewerLinkCardComponent,
     PlanningAreaLayerComponent,
+    MapSnapshotDirective,
   ],
   providers: [MapConfigState],
   templateUrl: './plan-map-viewer-link-card.component.html',
@@ -39,10 +41,20 @@ export class PlanMapViewerLinkCardComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
+  planId = this.route.snapshot.data['planId'];
+
   baseLayerUrl = baseMapStyles[DEFAULT_BASE_MAP];
 
-  bounds$ = this.planState.planningAreaGeometry$.pipe(
-    map((geometry) => getBoundsFromGeometry(geometry))
+  // the list row's box lets us draw before the plan's geometry arrives
+  bounds$ = this.planState.currentPlanSummary$.pipe(
+    switchMap((plan) =>
+      plan?.bbox
+        ? of(plan.bbox)
+        : this.planState.planningAreaGeometry$.pipe(
+            map((geometry) => getBoundsFromGeometry(geometry))
+          )
+    ),
+    distinctUntilChanged((a, b) => a.join() === b.join())
   );
 
   boundsOptions = {
@@ -60,7 +72,6 @@ export class PlanMapViewerLinkCardComponent {
     addRequestHeaders(url, resourceType, this.authService.getAuthCookie());
 
   navigateToMapViewer() {
-    const planId = this.route.snapshot.data['planId'];
-    this.router.navigate([getMapViewerPath(planId, this.route.snapshot)]);
+    this.router.navigate([getMapViewerPath(this.planId, this.route.snapshot)]);
   }
 }

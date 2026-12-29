@@ -46,7 +46,6 @@ import {
 } from '@scenario/scenario-helper';
 import { ScenarioErrorModalComponent } from '@scenario/scenario-error-modal/scenario-error-modal.component';
 import { NewScenarioState } from './new-scenario.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { TreatmentTargetComponent } from '@scenario-creation/treatment-target/treatment-target.component';
 import { filter } from 'rxjs/operators';
@@ -140,7 +139,6 @@ export class ScenarioCreationComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
   private router = inject(Router);
-  private breadcrumbService = inject(BreadcrumbService);
   private scenarioState = inject(ScenarioState);
   private treatmentGoalsService = inject(TreatmentGoalsService);
   private mapModuleService = inject(MapModuleService);
@@ -348,12 +346,6 @@ export class ScenarioCreationComponent implements OnInit {
           scenarioBackUrl += `/scenario/${scenario.parent}/dashboard`;
         }
 
-        this.breadcrumbService.updateBreadCrumb({
-          label: `New Scenario: ${scenario.name}`,
-          backUrl: scenarioBackUrl,
-          blackText: true,
-          icon: 'close',
-        });
         // Mapping the backend object to the frontend configuration
         const currentConfig = this.convertSavedConfigToNewConfig(scenario);
         this.newScenarioState.setScenarioConfig(currentConfig);

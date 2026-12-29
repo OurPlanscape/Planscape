@@ -2,7 +2,6 @@ import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TileButtonComponent } from '@styleguide';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { getPlanPath } from '@plan/plan-helpers';
 import { Capabilities } from '@types';
 
@@ -23,7 +22,6 @@ interface AnalyticTool {
   styleUrls: ['./planning-analytics-tools.component.scss'],
 })
 export class PlanningAnalyticsToolsComponent implements OnInit {
-  private breadcrumbService = inject(BreadcrumbService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -69,10 +67,6 @@ export class PlanningAnalyticsToolsComponent implements OnInit {
       const planId = this.route.snapshot.data['planId'];
       if (planId) {
         const planPath = getPlanPath(planId, this.route.snapshot);
-        this.breadcrumbService.updateBreadCrumb({
-          label: 'Planning Area Overview',
-          backUrl: planPath,
-        });
         this.router.navigate([planPath, 'climate-foresight']);
       }
     }

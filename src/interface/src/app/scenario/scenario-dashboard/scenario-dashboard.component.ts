@@ -1,18 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SharedModule } from '@app/shared';
 import { DashboardLayoutComponent } from '@styleguide/dashboard-layout/dashboard-layout.component';
 import { UntilDestroy } from '@ngneat/until-destroy';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
-import { ScenarioState } from '../scenario.state';
+import { ScenarioState, ScenarioSummary } from '../scenario.state';
 import { PlanState } from '@app/plan/plan.state';
 import { OverlayLoaderComponent, SectionComponent } from '@styleguide';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
-import {
-  getPlanPath,
-  parseResultsToProjectAreas,
-} from '@app/plan/plan-helpers';
+import { parseResultsToProjectAreas } from '@app/plan/plan-helpers';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatMenuModule } from '@angular/material/menu';
 import { ScenarioDashboardFooterComponent } from '../scenario-dashboard-footer/scenario-dashboard-footer.component';
@@ -24,6 +20,7 @@ import {
 import { Scenario } from '@app/types';
 import { ProjectAreasComponent } from '@app/plan/project-areas/project-areas.component';
 import { catchError, map, of, take } from 'rxjs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NewScenarioState } from '@app/scenario-creation/new-scenario.state';
 import { ScenarioMinimalMapComponent } from '@app/maplibre-map/scenario-minimal-map/scenario-minimal-map.component';
 import { ScenarioFailureComponent } from '../scenario-failure/scenario-failure.component';
@@ -36,6 +33,7 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
 @Component({
   selector: 'app-scenario-dashboard',
   imports: [
+    MatProgressSpinnerModule,
     CommonModule,
     SharedModule,
     DashboardLayoutComponent,
@@ -54,16 +52,16 @@ import { ScenarioToolsComponent } from '@scenario/scenario-tools/scenario-tools.
   styleUrl: './scenario-dashboard.component.scss',
   providers: [NewScenarioState],
 })
-export class ScenarioDashboardComponent implements OnInit {
+export class ScenarioDashboardComponent {
   private scenarioState = inject(ScenarioState);
   private planState = inject(PlanState);
-  private breadcrumbService = inject(BreadcrumbService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private scenarioService = inject(ScenarioService);
   private dialog = inject(MatDialog);
 
   currentScenario$ = this.scenarioState.currentScenario$;
+  summary$ = this.scenarioState.currentScenarioSummary$;
   currentPlan$ = this.planState.currentPlan$;
   loadingPlan$ = this.planState.isPlanLoading$;
   loadingScenario$ = this.scenarioState.isScenarioLoading$;
@@ -81,52 +79,29 @@ export class ScenarioDashboardComponent implements OnInit {
 
   isLoadingDialog = false;
 
-  ngOnInit(): void {
-    const planPath = getPlanPath(this.planId, this.route.snapshot);
-    this.currentScenario$.pipe(take(1)).subscribe((scenario) => {
-      const breadcrumb = scenario?.parent
-        ? {
-            label: 'Project Area Dashboard',
-            backUrl: `${planPath}/scenario/${scenario.parent}/dashboard`,
-          }
-        : {
-            label: 'Planning Area Overview',
-            backUrl: planPath,
-          };
-      this.breadcrumbService.updateBreadCrumb(breadcrumb);
-    });
-  }
-
-  headlineText(scenario: Scenario) {
+  headlineText(scenario: ScenarioSummary) {
     return getResultsTableHeadline(
       scenario.planning_approach || 'OPTIMIZE_PROJECT_AREAS',
       scenario.parent
     );
   }
 
-  isPlanningApproachSubUnits(scenario: Scenario) {
+  isPlanningApproachSubUnits(scenario: ScenarioSummary) {
     return isPlanningApproachSubUnits(
       scenario.planning_approach || 'OPTIMIZE_PROJECT_AREAS'
     );
   }
 
   onToolClick(route: string): void {
-    const planId = this.route.snapshot.data['planId'];
-    if (planId) {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Scenario Dashboard',
-        backUrl: `../dashboard`,
-      });
-      this.router.navigate([route], { relativeTo: this.route });
-    }
+    this.router.navigate([route], { relativeTo: this.route });
   }
 
-  scenarioHasFailed(scenario: Scenario) {
+  scenarioHasFailed(scenario: ScenarioSummary) {
     const status = scenario.scenario_result?.status;
     return status === 'FAILURE' || status === 'PANIC' || status === 'TIMED_OUT';
   }
 
-  scenarioStatus(scenario: Scenario) {
+  scenarioStatus(scenario: ScenarioSummary) {
     return scenario.scenario_result?.status || 'PENDING';
   }
 

@@ -12,7 +12,6 @@ import { DeleteDialogComponent } from '@standalone/delete-dialog/delete-dialog.c
 import { startWith, take } from 'rxjs';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { WebSocketService } from '@services';
 import {
   canCloneTreatmentPlan,
@@ -37,7 +36,6 @@ export class TreatmentsTabComponent implements OnInit {
   private treatmentsService = inject(TreatmentsService);
   private matSnackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
-  private breadcrumbService = inject(BreadcrumbService);
   private webSocketService = inject(WebSocketService);
 
   @Input() scenarioId!: number;
@@ -72,18 +70,6 @@ export class TreatmentsTabComponent implements OnInit {
 
     if (status === 'SUCCESS') {
       route.push('impacts');
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Direct Treatment Impacts: ' + treatment.name,
-        blackText: true,
-        backUrl: this.router.url,
-      });
-    } else {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Treatment Plan',
-        backUrl: this.router.url,
-        blackText: true,
-        icon: 'close',
-      });
     }
     this.router.navigate(route, { relativeTo: this.route });
   }
