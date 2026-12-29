@@ -169,7 +169,10 @@ class ForiskMillsTest(SimpleTestCase):
         datalayer_model_mock.objects.create.return_value = created_datalayer
         existing_layers = datalayer_model_mock.dead_or_alive.filter.return_value
         existing_layers.filter.return_value.first.return_value = None
-        feature_collection = {"type": "FeatureCollection", "features": []}
+        feature_collection = {
+            "type": "FeatureCollection",
+            "features": [self.feature_collection["features"][0]],
+        }
 
         result = replace_forisk_mill_datalayer(
             dataset=dataset,
@@ -271,7 +274,10 @@ class ForiskMillsTest(SimpleTestCase):
             dataset=dataset,
             organization=organization,
             name="Open Mills",
-            feature_collection={"type": "FeatureCollection", "features": []},
+            feature_collection={
+                "type": "FeatureCollection",
+                "features": [self.feature_collection["features"][0]],
+            },
         )
 
         self.assertEqual(
@@ -355,3 +361,63 @@ class ForiskMillsTest(SimpleTestCase):
             announced_biocarbon[0]["properties"]["MillName"],
             "Announced Biocarbon Facility",
         )
+
+    @patch("datasets.tasks.start_datalayer_processing")
+    @patch("datasets.forisk_mills.storage.Client")
+    @patch("datasets.forisk_mills.get_storage_url_and_path")
+    @patch("datasets.forisk_mills.get_user_model")
+    @patch("datasets.forisk_mills.DataLayerHasStyle")
+    @patch("datasets.forisk_mills.DataLayer")
+    def test_replace_forisk_mill_datalayer_handles_empty_collection(
+        self,
+        datalayer_model_mock,
+        datalayer_has_style_mock,
+        get_user_model_mock,
+        get_storage_url_and_path_mock,
+        storage_client_mock,
+        start_datalayer_processing_mock,
+    ):
+        dataset = Mock(workspace=Mock())
+        organization = Mock(pk=1)
+        created_datalayer = Mock(pk=123)
+
+        get_user_model_mock.return_value.objects.get.return_value = Mock()
+        get_storage_url_and_path_mock.return_value = (
+            "gs://bucket/announced_biocarbon_facilities.gpkg",
+            None,
+        )
+
+        datalayer_model_mock.objects.create.return_value = created_datalayer
+        existing_layers = datalayer_model_mock.dead_or_alive.filter.return_value
+        existing_layers.filter.return_value.first.return_value = None
+
+        result = replace_forisk_mill_datalayer(
+            dataset=dataset,
+            organization=organization,
+            name="Announced Biocarbon Facilities",
+            feature_collection={"type": "FeatureCollection", "features": []},
+        )
+
+        create_kwargs = datalayer_model_mock.objects.create.call_args.kwargs
+
+        self.assertEqual(
+            create_kwargs["original_name"],
+            "announced_biocarbon_facilities.gpkg",
+        )
+        self.assertEqual(
+            create_kwargs["mimetype"],
+            "application/geopackage+sqlite3",
+        )
+        self.assertEqual(create_kwargs["geometry_type"], "POINT")
+        self.assertIsNone(create_kwargs["geometry"])
+        self.assertEqual(create_kwargs["info"]["facilities"]["count"], 0)
+
+        blob = storage_client_mock.return_value.bucket.return_value.blob.return_value
+        blob.upload_from_filename.assert_called_once()
+
+        start_datalayer_processing_mock.assert_called_once_with(
+            123,
+            status="READY",
+        )
+
+        self.assertEqual(result, created_datalayer)
