@@ -1,6 +1,6 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ImpactsMetric, ImpactsMetricSlot, Metric, METRICS } from './metrics';
-import { MapGeoJSONFeature } from 'maplibre-gl';
+import { GeoJSONFeature } from 'maplibre-gl';
 import { PrescriptionAction } from './prescriptions';
 import { TreatmentProjectArea } from '@types';
 import { Injectable } from '@angular/core';
@@ -28,7 +28,7 @@ export class DirectImpactsStateService {
   );
   public filteredTreatmentTypes$ = this._filteredTreatmentTypes$.asObservable();
 
-  private _activeStand$ = new BehaviorSubject<MapGeoJSONFeature | null>(null);
+  private _activeStand$ = new BehaviorSubject<GeoJSONFeature | null>(null);
   public activeStand$ = this._activeStand$.asObservable();
 
   private _selectedProjectArea$ = new BehaviorSubject<
@@ -44,7 +44,7 @@ export class DirectImpactsStateService {
     this.setFilteredTreatmentTypes([]);
   }
 
-  setActiveStand(standData: MapGeoJSONFeature) {
+  setActiveStand(standData: GeoJSONFeature) {
     this._activeStand$.next(standData);
   }
 

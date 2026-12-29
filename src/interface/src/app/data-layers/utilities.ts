@@ -7,7 +7,17 @@ import {
   LayerStyleEntry,
   StyleJson,
 } from '@types';
-import { TypedArray } from '@geomatico/maplibre-cog-protocol/dist/types';
+// maplibre-cog-protocol declares this type but does not export it, and the path
+// it sits at inside the package has moved between releases.
+type TypedArray =
+  | Uint8Array
+  | Int8Array
+  | Uint16Array
+  | Int16Array
+  | Uint32Array
+  | Int32Array
+  | Float32Array
+  | Float64Array;
 
 export interface RGBA {
   r: number;

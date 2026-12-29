@@ -18,7 +18,7 @@ import {
   YEAR_INTERVAL_PROPERTY,
 } from '../metrics';
 import { filter } from 'rxjs/operators';
-import { MapGeoJSONFeature } from 'maplibre-gl';
+import { GeoJSONFeature } from 'maplibre-gl';
 import { TreatmentTypeIconComponent } from '@styleguide';
 import { MatTableModule } from '@angular/material/table';
 import { NonForestedDataComponent } from '@treatments/non-forested-data/non-forested-data.component';
@@ -59,7 +59,7 @@ export class StandDataChartComponent implements OnInit {
     map((d) => standIsForested(d))
   );
 
-  chartTitle(s: MapGeoJSONFeature) {
+  chartTitle(s: GeoJSONFeature) {
     if (!s.properties['project_area_name'] || !s.properties['id']) {
       return '';
     }
@@ -68,7 +68,7 @@ export class StandDataChartComponent implements OnInit {
 
   activeStandValues$: Observable<number[]> =
     this.directImpactsStateService.activeStand$.pipe(
-      filter((s): s is MapGeoJSONFeature => s !== null),
+      filter((s): s is GeoJSONFeature => s !== null),
       map((a) => {
         return Object.values(YEAR_INTERVAL_PROPERTY).map(
           (property) => a.properties[property] * 100

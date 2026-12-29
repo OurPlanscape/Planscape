@@ -4,7 +4,7 @@ import { ExpandedPanelComponent } from '@styleguide';
 import { StandDataChartComponent } from '@treatments/stand-data-chart/stand-data-chart.component';
 import { DirectImpactsStateService } from '../direct-impacts.state.service';
 import { MatDialogRef } from '@angular/material/dialog';
-import { MapGeoJSONFeature } from 'maplibre-gl';
+import { GeoJSONFeature } from 'maplibre-gl';
 import { standIsForested } from '../stands';
 
 @Component({
@@ -20,7 +20,7 @@ export class ExpandedStandDataChartComponent {
 
   activeStand$ = this.directImpactsStateService.activeStand$;
 
-  standChartTitle(standFeature: MapGeoJSONFeature) {
+  standChartTitle(standFeature: GeoJSONFeature) {
     if (standIsForested(standFeature)) {
       return 'Percentage Change From Baseline';
     } else {
@@ -28,7 +28,7 @@ export class ExpandedStandDataChartComponent {
     }
   }
 
-  forestedLabel(standFeature: MapGeoJSONFeature) {
+  forestedLabel(standFeature: GeoJSONFeature) {
     if (standIsForested(standFeature)) {
       return `(Forested Stand)`;
     } else return `(Non-forested Stand)`;

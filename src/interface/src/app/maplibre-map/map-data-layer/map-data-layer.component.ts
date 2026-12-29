@@ -265,10 +265,13 @@ export class MapDataLayerComponent implements OnInit, OnDestroy {
   };
 
   private onErrorListener = (event: ErrorEvent & EventData) => {
+    // An error carries the tile when one tile failed; a source that could not
+    // be opened carries none. `isSourceLoaded` used to tell the two apart, but
+    // MapLibre 5 reports a source that failed to open as loaded.
     if (
       this.mapLibreMap.getSource('rasterImage') &&
       event['sourceId'] === 'rasterImage' &&
-      !event['isSourceLoaded']
+      !event['tile']
     ) {
       if (this.errorCount < 2) {
         this.dataLayersStateService.reloadDataLayerUrl();
@@ -287,33 +290,40 @@ export class MapDataLayerComponent implements OnInit, OnDestroy {
         }
 
         //explictly log Sentry details
+        const errors = this.errorList(event);
         const debugDetails =
           `Unable to load data layer:\n` +
           `${event.error.name}\n` +
           `${event.error.message}\n` +
-          `${event.error.errors.join(',')}\n` +
-          `${event['source'].url},\n${event.error.errors.join(',')}`;
+          `${errors}\n` +
+          `${event['source']?.url},\n${errors}`;
         Sentry.captureException(debugDetails);
       }
     }
   };
 
+  /** A plain fetch failure has no `errors`; an AggregateError does. */
+  private errorList(event: any): string {
+    return event.error?.errors?.join(',') ?? '';
+  }
+
   private debugErrors(event: any) {
+    const errors = this.errorList(event);
     console.error('MapLibre Error:', event);
     console.error('Error:', event.error);
     console.error('Error type:', event.error.name);
     console.error('Error message:', event.error.message);
-    console.error('Error details:', event.error.errors.join(','));
-    console.error('Source url:', event.source.url);
+    console.error('Error details:', errors);
+    console.error('Source url:', event.source?.url);
     console.error('source details:', this.mapLibreMap.getSource('rasterImage'));
 
     const snackDebugMessage =
       `[Error] Unable to load data layer:\n` +
       `${event.error.name}\n` +
       `${event.error.message}\n` +
-      `${event.error.errors.join(',')}\n` +
-      `${event.source.url.split(/[&?]/).join('\n')},\n` +
-      `${event.error.errors.join(',')}`;
+      `${errors}\n` +
+      `${(event.source?.url ?? '').split(/[&?]/).join('\n')},\n` +
+      `${errors}`;
     this.matSnackBar.open(snackDebugMessage, 'Dismiss', SNACK_DEBUG_CONFIG);
   }
 }

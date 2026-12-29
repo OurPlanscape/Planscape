@@ -46,14 +46,14 @@ export class MapSnapshotDirective implements OnInit, OnDestroy {
 
   private cover: HTMLElement | null = null;
   private placeholder?: ComponentRef<MapPlaceholderComponent>;
-  private subscription?: Subscription;
+  private subscription = new Subscription();
 
   ngOnInit() {
     const snapshot = this.snapshots.get(this.appMapSnapshot);
     this.host.style.position = 'relative';
     this.cover = snapshot ? this.showPicture(snapshot) : this.showPlaceholder();
-    this.subscription = this.mapComponent.mapLoad.subscribe((map) =>
-      this.whenDrawn(map)
+    this.subscription.add(
+      this.mapComponent.mapLoad.subscribe((map) => this.whenDrawn(map))
     );
     // a map that can't draw shouldn't stay covered
     this.subscription.add(
@@ -62,7 +62,7 @@ export class MapSnapshotDirective implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.subscription?.unsubscribe();
+    this.subscription.unsubscribe();
     this.placeholder?.destroy();
   }
 
