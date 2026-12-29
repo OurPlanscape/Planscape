@@ -9,10 +9,9 @@
     <div class="signin-card">
       <h1 class="signin-title">Sign in to Planscape</h1>
 
-      @if (loginError ? true : false) {
+      @if (loginError) {
         <sg-banner class="error" type="error" iconPosition="top"
-          >Either the user name or password that you have entered is incorrect.
-          Please try again.
+          >{{ loginError }}
           @if (offerReverify) {
             <div>
               <a [routerLink]="[]" (click)="resendVerification()"
@@ -44,6 +43,8 @@
                 Email is required.
               } @else if (this.form.get('email')?.hasError('pattern')) {
                 Email must be in a proper format.
+              } @else if (this.form.get('email')?.hasError('email')) {
+                {{ this.form.get('email')?.getError('email') }}
               }
             </mat-error>
           }
@@ -71,11 +72,12 @@
 
         <mat-card-actions class="login-form-buttons">
           <button
-            mat-flat-button
-            color="primary"
+            sg-button
+            variant="primary"
             type="submit"
-            [disabled]="!form.valid"
-            class="login-form-button">
+            [disabled]="!form.valid || submitting"
+            [loading]="submitting"
+            class="login-submit-button">
             LOG IN
           </button>
         </mat-card-actions>
