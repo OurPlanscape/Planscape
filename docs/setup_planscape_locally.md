@@ -126,7 +126,7 @@ env/                        # Python environment
     README.md
     analysis/               # Experimental analyses
     doc/                    # Documentation files
-    mypy.ini                # Configuration for Python type system
+    pyproject.toml          # Python dependencies and tooling configuration
     src/
       .gitignore            # Git configuration for files to ignore
       deployment/           # Scripts for deployment to AWS, etc.
@@ -333,76 +333,57 @@ npm install && npm run postinstall
 
 ## Linting & Formatting (Python)
 
-If you're not using VSCode, you will need to install `black` (automatically installed as part of the `requirements.txt`)
-and use it before commiting your code.
+Planscape uses Ruff for Python linting and formatting. Ruff is installed as a development dependency through uv.
 
-To do so, you can do:
-
-```bash
-cd src/planscape
-black .
-```
-
-That will reformat any necessary files.
-
-#### Install VSCode (optional)
-
-VSCode is very helpful for developing both frontend and backend code. It provides syntax highlighting,
-code completion, and type checking.
-
-Some additional setup steps:
-
-1. Install mypy and dmypy (the mypy daemon)
+From the repository root, run:
 
 ```bash
-brew install mypy
+uv run ruff check src/planscape
 ```
 
-2. Create a file
-   ```
-   env/.env
-   ```
-   with the contents
-   ```
-   PYTHONPATH=Planscape/src/planscape
-   ```
-
-3. Create a settings file
-   ```
-   env/.vscode/settings.json
-   ```
-   with the following contents (replacing PATH_TO_ENV):
-   ```
-   {
-    "python.linting.mypyEnabled": true,
-    "python.envFile": "${workspaceFolder}/.env",
-    "python.linting.enabled": true,
-    "mypy.dmypyExecutable": "PATH_TO_ENV/env/bin/dmypy",
-   }
-   ```
-4. In VS Code, install the Python and Pylance extensions (⇧⌘X).
-5. Install [black formatter](https://marketplace.visualstudio.com/items?itemName=ms-python.black-formatter)
-6. Configure VS Code to auto-format when saved.
-
-Helpful tip: VS Code also has useful linter extensions that can be installed
-for [Typescript](https://code.visualstudio.com/docs/languages/typescript#_linters) files and a built-in formatter
-for [JSON ](https://code.visualstudio.com/docs/languages/json#_formatting) files.
-
-## How to run black?
-
-`black` is a uncompromising code formatter. For us to have a standardized repository, black is being used
-as the sole formatter.
-
-During CI we will check if this passes `black` formatting. If it fails, it will stop the build.
-
-This only affects GitHub actions - so we won't be able to merge if it fails.
-
-You should run locally before your commits. You can do so by:
+To automatically fix supported linting violations:
 
 ```bash
-cd src/planscape
-black .
+uv run ruff check --fix src/planscape
 ```
+
+To format Python files:
+
+```bash
+uv run ruff format src/planscape
+```
+
+To check formatting without modifying files:
+
+```bash
+uv run ruff format --check src/planscape
+```
+
+GitHub Actions runs Ruff linting as part of the Django CI workflow.
+
+## Static Type Checking (Python)
+
+Planscape provides mypy for optional local static type checking.
+
+To run mypy from the repository root:
+
+```bash
+make mypy
+```
+
+Mypy is not currently enforced in CI. Its configuration is maintained in `pyproject.toml`.
+
+## Install VS Code (Optional)
+
+Recommended extensions for Python development:
+
+- Python (`ms-python.python`)
+- Pylance (`ms-python.vscode-pylance`)
+- Ruff (`charliermarsh.ruff`)
+
+Configure Ruff as the default Python formatter and enable format on save if desired.
+
+Pyright configuration for Python type checking is maintained in `pyproject.toml`.
 
 ## Set environment variables
 

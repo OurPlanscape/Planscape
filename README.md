@@ -32,7 +32,7 @@ Please see our [wiki](https://github.com/OurPlanscape/Planscape/wiki) for more p
 - [Angular](https://angular.io/) — frontend framework
 - [Ansible](https://www.ansible.com/) — deployment & configuration automation (deprecated)
 - [Terraform](https://developer.hashicorp.com/terraform) - development & configuration automation
-- [black](https://black.readthedocs.io/en/stable/) — Python code formatter
+- [Ruff](https://docs.astral.sh/ruff/) — Python linter and code formatter
 - [Celery](https://docs.celeryq.dev/) — task queue for background jobs
 - [Django REST framework](https://www.django-rest-framework.org/) — backend API framework
 - [django-extensions](https://github.com/django-extensions/django-extensions) — useful dev management commands

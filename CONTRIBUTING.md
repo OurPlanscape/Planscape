@@ -23,7 +23,7 @@ Welcome, and thank you for improving **[Planscape](https://www.planscape.org/)**
 
 ### Coding Standards
 
-- **Python**: type-annotate; format with `black`; keep functions small and testable.
+- **Python**: type-annotate; format with `ruff`; keep functions small and testable.
 - **Angular/TypeScript**: keep ESLint clean; prefer small, testable components and services.
 - **Tests**: write and maintain unit tests; CI runs them automatically in GitHub.
 - **Reviews**: at least one maintainer approval of pull request before merge using the github.com interface.
@@ -94,10 +94,22 @@ To make a new branch:
 git checkout -b plan-<ticket>-short-slug
 ```
 
-To style Python files with black manually:
+To lint Python files manually:
 
 ```bash
-black src/planscape/planning/models.py # specific path of file to format
+uv run ruff check src/planscape
+```
+
+To format Python files manually:
+
+```bash
+uv run ruff format src/planscape/planning/models.py
+```
+
+To run optional static type checking:
+
+```bash
+make mypy
 ```
 
 To run unit tests inside Docker web container:
