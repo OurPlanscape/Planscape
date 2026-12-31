@@ -76,7 +76,11 @@ deploy-frontend: install-dependencies-frontend compile-angular handle-sentry-upl
 deploy-storybook: install-dependencies-frontend build-storybook
 	cp -r ./src/interface/storybook-static/** ${STORYBOOK_WWW_DIR}
 
+# Short tests
 e2e-test:
+	cd src/interface && npx playwright test --project=public --project=authenticated
+
+e2e-full: # full test, runs locally -- TODO: does not delete user
 	cd src/interface && npx playwright test
 
 mypy:
@@ -179,6 +183,8 @@ docker-makemigrations:
 docker-migrate:
 	./src/planscape/bin/run.sh uv run python manage.py migrate
 
+docker-full-e2e-test:
+	./src/planscape/bin/run_full_e2e.sh
 
 # Cloud Run commands
 

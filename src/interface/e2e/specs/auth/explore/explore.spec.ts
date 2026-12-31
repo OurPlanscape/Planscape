@@ -4,12 +4,12 @@ import { createWorkspace, deleteWorkspace } from '../../../helpers/api-client';
 // The map viewer belongs to a workspace, so every test needs one.
 let workspaceId: number;
 
-test.beforeEach(async ({ request }) => {
-  const workspace = await createWorkspace(request, `E2E Explore ${Date.now()}`);
+test.beforeAll(async ({ request }) => {
+  const workspace = await createWorkspace(request, `E2E Basemap Explore ${Date.now()}`);
   workspaceId = workspace.id;
 });
 
-test.afterEach(async ({ request }) => {
+test.afterAll(async ({ request }) => {
   await deleteWorkspace(request, workspaceId);
 });
 
@@ -37,8 +37,7 @@ test('basemap switcher changes the rendered map', async ({ page }) => {
   await page.goto(`/map-viewer/workspace/${workspaceId}`);
 
   const canvas = page.locator('.maplibregl-canvas');
-  await expect(canvas).toBeVisible();
-  await page.waitForTimeout(1000);
+  await expect(canvas).toBeVisible({timeout: 30_000});
 
   const screenshotBefore = await canvas.screenshot();
 
