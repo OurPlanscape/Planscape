@@ -18,6 +18,9 @@ export class ForsysService {
 
   public excludedAreas$ = this.forsysData$.pipe(map((data) => data.exclusions));
   public includedAreas$ = this.forsysData$.pipe(map((data) => data.inclusions));
+  public oversizePlanningAreaAcres$ = this.forsysData$.pipe(
+    map((data) => data.oversize_planning_area_acres)
+  );
 
   loadForsysData() {
     this.moduleService

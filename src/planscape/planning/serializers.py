@@ -10,7 +10,7 @@ from datasets.models import (
     GeometryType,
     hydrate_category_ancestors,
 )
-from datasets.serializers import DataLayerEmbedSerializer
+from datasets.serializers import METRIC_COLUMN_CHOICES, DataLayerEmbedSerializer
 from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.db import models
@@ -1266,12 +1266,27 @@ class StandSizeDetailsSerializer(ChoiceDetailsSerializer):
     acres = serializers.IntegerField(help_text="Approximate stand area, in acres.")
 
 
-class WeightedDataLayerSerializer(IdNameSerializer):
+class DataLayerDetailsSerializer(IdNameSerializer):
+    deleted = serializers.BooleanField(
+        default=False,
+        help_text="The datalayer was deleted after the scenario was configured.",
+    )
+
+
+class MetricDataLayerSerializer(DataLayerDetailsSerializer):
+    metric_column = serializers.ChoiceField(
+        choices=METRIC_COLUMN_CHOICES,
+        allow_null=True,
+        help_text="Stand metric set on the datalayer, `null` when it uses the default.",
+    )
+
+
+class WeightedDataLayerSerializer(MetricDataLayerSerializer):
     weight = serializers.IntegerField(allow_null=True)
 
 
 class ConstraintDetailsSerializer(serializers.Serializer):
-    datalayer = IdNameSerializer()
+    datalayer = MetricDataLayerSerializer()
     operator = serializers.ChoiceField(choices=CONSTRAINT_OPERATORS)
     value = serializers.CharField(
         help_text=(
@@ -1282,7 +1297,7 @@ class ConstraintDetailsSerializer(serializers.Serializer):
 
 
 class TreatmentGoalConstraintDetailsSerializer(serializers.Serializer):
-    datalayer = IdNameSerializer()
+    datalayer = DataLayerDetailsSerializer()
     threshold = serializers.CharField(
         allow_null=True, help_text="Threshold expression, e.g. `value < 1`."
     )
@@ -1305,13 +1320,13 @@ class ScenarioConfigurationDetailsSerializer(serializers.Serializer):
     planning_area = IdNameSerializer()
     stand_size = StandSizeDetailsSerializer(allow_null=True)
     planning_approach = ChoiceDetailsSerializer(allow_null=True)
-    sub_units_layer = IdNameSerializer(allow_null=True)
+    sub_units_layer = DataLayerDetailsSerializer(allow_null=True)
     treatment_goal = IdNameSerializer(allow_null=True)
     priority_objectives = WeightedDataLayerSerializer(many=True)
-    cobenefits = IdNameSerializer(many=True)
+    cobenefits = MetricDataLayerSerializer(many=True)
     treatment_goal_constraints = TreatmentGoalConstraintDetailsSerializer(many=True)
-    included_areas = IdNameSerializer(many=True)
-    excluded_areas = IdNameSerializer(
+    included_areas = DataLayerDetailsSerializer(many=True)
+    excluded_areas = DataLayerDetailsSerializer(
         many=True,
         help_text="Legacy (V1) areas stored by name are returned with a null `id`.",
     )
@@ -1347,6 +1362,29 @@ class UpsertScenarioV3Serializer(serializers.ModelSerializer):
             "notes",
             "parent",
         )
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # DRF skips the `unique_scenario` constraint because its condition uses
+        # `deleted_at`, which is not a field of this serializer.
+        name = attrs.get("name", getattr(self.instance, "name", None))
+        planning_area = attrs.get(
+            "planning_area", getattr(self.instance, "planning_area", None)
+        )
+        parent = attrs.get("parent")
+        if parent and not self.instance:
+            # new child scenarios are created in the planning area of the parent
+            planning_area = parent.planning_area
+
+        duplicates = Scenario.objects.filter(name=name, planning_area=planning_area)
+        if self.instance:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+
+        if duplicates.exists():
+            raise serializers.ValidationError(
+                {"name": "A scenario with this name already exists."}
+            )
+        return attrs
 
     def update(self, instance, validated_data):
         validated_data.pop("user", None)

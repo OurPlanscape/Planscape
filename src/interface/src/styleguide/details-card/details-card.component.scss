@@ -1,12 +1,12 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 $text-line-height: 24px;
 
 :host {
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background-color: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -26,14 +26,14 @@ $text-line-height: 24px;
 }
 
 .title-label {
-  @include xs-label();
+  @include mixins.xs-label();
   font-weight: 700;
   text-transform: uppercase;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
   min-height: 32px;
   display: flex;
   align-items: flex-start;
@@ -52,15 +52,15 @@ $text-line-height: 24px;
 }
 
 .name {
-  @include h5();
+  @include mixins.h5();
   line-height: $text-line-height;
   padding: 4px 0;
   overflow-wrap: anywhere;
 }
 
 .detail-line {
-  @include xs-label();
-  color: $color-dark-gray;
+  @include mixins.xs-label();
+  color: colors.$color-dark-gray;
   display: flex;
   flex-direction: row;
   gap: 8px;
@@ -68,7 +68,7 @@ $text-line-height: 24px;
 }
 
 .detail-icon {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 }
 
 .card-spinner {

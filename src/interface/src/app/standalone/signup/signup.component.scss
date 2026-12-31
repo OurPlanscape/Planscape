@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'mixins';
-@import 'media';
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   display: flex;
@@ -21,7 +21,7 @@
 
 .signup-form-container {
   align-items: center;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -53,9 +53,9 @@
   background-color: white;
   padding: 20px 60px 40px 60px;
   border: 1px black solid;
-  border-color: $color-original-purple;
+  border-color: colors.$color-original-purple;
   border-radius: 8px;
-  box-shadow: 0px 4px 4px 0px $color-drop-shadow;
+  box-shadow: 0px 4px 4px 0px colors.$color-drop-shadow;
 }
 
 .button-row {
@@ -65,7 +65,7 @@
 
 h1 {
   text-align: center;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 mat-form-field {
@@ -86,24 +86,24 @@ button {
 }
 
 .standard-label {
-  @include standard-input-label();
-  color: $color-black;
+  @include mixins.standard-input-label();
+  color: colors.$color-black;
   display: block;
   margin-bottom: 4px;
 }
 
 .required-blurb {
-  @include italic-sm();
-  color: $color-text-gray;
+  @include mixins.italic-sm();
+  color: colors.$color-text-gray;
 }
 
 :host ::ng-deep .mat-form-field-outline {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 /* field - selected */
 :host ::ng-deep .mat-form-field-outline.mat-form-field-outline-thick {
-  background-color: $color-highlight-30pct;
+  background-color: colors.$color-highlight-30pct;
 }
 
 /* trims the space underneath the field,
@@ -113,7 +113,7 @@ button {
   padding-bottom: 5%;
 }
 
-@include on-small() {
+@include media.on-small() {
   :host {
     display: flex;
     flex-direction: column-reverse;

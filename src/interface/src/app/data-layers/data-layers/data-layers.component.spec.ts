@@ -7,8 +7,6 @@ import {
   BrowseSelection,
   DataLayersStateService,
 } from '../data-layers.state.service';
-import { FeaturesModule } from '@features/features.module';
-import { FeatureService } from '@features/feature.service';
 
 describe('DataLayersComponent', () => {
   let component: DataLayersComponent;
@@ -17,11 +15,11 @@ describe('DataLayersComponent', () => {
   let selection$: BehaviorSubject<BrowseSelection | null>;
   let loadError$: BehaviorSubject<boolean>;
 
-  async function setup(dataOrganization = false) {
+  async function setup() {
     selection$ = new BehaviorSubject<BrowseSelection | null>(null);
     loadError$ = new BehaviorSubject(false);
     await TestBed.configureTestingModule({
-      imports: [DataLayersComponent, FeaturesModule],
+      imports: [DataLayersComponent],
       providers: [
         MockProvider(DataLayersStateService, {
           searchTerm$: of(''),
@@ -42,11 +40,7 @@ describe('DataLayersComponent', () => {
           selectedLayersCount$: of(0),
         }),
       ],
-    })
-      .overrideProvider(FeatureService, {
-        useValue: { isFeatureEnabled: () => dataOrganization },
-      })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DataLayersComponent);
     component = fixture.componentInstance;
@@ -58,25 +52,8 @@ describe('DataLayersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows the clear button with DATA_ORGANIZATION off', async () => {
-    await setup(false);
-    expect(component.showClearButton).toBeTrue();
-  });
-
-  it('moves the clear button to the map with DATA_ORGANIZATION on', async () => {
-    await setup(true);
-    expect(component.showClearButton).toBeFalse();
-  });
-
-  it('keeps the old search hint with DATA_ORGANIZATION off', async () => {
-    await setup(false);
-    expect(component.searchPlaceholder).toBe(
-      'Search by dataset, metric, category, org...'
-    );
-  });
-
-  it('searches "in data layers" with DATA_ORGANIZATION on', async () => {
-    await setup(true);
+  it('searches "in data layers"', async () => {
+    await setup();
     expect(component.searchPlaceholder).toBe('Search in data layers');
   });
 

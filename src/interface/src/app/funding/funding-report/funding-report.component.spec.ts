@@ -13,13 +13,14 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { DataLayersStateService } from '@app/data-layers/data-layers.state.service';
 import { BaseLayersStateService } from '@base-layers/base-layers.state.service';
-import { of, Subject } from 'rxjs';
+import { filter, of, Subject } from 'rxjs';
 import { FundingMapConfigState } from '../funding-map-config-state';
 import { FundingModuleService } from '@services/funding-module.service';
 import { DataLayersService, WebSocketService } from '@app/services';
 import {
   DataLayer,
   FUNDING_REPORT_GEOPACKAGE_EVENT,
+  FUNDING_REPORT_STATUS_EVENT,
   FundingReport,
   Scenario,
   WorkspaceEvent,
@@ -58,6 +59,8 @@ function makeReport(overrides: Partial<FundingReport> = {}): FundingReport {
     aet_datalayer: null,
     geopackage_status: null,
     geopackage_url: null,
+    burn_simulation_datalayer: null,
+    burn_simulation_status: 'EMPTY',
     planning_area_acres: null,
     ...overrides,
   };
@@ -81,9 +84,17 @@ describe('FundingReportComponent', () => {
       );
     getReport = jasmine.createSpy('getReport');
     updates$ = new Subject<WorkspaceEvent | null>();
+
     scenarioUpdates$ = jasmine
       .createSpy('scenarioUpdates$')
-      .and.returnValue(updates$);
+      .and.callFake((_id: number, types: readonly string[]) =>
+        updates$.pipe(
+          filter(
+            (event): event is WorkspaceEvent =>
+              !!event && types.includes(event.type as string)
+          )
+        )
+      );
 
     await TestBed.configureTestingModule({
       imports: [
@@ -241,5 +252,121 @@ describe('FundingReportComponent', () => {
 
       expect(component.pollingForGeopackage$.value).toBeTrue();
     }));
+  });
+
+  describe('burn simulation status', () => {
+    /** One status event on the channel of this scenario. */
+    function statusChanged() {
+      updates$.next({ type: FUNDING_REPORT_STATUS_EVENT });
+    }
+
+    function reportWith(
+      status: FundingReport['burn_simulation_status'],
+      overrides: Partial<FundingReport> = {}
+    ) {
+      return makeReport({ burn_simulation_status: status, ...overrides });
+    }
+
+    function seedStatus(status: FundingReport['burn_simulation_status']) {
+      fixture.componentRef.setInput('report', reportWith(status));
+    }
+
+    describe('listening', () => {
+      it('listens on the channel of this scenario, for the status event only', () => {
+        seedStatus('RUNNING');
+        fixture.detectChanges();
+
+        expect(scenarioUpdates$).toHaveBeenCalledWith(
+          component.report.scenario,
+          [FUNDING_REPORT_STATUS_EVENT]
+        );
+      });
+
+      ['SUCCESS', 'EMPTY', 'FAILED'].forEach((status) => {
+        it(`does not listen when the report is already ${status}`, () => {
+          seedStatus(status as FundingReport['burn_simulation_status']);
+          fixture.detectChanges();
+
+          expect(scenarioUpdates$).not.toHaveBeenCalled();
+        });
+      });
+
+      it('listens when the report is PENDING', () => {
+        seedStatus('PENDING');
+        fixture.detectChanges();
+
+        expect(scenarioUpdates$).toHaveBeenCalled();
+      });
+
+      it('listens when the report has no status', () => {
+        seedStatus(undefined);
+        fixture.detectChanges();
+
+        expect(component.burnSimulationStatus$.value).toBeUndefined();
+        expect(scenarioUpdates$).toHaveBeenCalled();
+      });
+
+      it('stops listening when the component is destroyed', () => {
+        seedStatus('RUNNING');
+        fixture.detectChanges();
+        expect(updates$.observed).toBeTrue();
+
+        fixture.destroy();
+
+        expect(updates$.observed).toBeFalse();
+      });
+    });
+
+    describe('following the status', () => {
+      it('seeds the status from the report', () => {
+        seedStatus('RUNNING');
+        fixture.detectChanges();
+
+        expect(component.burnSimulationStatus$.value).toBe('RUNNING');
+      });
+
+      it('moves from PENDING to RUNNING and keeps waiting', () => {
+        getReport.and.returnValue(of(reportWith('RUNNING')));
+        seedStatus('PENDING');
+        fixture.detectChanges();
+
+        statusChanged();
+
+        expect(component.burnSimulationStatus$.value).toBe('RUNNING');
+        expect(updates$.observed).toBeTrue();
+      });
+
+      ['SUCCESS', 'FAILED', 'EMPTY'].forEach((status) => {
+        it(`stops waiting once the simulation is ${status}`, () => {
+          getReport.and.returnValue(
+            of(reportWith(status as FundingReport['burn_simulation_status']))
+          );
+          seedStatus('RUNNING');
+          fixture.detectChanges();
+          expect(updates$.observed).toBeTrue();
+
+          statusChanged();
+
+          expect(component.burnSimulationStatus$.value).toBe(status as any);
+          expect(updates$.observed).toBeFalse();
+        });
+      });
+
+      it('reads the report on every event, and stops once it is finished', () => {
+        getReport.and.returnValue(of(reportWith('RUNNING')));
+        seedStatus('PENDING');
+        fixture.detectChanges();
+
+        statusChanged();
+        statusChanged();
+        expect(getReport).toHaveBeenCalledWith(component.report.scenario);
+        expect(getReport).toHaveBeenCalledTimes(2);
+
+        getReport.and.returnValue(of(reportWith('SUCCESS')));
+        statusChanged();
+        statusChanged(); // ignored: the listener is gone
+        expect(getReport).toHaveBeenCalledTimes(3);
+      });
+    });
   });
 });

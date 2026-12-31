@@ -1,8 +1,9 @@
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
 @use '@angular/material' as mat;
-@import 'styles/theme';
-@import 'colors';
+@use 'sass:meta';
+@use 'styles/theme';
+@use 'colors';
 // @import '~angular/material/theming';
 // @import 'super-styles';
 // Plus imports for other components in your app.
@@ -11,14 +12,14 @@
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
 
-@include mat.all-component-typographies($planscape-typography);
+@include mat.all-component-typographies(theme.$planscape-typography);
 @include mat.elevation-classes();
 @include mat.app-background();
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
-@include mat.all-component-themes($planscape-frontend-theme);
+@include mat.all-component-themes(theme.$planscape-frontend-theme);
 
 html,
 body {
@@ -44,13 +45,13 @@ body.no-scroll-bounce {
 
 // Updating snack bar with new style based on the figma
 .mat-mdc-snack-bar-container.mat-mdc-snack-bar-container {
-  --mat-snackbar-container-color: #{$color-dark-gray};
+  --mat-snackbar-container-color: #{colors.$color-dark-gray};
   --mat-snackbar-container-shape: 4px;
-  --mat-snackbar-supporting-text-color: #{$color-white};
+  --mat-snackbar-supporting-text-color: #{colors.$color-white};
   --mat-snackbar-supporting-text-size: 14px;
   --mat-snackbar-supporting-text-weight: 500;
   --mat-snackbar-supporting-text-line-height: 22px;
-  --mat-snack-bar-button-color: #{$color-main-yellow};
+  --mat-snack-bar-button-color: #{colors.$color-main-yellow};
 
   .mdc-snackbar__surface {
     display: inline-flex;
@@ -113,4 +114,4 @@ body.no-scroll-bounce {
   height: 5px !important;
 }
 
-@import 'styles/index';
+@include meta.load-css('styles/index');

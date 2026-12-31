@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'media';
+@use 'colors';
+@use 'media';
 
 mgl-map {
   height: 100%;
@@ -7,7 +7,7 @@ mgl-map {
   overflow: hidden;
   border-radius: 8px;
 
-  @include on-vert-small-min-med-width() {
+  @include media.on-vert-small-min-med-width() {
     display: none;
   }
 }

@@ -1,6 +1,6 @@
-@import "colors";
+@use 'colors';
 
-$color-on-disabled: rgba($color-brand-green, 0.5);
+$color-on-disabled: rgba(colors.$color-brand-green, 0.5);
 
 :host {
   display: inline-flex;
@@ -52,16 +52,16 @@ $color-on-disabled: rgba($color-brand-green, 0.5);
   width: var(--toggle-track-width);
   height: var(--toggle-track-height);
   border-radius: calc(var(--toggle-track-height) * 0.5);
-  background-color: $color-soft-gray;
+  background-color: colors.$color-soft-gray;
   box-sizing: border-box;
   transition: background-color 90ms ease;
 
   .sg-toggle__input:checked + & {
-    background-color: $color-brand-teal;
+    background-color: colors.$color-brand-teal;
   }
 
   .sg-toggle__input:disabled + & {
-    background-color: $color-soft-gray;
+    background-color: colors.$color-soft-gray;
   }
 
   .sg-toggle__input:disabled:checked + & {
@@ -69,7 +69,7 @@ $color-on-disabled: rgba($color-brand-green, 0.5);
   }
 
   .sg-toggle__input:focus-visible + & {
-    outline: 2px solid $color-brand-teal;
+    outline: 2px solid colors.$color-brand-teal;
     outline-offset: 2px;
   }
 }
@@ -85,10 +85,14 @@ $color-on-disabled: rgba($color-brand-green, 0.5);
   transition: left 90ms ease;
 
   .sg-toggle__input:checked + .sg-toggle__track & {
-    left: calc(var(--toggle-track-width) - var(--toggle-handle-size) - var(--toggle-handle-margin));
+    left: calc(
+      var(--toggle-track-width) - var(--toggle-handle-size) - var(
+          --toggle-handle-margin
+        )
+    );
   }
 
   .sg-toggle__input:disabled:not(:checked) + .sg-toggle__track & {
-    background-color: $color-text-gray;
+    background-color: colors.$color-text-gray;
   }
 }

@@ -1,6 +1,6 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 $default-padding: 16px;
 
@@ -20,14 +20,14 @@ $default-padding: 16px;
   flex-direction: row;
   flex: 1;
   gap: 0;
-  height: calc(100% - $navbar-height);
+  height: calc(100% - variables.$navbar-height);
 }
 
 .layers-column {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   box-shadow: 6px 0 8px 0 rgba(0, 0, 0, 0.12);
   z-index: 1;
-  width: $climate-analysis-left-panel-width;
+  width: variables.$climate-analysis-left-panel-width;
   padding: $default-padding;
   overflow-y: auto;
 }
@@ -47,12 +47,12 @@ $default-padding: 16px;
   }
 
   .radio-icon {
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
   }
 
   .layer-name {
-    color: $color-dark-gray;
-    @include small-paragraph();
+    color: colors.$color-dark-gray;
+    @include mixins.small-paragraph();
   }
 }
 
@@ -62,10 +62,10 @@ $default-padding: 16px;
 
 .selected {
   .radio-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
   .layer-name {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 600;
   }
 }
@@ -82,7 +82,8 @@ mgl-map {
 
 app-map-nav-bar {
   left: calc(
-    $climate-analysis-left-panel-width + $default-padding + $default-padding
+    variables.$climate-analysis-left-panel-width + $default-padding +
+      $default-padding
   );
 }
 
@@ -92,10 +93,10 @@ app-map-nav-bar {
 
 .selected {
   .radio-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
   .layer-name {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 600;
   }
 }

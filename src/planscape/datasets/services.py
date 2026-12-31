@@ -51,9 +51,13 @@ from datasets.search import (
     dataset_to_search_result,
     simple_category_to_search_result,
 )
-from datasets.tasks import datalayer_uploaded
+from datasets.tasks import start_datalayer_processing
 from datasets.upload_metadata import write_upload_metadata
-from datasets.styles import DEFAULT_NO_DATA, get_upload_style
+from datasets.styles import (
+    DEFAULT_NO_DATA,
+    get_categorical_style,
+    get_upload_style,
+)
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.gis.geos import GEOSGeometry, Polygon
@@ -62,6 +66,7 @@ from django.db.models import BooleanField, QuerySet
 from django.utils import timezone
 from django.db.models.expressions import RawSQL
 from gis.geometry import geodjango_to_multi, to_geodjango_geometry
+from gis.info import CATEGORICAL
 from gis.rasters import get_estimated_mask as get_estimated_mask_raster
 from modules.base import filter_datalayers
 from organizations.models import Organization
@@ -368,7 +373,7 @@ def change_datalayer_status(
     if target_status == DataLayerStatus.READY:
         # the status will be changed to READY after
         # datalayer uploaded is done
-        datalayer_uploaded.delay(datalayer.pk, status=target_status)
+        start_datalayer_processing(datalayer.pk, status=target_status)
     else:
         datalayer.status = target_status
         datalayer.save()
@@ -1101,6 +1106,35 @@ def set_upload_style(
     return style
 
 
+@transaction.atomic
+def suggest_upload_symbology(
+    datalayer: DataLayer, classification: Dict[str, Any]
+) -> None:
+    """
+    Draws a categorical upload one color per class and has stands take its
+    majority class. Leaves a style or metric column the uploader already
+    chose alone. `classification` is what `classify_raster` returned.
+    """
+    if classification.get("kind") != CATEGORICAL:
+        return
+    # the uploader may have edited the layer while it was processing
+    locked = DataLayer.objects.select_for_update().get(pk=datalayer.pk)
+    forsys = ((locked.metadata or {}).get("modules") or {}).get("forsys") or {}
+    if "metric_column" not in forsys:
+        locked.metadata = with_metric_column(locked.metadata, "majority")
+        locked.save(update_fields=["metadata", "updated_at"])
+        invalidate_model(DataLayer)
+    datalayer.metadata = locked.metadata
+    if get_upload_style(locked) is None:
+        set_upload_style(
+            locked,
+            locked.created_by,
+            get_categorical_style(
+                classification["values"], classification.get("colormap")
+            ),
+        )
+
+
 @transaction.atomic()
 def create_workspace_upload(
     workspace: Workspace,
@@ -1153,8 +1187,8 @@ def delete_upload_file(datalayer: DataLayer) -> None:
 
 @transaction.atomic()
 def delete_workspace_datalayer(datalayer: DataLayer, user: User) -> None:
-    # READY layers keep their file like any soft-deleted datalayer
-    if datalayer.status != DataLayerStatus.READY:
+    # Only failed uploads lose their file; every other layer keeps it
+    if datalayer.status == DataLayerStatus.FAILED:
         transaction.on_commit(lambda: delete_upload_file(datalayer))
     datalayer.delete()
     action.send(user, verb="deleted", action_object=datalayer)

@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -26,14 +26,14 @@
   align-items: center;
   gap: 8px;
   text-align: center;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   &::before {
     content: '';
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background-color: $color-brand-soft-green;
+    background-color: colors.$color-brand-soft-green;
     background-repeat: no-repeat;
     background-position: center;
     background-size: 36px 36px;
@@ -57,7 +57,7 @@
 }
 
 .empty-state-title {
-  color: $color-black;
+  color: colors.$color-black;
   font-size: 18px;
   font-weight: 600;
   line-height: 32px;
@@ -65,7 +65,7 @@
 }
 
 .empty-state-description {
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
   text-align: center;
   font-size: 16px;
   font-weight: 400;
@@ -74,8 +74,8 @@
 
 .before-generate-container {
   border-radius: 10px;
-  border: 1px solid $color-mid-green;
-  background: $color-light-green-background;
+  border: 1px solid colors.$color-mid-green;
+  background: colors.$color-light-green-background;
 
   display: flex;
   width: 80%;
@@ -83,11 +83,11 @@
   align-items: flex-start;
 
   .heading {
-    border-bottom: 1px solid $color-mid-green;
+    border-bottom: 1px solid colors.$color-mid-green;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
-    background: $color-brand-soft-green;
-    color: $color-brand-green;
+    background: colors.$color-brand-soft-green;
+    color: colors.$color-brand-green;
 
     font-size: 12px;
     font-weight: 700;
@@ -105,24 +105,24 @@
     padding: 16px;
     align-items: flex-start;
     gap: 16px;
-    
+
     align-self: stretch;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     text-align: left;
 
-    @include small-paragraph();
+    @include mixins.small-paragraph();
 
     &.last-row {
-      border-top: 1px solid $color-mid-green;
+      border-top: 1px solid colors.$color-mid-green;
     }
 
     .opening-sentence {
-      color: $color-brand-green;
+      color: colors.$color-brand-green;
       font-weight: 600;
     }
 
     mat-icon {
-      color:  $color-brand-green;
+      color: colors.$color-brand-green;
     }
   }
 }

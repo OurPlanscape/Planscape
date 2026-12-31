@@ -1,14 +1,14 @@
-@import "colors";
+@use 'colors';
 
 .form-label {
   display: block;
   font-size: 16px;
   font-weight: 500;
-  color: $color-text-dark;
+  color: colors.$color-text-dark;
   margin-bottom: 4px;
 
   span {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 

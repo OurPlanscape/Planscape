@@ -1,6 +1,6 @@
-@import 'mixins';
-@import 'colors';
-@import 'media';
+@use 'mixins';
+@use 'colors';
+@use 'media';
 
 :host {
   width: 100%;
@@ -25,7 +25,7 @@
   gap: 24px;
   border-radius: 8px;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
-  background-color: $color-white;
+  background-color: colors.$color-white;
   cursor: pointer;
 
   &.show-left-border {
@@ -33,7 +33,7 @@
   }
 
   &:hover {
-    background: $color-lighter-gray;
+    background: colors.$color-lighter-gray;
   }
 }
 
@@ -52,13 +52,13 @@
   }
 
   .record-name {
-    @include h5();
+    @include mixins.h5();
   }
 
   .record-type-chip {
     padding: 6px 12px;
     border-radius: 50px;
-    @include xs-label();
+    @include mixins.xs-label();
   }
 }
 
@@ -76,13 +76,13 @@
     .detail-header {
       font-size: 14px;
       font-weight: 700;
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
       text-transform: uppercase;
     }
 
     .detail-info {
-      @include xs-label();
-      color: $color-black;
+      @include mixins.xs-label();
+      color: colors.$color-black;
       line-height: 24px;
       height: auto;
       text-overflow: ellipsis;
@@ -104,11 +104,11 @@
   width: 100%;
   align-items: center;
   padding: 12px;
-  @include small-paragraph();
-  color: $color-black;
+  @include mixins.small-paragraph();
+  color: colors.$color-black;
 
   mat-icon {
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 20px;
     height: 20px;
     width: 20px;
@@ -117,9 +117,9 @@
 }
 
 .action-button.delete {
-  color: $color-error;
+  color: colors.$color-error;
 
   mat-icon {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }

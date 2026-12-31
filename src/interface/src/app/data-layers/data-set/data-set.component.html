@@ -2,9 +2,7 @@
   <div class="data-set-data">
     @if (categoryIcon !== undefined) {
       <span class="category-icon">
-        <mat-icon class="material-symbols-outlined">{{
-          categoryIcon || 'category'
-        }}</mat-icon>
+        <mat-icon>{{ categoryIcon || 'category' }}</mat-icon>
       </span>
     }
     <div
@@ -25,9 +23,7 @@
   <div class="data-layer-paths">
     @for (step of path; track step) {
       <div class="data-layer-path">
-        <mat-icon class="material-symbols-outlined">
-          subdirectory_arrow_right
-        </mat-icon>
+        <mat-icon> subdirectory_arrow_right </mat-icon>
         <span [sgHighlighter]="searchTerm" [sgHighlighterText]="step"></span>
       </div>
     }
@@ -86,7 +82,6 @@
           variant="icon-only"
           icon="info"
           class="info-icon"
-          [outlined]="true"
           [matMenuTriggerFor]="popoverMenu"
           #infoTrigger="matMenuTrigger"
           appSingleOpenMenu

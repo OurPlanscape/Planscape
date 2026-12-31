@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 $side-padding: 16px;
 
@@ -11,7 +11,7 @@ $side-padding: 16px;
 
 .side-search-container {
   padding: $side-padding;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
 }
 
 // Matches the data layers search bar
@@ -19,11 +19,11 @@ $side-padding: 16px;
   .input-wrapper {
     width: 100%;
     height: 50px;
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   input {
-    @include xs-label();
+    @include mixins.xs-label();
     font-weight: 400;
     font-family: 'Public Sans';
     width: 100%;
@@ -41,14 +41,14 @@ $side-padding: 16px;
 
 .truncated-hint {
   padding: $side-padding;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .footer {
   display: flex;
   align-items: center;
   padding: $side-padding;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }
 
 .clear-btn {

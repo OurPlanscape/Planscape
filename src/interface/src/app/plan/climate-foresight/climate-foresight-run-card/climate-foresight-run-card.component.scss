@@ -1,12 +1,12 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .run-card {
   cursor: pointer;
   transition: box-shadow 0.2s ease-in-out;
   margin: 0;
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   box-shadow: none;
 
   &:hover {
@@ -27,18 +27,18 @@
 
 .run-name {
   margin: 0;
-  @include h5();
+  @include mixins.h5();
 }
 
 .more-button {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .delete-button {
-  color: $color-error;
+  color: colors.$color-error;
 
   mat-icon {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 
@@ -57,7 +57,7 @@
 .detail-label {
   font-size: 14px;
   font-weight: 700;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   text-transform: uppercase;
 }
 
@@ -65,7 +65,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  @include xs-label();
+  @include mixins.xs-label();
 }
 
 .status-badge {
@@ -77,28 +77,28 @@
   width: fit-content;
 
   &.status-draft {
-    background-color: $color-soft-light-blue;
-    color: $color-main-blue;
+    background-color: colors.$color-soft-light-blue;
+    color: colors.$color-main-blue;
   }
 
   &.status-running {
-    background-color: $color-brand-soft-yellow;
-    color: $color-dark-yellow;
+    background-color: colors.$color-brand-soft-yellow;
+    color: colors.$color-dark-yellow;
   }
 
   &.status-done {
-    background-color: $color-brand-soft-green;
-    color: $color-brand-green;
+    background-color: colors.$color-brand-soft-green;
+    color: colors.$color-brand-green;
   }
 }
 
 .disabled-content {
-  color: $color-text-gray;
+  color: colors.$color-text-gray;
   cursor: default;
 
-  border-color: $color-soft-gray;
+  border-color: colors.$color-soft-gray;
 
   .detail-label {
-    color: $color-text-gray;
+    color: colors.$color-text-gray;
   }
 }

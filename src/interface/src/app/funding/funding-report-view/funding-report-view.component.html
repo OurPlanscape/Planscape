@@ -56,23 +56,9 @@
     @if (currentView === 'data_layers') {
       <div class="data-layers-view">
         <app-data-layers-rail
-          *appFeatureFlag="'DATA_ORGANIZATION'"
           class="data-layers-rail"
           [showBaseLayers]="true"
           [useClearFooter]="false"></app-data-layers-rail>
-        <mat-tab-group
-          *appFeatureFlag="'DATA_ORGANIZATION'; hide: true"
-          class="map-layers-tabs"
-          [(selectedIndex)]="tabIndex"
-          mat-stretch-tabs="false"
-          mat-align-tabs="start">
-          <mat-tab label="Data Layers">
-            <app-data-layers [useClearFooter]="false"></app-data-layers>
-          </mat-tab>
-          <mat-tab label="Base Layers">
-            <app-base-layers></app-base-layers>
-          </mat-tab>
-        </mat-tab-group>
       </div>
     }
   </div>

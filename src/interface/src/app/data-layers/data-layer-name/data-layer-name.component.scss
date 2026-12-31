@@ -1,14 +1,14 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 .data-layer-name {
-  @include public-sans();
-  @include small-input-label();
+  @include mixins.public-sans();
+  @include mixins.small-input-label();
   padding: 10px 14px;
   margin: -10px;
   border-radius: 0 8px 0 0;
-  background: $color-white;
-  box-shadow: 2px -2px 4px 0px rgba(0, 0, 0, 0.20);
+  background: colors.$color-white;
+  box-shadow: 2px -2px 4px 0px rgba(0, 0, 0, 0.2);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -16,11 +16,11 @@
   height: 36px;
   border: none;
   cursor: pointer;
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
 
   // very specific to override maplibre-gl defaults
   &:not(:disabled):hover {
-    background: $color-white;
+    background: colors.$color-white;
     text-decoration: underline;
   }
 
@@ -31,8 +31,6 @@
   }
 
   .close-btn:hover {
-    background-color: $color-lighter-gray;
+    background-color: colors.$color-lighter-gray;
   }
-
 }
-

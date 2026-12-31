@@ -1,5 +1,5 @@
-@import 'mixins';
-@import 'colors';
+@use 'mixins';
+@use 'colors';
 
 $chart-height: 253px;
 
@@ -22,12 +22,12 @@ $chart-height: 253px;
 
 .y-axis-label {
   position: absolute;
-  @include xs-label();
+  @include mixins.xs-label();
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   margin: 0;
   padding: 0 0 0 12px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   user-select: none;
   height: 100%;
   text-align: center;
@@ -47,11 +47,11 @@ canvas {
 }
 
 .x-axis-label {
-  @include xs-label();
+  @include mixins.xs-label();
   text-align: center;
   margin: 0;
   padding: 12px 0 0 0;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
   user-select: none;
 
   &:empty {

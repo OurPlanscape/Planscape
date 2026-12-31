@@ -1,14 +1,14 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .card-link {
   display: flex;
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
   padding: 16px;
   gap: 16px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   align-items: center;
   cursor: pointer;
   color: inherit;
@@ -29,7 +29,7 @@
 }
 
 .card-link:hover {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .header {
@@ -41,7 +41,7 @@
 }
 
 .title {
-  @include h4();
+  @include mixins.h4();
 }
 
 .details-row {
@@ -58,14 +58,14 @@
     .detail-header {
       font-size: 14px;
       font-weight: 700;
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
       text-transform: uppercase;
     }
 
     .detail-info {
       font-size: 14px;
       font-weight: 600;
-      color: $color-black;
+      color: colors.$color-black;
     }
   }
 }

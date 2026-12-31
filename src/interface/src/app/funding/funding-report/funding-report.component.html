@@ -92,7 +92,7 @@
         </div>
       }
 
-      <div>
+      <div class="chart-w-label">
         <h5>Unhealthy Smoke Production</h5>
         @if (smokeHasData) {
           <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
@@ -120,7 +120,7 @@
           </sg-message-card>
         }
       </div>
-      <div class="top-section-divider">
+      <div class="top-section-divider chart-w-label">
         <h5>Standing Aboveground Live Tree Carbon</h5>
         @if (treeCarbonHasData) {
           <p class="chart-subtitle">(%) Percentage Change After Treatment</p>
@@ -168,17 +168,18 @@
             (clearedLayer)="onLayerCleared()"></app-funding-map-layers>
         </div>
       }
-      <div>
+      <div class="chart-w-label">
         <h5>
           Flame Length
           <sg-popover
+            class="screen-only"
             [modal]="true"
             icon="info"
             [contentTemplate]="tooltipContent"
             (opened)="tooltipName = 'Flame Length'"></sg-popover>
         </h5>
         @if (!isPreview && configEditable) {
-          <div class="summary-card">
+          <div class="summary-card screen-only">
             <label class="flame-length-label" for="flame-length-interval">
               Percentage of project area(s) with flame length reduced from:
             </label>
@@ -197,6 +198,10 @@
               </mat-select>
             </mat-form-field>
           </div>
+          <p class="chart-subtitle export-only">
+            Percentage of project area(s) with flame length reduced from:
+            {{ selectedFlameLengthLabel }}
+          </p>
         }
         @if (!isPreview && configReadonly) {
           <div class="summary-card">
@@ -247,7 +252,23 @@
       </div>
 
       <ng-container *appFeatureFlag="'CATASTROPHIC_REDUCTION'">
-        @if (hasBurnSimulationResults) {
+        @let status = burnSimulationStatus$ | async;
+
+        @if (status === 'PENDING' || status === 'RUNNING') {
+          <div class="top-section-divider">
+            <div class="burn-results-pending">
+              <div class="burn-results-pending-header">
+                <mat-icon>access_time</mat-icon>
+                <h4>Analysis Still Running!</h4>
+              </div>
+              <div>
+                We're still running the avoided catastrophic wildfire analysis
+                for your planning area. The rest of your report is ready to
+                view. Results will appear here once the analysis is done.
+              </div>
+            </div>
+          </div>
+        } @else if (status === 'SUCCESS' || status === 'FAILED') {
           <div>
             <h5>
               Catastrophic Wildfire Reduction
@@ -259,7 +280,8 @@
                   tooltipName = 'Catastrophic Fire Reduction Info'
                 "></sg-popover>
             </h5>
-            @if (this.report.burn_simulation_status === 'SUCCESS') {
+
+            @if (status === 'SUCCESS') {
               <div class="catastrophic-reduction">
                 <div class="biomass-intro">
                   This data will not change with your project area selection.
@@ -280,20 +302,24 @@
                 }
                 <div class="stat-cards-wrapper">
                   <div class="stat-cards">
-                    <div class="stat-card">
-                      <div class="stat-value">
-                        {{ catastrophicFire.acresReduced | number: '1.0-0'
-                        }}<span class="stat-unit">acres</span>
+                    @let acres = catastrophicFire.acresReduced;
+                    @if (acres !== null) {
+                      <div class="stat-card">
+                        <div class="stat-value">
+                          {{ acres | number: '1.0-0'
+                          }}<span class="stat-unit">acres</span>
+                        </div>
+                        <div class="stat-label">
+                          where Catastrophic Wildfire was avoided
+                        </div>
                       </div>
-                      <div class="stat-label">
-                        where Catastrophic Wildfire was avoided
-                      </div>
-                    </div>
+                    } @else {
+                      <mat-spinner diameter="24"></mat-spinner>
+                    }
                   </div>
                 </div>
               </div>
-            }
-            @if (this.report.burn_simulation_status === 'FAILED') {
+            } @else {
               <sg-message-card
                 cardType="warning"
                 cardTitle="Data Unavailable"

@@ -1,13 +1,13 @@
 @use '@angular/material' as mat;
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
   flex-direction: row;
   padding: 16px;
   box-sizing: border-box;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   gap: 16px;
   min-height: 100%;
 }
@@ -23,8 +23,8 @@
   .description {
     margin-bottom: 24px;
 
-    @include small-paragraph();
-    color: $color-dark-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-dark-gray;
   }
 
   p.description:last-of-type {
@@ -34,9 +34,9 @@
 
 .col.dataLayers {
   flex: 1;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   padding: 16px;
-  border: 1px solid $color-light-purple;
+  border: 1px solid colors.$color-light-purple;
   border-radius: 4px;
 }
 
@@ -51,7 +51,7 @@
     .title {
       font-size: 14px;
       font-weight: 700;
-      color: $color-black;
+      color: colors.$color-black;
       text-transform: uppercase;
     }
   }
@@ -61,14 +61,14 @@
   margin-bottom: 16px;
   padding: 16px;
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
-  background: $color-lighter-gray;
+  border: 1px solid colors.$color-soft-gray;
+  background: colors.$color-lighter-gray;
 
   &-header {
     display: flex;
     align-items: center;
 
-    @include small-input-label();
+    @include mixins.small-input-label();
   }
 
   &-title {
@@ -86,8 +86,8 @@
   &-desc {
     margin-left: 8px;
 
-    @include small-input-label();
-    color: $color-md-gray;
+    @include mixins.small-input-label();
+    color: colors.$color-md-gray;
   }
 }
 
@@ -101,12 +101,12 @@
   justify-content: flex-start;
   box-sizing: border-box;
   cursor: move;
-  background: $color-white;
+  background: colors.$color-white;
   gap: 8px;
   min-height: 56px;
   margin-bottom: 8px;
 
-  @include small-input-label();
+  @include mixins.small-input-label();
 }
 
 .cdk-drag-preview {
@@ -131,7 +131,7 @@
 .empty-datalayers {
   padding: 16px;
   padding-bottom: 0;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .datalayers-list {

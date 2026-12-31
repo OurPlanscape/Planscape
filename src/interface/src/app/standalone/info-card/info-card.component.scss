@@ -1,6 +1,6 @@
-@import "colors";
-@import "mixins";
-@import "media";
+@use 'colors';
+@use 'mixins';
+@use 'media';
 
 :host {
   margin-left: auto;
@@ -11,7 +11,7 @@
 .info-card {
   background-color: white;
   border-radius: 8px;
-  border: 1px $color-original-purple solid;
+  border: 1px colors.$color-original-purple solid;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -28,30 +28,30 @@
 }
 
 h3 {
-  @include h3();
-  color: $color-dark-gray;
+  @include mixins.h3();
+  color: colors.$color-dark-gray;
 }
 
 /* regular paragraph */
 .listed-text {
-  @include regular-paragraph();
+  @include mixins.regular-paragraph();
   float: left;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .caveat {
   font-size: 16px;
   line-height: 26px;
   font-weight: 400;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .conditions-link {
-  @include standard-link();
-  color: $color-standard-blue;
+  @include mixins.standard-link();
+  color: colors.$color-standard-blue;
 }
 
-@include on-small() {
+@include media.on-small() {
   :host {
     margin-top: 0;
   }

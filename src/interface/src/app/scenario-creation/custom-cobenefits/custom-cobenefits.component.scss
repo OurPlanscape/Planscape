@@ -1,9 +1,8 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
-
   .padding-section {
     padding-left: 16px;
     padding-right: 16px;
@@ -17,7 +16,7 @@
   }
 
   .error-message {
-    color: $color-error;
+    color: colors.$color-error;
     margin: 0;
   }
 }
@@ -44,9 +43,8 @@
   }
 
   app-data-layers-rail {
-    border-top: 1px solid $color-soft-gray;
+    border-top: 1px solid colors.$color-soft-gray;
   }
-
 
   app-data-layers .scrollable {
     overflow-y: visible;

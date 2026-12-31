@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -20,7 +20,7 @@
 }
 
 .attribution {
-  background-color: $color-white;
+  background-color: colors.$color-white;
   white-space: nowrap;
   padding: 8px 16px;
   text-align: right;

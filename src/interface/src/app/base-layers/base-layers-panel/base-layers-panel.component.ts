@@ -41,8 +41,8 @@ export interface BaseLayerSearchResults {
 export const SEARCH_LIMIT = 100;
 
 /**
- * Base layers panel used when DATA_ORGANIZATION is on: a search bar over a
- * list of base-layers groups, one per dataset.
+ * Base layers panel: a search bar over a list of base-layers groups, one per
+ * dataset.
  */
 @Component({
   selector: 'app-base-layers-panel',

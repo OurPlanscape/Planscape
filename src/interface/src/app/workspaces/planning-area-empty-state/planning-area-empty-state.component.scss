@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -17,12 +17,12 @@
   .text-content {
     text-align: center;
     .title {
-      @include h4();
+      @include mixins.h4();
       margin-bottom: 8px;
     }
     .subtitle {
-      @include regular-paragraph();
-      color: $color-dark-gray;
+      @include mixins.regular-paragraph();
+      color: colors.$color-dark-gray;
       margin: 0;
     }
   }
@@ -48,16 +48,16 @@
       height: 36px;
       width: 36px;
       font-size: 36px;
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
     }
 
     .title {
-      @include h4();
+      @include mixins.h4();
     }
 
     .awaiting-blurb {
-      @include small-paragraph();
-      color: $color-md-gray;
+      @include mixins.small-paragraph();
+      color: colors.$color-md-gray;
     }
   }
 }

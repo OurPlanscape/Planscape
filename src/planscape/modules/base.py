@@ -12,17 +12,10 @@ from datasets.models import (
     SimpleCategory,
     WorkspaceFavoriteDataLayer,
 )
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.gis.geos import GEOSGeometry
 from django.db.models import Q, QuerySet
-from modules.serializers import (
-    AdvancedStandLevelConstraintSerializer,
-    BaseModuleSerializer,
-    ForsysModuleSerializer,
-    FundingReportModuleSerializer,
-    MapModuleSerializer,
-    PrioritizeSubUnitsModuleSerializer,
-)
 from planning.models import (
     PlanningArea,
     Scenario,
@@ -31,6 +24,15 @@ from planning.models import (
     TreatmentGoalUsageType,
 )
 from workspaces.models import Workspace
+
+from modules.serializers import (
+    AdvancedStandLevelConstraintSerializer,
+    BaseModuleSerializer,
+    ForsysModuleSerializer,
+    FundingReportModuleSerializer,
+    MapModuleSerializer,
+    PrioritizeSubUnitsModuleSerializer,
+)
 
 RunnableItem = Union[PlanningArea, Scenario]
 
@@ -217,6 +219,7 @@ class ForsysModule(BaseModule):
             "exclusions": list(exclusions),
             "inclusions": list(inclusions),
             "thresholds": {"slope": slope, "distance_from_roads": distance_from_roads},
+            "oversize_planning_area_acres": settings.OVERSIZE_PLANNING_AREA_ACRES,
         }
 
     def get_serializer_class(self, **kwargs) -> Type[BaseModuleSerializer]:

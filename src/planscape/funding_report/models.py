@@ -187,13 +187,6 @@ class FundingOpportunityReport(CreatedAtMixin, UpdatedAtMixin, models.Model):
         help_text="Status of the Funding Opportunity Report.",
     )
 
-    calculation_status = models.CharField(
-        max_length=16,
-        choices=FundingOpportunityReportStatus.choices,
-        default=FundingOpportunityReportStatus.PENDING,
-        help_text="Status of the Funding Opportunity Report calculations.",
-    )
-
     burn_simulation_status = models.CharField(
         max_length=16,
         choices=FundingOpportunityReportStatus.choices,
@@ -254,36 +247,6 @@ class FundingOpportunityReport(CreatedAtMixin, UpdatedAtMixin, models.Model):
 
     class Meta(TypedModelMeta):
         ordering = ["scenario", "-created_at"]
-
-    def get_overall_status(self) -> str:
-        statuses = (
-            self.calculation_status,
-            self.burn_simulation_status,
-        )
-
-        if self.calculation_status == FundingOpportunityReportStatus.FAILED:
-            return FundingOpportunityReportStatus.FAILED
-
-        if (
-            self.calculation_status == FundingOpportunityReportStatus.SUCCESS
-            and self.burn_simulation_status
-            in (
-                FundingOpportunityReportStatus.SUCCESS,
-                FundingOpportunityReportStatus.FAILED,
-            )
-        ):
-            return FundingOpportunityReportStatus.SUCCESS
-
-        if FundingOpportunityReportStatus.RUNNING in statuses:
-            return FundingOpportunityReportStatus.RUNNING
-
-        if FundingOpportunityReportStatus.PENDING in statuses:
-            return FundingOpportunityReportStatus.PENDING
-
-        if all(status == FundingOpportunityReportStatus.EMPTY for status in statuses):
-            return FundingOpportunityReportStatus.EMPTY
-
-        raise ValueError(f"Unhandled report status combination: {statuses}")
 
     def get_geopackage_url(self) -> str | None:
         if not self.geopackage_url:

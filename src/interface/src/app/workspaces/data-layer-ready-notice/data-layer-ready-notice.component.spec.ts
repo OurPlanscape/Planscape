@@ -17,7 +17,7 @@ describe('DataLayerReadyNoticeComponent', () => {
     TestBed.configureTestingModule({
       imports: [DataLayerReadyNoticeComponent],
       providers: [
-        { provide: MAT_SNACK_BAR_DATA, useValue: { name: 'Canopy', canEdit } },
+        { provide: MAT_SNACK_BAR_DATA, useValue: { canEdit } },
         { provide: MatSnackBarRef, useValue: snackBarRef },
       ],
     });
@@ -26,13 +26,6 @@ describe('DataLayerReadyNoticeComponent', () => {
   };
 
   const el = () => fixture.nativeElement as HTMLElement;
-
-  it('names the layer in the title', () => {
-    create();
-    expect(el().querySelector('.title')?.textContent).toContain(
-      'Layer "Canopy" is ready'
-    );
-  });
 
   it('edits the layer from the CTA', () => {
     create();

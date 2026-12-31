@@ -53,11 +53,3 @@ export const WithoutIcon: Story = {
       'Click "Explore" to start creating your planning areas. You can explore the mapping tool without creating a planning area.',
   },
 };
-
-export const OutlinedIcon: Story = {
-  args: {
-    ...Default.args,
-    icon: 'create_new_folder',
-    outlined: true,
-  },
-};

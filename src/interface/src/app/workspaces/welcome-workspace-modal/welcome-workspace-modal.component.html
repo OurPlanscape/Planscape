@@ -6,9 +6,7 @@
   <ul class="highlights">
     @for (highlight of highlights; track highlight.text) {
       <li class="highlight">
-        <mat-icon class="material-symbols-outlined">{{
-          highlight.icon
-        }}</mat-icon>
+        <mat-icon>{{ highlight.icon }}</mat-icon>
         <span>{{ highlight.text }}</span>
       </li>
     }

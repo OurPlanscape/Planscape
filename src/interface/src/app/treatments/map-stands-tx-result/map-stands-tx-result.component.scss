@@ -1,19 +1,18 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
-$tooltip-background: #000000D9;
+$tooltip-background: #000000d9;
 
 ::ng-deep {
   .treatment-tooltip {
-    @include public-sans();
+    @include mixins.public-sans();
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
     line-height: 22px;
 
-
     .tooltip-title {
-      color: $color-soft-gray;
+      color: colors.$color-soft-gray;
       font-weight: 600;
       font-style: normal;
       white-space: nowrap;

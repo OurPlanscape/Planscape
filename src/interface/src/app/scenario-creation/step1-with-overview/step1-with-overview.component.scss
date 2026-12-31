@@ -1,51 +1,47 @@
-@import "variables";
-@import "media";
-@import "colors";
+@use 'variables';
+@use 'media';
+@use 'colors';
 
 :host {
   display: flex;
   height: 100%;
-  @include on-small() {
+  @include media.on-small() {
     display: block;
   }
 }
 
-
 .sidebar {
-  max-width: $scenario-sidebar-width;
+  max-width: variables.$scenario-sidebar-width;
   margin: 0 auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  background-color: $color-white;
-  border-right: 1px solid $color-light-purple;
-  @include on-small() {
+  background-color: colors.$color-white;
+  border-right: 1px solid colors.$color-light-purple;
+  @include media.on-small() {
     max-width: initial;
   }
 }
 
-
 sg-process-overview {
   padding: 24px 40px 24px;
   flex: 1;
-  @include on-small() {
+  @include media.on-small() {
     border-right: none;
-    border-bottom: 1px solid $color-light-purple;;
+    border-bottom: 1px solid colors.$color-light-purple;
   }
 }
 
-
 .main {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   flex: 1;
-  min-width: $scenario-sidebar-width;
+  min-width: variables.$scenario-sidebar-width;
   overflow-y: auto;
-  @include on-small() {
+  @include media.on-small() {
     overflow-y: initial;
     min-width: initial;
   }
 }
-
 
 .main-content {
   display: block;
@@ -53,5 +49,3 @@ sg-process-overview {
   max-width: 780px;
   padding: 16px;
 }
-
-

@@ -1,9 +1,9 @@
-@import "mixins";
-@import "colors";
+@use 'mixins';
+@use 'colors';
 
 .form-field-label {
-  @include standard-input-label();
-  color: $color-black;
+  @include mixins.standard-input-label();
+  color: colors.$color-black;
   padding-right: 1em;
   padding-bottom: 4px;
   display: flex;
@@ -11,12 +11,12 @@
   gap: 10px;
 
   .required-blurb {
-    @include italic-sm();
-    color: $color-text-gray;
+    @include mixins.italic-sm();
+    color: colors.$color-text-gray;
   }
 
   .error {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 
@@ -27,7 +27,7 @@ mat-form-field.form-field-input {
   margin-bottom: 10px;
 
   .mat-form-field-outline {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   .mat-form-field-infix {
@@ -36,6 +36,6 @@ mat-form-field.form-field-input {
 
   /* selected */
   .mat-form-field-outline.mat-form-field-outline-thick {
-    background-color: $color-highlight-30pct;
+    background-color: colors.$color-highlight-30pct;
   }
 }

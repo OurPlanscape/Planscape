@@ -1,8 +1,8 @@
-@import 'colors';
+@use 'colors';
 
 :host {
-  background-color: $color-white;
-  border-top: 1px solid $color-soft-gray;
+  background-color: colors.$color-white;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 16px 8px;
   box-sizing: border-box;
   position: sticky;
@@ -20,7 +20,7 @@
 .download-options-down {
   height: 38px;
   line-height: 38px;
-  border-left: 1px solid $color-fields-gray;
+  border-left: 1px solid colors.$color-fields-gray;
   padding: 0 8px;
   margin-left: 6px;
   margin-right: -12px;

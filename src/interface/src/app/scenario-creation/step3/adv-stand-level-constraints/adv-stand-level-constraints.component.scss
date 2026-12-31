@@ -1,206 +1,207 @@
-@import 'colors';
-@import 'variables';
-@import 'mixins';
+@use 'colors';
+@use 'variables';
+@use 'mixins';
 
 .stand-label {
-    @include small-paragraph();
-    margin: 0 0 16px 0;
+  @include mixins.small-paragraph();
+  margin: 0 0 16px 0;
 }
 
 .stand-level-input {
-    display: block;
-    margin-bottom: 8px;
-    flex: 1;
+  display: block;
+  margin-bottom: 8px;
+  flex: 1;
 
-    ::ng-deep {
-        .mat-mdc-form-field-required-marker {
-            color: $color-error;
-        }
-
-        .mdc-floating-label {
-            height: 100%;
-        }
-
-        .mat-mdc-form-field-error-wrapper {
-            padding: 0;
-        }
-
-        .mat-mdc-form-field-infix {
-            display: flex;
-            align-items: center;
-        }
+  ::ng-deep {
+    .mat-mdc-form-field-required-marker {
+      color: colors.$color-error;
     }
+
+    .mdc-floating-label {
+      height: 100%;
+    }
+
+    .mat-mdc-form-field-error-wrapper {
+      padding: 0;
+    }
+
+    .mat-mdc-form-field-infix {
+      display: flex;
+      align-items: center;
+    }
+  }
 }
 
 .step3-input {
-    vertical-align: sub;
+  vertical-align: sub;
 }
 
 .constraints-step ::ng-deep {
-    margin-bottom: 16px;
+  margin-bottom: 16px;
 
-    .mdc-text-field--outlined {
-        padding: 0;
-    }
+  .mdc-text-field--outlined {
+    padding: 0;
+  }
 
-    .mdc-text-field__input {
-        padding: $steps-padding 0 $steps-padding $steps-padding;
-        margin-right: 2px;
-    }
+  .mdc-text-field__input {
+    padding: variables.$steps-padding 0 variables.$steps-padding
+      variables.$steps-padding;
+    margin-right: 2px;
+  }
 
-    .mat-expansion-panel {
-        box-shadow: none;
-        border-radius: 0;
-    }
+  .mat-expansion-panel {
+    box-shadow: none;
+    border-radius: 0;
+  }
 
-    .mat-expansion-panel-body {
-        padding: 0;
-    }
+  .mat-expansion-panel-body {
+    padding: 0;
+  }
 
-    .mat-mdc-form-field-subscript-wrapper {
-        font-size: 14px;
-    }
+  .mat-mdc-form-field-subscript-wrapper {
+    font-size: 14px;
+  }
 }
 
 .constraints-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .view-layer-label {
-    @include small-paragraph();
-    margin: 0 0 8px 0;
-    color: $color-md-gray;
+  @include mixins.small-paragraph();
+  margin: 0 0 8px 0;
+  color: colors.$color-md-gray;
 }
 
 .view-layer-toggle {
-    display: block;
-    margin-bottom: 8px;
+  display: block;
+  margin-bottom: 8px;
 
-    .input-label {
-        margin-bottom: 0;
-    }
+  .input-label {
+    margin-bottom: 0;
+  }
 }
 
 .apply-constraints-form {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    padding: 0 0 16px 0; // space for error messages
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  padding: 0 0 16px 0; // space for error messages
 
-    .field-area {
-        flex-grow: 1;
-    }
+  .field-area {
+    flex-grow: 1;
+  }
 }
 
 .num-constraints-line {
-    @include xs-label();
-    color: $color-text-gray;
-    padding: 16px 0;
+  @include mixins.xs-label();
+  color: colors.$color-text-gray;
+  padding: 16px 0;
 }
 
 .slc-section {
-    padding: 0 16px;
+  padding: 0 16px;
 }
 
 .padded-section {
-    padding: 0 16px 16px;
+  padding: 0 16px 16px;
 }
 
 .alsc-right-header {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 .flex {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
 }
 
 .input-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 500;
-    line-height: 22px;
-    color: $color-dark-gray;
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  line-height: 22px;
+  color: colors.$color-dark-gray;
 }
 
 .legend {
-    margin-right: 14px;
-    margin-left: 4px;
+  margin-right: 14px;
+  margin-left: 4px;
 }
 
 :host ::ng-deep {
-    // Hide number input spinners
-    input[type='number']::-webkit-inner-spin-button,
-    input[type='number']::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-    }
+  // Hide number input spinners
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
 
-    input[type='number'] {
-        -moz-appearance: textfield;
-    }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
 
-    .mat-expansion-panel-body {
-        padding: 0;
-    }
+  .mat-expansion-panel-body {
+    padding: 0;
+  }
 }
 
 .datalayers-section {
-    box-shadow: none;
-    border-top: 1px solid $color-soft-gray;
-    line-height: 14px;
-    padding: 0;
+  box-shadow: none;
+  border-top: 1px solid colors.$color-soft-gray;
+  line-height: 14px;
+  padding: 0;
 
-    ::ng-deep {
-        .mat-expansion-panel-header {
-            padding-left: 0;
-            padding-right: 0;
-        }
-
-        .mat-expansion-panel-body {
-            padding: 0;
-        }
+  ::ng-deep {
+    .mat-expansion-panel-header {
+      padding-left: 0;
+      padding-right: 0;
     }
 
-    .advslc-header {
-        --mat-expansion-header-expanded-state-height: auto;
-        --mat-expansion-header-collapsed-state-height: auto;
-
-        .datalayers-header {
-            display: flex;
-            justify-content: space-between;
-            padding: 0;
-
-            ::ng-deep .mat-content {
-                flex-grow: 1;
-                display: flex;
-            }
-        }
+    .mat-expansion-panel-body {
+      padding: 0;
     }
+  }
 
-    app-data-layers-rail {
-        border-top: 1px solid $color-soft-gray;
-    }
+  .advslc-header {
+    --mat-expansion-header-expanded-state-height: auto;
+    --mat-expansion-header-collapsed-state-height: auto;
 
-    .header-content {
-        @include xs-label();
-        color: $color-standard-blue;
+    .datalayers-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 0;
+
+      ::ng-deep .mat-content {
+        flex-grow: 1;
         display: flex;
-        align-items: center;
-        gap: 8px;
-        justify-content: space-between;
-        padding: 0 0 8px 16px;
-
-        .mat-icon {
-            height: 16px;
-        }
+      }
     }
+  }
+
+  app-data-layers-rail {
+    border-top: 1px solid colors.$color-soft-gray;
+  }
+
+  .header-content {
+    @include mixins.xs-label();
+    color: colors.$color-standard-blue;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 0 0 8px 16px;
+
+    .mat-icon {
+      height: 16px;
+    }
+  }
 }
 
 .advslc-header ::ng-deep .mat-content {
-    flex-direction: column;
+  flex-direction: column;
 }

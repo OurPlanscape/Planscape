@@ -18,7 +18,6 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { CreatePlanDialogComponent } from '@explore/create-plan-dialog/create-plan-dialog.component';
 
 import { getMapViewerPath, getPlanPath } from '@plan/plan-helpers';
@@ -42,7 +41,6 @@ export class PlanningAreaMenuComponent {
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
   private planService = inject(PlanService);
-  private breadcrumbService = inject(BreadcrumbService);
   private route = inject(ActivatedRoute);
 
   @Input() plan!: Plan | PreviewPlan;
@@ -154,13 +152,5 @@ export class PlanningAreaMenuComponent {
           });
         }
       });
-  }
-
-  saveBreadcrumbs() {
-    this.breadcrumbService.updateBreadCrumb({
-      label: 'Map Viewer: ' + this.plan.name,
-      backUrl: '/',
-      blackText: true,
-    });
   }
 }

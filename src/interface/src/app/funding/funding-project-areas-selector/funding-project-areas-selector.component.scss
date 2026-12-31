@@ -1,6 +1,6 @@
-@import 'colors';
-@import 'variables';
-@import 'mixins';
+@use 'colors';
+@use 'variables';
+@use 'mixins';
 
 // Don't generate a box for the host, so the sticky row below anchors to the
 // scroll container (.outcomes-row) rather than this component's short host box —
@@ -12,22 +12,22 @@
 .view-outcomes-row {
   position: sticky;
   top: 0;
-  background: $color-white;
+  background: colors.$color-white;
   z-index: 10;
   padding: 16px;
   padding-bottom: 0;
 }
 
 .view-outcomes-box {
-  @include small-input-label();
+  @include mixins.small-input-label();
   display: flex;
   gap: 4px;
   flex-direction: row;
   justify-content: space-evenly;
   align-items: center;
-  background-color: $color-soft-white;
+  background-color: colors.$color-soft-white;
   margin: 16px;
-  border: 1px $color-soft-gray solid;
+  border: 1px colors.$color-soft-gray solid;
   padding: 16px;
 }
 

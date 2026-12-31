@@ -20,12 +20,13 @@
         <app-scenarios-empty-list [plan]="plan"></app-scenarios-empty-list>
       }
 
-      @if (planningAreaIsLarge) {
+      @if (planningAreaIsLarge && oversizePlanningAreaAcres) {
         <div class="large-message">
           <p>
-            Your Planning Area is greater than 3 million acres. The Planscape
-            team would like to work with you to ensure we're meeting your
-            scenario planning needs.<br />Please contact
+            Your Planning Area is greater than
+            {{ oversizePlanningAreaAcres | number }} acres. The Planscape team
+            would like to work with you to ensure we're meeting your scenario
+            planning needs.<br />Please contact
             <a href="mailto:support@planscape.org">support&#64;planscape.org</a>
             to move forward with scenario planning.
           </p>
@@ -77,7 +78,7 @@
       sg-button
       (click)="handleSortChange()"
       variant="text">
-      <mat-icon class="material-symbols-outlined">
+      <mat-icon>
         {{
           sortSelection === '-created_at'
             ? 'arrow_downward_alt'
@@ -92,7 +93,6 @@
         <button
           sg-button
           icon="drive_folder_upload"
-          [outlined]="true"
           (click)="openUploadDialog()">
           Upload Project Areas
         </button>
@@ -111,7 +111,7 @@
           [matMenuTriggerFor]="menu"
           #trigger="matMenuTrigger">
           New Scenario
-          <mat-icon class="material-symbols-outlined new-scenario-down"
+          <mat-icon class="new-scenario-down"
             >{{ trigger.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
           </mat-icon>
         </button>
@@ -127,7 +127,7 @@
           [matMenuTriggerFor]="menu"
           #trigger="matMenuTrigger">
           New Scenario
-          <mat-icon class="material-symbols-outlined new-scenario-down"
+          <mat-icon class="new-scenario-down"
             >{{ trigger.menuOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
           </mat-icon>
         </button>
@@ -138,7 +138,7 @@
           mat-menu-item
           (click)="openScenarioSetupDialog('PRESET')"
           class="scenario-option">
-          <mat-icon class="material-symbols-outlined">contract</mat-icon>
+          <mat-icon>contract</mat-icon>
           Choose Treatment Goal
           <span>
             Start from a template with preset objectives, co-benefits, and
@@ -149,7 +149,7 @@
           mat-menu-item
           (click)="openScenarioSetupDialog('CUSTOM')"
           class="scenario-option">
-          <mat-icon class="material-symbols-outlined">contract_edit</mat-icon>
+          <mat-icon>contract_edit</mat-icon>
           Create Custom Scenario
           <span>
             Build from scratch: choose all objectives, co-benefits, and

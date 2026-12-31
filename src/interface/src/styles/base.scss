@@ -1,8 +1,8 @@
-@import "mixins";
-@import "colors";
+@use 'mixins';
+@use 'colors';
 
 mark {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   border-radius: 4px;
-  color: $color-original-purple;
+  color: colors.$color-original-purple;
 }

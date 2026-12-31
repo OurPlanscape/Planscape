@@ -71,7 +71,7 @@ describe('DataLayerUploadListenerService', () => {
 
     expect(snackOpenFromComponent).toHaveBeenCalledWith(
       DataLayerReadyNoticeComponent,
-      jasmine.objectContaining({ data: { name: 'Canopy', canEdit: true } })
+      jasmine.objectContaining({ data: { canEdit: true } })
     );
   });
 

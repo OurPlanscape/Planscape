@@ -1,6 +1,6 @@
 // material overrides
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .mat-tooltip {
   font-size: 12px;
@@ -69,7 +69,7 @@ body {
 
 mat-checkbox:not([disabled]) .mdc-label:hover,
 mat-radio-button:not([disabled]) .mdc-label:hover {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 mat-radio-button:not([disabled]) .mdc-label {
@@ -82,27 +82,27 @@ mat-radio-button:not([disabled]) .mdc-label {
 }
 
 .mat-mdc-checkbox.mat-warn {
-  --mat-checkbox-unselected-focus-state-layer-color: #{$color-error};
-  --mat-checkbox-unselected-hover-state-layer-color: #{$color-error};
-  --mat-checkbox-unselected-pressed-state-layer-color: #{$color-error};
-  --mat-checkbox-unselected-focus-icon-color: #{$color-error};
-  --mat-checkbox-unselected-hover-icon-color: #{$color-error};
-  --mat-checkbox-unselected-icon-color: #{$color-error};
-  --mat-checkbox-unselected-pressed-icon-color: #{$color-error};
+  --mat-checkbox-unselected-focus-state-layer-color: #{colors.$color-error};
+  --mat-checkbox-unselected-hover-state-layer-color: #{colors.$color-error};
+  --mat-checkbox-unselected-pressed-state-layer-color: #{colors.$color-error};
+  --mat-checkbox-unselected-focus-icon-color: #{colors.$color-error};
+  --mat-checkbox-unselected-hover-icon-color: #{colors.$color-error};
+  --mat-checkbox-unselected-icon-color: #{colors.$color-error};
+  --mat-checkbox-unselected-pressed-icon-color: #{colors.$color-error};
 
   .mdc-label {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 
 .mat-mdc-radio-button.mat-warn {
-  --mat-radio-unselected-icon-color: #{$color-error};
-  --mat-radio-unselected-pressed-icon-color: #{$color-error};
-  --mat-radio-selected-focus-icon-color: #{$color-error};
-  --mat-radio-selected-hover-icon-color: #{$color-error};
+  --mat-radio-unselected-icon-color: #{colors.$color-error};
+  --mat-radio-unselected-pressed-icon-color: #{colors.$color-error};
+  --mat-radio-selected-focus-icon-color: #{colors.$color-error};
+  --mat-radio-selected-hover-icon-color: #{colors.$color-error};
 
   .mdc-label {
-    color: $color-error;
+    color: colors.$color-error;
   }
 
   &.mat-mdc-radio-checked .mdc-radio__background .mdc-radio__inner-circle {
@@ -124,7 +124,7 @@ mat-radio-button:not([disabled]) .mdc-label {
 
 // Default styles for tabs
 .mat-mdc-tab-labels {
-  border-bottom: 2px solid $color-soft-gray;
+  border-bottom: 2px solid colors.$color-soft-gray;
 
   .mat-mdc-tab {
     position: relative;
@@ -134,7 +134,7 @@ mat-radio-button:not([disabled]) .mdc-label {
 
 // material dropdown styles
 .mat-mdc-form-field {
-  --mat-form-field-outlined-outline-color: #{$color-fields-gray};
+  --mat-form-field-outlined-outline-color: #{colors.$color-fields-gray};
 
   .mdc-text-field {
     .mat-mdc-form-field-infix {
@@ -168,25 +168,25 @@ mat-radio-button:not([disabled]) .mdc-label {
   $unselected-track: #9e9e9e;
   $selected-track: #789eda;
   // Unselected
-  --mat-slide-toggle-unselected-handle-color: #{$color-white};
-  --mat-slide-toggle-unselected-focus-handle-color: #{$color-white};
-  --mat-slide-toggle-unselected-hover-handle-color: #{$color-white};
-  --mat-slide-toggle-unselected-pressed-handle-color: #{$color-white};
+  --mat-slide-toggle-unselected-handle-color: #{colors.$color-white};
+  --mat-slide-toggle-unselected-focus-handle-color: #{colors.$color-white};
+  --mat-slide-toggle-unselected-hover-handle-color: #{colors.$color-white};
+  --mat-slide-toggle-unselected-pressed-handle-color: #{colors.$color-white};
   --mat-slide-toggle-unselected-track-color: #{$unselected-track};
   --mat-slide-toggle-unselected-focus-track-color: #{$unselected-track};
   --mat-slide-toggle-unselected-hover-track-color: #{$unselected-track};
   // Selected
-  --mat-slide-toggle-selected-handle-color: #{$color-standard-blue};
-  --mat-slide-toggle-selected-focus-handle-color: #{$color-standard-blue};
-  --mat-slide-toggle-selected-hover-handle-color: #{$color-standard-blue};
-  --mat-slide-toggle-selected-pressed-handle-color: #{$color-standard-blue};
+  --mat-slide-toggle-selected-handle-color: #{colors.$color-standard-blue};
+  --mat-slide-toggle-selected-focus-handle-color: #{colors.$color-standard-blue};
+  --mat-slide-toggle-selected-hover-handle-color: #{colors.$color-standard-blue};
+  --mat-slide-toggle-selected-pressed-handle-color: #{colors.$color-standard-blue};
   --mat-slide-toggle-selected-track-color: #{$selected-track};
   --mat-slide-toggle-selected-focus-track-color: #{$selected-track};
   --mat-slide-toggle-selected-hover-track-color: #{$selected-track};
   // Interaction
-  --mat-slide-toggle-selected-focus-state-layer-color: #{$color-standard-blue};
-  --mat-slide-toggle-selected-hover-state-layer-color: #{$color-standard-blue};
-  --mat-slide-toggle-selected-pressed-state-layer-color: #{$color-standard-blue};
+  --mat-slide-toggle-selected-focus-state-layer-color: #{colors.$color-standard-blue};
+  --mat-slide-toggle-selected-hover-state-layer-color: #{colors.$color-standard-blue};
+  --mat-slide-toggle-selected-pressed-state-layer-color: #{colors.$color-standard-blue};
   // Font
   --mat-slide-toggle-label-text-weight: 600;
 }
@@ -197,8 +197,8 @@ mat-radio-button:not([disabled]) .mdc-label {
 
 */
 .mat-mdc-tooltip {
-  --mat-tooltip-container-color: #{$color-dark-gray};
-  --mat-tooltip-supporting-text-color: #{$color-white};
+  --mat-tooltip-container-color: #{colors.$color-dark-gray};
+  --mat-tooltip-supporting-text-color: #{colors.$color-white};
   --mat-tooltip-supporting-text-size: 14px;
   --mat-tooltip-supporting-text-weight: 600;
 

@@ -1,6 +1,6 @@
-@import 'media';
-@import 'colors';
-@import 'mixins';
+@use 'media';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: inline-flex;
@@ -15,9 +15,9 @@
 
 .selector {
   width: 200px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
   border-radius: 4px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   padding: 8px 14px 8px 14px;
 }
 
@@ -31,8 +31,8 @@
 }
 
 .metric-label {
-  @include standard-label();
-  color: $color-dark-gray;
+  @include mixins.standard-label();
+  color: colors.$color-dark-gray;
   margin-right: 8px;
   vertical-align: middle;
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Params } from '@angular/router';
 import { RedirectData } from './redirect.service';
-import { BaseLayer, BaseMapType, DataLayer, Extent } from '@types';
+import { BaseMapType, Extent } from '@types';
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -126,31 +126,38 @@ export class HomeParametersStorageService extends BaseLocalStorageService<Params
   }
 }
 
-@Injectable({
-  providedIn: 'root',
-})
-export class MultiMapsStorageService extends BaseLocalStorageService<{
+export interface MultiMapsOptions {
   layoutMode?: 1 | 2 | 4;
   baseMap?: BaseMapType;
   extent?: Extent;
-  baseLayers?: BaseLayer[] | null;
-  dataLayers?: Record<number, DataLayer | null>;
   selectedMapId?: number | null;
-}> {
+}
+
+// Keys written by older versions, back when the map remembered its layers.
+const LEGACY_MULTI_MAPS_KEYS = ['dataLayers', 'baseLayers'];
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MultiMapsStorageService extends BaseLocalStorageService<MultiMapsOptions> {
   static readonly storageKey = 'multiMapsOptions';
 
   constructor() {
     super(MultiMapsStorageService.storageKey);
   }
 
-  protected override isValidValue(value: unknown): value is {
-    layoutMode?: 1 | 2 | 4;
-    baseMap?: BaseMapType;
-    extent?: Extent;
-    baseLayers?: BaseLayer[] | null;
-    dataLayers?: Record<number, DataLayer | null>;
-    selectedMapId?: number | null;
-  } {
+  override getItem(): MultiMapsOptions | null {
+    const value = super.getItem();
+    if (value && LEGACY_MULTI_MAPS_KEYS.some((key) => key in value)) {
+      const cleaned: Record<string, unknown> = { ...value };
+      LEGACY_MULTI_MAPS_KEYS.forEach((key) => delete cleaned[key]);
+      this.setItem(cleaned as MultiMapsOptions);
+      return cleaned as MultiMapsOptions;
+    }
+    return value;
+  }
+
+  protected override isValidValue(value: unknown): value is MultiMapsOptions {
     return isObject(value);
   }
 }

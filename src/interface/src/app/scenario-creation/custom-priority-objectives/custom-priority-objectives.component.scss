@@ -1,15 +1,13 @@
-@import 'colors';
-@import 'mixins';
-@import 'variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 :host {
-
   .padding-section {
     padding-left: 16px;
     padding-right: 16px;
     display: flex;
     flex-direction: column;
-
   }
 
   .with-gap {
@@ -21,10 +19,9 @@
   }
 
   .error-message {
-    color: $color-error;
+    color: colors.$color-error;
     margin: 0;
   }
-
 }
 
 .priority-selection ::ng-deep .mat-expansion-panel-body {
@@ -49,9 +46,8 @@
   }
 
   app-data-layers-rail {
-    border-top: 1px solid $color-soft-gray;
+    border-top: 1px solid colors.$color-soft-gray;
   }
-
 
   app-data-layers .scrollable {
     overflow-y: visible;
@@ -67,8 +63,8 @@
   gap: 8px;
 
   border-radius: 4px;
-  border: 1px solid var(--Neutral-Soft-gray, #E1E1E1);
-  background: var(--Neutral-White, #FFF);
+  border: 1px solid var(--Neutral-Soft-gray, #e1e1e1);
+  background: var(--Neutral-White, #fff);
 
   /* shadow-md */
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
@@ -96,7 +92,7 @@
 }
 
 .weighting-info-edit {
-  color: $color-standard-blue;
+  color: colors.$color-standard-blue;
   position: relative;
   left: 8px;
 }

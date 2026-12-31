@@ -24,7 +24,7 @@
             class="swatch-gradient"
             [ngStyle]="{ background: gradientStyle }"></div>
           <div class="ramp-label-box">
-            @for (label of gradientLabels; track label) {
+            @for (label of gradientLabels; track $index) {
               <div class="swatch-label">
                 {{ label }}
               </div>

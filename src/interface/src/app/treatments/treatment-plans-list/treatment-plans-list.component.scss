@@ -1,8 +1,8 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
-@import 'mixins';
-@import 'colors';
-@import 'media';
+@use 'mixins';
+@use 'colors';
+@use 'media';
 
 :host {
   display: flex;
@@ -17,7 +17,7 @@
   top: 0;
   z-index: 10;
   padding: 16px;
-  background: $color-white;
+  background: colors.$color-white;
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -31,7 +31,7 @@
     font-weight: 600;
   }
 
-  @include on-small() {
+  @include media.on-small() {
     flex-direction: column-reverse;
     height: unset;
     justify-content: flex-start;
@@ -65,12 +65,12 @@
 }
 
 .sort-header {
-  @include small-input-label();
+  @include mixins.small-input-label();
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .button-section {
@@ -78,7 +78,7 @@
   flex-direction: row;
   gap: 8px;
 
-  @include on-small() {
+  @include media.on-small() {
     width: 100%;
     justify-content: space-between;
   }
@@ -112,13 +112,13 @@ app-section-loader {
   text-align: center;
 
   h4 {
-    @include standard-input-label();
+    @include mixins.standard-input-label();
     margin: 0 0 8px;
-    color: $color-text-dark;
+    color: colors.$color-text-dark;
   }
 
   p {
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 }
 
@@ -166,16 +166,16 @@ app-section-loader {
     height: 36px;
     width: 36px;
     font-size: 36px;
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
   }
 
   .title {
-    @include h4();
+    @include mixins.h4();
   }
 
   .awaiting-blurb {
-    @include small-paragraph();
-    color: $color-md-gray;
+    @include mixins.small-paragraph();
+    color: colors.$color-md-gray;
     text-align: center;
   }
 }

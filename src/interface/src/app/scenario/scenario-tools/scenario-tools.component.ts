@@ -5,6 +5,8 @@ import { Capabilities } from '@types';
 import { map } from 'rxjs';
 import { ScenarioState } from '../scenario.state';
 import { DetailsCardComponent } from '@styleguide/details-card/details-card.component';
+import { ToolLinkComponent } from '@app/standalone/tool-link/tool-link.component';
+import { FeatureService } from '@app/features/feature.service';
 
 interface ScenarioTool {
   id: string;
@@ -16,16 +18,24 @@ interface ScenarioTool {
 
 @Component({
   selector: 'app-scenario-tools',
-  imports: [AsyncPipe, DetailsCardComponent, TileButtonComponent],
+  imports: [
+    AsyncPipe,
+    DetailsCardComponent,
+    TileButtonComponent,
+    ToolLinkComponent,
+  ],
   templateUrl: './scenario-tools.component.html',
   styleUrl: './scenario-tools.component.scss',
 })
 export class ScenarioToolsComponent {
   private scenarioState = inject(ScenarioState);
+  private featureService = inject(FeatureService);
 
   @Output() toolClicked = new EventEmitter<string>();
   @Input() cardTitle = '';
   @Input() subtitle = '';
+
+  dataUploadEnabled = this.featureService.isFeatureEnabled('DATA_UPLOAD');
 
   scenarioDashboardTools$ = this.scenarioState.scenarioCapabilities$.pipe(
     map((capabilities) => this.buildTools(capabilities))

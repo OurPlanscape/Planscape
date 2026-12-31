@@ -139,7 +139,3 @@ connections are never reused and pile up until Postgres runs out of slots
 `PLANSCAPE_DATABASE_CONN_MAX_AGE=0` (the default) and enable
 `PLANSCAPE_DATABASE_POOL_ENABLED`: each worker process then holds at most
 `PLANSCAPE_DATABASE_POOL_MAX_SIZE` connections.
-
-The legacy VM deployment (`bin/run_server.sh`, uWSGI behind nginx with
-`uwsgi_pass`) has no WebSocket endpoint: uWSGI cannot serve ASGI. Everything
-else keeps working there as plain WSGI.

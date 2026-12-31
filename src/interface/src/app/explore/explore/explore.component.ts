@@ -1,3 +1,4 @@
+import { getWorkspaceId } from '@plan/plan-helpers';
 import {
   Component,
   HostListener,
@@ -9,14 +10,12 @@ import { AsyncPipe, CommonModule, NgClass } from '@angular/common';
 import { MapNavbarComponent } from '@maplibre-map/map-nav-bar/map-nav-bar.component';
 import { MapConfigState } from '@maplibre-map/map-config.state';
 import { SharedModule } from '@shared';
-import { BreadcrumbService } from '@services/breadcrumb.service';
 import { MultiMapConfigState } from '@maplibre-map/multi-map-config.state';
 import { SyncedMapsComponent } from '@maplibre-map/synced-maps/synced-maps.component';
 import { MultiMapControlComponent } from '@maplibre-map/multi-map-control/multi-map-control.component';
 import { OpacitySliderComponent } from '@styleguide';
 import {
   catchError,
-  combineLatest,
   distinctUntilChanged,
   EMPTY,
   filter,
@@ -31,22 +30,19 @@ import {
 import { ExploreStorageService } from '@services/local-storage.service';
 import { ExploreModesToggleComponent } from '@maplibre-map/explore-modes-toggle/explore-modes-toggle.component';
 import { ExploreSidebarComponent } from '@explore/explore-sidebar/explore-sidebar.component';
-import { LegacySidebarComponent } from '@explore/legacy-sidebar/legacy-sidebar.component';
 import { SidebarTabs } from '@explore/sidebar-tabs';
+import { DataLayersRegistryService } from '@explore/data-layers-registry';
 import { WorkspaceState } from '@app/workspaces/workspace.state';
 import { DrawService } from '@maplibre-map/draw.service';
 import { MapConfigService } from '@maplibre-map/map-config.service';
 import { PlanState } from '@plan/plan.state';
 import { MapModuleService } from '@services/map-module.service';
 import { provideDataOrganizationGeometry } from '@data-layers/data-layers/geometry-datalayers.token';
-import { getPlanPath, getWorkspaceId } from '@plan/plan-helpers';
 
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FrontendConstants } from '@map/map.constants';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ScenarioState } from '@app/scenario/scenario.state';
-import { FeaturesModule } from '@features/features.module';
 import { FeatureService } from '@features/feature.service';
 
 // Side panels that show the data layers of a single map
@@ -69,9 +65,7 @@ const PER_MAP_TABS = [
     OpacitySliderComponent,
     NgClass,
     CommonModule,
-    FeaturesModule,
     ExploreSidebarComponent,
-    LegacySidebarComponent,
     NavBarComponent,
   ],
   templateUrl: './explore.component.html',
@@ -87,26 +81,23 @@ const PER_MAP_TABS = [
   ],
 })
 export class ExploreComponent implements OnDestroy, OnInit {
-  private breadcrumbService = inject(BreadcrumbService);
   private exploreStorageService = inject(ExploreStorageService);
   private multiMapConfigState = inject(MultiMapConfigState);
   private mapConfigService = inject(MapConfigService);
   private planState = inject(PlanState);
-  private scenarioState = inject(ScenarioState);
   private drawService = inject(DrawService);
   private route = inject(ActivatedRoute);
   private featureService = inject(FeatureService);
   private mapModuleService = inject(MapModuleService);
   private workspaceState = inject(WorkspaceState);
   private router = inject(Router);
+  private dataLayersRegistry = inject(DataLayersRegistryService);
 
   dataLayerOpacity$ = this.multiMapConfigState.dataLayersOpacity$;
   defaultDataLayerOpacity = FrontendConstants.MAPLIBRE_MAP_DATA_LAYER_OPACITY;
 
   panelExpanded = true;
   tabIndex: SidebarTabs = SidebarTabs.DATA_LAYERS;
-  dataOrganizationEnabled =
-    this.featureService.isFeatureEnabled('DATA_ORGANIZATION');
 
   showSelectionToggle$ = this.planState.currentPlanId$.pipe(map((id) => !id));
 
@@ -131,8 +122,11 @@ export class ExploreComponent implements OnDestroy, OnInit {
     // Clicking a map layer name opens it in the Data Layers panel
     this.multiMapConfigState.layerNameClicked$
       .pipe(untilDestroyed(this))
-      .subscribe(() => {
-        this.tabIndex = SidebarTabs.DATA_LAYERS;
+      .subscribe((mapId) => {
+        this.tabIndex =
+          this.dataLayersRegistry.get(mapId)?.viewedLayerTab === 'uploaded'
+            ? SidebarTabs.UPLOADED
+            : SidebarTabs.DATA_LAYERS;
       });
 
     this.planState.currentPlanWorkspaceId$
@@ -173,62 +167,17 @@ export class ExploreComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
-    const scenarioId = this.route.snapshot.data['scenarioId'];
-
-    // Narrowed to the planning area under DATA_ORGANIZATION. Otherwise reload
-    // unfiltered in case another view left the module filtered.
     this.planState.currentPlanOrNull$
       .pipe(
         distinctUntilChanged((a, b) => a?.id === b?.id),
         switchMap((plan) =>
           this.mapModuleService
-            .loadMapModule(
-              this.dataOrganizationEnabled ? plan?.geometry : undefined
-            )
+            .loadMapModule(plan?.geometry)
             .pipe(catchError(() => EMPTY))
         ),
         untilDestroyed(this)
       )
       .subscribe();
-
-    this.planState.currentPlanId$
-      .pipe(
-        take(1),
-        switchMap((id) => {
-          if (!id) {
-            return of({ plan: null, scenario: null });
-          }
-
-          return combineLatest({
-            plan: this.planState.currentPlan$,
-            scenario: scenarioId
-              ? this.scenarioState.currentScenario$
-              : of(null),
-          }).pipe(catchError(() => EMPTY));
-        })
-      )
-      .subscribe(({ plan, scenario }) => {
-        const route = this.route.snapshot;
-        const workspaceId = getWorkspaceId(route);
-        let label = 'New Plan';
-        let backUrl = workspaceId ? `/workspace/${workspaceId}` : '/';
-        // If we have a scenarioId (from the route) AND plan and scenario
-        if (scenarioId && plan && scenario) {
-          label = 'Map Viewer: ' + scenario.name;
-          backUrl = `${getPlanPath(plan.id, route)}/scenario/${scenarioId}/dashboard`;
-          // otherwise, just route back to the planning area
-        } else if (plan) {
-          label = 'Map Viewer: ' + plan.name;
-          backUrl = getPlanPath(plan.id, route);
-        }
-
-        this.breadcrumbService.updateBreadCrumb({
-          label,
-          backUrl,
-          blackText: true,
-          icon: 'close',
-        });
-      });
   }
 
   handleOpacityChange(opacity: number) {

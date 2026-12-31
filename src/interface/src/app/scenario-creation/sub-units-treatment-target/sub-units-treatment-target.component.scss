@@ -1,6 +1,6 @@
-@import '../../../styles/colors';
-@import '../../../styles/mixins';
-@import '../../../styles/variables';
+@use 'colors';
+@use 'mixins';
+@use 'variables';
 
 .flex-row {
   align-items: center;
@@ -11,13 +11,13 @@
 
 .section-label {
   margin: 0 0 16px 0;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .input-field {
   padding-top: 4px;
   width: 100%;
-  border: $color-black;
+  border: colors.$color-black;
 
   &.disabled {
     opacity: 0.6;
@@ -29,14 +29,14 @@
 }
 
 .error-message {
-  color: $color-error;
+  color: colors.$color-error;
   margin: 0;
   height: 20px;
   line-height: 12px;
 }
 
 .error {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .prefix {
@@ -53,7 +53,7 @@
   }
 
   .mdc-text-field__input {
-    padding: $steps-padding;
+    padding: variables.$steps-padding;
     margin-right: 2px;
   }
 
@@ -62,19 +62,21 @@
   }
 
   .prefix {
-    padding-left: $steps-padding;
+    padding-left: variables.$steps-padding;
   }
 
   .suffix {
-    padding-right: $steps-padding;
+    padding-right: variables.$steps-padding;
   }
 
   .max-budget.mdc-text-field__input {
-    padding: $steps-padding $steps-padding $steps-padding 0;
+    padding: variables.$steps-padding variables.$steps-padding
+      variables.$steps-padding 0;
   }
 
   .treatment-cost.mdc-text-field__input {
-    padding: $steps-padding 0 $steps-padding $steps-padding;
+    padding: variables.$steps-padding 0 variables.$steps-padding
+      variables.$steps-padding;
   }
 }
 
@@ -101,28 +103,28 @@
 }
 
 .multiplication-separator {
-  @include small-input-label();
+  @include mixins.small-input-label();
   height: 100%;
   padding-top: 70px;
 }
 
 .input-label {
-  @include small-input-label();
-  color: $color-dark-gray;
+  @include mixins.small-input-label();
+  color: colors.$color-dark-gray;
 
   .required {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }
 
 .total-areas-targeted {
-  @include small-input-label();
+  @include mixins.small-input-label();
   display: flex;
   gap: 8px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 
   .calculated-total {
-    color: $color-black;
+    color: colors.$color-black;
   }
 }
 
@@ -138,11 +140,11 @@
   gap: 16px;
   align-self: stretch;
   border-radius: 4px;
-  background: $color-lighter-gray;
+  background: colors.$color-lighter-gray;
   margin-bottom: 16px;
 
   h5 {
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     margin: 0;
 
     font-size: 14px;
@@ -155,13 +157,13 @@
   }
 
   dt {
-    color: $color-md-gray;
+    color: colors.$color-md-gray;
     font-size: 14px;
     font-weight: 500;
   }
 
   dd {
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 14px;
     font-weight: 600;
     margin: 0;
@@ -189,15 +191,15 @@
 .unit-selector {
   display: flex;
   align-self: stretch;
-  background: $color-white;
+  background: colors.$color-white;
   border-radius: 3px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   padding: 1px;
 }
 
 .unit {
   font-size: 16px;
-  color: $color-main-blue;
+  color: colors.$color-main-blue;
   font-weight: 600;
   border-radius: 4px;
   border: 1px solid white;
@@ -208,7 +210,7 @@
 }
 
 .active {
-  background: $color-soft-light-blue;
+  background: colors.$color-soft-light-blue;
 }
 
 .unit-input {
@@ -217,6 +219,6 @@
 
 .required,
 .errors p {
-  color: $color-error;
+  color: colors.$color-error;
   margin: 0;
 }

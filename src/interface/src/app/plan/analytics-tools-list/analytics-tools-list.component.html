@@ -1,0 +1,15 @@
+@if (showClimateForesight) {
+  <div class="analytics-tools">
+    <div class="header">
+      <h3 class="title">Planning Area Analytics Tools</h3>
+      <div class="details">
+        Our planning area tools are available to provide detailed analyses
+        tailored to your planning area.
+      </div>
+    </div>
+    <app-tool-link
+      label="Climate Foresight"
+      image="/assets/svg/climate-foresight.svg"
+      (navigate)="openClimateForesight()"></app-tool-link>
+  </div>
+}

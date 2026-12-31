@@ -1,10 +1,10 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 .horizontal-card {
   margin-left: auto;
   margin-right: auto;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   width: 80%;
   height: 120px;
   box-shadow: 0px 4px 4px 0px #00000017;
@@ -13,7 +13,7 @@
   background-color: white;
 
   &:hover {
-    border: 1px solid $color-dark-gray;
+    border: 1px solid colors.$color-dark-gray;
   }
 }
 
@@ -25,7 +25,7 @@
   height: 80px;
   margin: 10px;
   padding: 10px;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
 }
 
 .icon-box-icon {
@@ -40,9 +40,9 @@
 }
 
 .title {
-  @include top-level-label();
+  @include mixins.top-level-label();
   text-transform: uppercase;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .details {
@@ -50,5 +50,5 @@
 }
 
 .small-paragraph {
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }

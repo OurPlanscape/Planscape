@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   .upload-scenario-form {
@@ -18,12 +18,12 @@
   }
 
   ::ng-deep .primary-button.spinner-class {
-    background-color: $color-standard-blue-50pct;
+    background-color: colors.$color-standard-blue-50pct;
     border: transparent;
   }
 
   ::ng-deep .primay-button.mat-mdc-progress-spinner {
-    background-color: $color-standard-blue;
+    background-color: colors.$color-standard-blue;
   }
 
   .field-row {
@@ -55,12 +55,12 @@
   }
 
   .field-label-required {
-    @include standard-input-label();
+    @include mixins.standard-input-label();
     height: 24px;
     font-weight: 500;
     font-size: 16px;
     letter-spacing: normal;
-    color: $color-black;
+    color: colors.$color-black;
     flex-direction: row;
     display: flex;
     justify-content: flex-start;
@@ -68,17 +68,17 @@
   }
 
   .required-star {
-    color: $color-error;
+    color: colors.$color-error;
     padding-left: 2px;
   }
 
   .optional-label {
     font-style: italic;
     padding-left: 4px;
-    color: $color-text-gray;
+    color: colors.$color-text-gray;
   }
 
   .stands-info-icon {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }

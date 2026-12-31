@@ -1,12 +1,12 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .help-text {
   margin-top: 4px;
 }
 
 .error {
-  color: $color-error;
+  color: colors.$color-error;
 }
 
 .data-layer-input {

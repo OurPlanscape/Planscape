@@ -1,5 +1,5 @@
-@import "mixins";
-@import "colors";
+@use 'mixins';
+@use 'colors';
 
 :host {
   display: block;
@@ -33,10 +33,10 @@
   display: flex;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid $color-soft-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
 
   h2 {
-    @include top-level-label();
+    @include mixins.top-level-label();
     font-size: 18px;
     margin: 0 auto 0 0;
   }
@@ -64,10 +64,10 @@
   }
 
   &::after {
-    content: "";
+    content: '';
     display: block;
     left: 0;
-    border-bottom: 1px solid $color-soft-gray;
+    border-bottom: 1px solid colors.$color-soft-gray;
     position: absolute;
     right: 0;
     bottom: -16px;
@@ -75,8 +75,8 @@
 }
 
 .invite-role {
-  @include small-input-label();
-  border: 1px solid $color-dark-gray;
+  @include mixins.small-input-label();
+  border: 1px solid colors.$color-dark-gray;
   line-height: 38px;
 }
 
@@ -90,7 +90,7 @@
   ::ng-deep {
     .mat-form-field-outline-start,
     .mat-form-field-outline-end {
-      background-color: $color-light-gray;
+      background-color: colors.$color-light-gray;
     }
 
     .mat-form-field-flex {
@@ -101,7 +101,7 @@
 
 .invited-users-list {
   padding: 16px;
-  color: $color-black;
+  color: colors.$color-black;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -110,15 +110,15 @@
   overflow-y: auto;
 
   h3 {
-    @include small-input-label();
+    @include mixins.small-input-label();
     margin: 0;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
   }
 
   .empty {
-    @include small-input-label();
+    @include mixins.small-input-label();
     margin: 0;
-    color: $color-text-gray;
+    color: colors.$color-text-gray;
   }
 
   .spinner {
@@ -129,7 +129,7 @@
 }
 
 .invited-user {
-  @include small-input-label();
+  @include mixins.small-input-label();
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,16 +139,16 @@
   }
 
   .name {
-    color: $color-black;
+    color: colors.$color-black;
   }
 
   .non-editable {
-    color: $color-text-gray;
+    color: colors.$color-text-gray;
   }
 }
 
 .menu-divider {
-  border-top: 1px solid $color-fields-gray;
+  border-top: 1px solid colors.$color-fields-gray;
 }
 
 .menu-roles {
@@ -168,7 +168,7 @@
 }
 
 .footer {
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
   padding: 16px;
   display: flex;
   align-items: center;

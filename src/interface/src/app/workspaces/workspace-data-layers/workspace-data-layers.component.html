@@ -9,7 +9,7 @@
 }
 
 @if (currentWorkspace$ | async; as workspace) {
-  <app-nav-bar area="SCENARIO"></app-nav-bar>
+  <app-nav-bar></app-nav-bar>
   @if (!canManage(workspace)) {
     <div class="unavailable">
       <app-resource-unavailable resource="page"></app-resource-unavailable>
@@ -34,7 +34,6 @@
           @if (dataLayers.layers.length === 0) {
             <sg-empty-state
               icon="drive_folder_upload"
-              [outlined]="true"
               title="No data layers yet"
               description="Upload a GeoTIFF to use it on the map of this workspace.">
             </sg-empty-state>
@@ -103,24 +102,42 @@
                       </td>
                       <td class="actions">
                         @if (layer.status === 'READY') {
-                          <a
-                            sg-button
-                            variant="icon-only"
-                            icon="edit"
-                            matTooltip="Edit"
-                            [attr.aria-label]="'Edit ' + layer.name"
-                            [routerLink]="[
-                              '/workspace',
-                              workspaceId,
-                              'datalayers',
-                              layer.id,
-                            ]"></a>
-                        }
-                        @if (canDelete(layer)) {
                           <button
                             sg-button
                             variant="icon-only"
-                            icon="delete_outlined"
+                            icon="more_vert"
+                            matTooltip="More actions"
+                            [attr.aria-label]="'More actions for ' + layer.name"
+                            [matMenuTriggerFor]="layerMenu"></button>
+                          <mat-menu
+                            #layerMenu="matMenu"
+                            class="data-layer-menu"
+                            xPosition="before">
+                            <a
+                              mat-menu-item
+                              [routerLink]="[
+                                '/workspace',
+                                workspaceId,
+                                'datalayers',
+                                layer.id,
+                              ]">
+                              <mat-icon>edit</mat-icon>
+                              <span>Edit layer</span>
+                            </a>
+                            <button
+                              mat-menu-item
+                              class="delete"
+                              (click)="delete(layer)">
+                              <mat-icon>delete</mat-icon>
+                              <span>Delete</span>
+                            </button>
+                          </mat-menu>
+                        }
+                        @if (canDiscard(layer)) {
+                          <button
+                            sg-button
+                            variant="icon-only"
+                            icon="delete"
                             matTooltip="Delete"
                             [attr.aria-label]="'Delete ' + layer.name"
                             (click)="delete(layer)"></button>

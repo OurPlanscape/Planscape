@@ -1,6 +1,6 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 $panel-side-padding: 16px;
 
@@ -9,12 +9,12 @@ $panel-side-padding: 16px;
   z-index: 5;
   display: flex;
   height: 100%;
-  width: $map-sidebar-rail-width;
-  background-color: $color-white;
+  width: variables.$map-sidebar-rail-width;
+  background-color: colors.$color-white;
 }
 
 :host(.expanded) {
-  width: $map-sidebar-width;
+  width: variables.$map-sidebar-width;
 }
 
 .upload-button {
@@ -27,12 +27,12 @@ $panel-side-padding: 16px;
   padding: 0;
   border: none;
   border-radius: 8px;
-  background-color: $color-main-blue;
-  color: $color-white;
+  background-color: colors.$color-main-blue;
+  color: colors.$color-white;
   cursor: pointer;
 
   &:hover {
-    background-color: $color-standard-blue;
+    background-color: colors.$color-standard-blue;
   }
 
   mat-icon {
@@ -46,7 +46,7 @@ $panel-side-padding: 16px;
   width: 48px;
   margin: 0;
   border: none;
-  border-top: 1px solid $color-dark-gray;
+  border-top: 1px solid colors.$color-dark-gray;
 }
 
 .panel {
@@ -61,11 +61,11 @@ $panel-side-padding: 16px;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: $map-sidebar-panel-header-height;
+  height: variables.$map-sidebar-panel-header-height;
   padding: 0 8px 0 16px;
 
   h4 {
-    @include standard-label();
+    @include mixins.standard-label();
     margin: 0;
   }
 
@@ -94,7 +94,7 @@ $panel-side-padding: 16px;
   flex: none;
   justify-content: flex-end;
   padding: 16px;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }
 
 // Search spacing for this design only; the legacy sidebar keeps the

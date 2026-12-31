@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 .prescription {
   display: block;
@@ -6,7 +6,7 @@
   margin-bottom: 0;
 
   &:hover {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 }
 
@@ -36,7 +36,7 @@
 
 .label {
   margin-bottom: 8px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .project-area-name {
@@ -127,16 +127,16 @@ sg-modal {
 
 .sequence-details {
   display: block;
-  border-bottom: 1px solid $color-soft-gray;
-  color: $color-dark-gray;
+  border-bottom: 1px solid colors.$color-soft-gray;
+  color: colors.$color-dark-gray;
   padding-left: 16px;
 
   &:hover {
-    background-color: $color-light-gray;
+    background-color: colors.$color-light-gray;
   }
 
   span {
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     text-transform: capitalize;
   }
 
@@ -151,7 +151,7 @@ sg-modal {
     }
 
     .mdc-label {
-      color: $color-dark-gray;
+      color: colors.$color-dark-gray;
       padding-top: 10px;
       padding-bottom: 10px;
       padding-left: 10px;

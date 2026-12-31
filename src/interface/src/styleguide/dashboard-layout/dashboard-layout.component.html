@@ -9,7 +9,9 @@
     normal: layoutVariant === 'default',
     'disable-right-scroll': layoutVariant === 'disable-right-scroll',
   }">
-  <div class="layout-column">
+  <div
+    class="layout-column"
+    [class.even-padding]="leftColumnPadding === 'even'">
     <ng-content select="[left-column]"></ng-content>
   </div>
 

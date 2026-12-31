@@ -1,13 +1,13 @@
-@import 'variables';
-@import 'colors';
-@import 'mixins';
+@use 'variables';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: $color-white;
-  border: 1px solid $color-fields-gray;
+  background: colors.$color-white;
+  border: 1px solid colors.$color-fields-gray;
   border-radius: 8px;
   padding: 16px;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.2);
@@ -21,21 +21,25 @@
   gap: 16px;
   border-radius: 8px;
   height: 226px;
-  border: 1px solid $color-soft-gray;
+  border: 1px solid colors.$color-soft-gray;
   padding: 16px;
   box-sizing: border-box;
 
   &.light {
-    background: $color-brand-soft-green;
+    background: colors.$color-brand-soft-green;
   }
 
   &.dark {
-    background: linear-gradient(87deg, $color-brand-green -3.31%, #28848C 97.61%);
-    color: $color-white;
+    background: linear-gradient(
+      87deg,
+      colors.$color-brand-green -3.31%,
+      #28848c 97.61%
+    );
+    color: colors.$color-white;
   }
 
   h2 {
-    @include h2();
+    @include mixins.h2();
     margin: 0;
   }
 }
@@ -57,19 +61,19 @@
     gap: 8px;
     align-items: center;
     flex-wrap: wrap;
-    @include small-input-label();
+    @include mixins.small-input-label();
   }
 
   .info-button {
-    color: $color-standard-blue;
+    color: colors.$color-standard-blue;
   }
 }
 
 .tool-description {
   p {
-    @include standard-label();
+    @include mixins.standard-label();
     font-weight: 400;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
     margin: 0;
     text-align: justify;
   }
@@ -82,7 +86,6 @@
   flex-wrap: wrap;
   margin-top: 8px;
 
-
   a {
     flex: 1;
     display: flex;
@@ -91,8 +94,8 @@
     align-items: center;
     gap: 8px;
     border-radius: 4px;
-    border: 1px solid $color-brand-soft-green;
-    background: $color-brand-soft-green;
+    border: 1px solid colors.$color-brand-soft-green;
+    background: colors.$color-brand-soft-green;
     height: 73px;
     box-sizing: border-box;
   }

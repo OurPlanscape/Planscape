@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -12,14 +12,14 @@ input {
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: $color-standard-blue;
+  accent-color: colors.$color-standard-blue;
   cursor: pointer;
 }
 
 label {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   flex: 1 0 0;
-  color: $color-black;
+  color: colors.$color-black;
   cursor: pointer;
 }
 

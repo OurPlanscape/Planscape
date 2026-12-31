@@ -1,10 +1,11 @@
-@import 'variables';
-@import 'mixins';
-@import 'media';
+@use 'variables';
+@use 'mixins';
+@use 'media';
+@use 'colors';
 
 :host {
   height: 100%;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   display: block;
 }
 
@@ -21,11 +22,11 @@
   box-sizing: border-box;
   flex: 1;
 
-  @include on-large() {
-    width: $plan-right-md-max;
+  @include media.on-large() {
+    width: variables.$plan-right-md-max;
   }
 
-  @include on-small() {
+  @include media.on-small() {
     max-width: 100%;
     padding: 16px;
   }
@@ -36,13 +37,13 @@
 .plan-overview-container {
   display: flex;
   flex-direction: row;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   justify-content: center;
   width: 100%;
-  height: calc(100vh - ($navbar-height + $toolbar-height));
+  height: calc(100vh - (variables.$navbar-height + variables.$toolbar-height));
   box-sizing: border-box;
 
-  @include on-small() {
+  @include media.on-small() {
     height: initial;
     flex-direction: column;
   }
@@ -54,11 +55,11 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-width: $plan-left-lg-max;
+  max-width: variables.$plan-left-lg-max;
   gap: 16px;
   flex: 1;
 
-  @include on-small() {
+  @include media.on-small() {
     height: fit-content;
     width: 100%;
     max-width: 100%;
@@ -66,7 +67,7 @@
     padding-bottom: 0;
   }
 
-  @include on-vert-tiny-min-med-width() {
+  @include media.on-vert-tiny-min-med-width() {
     overflow-y: auto;
     overflow-x: hidden;
   }
@@ -75,8 +76,8 @@
 /* TODO - remove this when PLANNING_AREA_OVERVIEW items are in place*/
 .placeholder-scenarios {
   border-radius: 8px;
-  border: 1px solid $color-soft-gray;
-  background-color: $color-white;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-white;
   display: flex;
   flex-direction: column;
   box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.2);

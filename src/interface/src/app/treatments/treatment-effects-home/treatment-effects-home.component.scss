@@ -1,21 +1,21 @@
-@import 'variables';
-@import 'mixins';
-@import 'colors';
+@use 'variables';
+@use 'mixins';
+@use 'colors';
 
 :host {
   height: 100%;
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
   display: block;
 }
 
 .right-side {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    background: #fff;
-    border: 1px solid $color-soft-gray;
-    border-radius: 8px;
-    padding: 0;
-    height: 100%;
-    box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid colors.$color-soft-gray;
+  border-radius: 8px;
+  padding: 0;
+  height: 100%;
+  box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.2);
 }

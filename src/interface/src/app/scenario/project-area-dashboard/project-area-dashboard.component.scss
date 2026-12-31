@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 .plan-overview-column {
   display: flex;
@@ -7,7 +7,7 @@
 }
 
 .project-area-dashboard-layout {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .project-area-column {

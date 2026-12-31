@@ -16,6 +16,7 @@ from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from modules.base import compute_scenario_capabilities
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -2640,6 +2641,73 @@ class CreateScenarioForDraftsTest(APITestCase):
             Scenario.objects.filter(name="invalid child scenario").exists()
         )
 
+    def _create_draft(self, **overrides):
+        self.client.force_authenticate(self.user)
+        return self.client.post(
+            reverse("api:planning:scenarios-create-draft"),
+            {
+                "name": "repeated",
+                "planning_area": self.planning_area.pk,
+                "type": ScenarioType.PRESET,
+                **overrides,
+            },
+            format="json",
+        )
+
+    def _rename(self, scenario, name):
+        self.client.force_authenticate(self.user)
+        return self.client.patch(
+            reverse("api:planning:scenarios-detail", args=[scenario.pk]),
+            {"name": name, "planning_area": scenario.planning_area_id},
+            format="json",
+        )
+
+    def assertDuplicateName(self, response):
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json()["errors"],
+            {"name": ["A scenario with this name already exists."]},
+        )
+
+    def test_create_with_duplicate_name(self):
+        ScenarioFactory(planning_area=self.planning_area, name="repeated")
+        self.assertDuplicateName(self._create_draft())
+
+    def test_create_with_name_used_in_other_planning_area(self):
+        ScenarioFactory(planning_area=self.planning_area2, name="repeated")
+        response = self._create_draft()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_with_name_of_deleted_scenario(self):
+        ScenarioFactory(
+            planning_area=self.planning_area,
+            name="repeated",
+            deleted_at=timezone.now(),
+        )
+        response = self._create_draft()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_child_checks_name_in_parent_planning_area(self):
+        parent = ScenarioFactory(
+            user=self.user,
+            planning_area=PlanningAreaFactory(user=self.user),
+            type=ScenarioType.PROJECT_AREAS,
+        )
+        ScenarioFactory(planning_area=parent.planning_area, name="repeated")
+        self.assertDuplicateName(self._create_draft(parent=parent.pk))
+
+    def test_rename_to_duplicate_name(self):
+        ScenarioFactory(planning_area=self.planning_area, name="repeated")
+        scenario = ScenarioFactory(planning_area=self.planning_area, name="original")
+        self.assertDuplicateName(self._rename(scenario, "repeated"))
+        scenario.refresh_from_db()
+        self.assertEqual(scenario.name, "original")
+
+    def test_rename_to_its_own_name(self):
+        scenario = ScenarioFactory(planning_area=self.planning_area, name="original")
+        response = self._rename(scenario, "original")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
 
 class CloneScenariosTest(APITestCase):
     def setUp(self):
@@ -3258,6 +3326,55 @@ class GetScenarioConfigurationTest(APITestCase):
     def _named(self, instance):
         return {"id": instance.pk, "name": instance.name}
 
+    def _datalayer(self, instance, deleted=False):
+        return {**self._named(instance), "deleted": deleted}
+
+    def _layer(self, instance, metric_column=None, deleted=False):
+        return {**self._datalayer(instance, deleted), "metric_column": metric_column}
+
+    def test_metric_column_of_datalayers(self):
+        priority = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "majority"}}}
+        )
+        cobenefit = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "sum"}}}
+        )
+        constraint = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "max"}}}
+        )
+        unknown = DataLayerFactory(
+            metadata={"modules": {"forsys": {"metric_column": "mean"}}}
+        )
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "targets": {"max_area": 100, "max_project_count": 2},
+                "priorities": [{"datalayer": priority.pk, "weight": 1}],
+                "cobenefits": [cobenefit.pk, unknown.pk],
+                "constraints": [
+                    {"datalayer": constraint.pk, "operator": "gt", "value": "0"}
+                ],
+            },
+        )
+
+        data = self._get(scenario).json()
+
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(priority, "majority"), "weight": 1}],
+        )
+        self.assertEqual(
+            data["cobenefits"],
+            [self._layer(cobenefit, "sum"), self._layer(unknown)],
+        )
+        self.assertEqual(
+            data["advanced_stand_level_constraints"][0]["datalayer"],
+            self._layer(constraint, "max"),
+        )
+
     def test_v3_preset_scenario(self):
         goal = TreatmentGoalFactory(name="Reduce wildfire risk")
         threshold_layer = DataLayerFactory(name="Threshold")
@@ -3329,31 +3446,31 @@ class GetScenarioConfigurationTest(APITestCase):
                 },
                 "sub_units_layer": None,
                 "treatment_goal": {"id": goal.pk, "name": "Reduce wildfire risk"},
-                "priority_objectives": [{**self._named(self.priority), "weight": 2}],
-                "cobenefits": [self._named(self.cobenefit)],
+                "priority_objectives": [{**self._layer(self.priority), "weight": 2}],
+                "cobenefits": [self._layer(self.cobenefit)],
                 "treatment_goal_constraints": [
                     {
-                        "datalayer": self._named(threshold_layer),
+                        "datalayer": self._datalayer(threshold_layer),
                         "threshold": "value < 1",
                     }
                 ],
-                "included_areas": [self._named(self.included_area)],
-                "excluded_areas": [self._named(self.excluded_area)],
+                "included_areas": [self._datalayer(self.included_area)],
+                "excluded_areas": [self._datalayer(self.excluded_area)],
                 "stand_level_constraints": [
                     {
-                        "datalayer": self._named(self.slope),
+                        "datalayer": self._layer(self.slope),
                         "operator": "lte",
                         "value": "40",
                     },
                     {
-                        "datalayer": self._named(self.roads),
+                        "datalayer": self._layer(self.roads),
                         "operator": "lte",
                         "value": "100",
                     },
                 ],
                 "advanced_stand_level_constraints": [
                     {
-                        "datalayer": self._named(self.whp),
+                        "datalayer": self._layer(self.whp),
                         "operator": "gt",
                         "value": "0",
                     }
@@ -3398,11 +3515,11 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(
             data["priority_objectives"],
             [
-                {**self._named(self.priority), "weight": 2},
-                {**self._named(self.other_priority), "weight": 1},
+                {**self._layer(self.priority), "weight": 2},
+                {**self._layer(self.other_priority), "weight": 1},
             ],
         )
-        self.assertEqual(data["cobenefits"], [self._named(self.cobenefit)])
+        self.assertEqual(data["cobenefits"], [self._layer(self.cobenefit)])
         self.assertEqual(data["treatment_goal_constraints"], [])
         self.assertEqual(data["included_areas"], [])
         self.assertEqual(data["excluded_areas"], [])
@@ -3427,7 +3544,7 @@ class GetScenarioConfigurationTest(APITestCase):
         data = response.json()
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
         self.assertIsNone(data["stand_size"])
 
@@ -3450,7 +3567,7 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertIsNone(data["treatment_goal"])
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
         self.assertEqual(data["cobenefits"], [])
         self.assertEqual(data["treatment_goal_constraints"], [])
@@ -3482,7 +3599,7 @@ class GetScenarioConfigurationTest(APITestCase):
             data["planning_approach"],
             {"key": "PRIORITIZE_SUB_UNITS", "label": "Prioritize Sub-Units"},
         )
-        self.assertEqual(data["sub_units_layer"], self._named(sub_units_layer))
+        self.assertEqual(data["sub_units_layer"], self._datalayer(sub_units_layer))
         self.assertEqual(
             data["targets"],
             {
@@ -3514,11 +3631,88 @@ class GetScenarioConfigurationTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
-        self.assertEqual(data["included_areas"], [self._named(self.included_area)])
+        self.assertEqual(data["included_areas"], [self._datalayer(self.included_area)])
         self.assertEqual(data["excluded_areas"], [])
         self.assertEqual(data["stand_level_constraints"], [])
         self.assertEqual(data["advanced_stand_level_constraints"], [])
         self.assertIsNone(data["sub_units_layer"])
+
+    def test_deleted_datalayers_are_flagged(self):
+        sub_units_layer = DataLayerFactory(name="Sub units")
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            type=ScenarioType.CUSTOM,
+            treatment_goal=None,
+            configuration={
+                "targets": {"max_area": 100, "max_project_count": 2},
+                "priorities": [{"datalayer": self.priority.pk, "weight": 2}],
+                "cobenefits": [self.cobenefit.pk],
+                "constraints": [
+                    {"datalayer": self.whp.pk, "operator": "gt", "value": "0"},
+                ],
+                "included_areas_ids": [self.included_area.pk],
+                "excluded_areas_ids": [self.excluded_area.pk],
+                "sub_units_layer": sub_units_layer.pk,
+            },
+        )
+        for datalayer in (
+            self.priority,
+            self.cobenefit,
+            self.whp,
+            self.included_area,
+            self.excluded_area,
+            sub_units_layer,
+        ):
+            datalayer.delete()
+
+        response = self._get(scenario)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(self.priority, deleted=True), "weight": 2}],
+        )
+        self.assertEqual(
+            data["cobenefits"], [self._layer(self.cobenefit, deleted=True)]
+        )
+        self.assertEqual(
+            data["advanced_stand_level_constraints"],
+            [
+                {
+                    "datalayer": self._layer(self.whp, deleted=True),
+                    "operator": "gt",
+                    "value": "0",
+                }
+            ],
+        )
+        self.assertEqual(
+            data["included_areas"], [self._datalayer(self.included_area, True)]
+        )
+        self.assertEqual(
+            data["excluded_areas"], [self._datalayer(self.excluded_area, True)]
+        )
+        self.assertEqual(
+            data["sub_units_layer"], self._datalayer(sub_units_layer, True)
+        )
+
+    def test_deleted_treatment_goal_datalayers_are_flagged(self):
+        goal = TreatmentGoalFactory(datalayers=[self.priority])
+        scenario = ScenarioFactory(
+            planning_area=self.planning_area,
+            user=self.creator,
+            treatment_goal=goal,
+            configuration={"targets": {"max_area": 100, "max_project_count": 2}},
+        )
+        self.priority.delete()
+
+        data = self._get(scenario).json()
+
+        self.assertEqual(
+            data["priority_objectives"],
+            [{**self._layer(self.priority, deleted=True), "weight": 1}],
+        )
 
     def test_v2_scenario(self):
         goal = TreatmentGoalFactory(datalayers=[self.priority])
@@ -3546,20 +3740,20 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(data["treatment_goal"], self._named(goal))
         self.assertEqual(
             data["priority_objectives"],
-            [{**self._named(self.priority), "weight": 1}],
+            [{**self._layer(self.priority), "weight": 1}],
         )
-        self.assertEqual(data["excluded_areas"], [self._named(self.excluded_area)])
+        self.assertEqual(data["excluded_areas"], [self._datalayer(self.excluded_area)])
         self.assertEqual(data["included_areas"], [])
         self.assertEqual(
             data["stand_level_constraints"],
             [
                 {
-                    "datalayer": self._named(self.slope),
+                    "datalayer": self._layer(self.slope),
                     "operator": "lte",
                     "value": "30",
                 },
                 {
-                    "datalayer": self._named(self.roads),
+                    "datalayer": self._layer(self.roads),
                     "operator": "lte",
                     "value": "200",
                 },
@@ -3583,13 +3777,18 @@ class GetScenarioConfigurationTest(APITestCase):
             planning_area=self.planning_area,
             user=self.creator,
             treatment_goal=None,
+            # as left by backfill_scenario_configuration: the V2 keys next to
+            # the V1 ones, and None for excluded area names it couldn't find
             configuration={
                 "question_id": goal.pk,
                 "stand_size": "MEDIUM",
                 "est_cost": 2000,
+                "estimated_cost": 2000,
                 "max_treatment_area_ratio": 40000,
+                "max_area": 40000,
                 "max_slope": 25,
-                "excluded_areas": ["national_forests", str(self.excluded_area.pk)],
+                "excluded_areas": ["national_forests", "private_land"],
+                "excluded_areas_ids": [None, self.excluded_area.pk],
             },
         )
 
@@ -3600,17 +3799,13 @@ class GetScenarioConfigurationTest(APITestCase):
         self.assertEqual(data["version"], ScenarioVersion.V1)
         self.assertEqual(data["treatment_goal"], self._named(goal))
         self.assertEqual(
-            data["excluded_areas"],
-            [
-                {"id": None, "name": "national_forests"},
-                self._named(self.excluded_area),
-            ],
+            data["excluded_areas"], [self._datalayer(self.excluded_area)]
         )
         self.assertEqual(
             data["stand_level_constraints"],
             [
                 {
-                    "datalayer": self._named(self.slope),
+                    "datalayer": self._layer(self.slope),
                     "operator": "lte",
                     "value": "25",
                 }

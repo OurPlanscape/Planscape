@@ -1,0 +1,7 @@
+// The size of the map on the planning area list, so both draw the same picture.
+// The card trims the edges.
+mgl-map {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+}

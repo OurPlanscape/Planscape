@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 h5 {
   font-size: 14px;
@@ -6,7 +6,7 @@ h5 {
   line-height: 15px;
   text-transform: uppercase;
   margin: 0 0 8px;
-  color: $color-black;
+  color: colors.$color-black;
   display: flex;
   align-items: center;
   justify-content: space-between;

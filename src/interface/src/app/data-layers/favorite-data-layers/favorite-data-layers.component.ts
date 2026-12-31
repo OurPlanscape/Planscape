@@ -68,6 +68,11 @@ export class FavoriteDataLayersComponent {
 
   favorites$ = this.dataLayersStateService.favorites$;
 
+  constructor() {
+    // so layers viewed from here aren't taken for uploads
+    this.dataLayersStateService.setSearchTab('favorites');
+  }
+
   results$ = combineLatest([this.favorites$, this.searchTerm$]).pipe(
     map(([resource, term]) =>
       (resource.data ?? []).filter((layer) =>

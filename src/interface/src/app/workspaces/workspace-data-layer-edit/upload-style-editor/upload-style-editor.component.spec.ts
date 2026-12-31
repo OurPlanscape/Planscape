@@ -72,6 +72,35 @@ describe('UploadStyleEditorComponent', () => {
     expect(fixture.nativeElement.querySelector('.palette.active')).toBeNull();
   });
 
+  it('inverts the palette colors', () => {
+    const viridis = STYLE_PALETTES.find((p) => p.name === 'Viridis')!;
+    component.applyPalette(viridis);
+    component.toggleInverted();
+    fixture.detectChanges();
+
+    expect(form.controls.entries.at(0).controls.color.value).toBe('#fde725');
+    expect(form.controls.entries.at(1).controls.color.value).toBe('#440154');
+    const active = fixture.nativeElement.querySelector('.palette.active');
+    expect(active.getAttribute('aria-label')).toContain('Viridis');
+
+    component.applyPalette(STYLE_PALETTES[0]);
+    expect(form.controls.entries.at(0).controls.color.value).toBe('#30123b');
+  });
+
+  it('shows the new colors after the form is refilled', () => {
+    fillStyleForm(form, STYLE);
+    fixture.detectChanges();
+    component.toggleInverted();
+    fixture.detectChanges();
+
+    const colors = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.color-input'
+      ) as NodeListOf<HTMLInputElement>
+    ).map((input) => input.value);
+    expect(colors).toEqual(['#ffffff', '#000000']);
+  });
+
   it('shows the raster value range', () => {
     component.range = { min: 5, max: 23652 };
     fixture.detectChanges();

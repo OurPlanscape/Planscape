@@ -10,6 +10,6 @@
     [matTooltip]="item.label"
     matTooltipPosition="right"
     (click)="selectItem(item)">
-    <mat-icon class="material-symbols-outlined">{{ item.icon }}</mat-icon>
+    <mat-icon [class.filled]="item.filled">{{ item.icon }}</mat-icon>
   </button>
 }

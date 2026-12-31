@@ -1,111 +1,110 @@
-@import "../../styles/colors";
-@import "mixins";
+@use '../../styles/colors';
+@use 'mixins';
 
 .color-black {
-  background-color: $color-black;
+  background-color: colors.$color-black;
 }
 
 .color-soft-gray {
-  background-color: $color-soft-gray;
+  background-color: colors.$color-soft-gray;
 }
 
 .color-dark-gray {
-  background-color: $color-dark-gray;
+  background-color: colors.$color-dark-gray;
 }
 
 .color-md-gray {
-  background-color: $color-md-gray;
+  background-color: colors.$color-md-gray;
 }
 
 .color-text-gray {
-  background-color: $color-text-gray;
+  background-color: colors.$color-text-gray;
 }
 
 .color-text-dark {
-  background-color: $color-text-dark;
+  background-color: colors.$color-text-dark;
 }
 
 .color-fields-gray {
-  background-color: $color-fields-gray;
+  background-color: colors.$color-fields-gray;
 }
 
 .color-light-gray {
-  background-color: $color-light-gray;
+  background-color: colors.$color-light-gray;
 }
 
 .color-white {
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 .color-error {
-  background-color: $color-error;
+  background-color: colors.$color-error;
 }
 
 .color-standard-blue {
-  background-color: $color-standard-blue;
+  background-color: colors.$color-standard-blue;
 }
 
 .color-original-purple {
-  background-color: $color-original-purple;
+  background-color: colors.$color-original-purple;
 }
 
 .color-original-purple-50pct {
-  background-color: $color-original-purple-50pct;
+  background-color: colors.$color-original-purple-50pct;
 }
 
 .color-soft-purple {
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
 }
 
 .color-soft-purple-30pct {
-  background-color: $color-soft-purple-30pct;
+  background-color: colors.$color-soft-purple-30pct;
 }
 
 .color-main-blue {
-  background-color: $color-main-blue;
+  background-color: colors.$color-main-blue;
 }
 
 .color-main-yellow {
-  background-color: $color-main-yellow;
+  background-color: colors.$color-main-yellow;
 }
 
 .color-orange {
-  background-color: $color-orange;
+  background-color: colors.$color-orange;
 }
 
 .color-light-blue {
-  background-color: $color-light-blue;
+  background-color: colors.$color-light-blue;
 }
 
 .color-highlight {
-  background-color: $color-highlight;
+  background-color: colors.$color-highlight;
 }
 
 .color-highlight-30pct {
-  background-color: $color-highlight-30pct;
+  background-color: colors.$color-highlight-30pct;
 }
 
 .color-brand-teal {
-  background-color: $color-brand-teal;
+  background-color: colors.$color-brand-teal;
 }
 
 .color-brand-green {
-  background-color: $color-brand-green;
+  background-color: colors.$color-brand-green;
 }
 
 .color-brand-soft-green {
-  background-color: $color-brand-soft-green;
+  background-color: colors.$color-brand-soft-green;
 }
 
 .color-brand-soft-orange {
-  background-color: $color-brand-soft-orange;
+  background-color: colors.$color-brand-soft-orange;
 }
 
 .color-brand-soft-yellow {
-  background-color: $color-brand-soft-yellow;
+  background-color: colors.$color-brand-soft-yellow;
 }
 
 .color-drop-shadow {
-  background-color: $color-drop-shadow;
+  background-color: colors.$color-drop-shadow;
 }
-

@@ -29,6 +29,7 @@ interface Person {
 
 @Component({
   selector: 'sg-step-demo-1',
+  imports: [ReactiveFormsModule],
   providers: [{ provide: StepDirective, useExisting: MyStep1Component }],
   template: `
     <form [formGroup]="form">
@@ -57,6 +58,7 @@ class MyStep1Component extends StepDirective<Person> {
 
 @Component({
   selector: 'sg-step-demo-2',
+  imports: [ReactiveFormsModule],
   providers: [{ provide: StepDirective, useExisting: MyStep2Component }],
   template: `
     <form [formGroup]="form">
@@ -79,6 +81,7 @@ class MyStep2Component extends StepDirective<Person> {
 
 @Component({
   selector: 'sg-step-demo-3',
+  imports: [ReactiveFormsModule],
   providers: [{ provide: StepDirective, useExisting: MyStep3Component }],
   template: `
     <form [formGroup]="form">
@@ -122,18 +125,16 @@ const meta: Meta<StepsComponent<Person>> = {
       providers: [provideAnimations()],
     }),
     moduleMetadata({
-      declarations: [
-        MyStep1Component,
-        MyStep2Component,
-        MyStep3Component,
-        PreStepDemoComponent,
-      ],
       imports: [
         CommonModule,
         CdkStepperModule,
         ReactiveFormsModule,
         StepComponent,
         StepsNavComponent,
+        MyStep1Component,
+        MyStep2Component,
+        MyStep3Component,
+        PreStepDemoComponent,
       ],
     }),
   ],

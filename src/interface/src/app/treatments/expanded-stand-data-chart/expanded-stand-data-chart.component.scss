@@ -1,7 +1,7 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 .stand-forested-type {
-  @include h5();
-  color: $color-md-gray;
+  @include mixins.h5();
+  color: colors.$color-md-gray;
 }

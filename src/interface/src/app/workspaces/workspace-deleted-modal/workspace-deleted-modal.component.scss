@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   display: block;
@@ -11,6 +11,6 @@
     margin: 0;
     font-size: 14px;
     line-height: 20px;
-    color: $color-dark-gray;
+    color: colors.$color-dark-gray;
   }
 }

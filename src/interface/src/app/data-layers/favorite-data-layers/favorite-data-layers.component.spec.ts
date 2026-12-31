@@ -71,6 +71,7 @@ describe('FavoriteDataLayersComponent', () => {
             loadingLayer$: of(false),
             viewedDataLayer$: of(null),
             viewDataLayer: jasmine.createSpy('viewDataLayer'),
+            setSearchTab: jasmine.createSpy('setSearchTab'),
             toggleFavorite: jasmine.createSpy('toggleFavorite'),
             favoritesEnabled: () => true,
             canEditFavorites$,

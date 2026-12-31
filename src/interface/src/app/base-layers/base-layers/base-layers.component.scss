@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   display: block;
@@ -7,7 +7,7 @@
 
 .load-error {
   padding: 16px;
-  border-top: 1px solid $color-soft-gray;
+  border-top: 1px solid colors.$color-soft-gray;
 }
 
 .load-error-actions {

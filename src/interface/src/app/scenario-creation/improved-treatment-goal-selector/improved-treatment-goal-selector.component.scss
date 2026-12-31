@@ -1,15 +1,15 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 .description {
-  @include small-paragraph();
-  color: $color-md-gray;
+  @include mixins.small-paragraph();
+  color: colors.$color-md-gray;
   margin: 0 0 16px;
 }
 
 .error-message {
-  @include small-paragraph();
-  color: $color-error;
+  @include mixins.small-paragraph();
+  color: colors.$color-error;
   margin: 0 0 8px;
 }
 

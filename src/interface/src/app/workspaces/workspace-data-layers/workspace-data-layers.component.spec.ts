@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -6,14 +6,15 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
 import { NavBarComponent } from '@app/standalone/nav-bar/nav-bar.component';
-import { BreadcrumbService } from '@app/services/breadcrumb.service';
 import { AuthService, WebSocketService } from '@app/services';
 import { WorkspaceDataLayersService } from '@services/workspace-data-layers.service';
 import { FeatureService } from '@features/feature.service';
+import { SNACK_BOTTOM_NOTICE_CONFIG } from '@shared';
 import { Pagination, WorkspaceDataLayer, WorkspaceEvent } from '@types';
 import { UploadDataLayerComponent } from '@data-layers/upload-data-layer/upload-data-layer.component';
 import { DataLayerUploadsService } from '@app/data-layers/upload-data-layer/data-layer-uploads.service';
 import { WorkspaceState } from '../workspace.state';
+import { WorkspaceStore } from '../workspace.store';
 import {
   DATA_LAYERS_PAGE_SIZE,
   formatFileSize,
@@ -21,9 +22,7 @@ import {
 } from './workspace-data-layers.component';
 
 @Component({ selector: 'app-nav-bar', standalone: true, template: '' })
-class NavBarStubComponent {
-  @Input() area = '';
-}
+class NavBarStubComponent {}
 
 function layer(
   id: number,
@@ -62,9 +61,19 @@ describe('WorkspaceDataLayersComponent', () => {
   let updates$: Subject<WorkspaceEvent | null>;
   let workspace$: BehaviorSubject<any>;
   let uploadEnabled: boolean;
+  let cachedPages: Map<number, Pagination<WorkspaceDataLayer>>;
+  let store: jasmine.SpyObj<WorkspaceStore>;
 
   beforeEach(async () => {
     uploadEnabled = true;
+    cachedPages = new Map();
+    store = jasmine.createSpyObj('WorkspaceStore', [
+      'dataLayerPage',
+      'setDataLayerPage',
+    ]);
+    store.dataLayerPage.and.callFake(
+      (_: number, page: number) => cachedPages.get(page) ?? null
+    );
     service = jasmine.createSpyObj('WorkspaceDataLayersService', [
       'listDataLayers',
       'deleteDataLayer',
@@ -104,15 +113,10 @@ describe('WorkspaceDataLayersComponent', () => {
           useValue: { workspaceUpdates$: () => updates$, on: () => NEVER },
         },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 1 }) } },
+        { provide: WorkspaceStore, useValue: store },
         {
           provide: FeatureService,
           useValue: { isFeatureEnabled: () => uploadEnabled },
-        },
-        {
-          provide: BreadcrumbService,
-          useValue: jasmine.createSpyObj('BreadcrumbService', [
-            'updateBreadCrumb',
-          ]),
         },
       ],
     })
@@ -145,15 +149,6 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(rows()[0].textContent).toContain('layer_1.tif');
     expect(rows()[0].textContent).toContain('Pablo Lopez');
     expect(rows()[0].textContent).toContain('2.0 KB');
-  });
-
-  it('points the breadcrumb back to the map viewer', () => {
-    expect(
-      TestBed.inject(BreadcrumbService).updateBreadCrumb
-    ).toHaveBeenCalledWith({
-      label: 'Map Viewer',
-      backUrl: '/map-viewer/workspace/7',
-    });
   });
 
   it('shows processing and failed layers with the failure reason', () => {
@@ -291,6 +286,32 @@ describe('WorkspaceDataLayersComponent', () => {
     expect(loader()).toBeNull();
   });
 
+  describe('pages we loaded before', () => {
+    it('keeps the pages it loads', () => {
+      expect(store.setDataLayerPage).toHaveBeenCalledWith(
+        7,
+        1,
+        page([layer(1)])
+      );
+    });
+
+    it('shows a page we have at once, without the loader, and refreshes it', () => {
+      cachedPages.set(2, page([layer(5)], DATA_LAYERS_PAGE_SIZE + 1));
+      const next$ = new Subject<Pagination<WorkspaceDataLayer>>();
+      service.listDataLayers.and.returnValue(next$);
+
+      component.goToPage(2);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.table-loader')).toBeNull();
+      expect(text()).toContain('Layer 5');
+
+      next$.next(page([layer(6)], DATA_LAYERS_PAGE_SIZE + 1));
+      fixture.detectChanges();
+      expect(text()).toContain('Layer 6');
+      expect(text()).not.toContain('Layer 5');
+    });
+  });
+
   it('steps back a page when the current one empties', () => {
     component.goToPage(2);
     service.listDataLayers.and.returnValue(of(page([], DATA_LAYERS_PAGE_SIZE)));
@@ -324,33 +345,90 @@ describe('WorkspaceDataLayersComponent', () => {
   });
 
   describe('delete', () => {
-    const deleteButtons = () =>
-      fixture.nativeElement.querySelectorAll('td.actions button');
+    it('offers delete from the menu of ready layers', () => {
+      fixture.nativeElement
+        .querySelector('td.actions button[aria-label^="More actions"]')
+        .click();
+      fixture.detectChanges();
 
-    it('only offers delete on failed layers', () => {
+      const item = Array.from(
+        document.querySelectorAll('.mat-mdc-menu-panel button')
+      ).find((el) => el.textContent?.includes('Delete')) as HTMLElement;
+      item.click();
+
+      expect(dialog.open).toHaveBeenCalled();
+      const data = (dialog.open.calls.mostRecent().args[1] as any).data;
+      expect(data.title).toBe('Delete "Layer 1"?');
+    });
+
+    it('offers a direct delete on failed layers and nothing while processing', () => {
       service.listDataLayers.and.returnValue(
         of(
           page([
-            layer(1),
-            layer(2, { status: 'PROCESSING' }),
-            layer(3, { status: 'FAILED' }),
+            layer(1, { status: 'PROCESSING' }),
+            layer(2, { status: 'FAILED' }),
           ])
         )
       );
       updates$.next(null);
       fixture.detectChanges();
 
-      expect(deleteButtons().length).toBe(1);
-      expect(rows()[2].querySelector('td.actions button')).toBeTruthy();
+      expect(rows()[0].querySelector('td.actions button')).toBeNull();
+      expect(
+        rows()[1].querySelector(
+          'td.actions button[aria-label="Delete Layer 2"]'
+        )
+      ).toBeTruthy();
     });
 
-    it('deletes after confirmation and reloads', () => {
+    it('deletes after confirmation, reloads and notifies', () => {
+      const snackBar = spyOn(
+        fixture.debugElement.injector.get(MatSnackBar),
+        'open'
+      );
       service.listDataLayers.calls.reset();
       component.delete(layer(1));
       dialogResult$.next(true);
 
       expect(service.deleteDataLayer).toHaveBeenCalledWith(7, 1);
       expect(service.listDataLayers).toHaveBeenCalled();
+      expect(snackBar).toHaveBeenCalledOnceWith(
+        '"Layer 1" deleted.',
+        'Dismiss',
+        SNACK_BOTTOM_NOTICE_CONFIG
+      );
+    });
+
+    it('covers the table with a loader until the list reloads', () => {
+      const delete$ = new Subject<void>();
+      const reload$ = new Subject<Pagination<WorkspaceDataLayer>>();
+      service.deleteDataLayer.and.returnValue(delete$);
+      service.listDataLayers.and.returnValue(reload$);
+      const loader = () => fixture.nativeElement.querySelector('.table-loader');
+
+      component.delete(layer(1));
+      dialogResult$.next(true);
+      fixture.detectChanges();
+      expect(loader()).toBeTruthy();
+
+      delete$.next();
+      fixture.detectChanges();
+      expect(loader()).toBeTruthy();
+
+      reload$.next(page([layer(2)]));
+      fixture.detectChanges();
+      expect(loader()).toBeNull();
+    });
+
+    it('lifts the loader when the delete fails', () => {
+      spyOn(fixture.debugElement.injector.get(MatSnackBar), 'open');
+      service.deleteDataLayer.and.returnValue(throwError(() => new Error()));
+
+      component.delete(layer(1));
+      dialogResult$.next(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.table-loader')).toBeNull();
     });
 
     it('does nothing when cancelled', () => {
@@ -358,13 +436,6 @@ describe('WorkspaceDataLayersComponent', () => {
       dialogResult$.next(false);
 
       expect(service.deleteDataLayer).not.toHaveBeenCalled();
-    });
-
-    it('escapes the layer name in the confirmation', () => {
-      component.delete(layer(1, { name: '<img src=x>' }));
-
-      const body = (dialog.open.calls.mostRecent().args[1] as any).data.body;
-      expect(body).toContain('&lt;img src=x&gt;');
     });
 
     it('reports a failed delete', () => {

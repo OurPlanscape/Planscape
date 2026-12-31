@@ -9,4 +9,5 @@ import { Component, Input } from '@angular/core';
 })
 export class DashboardLayoutComponent {
   @Input() layoutVariant: 'default' | 'disable-right-scroll' = 'default';
+  @Input() leftColumnPadding: 'default' | 'even' = 'default';
 }

@@ -49,6 +49,9 @@
                 ) {
                   <li>
                     {{ p.name }}
+                    @if (p.metric_column; as column) {
+                      <span class="metric-column">({{ column }})</span>
+                    }
                     @if (count > 1) {
                       <span class="priority-weight"> ({{ p.weight }}x) </span>
                     }
@@ -62,7 +65,12 @@
             <dd>
               <ul class="list-element">
                 @for (c of config.cobenefits; track c.id) {
-                  <li>{{ c.name }}</li>
+                  <li>
+                    {{ c.name }}
+                    @if (c.metric_column; as column) {
+                      <span class="metric-column">({{ column }})</span>
+                    }
+                  </li>
                 }
               </ul>
             </dd>
@@ -110,6 +118,9 @@
               ) {
                 <li>
                   {{ constraintName(c) }}
+                  @if (c.datalayer.metric_column; as column) {
+                    <span class="metric-column">({{ column }})</span>
+                  }
                 </li>
               }
             </ul>

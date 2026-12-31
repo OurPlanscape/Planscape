@@ -1,5 +1,5 @@
-@import 'colors';
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 :host {
   flex: 1;
@@ -7,7 +7,7 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
   align-items: center;
   z-index: 5;
   top: 0;
@@ -28,12 +28,11 @@
 .uploaded-treatments-tab {
   flex-grow: 1;
   width: 100%;
-  background-color: $color-soft-purple;
+  background-color: colors.$color-soft-purple;
 }
 
-
 .title {
-  @include h4();
+  @include mixins.h4();
   line-height: 32px;
   align-self: flex-start;
   margin: 16px 16px 6px;

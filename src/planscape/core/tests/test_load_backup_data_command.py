@@ -70,7 +70,7 @@ class TestLoadBackupDataCommandRsync(TestCase):
         post_to_mattermost_mock.assert_called_once()
         importer_mock.return_value.merge.assert_not_called()
 
-    @mock.patch("core.management.commands.load_backup_data.datalayer_uploaded.delay")
+    @mock.patch("datasets.tasks.datalayer_uploaded.delay")
     @mock.patch("core.management.commands.load_backup_data.CatalogImporter.from_file")
     @mock.patch("core.management.commands.load_backup_data.post_to_mattermost")
     @mock.patch("core.management.commands.load_backup_data.subprocess.run")
@@ -92,7 +92,9 @@ class TestLoadBackupDataCommandRsync(TestCase):
             call_command("load_backup_data", force=True, batch_size=1)
             delay.assert_not_called()
         self.assertEqual(len(callbacks), 2)
-        delay.assert_has_calls([mock.call(456), mock.call(789)])
+        delay.assert_has_calls(
+            [mock.call(456, status="READY"), mock.call(789, status="READY")]
+        )
         importer_mock.return_value.merge.assert_called_once()
         self.assertEqual(
             RestoreBackTrack.objects.latest("id").status, RestoreBackTrackStatus.SUCCESS

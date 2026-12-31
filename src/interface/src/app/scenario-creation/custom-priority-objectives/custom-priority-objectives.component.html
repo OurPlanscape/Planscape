@@ -67,7 +67,6 @@
               sg-button
               variant="icon-only"
               icon="edit"
-              [outlined]="true"
               class="weighting-info-edit"
               [matMenuTriggerFor]="weightingMenu"></button>
             <mat-menu
@@ -97,15 +96,9 @@
     </div>
     <section class="datalayers-section">
       <app-data-layers-rail
-        *appFeatureFlag="'DATA_ORGANIZATION'"
         [useClearFooter]="false"
         [displayAddButton]="true"
         [stickySearch]="true"></app-data-layers-rail>
-      <app-data-layers
-        *appFeatureFlag="'DATA_ORGANIZATION'; hide: true"
-        [useClearFooter]="false"
-        [displayAddButton]="true"
-        class="sticky-search"></app-data-layers>
     </section>
   </form>
 </sg-section>

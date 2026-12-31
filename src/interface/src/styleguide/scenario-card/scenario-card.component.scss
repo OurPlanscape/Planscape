@@ -1,6 +1,6 @@
-@import 'mixins';
-@import 'colors';
-@import 'media';
+@use 'mixins';
+@use 'colors';
+@use 'media';
 
 :host {
   display: flex;
@@ -10,16 +10,16 @@
   gap: 24px;
   border-radius: 8px;
   box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.16);
-  background-color: $color-white;
-  border-left: 6px solid $color-dirty-white;
+  background-color: colors.$color-white;
+  border-left: 6px solid colors.$color-dirty-white;
   cursor: pointer;
 
   &.project-area {
-    border-left: 6px solid $color-gray;
+    border-left: 6px solid colors.$color-gray;
   }
 
   &:hover {
-    background: $color-lighter-gray;
+    background: colors.$color-lighter-gray;
   }
 
   &.disabled-content {
@@ -42,23 +42,23 @@
   }
 
   .scenario-name {
-    @include h5();
+    @include mixins.h5();
   }
 
   .scenario-type-chip {
     padding: 6px 12px;
     border-radius: 50px;
-    @include xs-label();
+    @include mixins.xs-label();
   }
 
   .scenario-type-chip.scenario {
-    background-color: $color-dirty-white;
-    color: $color-brand-teal;
+    background-color: colors.$color-dirty-white;
+    color: colors.$color-brand-teal;
   }
 
   .scenario-type-chip.project-area {
-    background-color: $color-gray;
-    color: $color-intense-purple;
+    background-color: colors.$color-gray;
+    color: colors.$color-intense-purple;
   }
 }
 
@@ -75,14 +75,14 @@
     .detail-header {
       font-size: 14px;
       font-weight: 700;
-      color: $color-md-gray;
+      color: colors.$color-md-gray;
       text-transform: uppercase;
     }
 
     .detail-info {
       font-size: 14px;
       font-weight: 600;
-      color: $color-black;
+      color: colors.$color-black;
     }
   }
 }
@@ -94,11 +94,11 @@
   width: 100%;
   align-items: center;
   padding: 12px;
-  @include small-paragraph();
-  color: $color-black;
+  @include mixins.small-paragraph();
+  color: colors.$color-black;
 
   mat-icon {
-    color: $color-black;
+    color: colors.$color-black;
     font-size: 20px;
     height: 20px;
     width: 20px;
@@ -107,9 +107,9 @@
 }
 
 .action-button.delete {
-  color: $color-error;
+  color: colors.$color-error;
 
   mat-icon {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }

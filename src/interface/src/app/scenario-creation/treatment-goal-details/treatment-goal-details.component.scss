@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'mixins';
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
@@ -10,11 +10,11 @@
   min-height: 500px;
   max-height: 600px;
   border-radius: 4px;
-  background-color: $color-white;
+  background-color: colors.$color-white;
 }
 
 .header {
-  @include standard-label-bold();
+  @include mixins.standard-label-bold();
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -22,8 +22,8 @@
   gap: 8px;
   margin: 0;
   padding: 14px 16px;
-  border-bottom: 1px solid $color-soft-gray;
-  color: $color-black;
+  border-bottom: 1px solid colors.$color-soft-gray;
+  color: colors.$color-black;
 }
 
 .content {
@@ -33,22 +33,22 @@
 }
 
 .description {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   margin: 0 0 16px;
-  color: $color-dark-gray;
+  color: colors.$color-dark-gray;
 }
 
 .preview-layers {
-  border: 1px solid $color-soft-gray;
-  background-color: $color-lighter-gray;
+  border: 1px solid colors.$color-soft-gray;
+  background-color: colors.$color-lighter-gray;
   border-radius: 4px;
   padding: 14px;
 }
 
 .preview-title {
-  @include xs-label();
+  @include mixins.xs-label();
   margin: 0 0 12px;
-  color: $color-black;
+  color: colors.$color-black;
 }
 
 .group {
@@ -59,14 +59,14 @@
   & + & {
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 1px solid $color-soft-gray;
+    border-top: 1px solid colors.$color-soft-gray;
   }
 }
 
 .group-label {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   flex: 0 0 96px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }
 
 .layers {
@@ -85,21 +85,21 @@
 }
 
 .layer-name {
-  @include small-paragraph();
-  color: $color-black;
+  @include mixins.small-paragraph();
+  color: colors.$color-black;
 }
 
 .layer-threshold {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   margin-left: 4px;
   font-weight: 600;
-  color: $color-black;
+  color: colors.$color-black;
   white-space: nowrap;
 }
 
 .layer-source {
-  @include small-paragraph();
+  @include mixins.small-paragraph();
   font-size: 12px;
   line-height: 16px;
-  color: $color-md-gray;
+  color: colors.$color-md-gray;
 }

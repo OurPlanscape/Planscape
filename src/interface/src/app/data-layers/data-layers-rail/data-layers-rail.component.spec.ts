@@ -28,7 +28,7 @@ describe('DataLayersRailComponent', () => {
     state = jasmine.createSpyObj<DataLayersStateService>(
       'DataLayersStateService',
       ['goBackToSearchResults'],
-      { selection$, paths$, favoritesEnabled$ }
+      { selection$, paths$, favoritesEnabled$, viewedLayerTab: 'general' }
     );
 
     await TestBed.configureTestingModule({
@@ -166,13 +166,26 @@ describe('DataLayersRailComponent', () => {
       expect(state.goBackToSearchResults).toHaveBeenCalled();
     });
 
-    it('stays on the uploads when the map browses to its layer', () => {
+    it('stays on the uploads when the map browses to an upload', () => {
       openUploaded();
+      (
+        Object.getOwnPropertyDescriptor(state, 'viewedLayerTab')!
+          .get as jasmine.Spy
+      ).and.returnValue('uploaded');
 
       paths$.next(['a']);
       fixture.detectChanges();
 
       expect(dataLayers().searchTab).toBe('uploaded');
+    });
+
+    it('leaves the uploads when the map browses to a catalog layer', () => {
+      openUploaded();
+
+      paths$.next(['a']);
+      fixture.detectChanges();
+
+      expect(dataLayers().searchTab).toBe('general');
     });
   });
 

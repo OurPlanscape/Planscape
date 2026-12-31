@@ -1,5 +1,5 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 :host {
   width: 100%;
@@ -17,13 +17,11 @@
 }
 
 .logo-container {
-
   display: flex;
   justify-content: center;
 }
 
 .learn-more-title {
-  @include h3();
+  @include mixins.h3();
   text-align: center;
 }
-

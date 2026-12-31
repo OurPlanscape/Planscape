@@ -1,9 +1,9 @@
-@import 'variables';
-@import "colors";
+@use 'variables';
+@use 'colors';
 
 .scenario-content {
   width: 100%;
-  height: calc(100% - $navbar-height);
+  height: calc(100% - variables.$navbar-height);
   display: flex;
   flex-direction: row;
 }
@@ -12,8 +12,8 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-right: 1px $color-soft-gray solid;
-  width: $scenario-sidebar-width;
+  border-right: 1px colors.$color-soft-gray solid;
+  width: variables.$scenario-sidebar-width;
 }
 
 .scenario-map-container {

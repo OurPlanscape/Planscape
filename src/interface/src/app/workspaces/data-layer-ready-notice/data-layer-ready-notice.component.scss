@@ -1,4 +1,5 @@
-@import 'colors';
+@use 'colors';
+@use 'mixins';
 
 .notice {
   display: grid;
@@ -7,10 +8,11 @@
   width: 400px;
   max-width: calc(100vw - 32px);
   padding: 20px 20px 16px;
-  color: $color-white;
+  color: colors.$color-white;
 }
 
 .status-icon {
+  @include mixins.filled-icon();
   color: #8bc37b;
 }
 
@@ -30,7 +32,7 @@ button {
   padding: 0;
   border: 0;
   background: none;
-  color: $color-white;
+  color: colors.$color-white;
   cursor: pointer;
 }
 

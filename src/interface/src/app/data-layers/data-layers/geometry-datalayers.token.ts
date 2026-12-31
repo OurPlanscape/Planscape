@@ -1,5 +1,4 @@
-import { inject, InjectionToken, Provider } from '@angular/core';
-import { FeatureService } from '@features/feature.service';
+import { InjectionToken, Provider } from '@angular/core';
 
 /**
  * Token that is used to enable or disable the geometry parameter
@@ -11,11 +10,10 @@ export const USE_GEOMETRY = new InjectionToken<boolean>('GEOMETRY', {
   factory: () => false, // Setting a default value
 });
 
-/** Narrows layers to the planning area only while DATA_ORGANIZATION is on. */
+/** Narrows layers to the planning area. */
 export function provideDataOrganizationGeometry(): Provider {
   return {
     provide: USE_GEOMETRY,
-    useFactory: () =>
-      inject(FeatureService).isFeatureEnabled('DATA_ORGANIZATION'),
+    useValue: true,
   };
 }

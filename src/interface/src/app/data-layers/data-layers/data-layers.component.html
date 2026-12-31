@@ -97,7 +97,6 @@
           @if (showNoUploads$ | async) {
             <sg-empty-state
               icon="drive_folder_upload"
-              [outlined]="true"
               class="no-uploads"
               title="No Uploaded Data Yet"
               [description]="
@@ -121,11 +120,6 @@
           [compact]="true"
           [pageCount]="pages"
           (pageChanged)="showPage($event)"></sg-paginator>
-      }
-      @if (showClearButton && (viewedDataLayer$ | async)) {
-        <button sg-button (click)="clearViewedDataLayer()" class="clear-btn">
-          Clear
-        </button>
       }
     </div>
   }

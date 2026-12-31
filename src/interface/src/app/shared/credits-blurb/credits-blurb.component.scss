@@ -1,4 +1,4 @@
-@import 'colors';
+@use 'colors';
 
 :host {
   bottom: 0;
@@ -10,7 +10,7 @@
   background-color: rgba(0, 0, 0, 0.5);
 
   p {
-    color: $color-fields-gray;
+    color: colors.$color-fields-gray;
     font-size: 13px;
     font-weight: 500;
     line-height: 20px;
@@ -19,7 +19,7 @@
   }
 
   a {
-    color: $color-white;
+    color: colors.$color-white;
     text-decoration: underline;
   }
 }

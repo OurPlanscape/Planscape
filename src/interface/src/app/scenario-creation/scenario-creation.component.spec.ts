@@ -65,6 +65,7 @@ const FORSYS_DATA = {
     slope: { id: SLOPE_LAYER_ID },
     distance_from_roads: { id: DISTANCE_FROM_ROADS_LAYER_ID },
   },
+  oversize_planning_area_acres: 13_000_000,
 } as ForsysData;
 
 describe('ScenarioCreationComponent', () => {

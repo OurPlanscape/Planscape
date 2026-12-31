@@ -70,7 +70,7 @@ export class DataLayerUploadListenerService {
         duration: 8000,
         horizontalPosition: 'end',
         panelClass: ['snackbar-card'],
-        data: { name: event.data?.name ?? '', canEdit },
+        data: { canEdit },
       })
       .onAction()
       .subscribe(() =>

@@ -23,6 +23,7 @@ import { ButtonComponent } from '@styleguide';
 import { ScenariosCardListComponent } from '@plan/plan-summary/scenarios-card-list/scenarios-card-list.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PlanState } from '@plan/plan.state';
+import { ForsysService } from '@services/forsys.service';
 import { MatCardModule } from '@angular/material/card';
 import {
   ScenarioRow,
@@ -32,6 +33,7 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import { WorkspaceStore } from '@app/workspaces/workspace.store';
 
 // Helper to build a minimal ScenarioRow
 function makeScenario(id: number) {
@@ -56,6 +58,7 @@ describe('ScenariosListComponent (live updates)', () => {
   let component: ScenariosListComponent;
   let fixture: ComponentFixture<ScenariosListComponent>;
   let scenarioSvcSpy: jasmine.SpyObj<ScenarioService>;
+  let oversizeAcres$: Subject<number>;
   const mockPlan$ = new BehaviorSubject({
     ...MOCK_PLAN,
     permissions: ['add_scenario'],
@@ -63,6 +66,7 @@ describe('ScenariosListComponent (live updates)', () => {
   });
 
   beforeEach(async () => {
+    oversizeAcres$ = new Subject<number>();
     const fakeRoute = jasmine.createSpyObj(
       'ActivatedRoute',
       {},
@@ -102,10 +106,14 @@ describe('ScenariosListComponent (live updates)', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         MockProvider(PlanState, {
           currentPlan$: mockPlan$,
+        }),
+        MockProvider(ForsysService, {
+          oversizePlanningAreaAcres$: oversizeAcres$,
         }),
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
@@ -119,11 +127,61 @@ describe('ScenariosListComponent (live updates)', () => {
   afterEach(() => {
     // reset spy between tests
     scenarioSvcSpy.getScenariosForPlan.calls.reset();
+    mockPlan$.next({ ...MOCK_PLAN, permissions: ['add_scenario'], user: 1 });
   });
 
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('shows the list the workspace store has while fetching it', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    const cached = [makeScenario(7)];
+    spyOn(store, 'scenarioList').and.returnValue(cached);
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(new Subject<any>());
+
+    fixture.detectChanges();
+
+    expect(store.scenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at'
+    );
+    expect(component.activeScenarios).toEqual(cached);
+    expect(component.loading).toBeFalse();
+  });
+
+  it('gives the workspace store the list it fetched', () => {
+    const store = TestBed.inject(WorkspaceStore);
+    spyOn(store, 'setScenarioList');
+
+    fixture.detectChanges();
+
+    expect(store.setScenarioList).toHaveBeenCalledWith(
+      { plan: 24 },
+      '-created_at',
+      [makeScenario(1)]
+    );
+  });
+
+  it('spells out the acreage limit the backend sends', () => {
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(of([]));
+    mockPlan$.next({ ...mockPlan$.value, map_status: 'OVERSIZE' });
+    fixture.detectChanges();
+
+    oversizeAcres$.next(13_000_000);
+    fixture.detectChanges();
+
+    const message = fixture.debugElement.query(By.css('.large-message'));
+    expect(message.nativeElement.textContent).toContain('13,000,000 acres');
+  });
+
+  it('holds the oversize message back until the limit arrives', () => {
+    scenarioSvcSpy.getScenariosForPlan.and.returnValue(of([]));
+    mockPlan$.next({ ...mockPlan$.value, map_status: 'OVERSIZE' });
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.large-message'))).toBeNull();
   });
 
   it('manual fetch triggers a request and populates lists', () => {
@@ -265,6 +323,7 @@ describe('ScenariosListComponent should support various modes', () => {
         CurrencyPipe,
         MockProvider(AuthService),
         { provide: WebSocketService, useValue: webSocketServiceMock() },
+        MockProvider(WorkspaceStore),
         { provide: ActivatedRoute, useValue: fakeRoute },
         { provide: ScenarioService, useValue: scenarioSvcSpy },
         { provide: Router, useValue: routerSpy },
@@ -332,6 +391,38 @@ describe('ScenariosListComponent should support various modes', () => {
       fixture.componentRef.setInput('projectAreaId', undefined);
       expect(() => fixture.detectChanges()).toThrowError(
         'ScenariosListComponent: projectAreaId is required when mode is "project-area"'
+      );
+    });
+
+    it('shows the children the workspace store has while fetching them', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      const cached = [makeScenario(7)];
+      spyOn(store, 'scenarioList').and.returnValue(cached);
+      spyOn(store, 'setScenarioList');
+      scenarioSvcSpy.getProjectAreaChildScenarios.and.returnValue(
+        new Subject<any>()
+      );
+
+      fixture.detectChanges();
+
+      expect(store.scenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at'
+      );
+      expect(component.activeScenarios).toEqual(cached);
+      expect(component.loading).toBeFalse();
+    });
+
+    it('gives the workspace store the children it fetched', () => {
+      const store = TestBed.inject(WorkspaceStore);
+      spyOn(store, 'setScenarioList');
+
+      fixture.detectChanges();
+
+      expect(store.setScenarioList).toHaveBeenCalledWith(
+        { parent: 42 },
+        '-created_at',
+        [makeScenario(1)]
       );
     });
 

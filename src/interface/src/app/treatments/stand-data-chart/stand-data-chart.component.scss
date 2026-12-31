@@ -1,12 +1,11 @@
-@import "colors";
-@import "mixins";
+@use 'colors';
+@use 'mixins';
 
 :host {
   display: flex;
   flex-direction: column;
   height: 100%;
   box-sizing: border-box;
-
 }
 
 .chart {
@@ -20,7 +19,7 @@
 }
 
 .title {
-  @include h5();
+  @include mixins.h5();
   height: 32px;
   margin-top: 20px;
   align-self: center;
@@ -28,14 +27,14 @@
 }
 
 .y-axis-title {
-  @include xs-label();
+  @include mixins.xs-label();
   padding: 14px 24px 0;
-  color: $color-text-gray;
+  color: colors.$color-text-gray;
 }
 
 .empty-state {
-  @include regular-paragraph();
-  color: $color-md-gray;
+  @include mixins.regular-paragraph();
+  color: colors.$color-md-gray;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,7 +63,6 @@
 
 .stand-metric-selector {
   padding: 16px;
-
 }
 
 .percent-forested {

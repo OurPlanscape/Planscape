@@ -1,9 +1,9 @@
-@import "colors";
+@use 'colors';
 
 .delete {
-  color: $color-error;
+  color: colors.$color-error;
 
   mat-icon {
-    color: $color-error;
+    color: colors.$color-error;
   }
 }

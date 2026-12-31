@@ -1,7 +1,7 @@
 import { Component, Input, inject } from '@angular/core';
 import { Scenario } from '@types';
 import { map, Observable } from 'rxjs';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { UntilDestroy } from '@ngneat/until-destroy';
 import { TreatmentsTabComponent } from '@scenario/treatments-tab/treatments-tab.component';
 import { NewTreatmentFooterComponent } from '@scenario/new-treatment-footer/new-treatment-footer.component';
 import { AsyncPipe } from '@angular/common';
@@ -9,8 +9,6 @@ import { PlanState } from '@plan/plan.state';
 import { userCanAddTreatmentPlan } from '@plan/permissions';
 import { scenarioCanHaveTreatmentPlans } from '../scenario-helper';
 import { ScenarioState } from '../scenario.state';
-import { BreadcrumbService } from '@services/breadcrumb.service';
-import { getPlanPath } from '@plan/plan-helpers';
 import { ActivatedRoute } from '@angular/router';
 
 @UntilDestroy()
@@ -23,20 +21,10 @@ import { ActivatedRoute } from '@angular/router';
 export class UploadedScenarioViewComponent {
   private planState = inject(PlanState);
   private scenarioState = inject(ScenarioState);
-  private breadcrumbService = inject(BreadcrumbService);
   private route = inject(ActivatedRoute);
 
   scenario$: Observable<Scenario> = this.scenarioState.currentScenario$;
   planId = this.route.snapshot.parent?.data['planId'];
-
-  constructor() {
-    this.scenario$.pipe(untilDestroyed(this)).subscribe((s) => {
-      this.breadcrumbService.updateBreadCrumb({
-        label: 'Planning Area Overview',
-        backUrl: getPlanPath(this.planId, this.route.snapshot),
-      });
-    });
-  }
 
   @Input() scenario?: Scenario;
 

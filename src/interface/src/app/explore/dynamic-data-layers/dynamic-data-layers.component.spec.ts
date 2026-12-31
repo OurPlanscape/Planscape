@@ -31,6 +31,7 @@ describe('DynamicDataLayersComponent', () => {
     viewedDataLayer$: of(null),
     selectedDataLayers$: of([]),
     getMaxSelectedLayers: () => 3,
+    setSearchTab: () => {},
   } as unknown as DataLayersStateService;
   const mockRegistry = {
     get: jasmine.createSpy('get').and.returnValue(mockStateService),

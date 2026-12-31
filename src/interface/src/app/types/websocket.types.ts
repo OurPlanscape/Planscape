@@ -1,4 +1,6 @@
 import { WorkspaceDataLayerStatus } from './data-sets';
+import { Plan } from './plan.types';
+import { Scenario, ScenarioResult } from './scenario.types';
 
 export type WebSocketStatus =
   | 'disconnected'
@@ -62,6 +64,18 @@ export const PLANNING_AREA_DATA_EVENTS = [
   PLANNING_AREA_MAP_STATUS_EVENT,
 ];
 
+// The planning area as the API returns it, without the geometry, which is too
+// large to push
+export type PlanningAreaEventData = Omit<Plan, 'geometry'>;
+
+export function isPlanningAreaDataEvent(
+  event: WorkspaceEvent<unknown> | null
+): event is WorkspaceEvent<PlanningAreaEventData> & {
+  data: PlanningAreaEventData;
+} {
+  return !!event?.data && PLANNING_AREA_DATA_EVENTS.includes(event.type);
+}
+
 export const SCENARIO_CREATED_EVENT = 'planning.scenario.created';
 export const SCENARIO_UPDATED_EVENT = 'planning.scenario.updated';
 export const SCENARIO_DELETED_EVENT = 'planning.scenario.deleted';
@@ -83,6 +97,21 @@ export const SCENARIO_DETAIL_EVENTS = [
   SCENARIO_GEOPACKAGE_EVENT,
 ];
 
+// The scenario as the API returns it, without the project area GeoJSON
+export type ScenarioEventResult = Omit<ScenarioResult, 'result'> & {
+  result: null;
+};
+
+export type ScenarioEventData = Omit<Scenario, 'scenario_result'> & {
+  scenario_result?: ScenarioEventResult | null;
+};
+
+export function isScenarioDataEvent(
+  event: WorkspaceEvent<unknown> | null
+): event is WorkspaceEvent<ScenarioEventData> & { data: ScenarioEventData } {
+  return !!event?.data && SCENARIO_DETAIL_EVENTS.includes(event.type);
+}
+
 export const TREATMENT_PLAN_CREATED_EVENT = 'impacts.treatment_plan.created';
 export const TREATMENT_PLAN_DELETED_EVENT = 'impacts.treatment_plan.deleted';
 export const TREATMENT_PLAN_STATUS_EVENT =
@@ -98,7 +127,7 @@ export const TREATMENT_PLAN_LIST_EVENTS = [
 
 export const FUNDING_REPORT_CREATED_EVENT = 'funding_report.report.created';
 export const FUNDING_REPORT_STATUS_EVENT =
-  'funding_report.report.status_changed';
+  'funding_report.report.status_changed'; // this includes two statuses in payload
 export const FUNDING_REPORT_GEOPACKAGE_EVENT =
   'funding_report.report.geopackage_status_changed';
 

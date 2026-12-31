@@ -35,4 +35,3 @@ COPY --from=builder /src/interface/dist/out /usr/share/nginx/html
 
 # Copy nginx configuration files
 COPY ./nginx/nginx.conf /etc/nginx/conf.d/default.conf
-COPY ./nginx/uwsgi_params /etc/nginx/uwsgi_params
